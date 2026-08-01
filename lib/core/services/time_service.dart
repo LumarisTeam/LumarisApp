@@ -102,6 +102,15 @@ class TimeService {
   ];
 
   static StartAndEnd getStartAndEnd(CourseModel course) {
+    // 优先使用后端下发的具体时间（后端已按校区/节次/季节计算）
+    if (course.startTime.isNotEmpty || course.endTime.isNotEmpty) {
+      return StartAndEnd(
+        start: course.startTime,
+        end: course.endTime,
+      );
+    }
+
+    // 后端未下发时，前端兜底计算（草堂单一表 / 雁塔夏冬两套表）
     var startTime = "";
     var endTime = "";
 
@@ -112,7 +121,7 @@ class TimeService {
       endTime = TimeService.CanTangTimeEnd[course.endUnit];
     } else {
       final now = DateTime.now();
-      if (now.month >= 5 && now.month < 10) {
+      if (now.month >= 5 && now.month <= 10) {
         startTime = TimeService.YanTaXiaStart[course.startUnit];
         endTime = TimeService.YanTaXiaEnd[course.endUnit];
       } else {

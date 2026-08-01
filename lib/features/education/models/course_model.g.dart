@@ -29,13 +29,15 @@ class CourseModelAdapter extends TypeAdapter<CourseModel> {
       lessonId: fields[9] as String?,
       campus: fields[10] as String?,
       isCustom: fields[11] as bool?,
+      startTime: fields[12] as String?,
+      endTime: fields[13] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, CourseModel obj) {
     writer
-      ..writeByte(12)
+      ..writeByte(14)
       ..writeByte(0)
       ..write(obj.weekIndexes)
       ..writeByte(1)
@@ -59,7 +61,11 @@ class CourseModelAdapter extends TypeAdapter<CourseModel> {
       ..writeByte(10)
       ..write(obj.campus)
       ..writeByte(11)
-      ..write(obj.isCustom);
+      ..write(obj.isCustom)
+      ..writeByte(12)
+      ..write(obj.startTime)
+      ..writeByte(13)
+      ..write(obj.endTime);
   }
 
   @override
@@ -90,6 +96,8 @@ CourseModel _$CourseModelFromJson(Map<String, dynamic> json) => CourseModel(
       lessonId: parseSchemaString(json['lessonId']),
       campus: parseSchemaString(json['campus']),
       isCustom: parseSchemaBool(json['isCustom']),
+      startTime: parseSchemaString(json['startTime']),
+      endTime: parseSchemaString(json['endTime']),
     );
 
 Map<String, dynamic> _$CourseModelToJson(CourseModel instance) =>
@@ -106,4 +114,6 @@ Map<String, dynamic> _$CourseModelToJson(CourseModel instance) =>
       'lessonId': instance.lessonId,
       'campus': instance.campus,
       'isCustom': instance.isCustom,
+      'startTime': instance.startTime,
+      'endTime': instance.endTime,
     };

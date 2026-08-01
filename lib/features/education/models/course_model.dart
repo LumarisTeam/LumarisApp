@@ -72,6 +72,18 @@ class CourseModel {
   @HiveField(11)
   bool isCustom = false;
 
+  /// 课程开始时间（后端按校区/节次/季节计算后下发，格式 HH:mm）
+  /// 为空时由前端 TimeService 兜底计算
+  @JsonKey(fromJson: parseSchemaString)
+  @HiveField(12)
+  String startTime = '';
+
+  /// 课程结束时间（后端按校区/节次/季节计算后下发，格式 HH:mm）
+  /// 为空时由前端 TimeService 兜底计算
+  @JsonKey(fromJson: parseSchemaString)
+  @HiveField(13)
+  String endTime = '';
+
   /// 创建一个新的课程实例
   ///
   /// @param weekIndexes 课程周次索引列表
@@ -98,6 +110,8 @@ class CourseModel {
     String? lessonId,
     String? campus,
     bool? isCustom,
+    String? startTime,
+    String? endTime,
   }) {
     this.weekIndexes = weekIndexes ?? [];
     this.teachers = teachers ?? [];
@@ -111,6 +125,8 @@ class CourseModel {
     this.lessonId = lessonId ?? '';
     this.campus = campus ?? '';
     this.isCustom = isCustom ?? false;
+    this.startTime = startTime ?? '';
+    this.endTime = endTime ?? '';
   }
 
   /// 从JSON数据创建课程实例

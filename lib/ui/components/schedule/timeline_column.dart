@@ -83,7 +83,7 @@ class TimelineColumn extends StatelessWidget {
 
   ({String start, String end}) _getTimeInfo(int period) {
     final now = DateTime.now();
-    final isSummer = now.month >= 5 && now.month < 10;
+    final isSummer = now.month >= 5 && now.month <= 10;
 
     String startTime = '';
     String endTime = '';
