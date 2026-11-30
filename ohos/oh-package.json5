@@ -14,7 +14,13 @@
   },
   "overrides": {
     "@ohos/flutter_ohos": "file:./har/flutter.har",
-    "flutter_image_compress_ohos": "../../../../../.pub-cache/hosted/pub.dev/flutter_image_compress_ohos-0.0.3+1/ohos",
-    "@ohos/flutter_module": "file:./entry"
+    "flutter_image_compress_ohos": "file:./har/flutter_image_compress_ohos.har",
+    "@ohos/flutter_module": "file:./entry",
+    "shared_preferences_ohos": "file:./har/shared_preferences_ohos.har",
+    "permission_handler_ohos": "file:./har/permission_handler_ohos.har",
+    "path_provider_ohos": "file:./har/path_provider_ohos.har",
+    "package_info_plus": "file:./har/package_info_plus.har",
+    "integration_test": "file:./har/integration_test.har",
+    "flutter_secure_storage_ohos": "file:./har/flutter_secure_storage_ohos.har"
   }
 }

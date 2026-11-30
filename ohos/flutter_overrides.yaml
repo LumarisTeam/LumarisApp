@@ -1,0 +1,54 @@
+# 在项目根目录执行：cp ohos/flutter_overrides.yaml pubspec_overrides.yaml
+# 仅供鸿蒙 SDK 使用，不影响标准 Flutter 的 CI 构建。
+dependency_overrides:
+  material_ui:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: d974d417c718d761ae6b9c341f01bd21350962ac
+      path: packages/material_ui
+  cupertino_ui:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: d974d417c718d761ae6b9c341f01bd21350962ac
+      path: packages/cupertino_ui
+  shared_preferences:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: 143d83e7669a359a1ab1ee6558c4a2e4f7f4c53f
+      path: packages/shared_preferences/shared_preferences
+  shared_preferences_ohos:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: 143d83e7669a359a1ab1ee6558c4a2e4f7f4c53f
+      path: packages/shared_preferences/shared_preferences_ohos
+  path_provider:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: d4e49daa0acbd0bc419d58b1da27d64d44fab54b
+      path: packages/path_provider/path_provider
+  path_provider_ohos:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: d4e49daa0acbd0bc419d58b1da27d64d44fab54b
+      path: packages/path_provider/path_provider_ohos
+  package_info_plus:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_plus_plugins.git
+      ref: bc4df814a726042a9dad1a267ebb1d2973544e24
+      path: packages/package_info_plus/package_info_plus
+  permission_handler:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_permission_handler.git
+      ref: c93847f008e387647311f4036bc705a4fc0b9560
+      path: permission_handler
+  permission_handler_ohos:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_permission_handler.git
+      ref: c93847f008e387647311f4036bc705a4fc0b9560
+      path: permission_handler_ohos
+  flutter_secure_storage:
+    path: third_party/flutter_secure_storage_ohos_bridge
+  # pubspec_overrides.yaml 会替换整个覆盖映射，需同时保留项目原有项。
+  geolocator_android: 5.0.2
+  path_provider_foundation: 2.5.1
+  web: ^1.1.0

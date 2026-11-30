@@ -46,6 +46,77 @@
    flutter run
    ```
 
+## 鸿蒙调试
+
+当前项目使用 `.fvmrc` 指定的鸿蒙 Flutter SDK。鸿蒙开发时，先在项目根目录
+启用独立的依赖覆盖配置（若已有自定义 `pubspec_overrides.yaml`，请合并覆盖
+映射，保留原有配置）：
+
+```bash
+cp ohos/flutter_overrides.yaml pubspec_overrides.yaml
+```
+
+该配置将 `material_ui` 和 `cupertino_ui` 指向 CPF-Flutter 的适配版本，固定
+提交 `d974d417c718d761ae6b9c341f01bd21350962ac`（`oh-3.47.7-dev`）。
+同时接入 `shared_preferences`、`path_provider`、`package_info_plus` 和
+`permission_handler` 的鸿蒙实现。安全存储通过
+`third_party/flutter_secure_storage_ohos_bridge` 转发到原生加密实现，保留现有
+Dart 调用入口。各插件均固定 Git 提交，具体配置见 `ohos/flutter_overrides.yaml`。
+
+`pubspec_overrides.yaml` 已被 Git 忽略，标准 Flutter 的 CI 仍使用 pub.dev 依赖。
+切回标准 Flutter SDK 时，移除鸿蒙专用的本地覆盖（未合并其他配置时可直接删除
+该文件），再用标准 SDK 运行 `flutter pub get`。适配包直接引用
+`TargetPlatform.ohos`，不能用于普通 Flutter SDK。
+
+在 macOS 上安装 DevEco Studio 后，为当前终端配置工具路径：
+
+```bash
+export DEVECO_HOME="/Applications/DevEco-Studio.app/Contents"
+export DEVECO_SDK_HOME="$DEVECO_HOME/sdk"
+export PATH="$DEVECO_HOME/tools/node/bin:$DEVECO_HOME/tools/ohpm/bin:$DEVECO_HOME/tools/hvigor/bin:$DEVECO_SDK_HOME/default/openharmony/toolchains:$PATH"
+
+fvm flutter doctor -v
+fvm flutter pub get
+hdc list targets
+fvm flutter devices
+fvm flutter run --debug -d <设备ID>
+```
+
+真机需要开启 USB 调试并接受授权；也可以在 DevEco Studio 中启动模拟器。
+用 DevEco Studio 打开 `ohos/`，在 Signing Configs 中配置本机调试签名。
+签名证书、密码和设备授权信息应保留在本机。
+
+当前已验证的模拟器可以安装未签名 Debug HAP：
+
+```bash
+fvm flutter build hap --debug --no-codesign
+hdc install ohos/entry/build/default/outputs/default/entry-default-unsigned.hap
+hdc shell aa start -a EntryAbility -b com.example.ios_club_app
+```
+
+模拟器上的原生集成测试（Python 3 + DevEco Studio + 项目 FVM SDK）：
+
+```bash
+python3 scripts/test_ohos.py
+# 多设备时显式指定模拟器
+python3 scripts/test_ohos.py --device 127.0.0.1:5555
+```
+
+脚本构建未签名测试入口、安装到模拟器，并通过 VM Service 运行 Flutter Driver。
+测试覆盖偏好存储重载、Hive 关闭后重开、文件读写、安全存储读写删除、应用版本
+和首页/我的导航。测试只写入并清理临时测试键、文件和 Box，保留现有账号及课表。
+测试结束后安装包仍是测试入口；恢复正常应用时重新执行上面的常规构建与安装命令。
+测试入口 `test_driver/app.dart` 另提供 legacy Flutter Driver 交互调试扩展，
+生产 `lib/main.dart` 不启用 Driver 扩展。
+
+Dart 断点使用 VS Code / Flutter 调试器；ArkTS 断点和系统日志使用
+DevEco Studio 的 Debug / HiLog。只检查构建时使用 `fvm flutter build hap --debug`。
+
+`feedback_sdk` 使用 `third_party/feedback_sdk` 的本地补丁，来源和修改说明见
+该目录的 `UPSTREAM.md`。未适配平台跳过设备型号和系统版本采集。
+启动必需的基础存储已在模拟器验证。WebView、定位、选图、通知及鸿蒙桌面卡片等
+独立功能仍需分别验证和适配；现有 Android/iOS 桌面小组件在鸿蒙上跳过调用。
+
 ## env注意
 
 ```env

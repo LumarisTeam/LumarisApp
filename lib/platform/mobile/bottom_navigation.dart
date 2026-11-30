@@ -39,6 +39,7 @@ class BottomNavigation extends StatelessWidget {
         children: List.generate(
           destinations.length,
           (index) => _NavigationItem(
+            key: ValueKey<String>('main_navigation_$index'),
             destination: destinations[index],
             isSelected: selectedIndex == index,
             onTap: () {
@@ -58,6 +59,7 @@ class BottomNavigation extends StatelessWidget {
 
 class _NavigationItem extends StatefulWidget {
   const _NavigationItem({
+    super.key,
     required this.destination,
     required this.isSelected,
     required this.onTap,

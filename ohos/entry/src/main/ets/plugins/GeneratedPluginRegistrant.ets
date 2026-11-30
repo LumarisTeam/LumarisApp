@@ -1,4 +1,10 @@
 import { FlutterEngine, Log } from '@ohos/flutter_ohos';
+import IntegrationTestPlugin from 'integration_test';
+import SharedPreferencesPlugin from 'shared_preferences_ohos';
+import PermissionHandlerPlugin from 'permission_handler_ohos';
+import PathProviderPlugin from 'path_provider_ohos';
+import PackageInfoPlugin from 'package_info_plus';
+import FlutterSecureStorageOhosPlugin from 'flutter_secure_storage_ohos';
 import FlutterImageCompressOhosPlugin from 'flutter_image_compress_ohos';
 
 /**
@@ -13,6 +19,12 @@ export class GeneratedPluginRegistrant {
 
   static registerWith(flutterEngine: FlutterEngine) {
     try {
+      flutterEngine.getPlugins()?.add(new IntegrationTestPlugin());
+      flutterEngine.getPlugins()?.add(new SharedPreferencesPlugin());
+      flutterEngine.getPlugins()?.add(new PermissionHandlerPlugin());
+      flutterEngine.getPlugins()?.add(new PathProviderPlugin());
+      flutterEngine.getPlugins()?.add(new PackageInfoPlugin());
+      flutterEngine.getPlugins()?.add(new FlutterSecureStorageOhosPlugin());
       flutterEngine.getPlugins()?.add(new FlutterImageCompressOhosPlugin());
     } catch (e) {
       Log.e(

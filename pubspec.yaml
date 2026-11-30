@@ -44,9 +44,7 @@ dependencies:
   display_mode: ^0.0.2
   encrypt: ^5.0.3
   feedback_sdk:
-    git:
-      url: https://github.com/LumarisTeam/feedback_sdk.git
-      ref: v0.1.0
+    path: third_party/feedback_sdk
   image_picker: ^1.2.4
   flutter_markdown: ^0.7.7+1
   logger: ^2.5.0
@@ -74,6 +72,10 @@ dependencies:
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_driver:
     sdk: flutter
   smooth_corner: ^1.1.1
 

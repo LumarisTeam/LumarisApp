@@ -92,7 +92,8 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) => const HomePage(),
+                builder: (context, state) =>
+                    const HomePage(key: ValueKey<String>('home_page')),
                 routes: [
                   _detailRoute('Login', (context, state) => const LoginPage()),
                   _detailRoute('Link', (context, state) => const LinkPage()),
@@ -167,7 +168,8 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.profile,
-                builder: (context, state) => const ProfilePage(),
+                builder: (context, state) =>
+                    const ProfilePage(key: ValueKey<String>('profile_page')),
                 routes: [
                   _detailRoute(
                     'Program',

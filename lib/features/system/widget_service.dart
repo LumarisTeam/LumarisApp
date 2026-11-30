@@ -126,6 +126,9 @@ class WidgetService {
   static Future<void> updateTodayCourses(
     List<ScheduleItem> todayCourses,
   ) async {
+    if (!PlatformUtils.isIOS && !PlatformUtils.isAndroid) {
+      return;
+    }
     await initialize();
 
     final now = DateTime.now();
@@ -162,6 +165,9 @@ class WidgetService {
   static Future<void> updateTodayAndTomorrowCourses(
     Map<String, List<ScheduleItem>> courses,
   ) async {
+    if (!PlatformUtils.isIOS && !PlatformUtils.isAndroid) {
+      return;
+    }
     await initialize();
 
     final now = DateTime.now();

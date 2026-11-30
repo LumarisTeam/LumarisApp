@@ -36,7 +36,7 @@ import 'package:ios_club_app/core/services/app_locale_service.dart';
 import 'package:ios_club_app/state/schedule_layout_defaults.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   AppLogger.info('光序 启动中...');

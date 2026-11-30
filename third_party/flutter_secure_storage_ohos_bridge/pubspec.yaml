@@ -1,0 +1,14 @@
+name: flutter_secure_storage
+description: OHOS-only compatibility entry point for the app's secure storage API.
+version: 10.3.1
+publish_to: none
+
+environment:
+  sdk: '>=3.8.0 <4.0.0'
+
+dependencies:
+  flutter_secure_storage_ohos:
+    git:
+      url: https://gitcode.com/CPF-Flutter/fluttertpc_flutter_secure_storage.git
+      ref: 79fefc87cdd24da6a2e109857c6910782d192b9b
+      path: flutter_secure_storage_ohos
