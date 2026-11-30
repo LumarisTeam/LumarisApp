@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "com.example.ios_club_app",
     "vendor": "example",
-    "versionCode": 2026060914,
-    "versionName": "1.2.0",
+    "versionCode": 2026102921,
+    "versionName": "1.2.3",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }
