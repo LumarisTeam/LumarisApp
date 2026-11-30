@@ -4,6 +4,7 @@ import 'package:ios_club_app/features/basic/models/school.dart';
 import 'package:ios_club_app/features/education/models/electric_data.dart';
 import 'package:ios_club_app/core/models/tile_configuration.dart';
 import 'package:ios_club_app/features/education/models/bus_model.dart';
+import 'package:ios_club_app/features/education/models/classroom_models.dart';
 import 'package:ios_club_app/features/education/models/course_model.dart';
 import 'package:ios_club_app/features/education/models/payment_model.dart';
 import 'package:ios_club_app/features/education/models/plan_course.dart';
@@ -219,6 +220,89 @@ class BusPageState with _$BusPageState {
     @Default(false) bool isShowBus,
     @Default(<String>[]) List<String> tiles,
   }) = _BusPageState;
+}
+
+/// 空教室查询页的瞬时状态。
+///
+/// 不做持久化，也不进 freezed 代码生成——项目锁定的 build_runner 2.4.13
+/// 与当前 Dart SDK 不兼容，这里用手写不可变类避免动代码生成链。
+class EmptyClassroomState {
+  const EmptyClassroomState({
+    this.campusId = 2,
+    this.selectedDate = '',
+    this.selectedBuildingId = 0,
+    this.selectedRoomTypeId = 0,
+    this.selectedUnits = const <String>[],
+    this.minSeats = '',
+    this.buildings = const <ClassroomOption>[],
+    this.units = const <ClassroomUnit>[],
+    this.results = const <FreeRoom>[],
+    this.isLoadingFilters = false,
+    this.isQuerying = false,
+    this.hasQueried = false,
+    this.authExpired = false,
+    this.filterError = false,
+    this.errorMessage = '',
+  });
+
+  /// 默认雁塔校区（id=2）：实测有教学楼与节次数据。
+  final int campusId;
+  final String selectedDate;
+
+  /// 0 表示全部教学楼。
+  final int selectedBuildingId;
+
+  /// 0 表示全部类型。
+  final int selectedRoomTypeId;
+  final List<String> selectedUnits;
+  final String minSeats;
+  final List<ClassroomOption> buildings;
+  final List<ClassroomUnit> units;
+  final List<FreeRoom> results;
+  final bool isLoadingFilters;
+  final bool isQuerying;
+  final bool hasQueried;
+  final bool authExpired;
+
+  /// 当前错误是否来自筛选条件加载（决定重试按钮重新拉筛选还是重新查询）。
+  final bool filterError;
+  final String errorMessage;
+
+  EmptyClassroomState copyWith({
+    int? campusId,
+    String? selectedDate,
+    int? selectedBuildingId,
+    int? selectedRoomTypeId,
+    List<String>? selectedUnits,
+    String? minSeats,
+    List<ClassroomOption>? buildings,
+    List<ClassroomUnit>? units,
+    List<FreeRoom>? results,
+    bool? isLoadingFilters,
+    bool? isQuerying,
+    bool? hasQueried,
+    bool? authExpired,
+    bool? filterError,
+    String? errorMessage,
+  }) {
+    return EmptyClassroomState(
+      campusId: campusId ?? this.campusId,
+      selectedDate: selectedDate ?? this.selectedDate,
+      selectedBuildingId: selectedBuildingId ?? this.selectedBuildingId,
+      selectedRoomTypeId: selectedRoomTypeId ?? this.selectedRoomTypeId,
+      selectedUnits: selectedUnits ?? this.selectedUnits,
+      minSeats: minSeats ?? this.minSeats,
+      buildings: buildings ?? this.buildings,
+      units: units ?? this.units,
+      results: results ?? this.results,
+      isLoadingFilters: isLoadingFilters ?? this.isLoadingFilters,
+      isQuerying: isQuerying ?? this.isQuerying,
+      hasQueried: hasQueried ?? this.hasQueried,
+      authExpired: authExpired ?? this.authExpired,
+      filterError: filterError ?? this.filterError,
+      errorMessage: errorMessage ?? this.errorMessage,
+    );
+  }
 }
 
 @freezed

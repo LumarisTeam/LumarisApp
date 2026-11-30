@@ -4847,6 +4847,192 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'学年'**
   String get scoreAcademicYear;
+
+  /// 个人页校园服务入口与页面标题
+  ///
+  /// In zh, this message translates to:
+  /// **'空教室查询'**
+  String get emptyClassroomTitle;
+
+  /// 空教室查询：校区筛选
+  ///
+  /// In zh, this message translates to:
+  /// **'校区'**
+  String get emptyClassroomCampus;
+
+  /// 空教室查询：教学楼筛选
+  ///
+  /// In zh, this message translates to:
+  /// **'教学楼'**
+  String get emptyClassroomBuilding;
+
+  /// 空教室查询：不限制教学楼
+  ///
+  /// In zh, this message translates to:
+  /// **'全部教学楼'**
+  String get emptyClassroomAllBuildings;
+
+  /// 空教室查询：日期筛选
+  ///
+  /// In zh, this message translates to:
+  /// **'日期'**
+  String get emptyClassroomDate;
+
+  /// 空教室查询：打开日历选择日期
+  ///
+  /// In zh, this message translates to:
+  /// **'选择日期'**
+  String get emptyClassroomSelectDate;
+
+  /// 空教室查询：节次筛选
+  ///
+  /// In zh, this message translates to:
+  /// **'节次'**
+  String get emptyClassroomPeriod;
+
+  /// 空教室查询：上午节次快捷选择
+  ///
+  /// In zh, this message translates to:
+  /// **'上午'**
+  String get emptyClassroomPeriodMorning;
+
+  /// 空教室查询：中午节次快捷选择
+  ///
+  /// In zh, this message translates to:
+  /// **'中午'**
+  String get emptyClassroomPeriodNoon;
+
+  /// 空教室查询：下午节次快捷选择
+  ///
+  /// In zh, this message translates to:
+  /// **'下午'**
+  String get emptyClassroomPeriodAfternoon;
+
+  /// 空教室查询：晚上节次快捷选择
+  ///
+  /// In zh, this message translates to:
+  /// **'晚上'**
+  String get emptyClassroomPeriodEvening;
+
+  /// 空教室查询：全天节次快捷选择
+  ///
+  /// In zh, this message translates to:
+  /// **'全天'**
+  String get emptyClassroomPeriodAll;
+
+  /// 空教室查询：教室类型筛选
+  ///
+  /// In zh, this message translates to:
+  /// **'教室类型'**
+  String get emptyClassroomRoomType;
+
+  /// 空教室查询：不限制教室类型
+  ///
+  /// In zh, this message translates to:
+  /// **'全部类型'**
+  String get emptyClassroomAllRoomTypes;
+
+  /// 空教室查询：最低容量筛选
+  ///
+  /// In zh, this message translates to:
+  /// **'最低容量'**
+  String get emptyClassroomMinSeats;
+
+  /// 空教室查询：容量输入框占位符
+  ///
+  /// In zh, this message translates to:
+  /// **'不限'**
+  String get emptyClassroomMinSeatsHint;
+
+  /// 空教室查询：查询按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'查询空教室'**
+  String get emptyClassroomQuery;
+
+  /// 空教室查询：查询中
+  ///
+  /// In zh, this message translates to:
+  /// **'正在查询…'**
+  String get emptyClassroomQuerying;
+
+  /// 空教室查询：结果总数
+  ///
+  /// In zh, this message translates to:
+  /// **'共 {count} 间教室'**
+  String emptyClassroomResultCount(int count);
+
+  /// 空教室查询：按教学楼分组的小标题
+  ///
+  /// In zh, this message translates to:
+  /// **'{building} · {count} 间'**
+  String emptyClassroomBuildingCount(String building, int count);
+
+  /// 空教室查询：教室行副标题
+  ///
+  /// In zh, this message translates to:
+  /// **'{floor} 层 · {type} · {seats} 座'**
+  String emptyClassroomRoomSubtitle(int floor, String type, int seats);
+
+  /// 空教室查询：无结果
+  ///
+  /// In zh, this message translates to:
+  /// **'没有符合条件的教室'**
+  String get emptyClassroomNoResult;
+
+  /// 空教室查询：无结果提示
+  ///
+  /// In zh, this message translates to:
+  /// **'换一个日期、教学楼或节次再试试'**
+  String get emptyClassroomNoResultHint;
+
+  /// 空教室查询：初始提示
+  ///
+  /// In zh, this message translates to:
+  /// **'选择条件后点击「查询空教室」'**
+  String get emptyClassroomInitialHint;
+
+  /// 空教室查询：初始提示副文案
+  ///
+  /// In zh, this message translates to:
+  /// **'结果会实时从教务系统获取'**
+  String get emptyClassroomInitialHintDescription;
+
+  /// 空教室查询：未选节次
+  ///
+  /// In zh, this message translates to:
+  /// **'请至少选择一个节次'**
+  String get emptyClassroomSelectPeriodFirst;
+
+  /// 空教室查询：加载失败
+  ///
+  /// In zh, this message translates to:
+  /// **'教室信息加载失败'**
+  String get emptyClassroomLoadFailed;
+
+  /// 空教室查询：登录失效
+  ///
+  /// In zh, this message translates to:
+  /// **'教务系统登录已失效，请重新登录'**
+  String get emptyClassroomSessionExpired;
+
+  /// 空教室查询：去登录按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'去登录'**
+  String get emptyClassroomGoLogin;
+
+  /// 空教室查询：学校不支持
+  ///
+  /// In zh, this message translates to:
+  /// **'当前学校暂不支持空教室查询'**
+  String get emptyClassroomUnsupportedSchool;
+
+  /// 空教室查询：容量输入不是有效数字
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入有效的座位数'**
+  String get emptyClassroomInvalidMinSeats;
 }
 
 class _AppLocalizationsDelegate

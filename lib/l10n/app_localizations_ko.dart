@@ -2504,4 +2504,103 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get scoreAcademicYear => '학년도';
+
+  @override
+  String get emptyClassroomTitle => '빈 강의실 조회';
+
+  @override
+  String get emptyClassroomCampus => '캠퍼스';
+
+  @override
+  String get emptyClassroomBuilding => '건물';
+
+  @override
+  String get emptyClassroomAllBuildings => '전체 건물';
+
+  @override
+  String get emptyClassroomDate => '날짜';
+
+  @override
+  String get emptyClassroomSelectDate => '날짜 선택';
+
+  @override
+  String get emptyClassroomPeriod => '교시';
+
+  @override
+  String get emptyClassroomPeriodMorning => '오전';
+
+  @override
+  String get emptyClassroomPeriodNoon => '점심';
+
+  @override
+  String get emptyClassroomPeriodAfternoon => '오후';
+
+  @override
+  String get emptyClassroomPeriodEvening => '저녁';
+
+  @override
+  String get emptyClassroomPeriodAll => '종일';
+
+  @override
+  String get emptyClassroomRoomType => '강의실 유형';
+
+  @override
+  String get emptyClassroomAllRoomTypes => '전체 유형';
+
+  @override
+  String get emptyClassroomMinSeats => '최소 수용 인원';
+
+  @override
+  String get emptyClassroomMinSeatsHint => '제한 없음';
+
+  @override
+  String get emptyClassroomQuery => '빈 강의실 검색';
+
+  @override
+  String get emptyClassroomQuerying => '검색 중…';
+
+  @override
+  String emptyClassroomResultCount(int count) {
+    return '총 $count개 강의실';
+  }
+
+  @override
+  String emptyClassroomBuildingCount(String building, int count) {
+    return '$building · $count개';
+  }
+
+  @override
+  String emptyClassroomRoomSubtitle(int floor, String type, int seats) {
+    return '$floor층 · $type · $seats석';
+  }
+
+  @override
+  String get emptyClassroomNoResult => '조건에 맞는 강의실이 없습니다';
+
+  @override
+  String get emptyClassroomNoResultHint => '다른 날짜·건물·교시로 다시 시도해 보세요';
+
+  @override
+  String get emptyClassroomInitialHint => '조건을 선택한 뒤 「빈 강의실 검색」을 누르세요';
+
+  @override
+  String get emptyClassroomInitialHintDescription => '결과는 학사 시스템에서 실시간으로 가져옵니다';
+
+  @override
+  String get emptyClassroomSelectPeriodFirst => '교시를 하나 이상 선택하세요';
+
+  @override
+  String get emptyClassroomLoadFailed => '강의실 정보를 불러오지 못했습니다';
+
+  @override
+  String get emptyClassroomSessionExpired => '학사 시스템 로그인이 만료되었습니다. 다시 로그인하세요.';
+
+  @override
+  String get emptyClassroomGoLogin => '로그인';
+
+  @override
+  String get emptyClassroomUnsupportedSchool => '이 학교는 빈 강의실 조회를 지원하지 않습니다';
+
+  @override
+  String get emptyClassroomInvalidMinSeats => '유효한 좌석 수를 입력하세요';
 }

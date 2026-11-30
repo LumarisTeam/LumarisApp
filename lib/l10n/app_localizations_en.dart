@@ -2582,4 +2582,108 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scoreAcademicYear => 'Academic year';
+
+  @override
+  String get emptyClassroomTitle => 'Empty classrooms';
+
+  @override
+  String get emptyClassroomCampus => 'Campus';
+
+  @override
+  String get emptyClassroomBuilding => 'Building';
+
+  @override
+  String get emptyClassroomAllBuildings => 'All buildings';
+
+  @override
+  String get emptyClassroomDate => 'Date';
+
+  @override
+  String get emptyClassroomSelectDate => 'Select date';
+
+  @override
+  String get emptyClassroomPeriod => 'Period';
+
+  @override
+  String get emptyClassroomPeriodMorning => 'Morning';
+
+  @override
+  String get emptyClassroomPeriodNoon => 'Noon';
+
+  @override
+  String get emptyClassroomPeriodAfternoon => 'Afternoon';
+
+  @override
+  String get emptyClassroomPeriodEvening => 'Evening';
+
+  @override
+  String get emptyClassroomPeriodAll => 'All day';
+
+  @override
+  String get emptyClassroomRoomType => 'Room type';
+
+  @override
+  String get emptyClassroomAllRoomTypes => 'All types';
+
+  @override
+  String get emptyClassroomMinSeats => 'Min. capacity';
+
+  @override
+  String get emptyClassroomMinSeatsHint => 'Any';
+
+  @override
+  String get emptyClassroomQuery => 'Find empty classrooms';
+
+  @override
+  String get emptyClassroomQuerying => 'Searching…';
+
+  @override
+  String emptyClassroomResultCount(int count) {
+    return '$count rooms';
+  }
+
+  @override
+  String emptyClassroomBuildingCount(String building, int count) {
+    return '$building · $count';
+  }
+
+  @override
+  String emptyClassroomRoomSubtitle(int floor, String type, int seats) {
+    return '${floor}F · $type · $seats seats';
+  }
+
+  @override
+  String get emptyClassroomNoResult => 'No matching classrooms';
+
+  @override
+  String get emptyClassroomNoResultHint =>
+      'Try another date, building, or period';
+
+  @override
+  String get emptyClassroomInitialHint =>
+      'Choose filters, then tap “Find empty classrooms”';
+
+  @override
+  String get emptyClassroomInitialHintDescription =>
+      'Results are fetched live from the academic system';
+
+  @override
+  String get emptyClassroomSelectPeriodFirst => 'Select at least one period';
+
+  @override
+  String get emptyClassroomLoadFailed => 'Failed to load classroom information';
+
+  @override
+  String get emptyClassroomSessionExpired =>
+      'Your academic system session has expired. Please log in again.';
+
+  @override
+  String get emptyClassroomGoLogin => 'Log in';
+
+  @override
+  String get emptyClassroomUnsupportedSchool =>
+      'Empty classroom search is not supported for this school';
+
+  @override
+  String get emptyClassroomInvalidMinSeats => 'Enter a valid seat count';
 }

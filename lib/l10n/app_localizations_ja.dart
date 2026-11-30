@@ -2489,4 +2489,103 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get scoreAcademicYear => '年度';
+
+  @override
+  String get emptyClassroomTitle => '空き教室検索';
+
+  @override
+  String get emptyClassroomCampus => 'キャンパス';
+
+  @override
+  String get emptyClassroomBuilding => '建物';
+
+  @override
+  String get emptyClassroomAllBuildings => 'すべての建物';
+
+  @override
+  String get emptyClassroomDate => '日付';
+
+  @override
+  String get emptyClassroomSelectDate => '日付を選択';
+
+  @override
+  String get emptyClassroomPeriod => '時限';
+
+  @override
+  String get emptyClassroomPeriodMorning => '午前';
+
+  @override
+  String get emptyClassroomPeriodNoon => '昼';
+
+  @override
+  String get emptyClassroomPeriodAfternoon => '午後';
+
+  @override
+  String get emptyClassroomPeriodEvening => '夜';
+
+  @override
+  String get emptyClassroomPeriodAll => '全日';
+
+  @override
+  String get emptyClassroomRoomType => '教室タイプ';
+
+  @override
+  String get emptyClassroomAllRoomTypes => 'すべてのタイプ';
+
+  @override
+  String get emptyClassroomMinSeats => '最低収容人数';
+
+  @override
+  String get emptyClassroomMinSeatsHint => '指定なし';
+
+  @override
+  String get emptyClassroomQuery => '空き教室を検索';
+
+  @override
+  String get emptyClassroomQuerying => '検索中…';
+
+  @override
+  String emptyClassroomResultCount(int count) {
+    return '全 $count 室';
+  }
+
+  @override
+  String emptyClassroomBuildingCount(String building, int count) {
+    return '$building · $count 室';
+  }
+
+  @override
+  String emptyClassroomRoomSubtitle(int floor, String type, int seats) {
+    return '$floor 階 · $type · $seats 席';
+  }
+
+  @override
+  String get emptyClassroomNoResult => '条件に合う教室がありません';
+
+  @override
+  String get emptyClassroomNoResultHint => '別の日付・建物・時限でお試しください';
+
+  @override
+  String get emptyClassroomInitialHint => '条件を選んで「空き教室を検索」をタップ';
+
+  @override
+  String get emptyClassroomInitialHintDescription => '結果は教務システムからリアルタイムで取得します';
+
+  @override
+  String get emptyClassroomSelectPeriodFirst => '少なくとも1つの時限を選択してください';
+
+  @override
+  String get emptyClassroomLoadFailed => '教室情報の読み込みに失敗しました';
+
+  @override
+  String get emptyClassroomSessionExpired => '教務システムのログインが切れました。再度ログインしてください。';
+
+  @override
+  String get emptyClassroomGoLogin => 'ログイン';
+
+  @override
+  String get emptyClassroomUnsupportedSchool => 'この学校は空き教室検索に対応していません';
+
+  @override
+  String get emptyClassroomInvalidMinSeats => '有効な座席数を入力してください';
 }

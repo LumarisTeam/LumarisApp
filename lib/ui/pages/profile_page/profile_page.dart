@@ -153,6 +153,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         l10n.campusMap,
                         AppRoutes.campusMap,
                       ),
+                      if (!kIsWeb && school?.code.toUpperCase() == 'XAUAT')
+                        _ProfileLink(
+                          CupertinoIcons.rectangle_grid_2x2,
+                          l10n.emptyClassroomTitle,
+                          AppRoutes.emptyClassroom,
+                        ),
                       _ProfileLink(
                         CupertinoIcons.creditcard,
                         l10n.payment,

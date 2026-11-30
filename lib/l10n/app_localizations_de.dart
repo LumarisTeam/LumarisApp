@@ -2631,4 +2631,111 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get scoreAcademicYear => 'Studienjahr';
+
+  @override
+  String get emptyClassroomTitle => 'Freie Klassenzimmer';
+
+  @override
+  String get emptyClassroomCampus => 'Campus';
+
+  @override
+  String get emptyClassroomBuilding => 'Gebäude';
+
+  @override
+  String get emptyClassroomAllBuildings => 'Alle Gebäude';
+
+  @override
+  String get emptyClassroomDate => 'Datum';
+
+  @override
+  String get emptyClassroomSelectDate => 'Datum auswählen';
+
+  @override
+  String get emptyClassroomPeriod => 'Unterrichtsstunde';
+
+  @override
+  String get emptyClassroomPeriodMorning => 'Vormittag';
+
+  @override
+  String get emptyClassroomPeriodNoon => 'Mittag';
+
+  @override
+  String get emptyClassroomPeriodAfternoon => 'Nachmittag';
+
+  @override
+  String get emptyClassroomPeriodEvening => 'Abend';
+
+  @override
+  String get emptyClassroomPeriodAll => 'Ganzer Tag';
+
+  @override
+  String get emptyClassroomRoomType => 'Raumtyp';
+
+  @override
+  String get emptyClassroomAllRoomTypes => 'Alle Typen';
+
+  @override
+  String get emptyClassroomMinSeats => 'Mindestkapazität';
+
+  @override
+  String get emptyClassroomMinSeatsHint => 'Beliebig';
+
+  @override
+  String get emptyClassroomQuery => 'Freie Klassenzimmer suchen';
+
+  @override
+  String get emptyClassroomQuerying => 'Suche…';
+
+  @override
+  String emptyClassroomResultCount(int count) {
+    return '$count Räume';
+  }
+
+  @override
+  String emptyClassroomBuildingCount(String building, int count) {
+    return '$building · $count';
+  }
+
+  @override
+  String emptyClassroomRoomSubtitle(int floor, String type, int seats) {
+    return '$floor. Etage · $type · $seats Plätze';
+  }
+
+  @override
+  String get emptyClassroomNoResult => 'Keine passenden Klassenzimmer';
+
+  @override
+  String get emptyClassroomNoResultHint =>
+      'Versuchen Sie ein anderes Datum, Gebäude oder eine andere Stunde';
+
+  @override
+  String get emptyClassroomInitialHint =>
+      'Filter auswählen und dann „Freie Klassenzimmer suchen“ tippen';
+
+  @override
+  String get emptyClassroomInitialHintDescription =>
+      'Die Ergebnisse werden live aus dem Hochschulsystem geladen';
+
+  @override
+  String get emptyClassroomSelectPeriodFirst =>
+      'Mindestens eine Unterrichtsstunde auswählen';
+
+  @override
+  String get emptyClassroomLoadFailed =>
+      'Klassenzimmerinformationen konnten nicht geladen werden';
+
+  @override
+  String get emptyClassroomSessionExpired =>
+      'Die Sitzung des Hochschulsystems ist abgelaufen. Bitte melden Sie sich erneut an.';
+
+  @override
+  String get emptyClassroomGoLogin => 'Anmelden';
+
+  @override
+  String get emptyClassroomUnsupportedSchool =>
+      'Die Suche nach freien Klassenzimmern wird für diese Hochschule nicht unterstützt';
+
+  @override
+  String get emptyClassroomInvalidMinSeats =>
+      'Geben Sie eine gültige Sitzplatzanzahl ein';
 }

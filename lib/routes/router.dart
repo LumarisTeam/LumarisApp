@@ -9,6 +9,7 @@ import '../ui/pages/under_maintenance_screen/under_maintenance_screen.dart';
 import '../ui/pages/agreement_page/agreement_page.dart';
 import '../ui/pages/author_page/author_page.dart';
 import '../ui/pages/electricity_page/electricity_page.dart';
+import '../ui/pages/empty_classroom_page/empty_classroom_page.dart';
 import '../ui/pages/feedback_page/feedback_page.dart';
 import '../ui/pages/helper_page/helper_page.dart';
 import '../ui/pages/home_page/home_page.dart';
@@ -67,6 +68,7 @@ class AppRoutes {
   static const warehouseImport = '/Schedule/WarehouseImport';
   static const warehouseImportWebview = '/Schedule/WarehouseImport/Webview';
   static const campusMap = '/Profile/CampusMap';
+  static const emptyClassroom = '/Profile/EmptyClassroom';
 }
 
 class AppRouter {
@@ -220,6 +222,10 @@ class AppRouter {
                   _detailRoute(
                     'CampusMap',
                     (context, state) => const CampusMapPage(),
+                  ),
+                  _detailRoute(
+                    'EmptyClassroom',
+                    (context, state) => const EmptyClassroomPage(),
                   ),
                 ],
               ),

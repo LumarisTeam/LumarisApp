@@ -2594,4 +2594,110 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get scoreAcademicYear => 'Учебный год';
+
+  @override
+  String get emptyClassroomTitle => 'Свободные аудитории';
+
+  @override
+  String get emptyClassroomCampus => 'Кампус';
+
+  @override
+  String get emptyClassroomBuilding => 'Корпус';
+
+  @override
+  String get emptyClassroomAllBuildings => 'Все корпуса';
+
+  @override
+  String get emptyClassroomDate => 'Дата';
+
+  @override
+  String get emptyClassroomSelectDate => 'Выбрать дату';
+
+  @override
+  String get emptyClassroomPeriod => 'Пара';
+
+  @override
+  String get emptyClassroomPeriodMorning => 'Утро';
+
+  @override
+  String get emptyClassroomPeriodNoon => 'Полдень';
+
+  @override
+  String get emptyClassroomPeriodAfternoon => 'День';
+
+  @override
+  String get emptyClassroomPeriodEvening => 'Вечер';
+
+  @override
+  String get emptyClassroomPeriodAll => 'Весь день';
+
+  @override
+  String get emptyClassroomRoomType => 'Тип аудитории';
+
+  @override
+  String get emptyClassroomAllRoomTypes => 'Все типы';
+
+  @override
+  String get emptyClassroomMinSeats => 'Минимальная вместимость';
+
+  @override
+  String get emptyClassroomMinSeatsHint => 'Любая';
+
+  @override
+  String get emptyClassroomQuery => 'Найти свободные аудитории';
+
+  @override
+  String get emptyClassroomQuerying => 'Поиск…';
+
+  @override
+  String emptyClassroomResultCount(int count) {
+    return 'Всего аудиторий: $count';
+  }
+
+  @override
+  String emptyClassroomBuildingCount(String building, int count) {
+    return '$building · $count';
+  }
+
+  @override
+  String emptyClassroomRoomSubtitle(int floor, String type, int seats) {
+    return '$floor этаж · $type · $seats мест';
+  }
+
+  @override
+  String get emptyClassroomNoResult => 'Нет подходящих аудиторий';
+
+  @override
+  String get emptyClassroomNoResultHint =>
+      'Попробуйте другую дату, корпус или пару';
+
+  @override
+  String get emptyClassroomInitialHint =>
+      'Выберите условия и нажмите «Найти свободные аудитории»';
+
+  @override
+  String get emptyClassroomInitialHintDescription =>
+      'Результаты загружаются из учебной системы в реальном времени';
+
+  @override
+  String get emptyClassroomSelectPeriodFirst => 'Выберите хотя бы одну пару';
+
+  @override
+  String get emptyClassroomLoadFailed =>
+      'Не удалось загрузить информацию об аудиториях';
+
+  @override
+  String get emptyClassroomSessionExpired =>
+      'Сеанс учебной системы истёк. Войдите снова.';
+
+  @override
+  String get emptyClassroomGoLogin => 'Войти';
+
+  @override
+  String get emptyClassroomUnsupportedSchool =>
+      'Поиск свободных аудиторий недоступен для этого вуза';
+
+  @override
+  String get emptyClassroomInvalidMinSeats =>
+      'Введите корректное количество мест';
 }
