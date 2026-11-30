@@ -14,6 +14,7 @@ SKIP_CLEAN="false"
 ASC_CLOUD_SIGNING="false"
 LOCAL_SIGNING="false"
 ASC_SIGNING_ARGS=()
+BUILD_LOCK_DIR="${PROJECT_ROOT}/.build/release.lock"
 
 log() { printf '[release] %s\n' "$*"; }
 warn() { printf '[release] WARNING: %s\n' "$*" >&2; }
@@ -26,6 +27,41 @@ run() {
     printf '\n'
   else
     "$@"
+  fi
+}
+
+# flutter clean and generated platform files are shared by every target in a
+# checkout. Lock before either is touched, even when --skip-clean is used.
+acquire_build_lock() {
+  [[ "${DRY_RUN}" != "true" ]] || return 0
+  mkdir -p "$(dirname "${BUILD_LOCK_DIR}")"
+  if ! mkdir "${BUILD_LOCK_DIR}" 2>/dev/null; then
+    local owner="unknown"
+    [[ ! -f "${BUILD_LOCK_DIR}/pid" ]] || owner="$(cat "${BUILD_LOCK_DIR}/pid")"
+    die "已有发布构建锁（PID ${owner}）：${BUILD_LOCK_DIR}。请等待构建结束；若进程已退出，确认没有构建运行后再删除该锁目录。"
+  fi
+  trap 'rm -f "${BUILD_LOCK_DIR}/pid"; rmdir "${BUILD_LOCK_DIR}"' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  printf '%s\n' "$$" > "${BUILD_LOCK_DIR}/pid"
+}
+
+run_logged() {
+  local log_path="$1"; shift
+  if [[ "${DRY_RUN}" == "true" ]]; then
+    run "$@"
+    return 0
+  fi
+  local status
+  if "$@" 2>&1 | tee "${log_path}"; then
+    return 0
+  else
+    status=$?
+    warn "构建命令失败（退出码 ${status}），完整日志：${log_path}"
+    if grep -Eq 'build\.db.*(disk I/O error|database is locked)|database is locked' "${log_path}"; then
+      warn "Xcode 构建数据库读写失败。请检查磁盘空间、目录权限，以及是否有其他构建或清理任务正在操作缓存；本次独立缓存已保留在日志同级目录。"
+    fi
+    return "${status}"
   fi
 }
 
@@ -182,7 +218,7 @@ build_apple_signed() {
   local archive_path="${PROJECT_ROOT}/build/${platform_dir}/Runner.xcarchive"
   local export_dir="${PROJECT_ROOT}/build/${platform_dir}/asc-export"
   local options_plist="${PROJECT_ROOT}/build/${platform_dir}/ExportOptions.plist"
-  local destination
+  local destination build_session
 
   [[ "$(uname -s)" == "Darwin" ]] || die "${target} builds require macOS and Xcode"
   require_command flutter
@@ -201,21 +237,35 @@ build_apple_signed() {
     destination="generic/platform=macOS"
   fi
 
+  # Avoid sharing Xcode's default Runner database with IDE builds or a previous
+  # failed archive. Keep logs outside build/ so flutter clean cannot erase them.
+  if [[ "${DRY_RUN}" == "true" ]]; then
+    build_session="${PROJECT_ROOT}/.build/apple-release/${target}.DRY_RUN"
+  else
+    mkdir -p "${PROJECT_ROOT}/.build/apple-release"
+    build_session="$(mktemp -d "${PROJECT_ROOT}/.build/apple-release/${target}.XXXXXX")"
+  fi
+  log "Apple 构建日志与独立缓存：${build_session}"
+
   # --config-only still runs pod install and writes Generated.xcconfig; the
   # archive below performs the actual build, including the Dart AOT step.
-  run flutter build "${target}" --release --config-only "${flutter_args[@]}"
+  run_logged "${build_session}/configure.log" flutter build "${target}" --release --config-only "${flutter_args[@]}"
 
-  mkdir -p "$(dirname "${archive_path}")"
-  write_export_options "${options_plist}" "$(apple_team_id "${platform_dir}")"
-  run xcodebuild -workspace "${workspace}" -scheme Runner -configuration Release \
+  if [[ "${DRY_RUN}" != "true" ]]; then
+    mkdir -p "$(dirname "${archive_path}")"
+    write_export_options "${options_plist}" "$(apple_team_id "${platform_dir}")"
+  fi
+  run_logged "${build_session}/archive.log" xcodebuild -workspace "${workspace}" -scheme Runner -configuration Release \
     -destination "${destination}" -archivePath "${archive_path}" \
+    -derivedDataPath "${build_session}/DerivedData" \
+    -resultBundlePath "${build_session}/Archive.xcresult" \
     archive "${ASC_SIGNING_ARGS[@]}"
 
   if [[ "${DRY_RUN}" != "true" ]]; then
     rm -rf "${export_dir}"
     mkdir -p "${export_dir}"
   fi
-  run xcodebuild -exportArchive -archivePath "${archive_path}" \
+  run_logged "${build_session}/export.log" xcodebuild -exportArchive -archivePath "${archive_path}" \
     -exportOptionsPlist "${options_plist}" -exportPath "${export_dir}" \
     "${ASC_SIGNING_ARGS[@]}"
 
@@ -235,6 +285,7 @@ build_apple_signed() {
     [[ -n "${artifact}" ]] || die "No .pkg produced in ${export_dir}"
     cp "${artifact}" "${OUTPUT_DIR}/ios_club_app-macos.pkg"
   fi
+  rm -rf "${build_session}/DerivedData"
   log "Exported $(basename "${artifact}")"
 }
 
@@ -516,6 +567,10 @@ main() {
     ASC_API_KEY_PATH="$(cd "$(dirname "${ASC_API_KEY_PATH}")" && pwd)/$(basename "${ASC_API_KEY_PATH}")"
   fi
   cd "${PROJECT_ROOT}"
+
+  if [[ "${action}" == "build" || "${action}" == "release" ]]; then
+    acquire_build_lock
+  fi
 
   if [[ "${SKIP_CLEAN}" != "true" && ( "${action}" == "build" || "${action}" == "release" ) ]]; then
     require_command flutter

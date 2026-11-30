@@ -100,6 +100,10 @@ UPDATE_CHANNEL=gitee
 
 统一入口是 `scripts/release.sh`。脚本会先执行 `flutter clean` 和 `flutter pub get`，再把产物复制到 `dist/`（可用 `--skip-clean` 跳过清理）。
 
+同一项目的发布脚本通过 `.build/release.lock` 防止并发构建（包括 `--skip-clean`）。如果进程被强制结束留下锁，请先确认锁内 `pid` 对应的进程已退出、没有其他构建在运行，再删除该锁目录。Xcode、IDE 或直接调用的 Flutter 构建不受此锁约束，发布期间请避免同时构建或清理同一项目。
+
+使用 `--local-signing` / `--asc-cloud-signing`（包括 `release-apple.sh`）时，每次 Apple 归档使用独立的 DerivedData，日志保存在 `.build/apple-release/<平台>.<随机值>/`：`configure.log`、`archive.log`、`export.log` 和 `Archive.xcresult`。如果遇到 `build.db: disk I/O error`，先查看 `archive.log` 中最早的错误，并检查磁盘空间、目录权限和其他清理任务；`replacing existing signature` 本身不是签名失败。失败时保留独立缓存供排查，成功导出后自动删除该缓存；日志不会被 `flutter clean` 清除，不再需要时可手动删除对应的会话目录。
+
 ```bash
 # 查看帮助
 scripts/release.sh --help
