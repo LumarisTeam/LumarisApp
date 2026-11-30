@@ -12,6 +12,9 @@ add_library(${PLUGIN_NAME} SHARED
   "tray_manager_plugin.cc"
 )
 apply_standard_settings(${PLUGIN_NAME})
+# Newer Ayatana headers deprecate app_indicator_new. Keep the warning visible
+# without failing this plugin's build; all other warnings remain errors.
+target_compile_options(${PLUGIN_NAME} PRIVATE -Wno-error=deprecated-declarations)
 set_target_properties(${PLUGIN_NAME} PROPERTIES
   CXX_VISIBILITY_PRESET hidden)
 target_compile_definitions(${PLUGIN_NAME} PRIVATE FLUTTER_PLUGIN_IMPL)
