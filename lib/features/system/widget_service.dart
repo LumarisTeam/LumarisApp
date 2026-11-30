@@ -11,6 +11,8 @@ import 'package:ios_club_app/features/education/models/course_model.dart';
 import 'package:ios_club_app/features/education/services/edu_time_service.dart';
 import 'package:ios_club_app/features/system/widget_schedule_snapshot.dart';
 
+import 'widget_settings_service.dart';
+
 class WidgetService {
   static const String iOSWidgetGroupId = 'group.com.example.iosClubApp.widget';
 
@@ -57,13 +59,18 @@ class WidgetService {
       'flutter.tomorrow.tomorrowDate',
     ];
 
-    for (final key in keys) {
-      await HomeWidget.saveWidgetData<String>(key, null);
-    }
-
     if (PlatformUtils.isIOS) {
+      // home_widget 0.9.x 会把 Dart null 当作 NSNull 写入 UserDefaults，导致原生崩溃。
+      await WidgetSettingsService.removeIosWidgetData(
+        appGroupId: iOSWidgetGroupId,
+        keys: keys,
+      );
       await HomeWidget.updateWidget(iOSName: 'ScheduleWidget');
       return;
+    }
+
+    for (final key in keys) {
+      await HomeWidget.saveWidgetData<String>(key, null);
     }
 
     await HomeWidget.updateWidget(

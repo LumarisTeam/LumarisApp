@@ -127,6 +127,16 @@ class WidgetSettingsService {
 
   static const MethodChannel _channel = MethodChannel(channelName);
 
+  static Future<void> removeIosWidgetData({
+    required String appGroupId,
+    required List<String> keys,
+  }) async {
+    await _channel.invokeMethod<void>('removeWidgetData', {
+      'appGroupId': appGroupId,
+      'keys': keys,
+    });
+  }
+
   static final StreamController<WidgetPinOutcome> _outcomeController =
       StreamController<WidgetPinOutcome>.broadcast();
 

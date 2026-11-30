@@ -12,6 +12,7 @@ import workmanager_apple
   private static let widgetSettingsPluginKey = "WidgetSettingsChannelPlugin"
 
   private static let methodOpenWidgetSetup = "openWidgetSetup"
+  private static let methodRemoveWidgetData = "removeWidgetData"
 
   /// iOS 不允许 App 以编程方式往桌面添加小组件，原生侧固定回该值，
   /// 由 Dart 展示 iOS 专用的图文引导。
@@ -90,16 +91,31 @@ import workmanager_apple
     _ call: FlutterMethodCall,
     result: @escaping FlutterResult
   ) {
-    guard call.method == Self.methodOpenWidgetSetup else {
+    switch call.method {
+    case Self.methodOpenWidgetSetup:
+      // 参数约定：{"type": "today" | "tomorrow"}；当前仅用于日志，不影响返回。
+      let type = Self.widgetSetupType(from: call.arguments)
+      NSLog("[WidgetSettings] openWidgetSetup(type: %@) -> %@", type, Self.unsupportedResult)
+      respondOnMain(result, with: Self.unsupportedResult)
+    case Self.methodRemoveWidgetData:
+      guard let arguments = call.arguments as? [String: Any],
+            let appGroupId = arguments["appGroupId"] as? String,
+            let keys = arguments["keys"] as? [String],
+            let preferences = UserDefaults(suiteName: appGroupId) else {
+        respondOnMain(result, with: FlutterError(
+          code: "widget_data_removal_failed",
+          message: "Expected an App Group ID and widget data keys.",
+          details: nil
+        ))
+        return
+      }
+      for key in keys {
+        preferences.removeObject(forKey: key)
+      }
+      respondOnMain(result, with: nil)
+    default:
       respondOnMain(result, with: FlutterMethodNotImplemented)
-      return
     }
-
-    // 参数约定：{"type": "today" | "tomorrow"}；当前仅用于日志，不影响返回。
-    let type = Self.widgetSetupType(from: call.arguments)
-    NSLog("[WidgetSettings] openWidgetSetup(type: %@) -> %@", type, Self.unsupportedResult)
-
-    respondOnMain(result, with: Self.unsupportedResult)
   }
 
   /// Flutter 回调必须回到主线程执行。
