@@ -30,6 +30,7 @@ void main() {
     final state = match.last.buildState(
       AppRouter.router.configuration,
       match,
+      metadata: const {},
     );
     return match.last.route.builder!(context, state);
   }

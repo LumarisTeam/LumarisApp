@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
@@ -123,12 +121,10 @@ class _ExamCardState extends State<ExamCard> {
     final l10n = context.l10n;
     final colors = context.clubColors;
 
-    return Wrap(
-      spacing: 16,
-      runSpacing: 4,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               CupertinoIcons.clock,
@@ -136,56 +132,66 @@ class _ExamCardState extends State<ExamCard> {
               color: colors.secondaryLabel,
             ),
             const SizedBox(width: 6),
-            Text(
-              exam.time,
-              style: TextStyle(
-                fontSize: 14,
-                color: colors.secondaryLabel,
-                fontWeight: FontWeight.w400,
+            Expanded(
+              child: Text(
+                exam.time,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: colors.secondaryLabel,
+                  fontWeight: FontWeight.w400,
+                ),
               ),
             ),
           ],
         ),
-        if (exam.location.isNotEmpty)
+        if (exam.location.isNotEmpty || exam.seat.isNotEmpty) ...[
+          const SizedBox(height: 4),
           Row(
-            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                CupertinoIcons.placemark,
-                size: 16,
-                color: colors.secondaryLabel,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                exam.location,
-                style: TextStyle(
-                  fontSize: 14,
+              if (exam.location.isNotEmpty) ...[
+                Icon(
+                  CupertinoIcons.placemark,
+                  size: 16,
                   color: colors.secondaryLabel,
-                  fontWeight: FontWeight.w400,
                 ),
-              ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    exam.location,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: colors.secondaryLabel,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
+              ],
+              if (exam.location.isNotEmpty && exam.seat.isNotEmpty)
+                const SizedBox(width: 12),
+              if (exam.seat.isNotEmpty) ...[
+                Icon(
+                  CupertinoIcons.calendar,
+                  size: 16,
+                  color: colors.secondaryLabel,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  l10n.seatNumberLabel(exam.seat),
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: colors.secondaryLabel,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
             ],
           ),
-        if (exam.seat.isNotEmpty)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                CupertinoIcons.calendar,
-                size: 16,
-                color: colors.secondaryLabel,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                l10n.seatNumberLabel(exam.seat),
-                style: TextStyle(
-                  fontSize: 14,
-                  color: colors.secondaryLabel,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
+        ],
       ],
     );
   }
@@ -238,80 +244,76 @@ class _ExamCardState extends State<ExamCard> {
           )
         : AnimatedCard(
             child: ClubCard(
-              child: SizedBox(
-                height: math.min(examItems.length * (isTablet ? 72.0 : 84.0),
-                    isTablet ? 420.0 : 360.0),
-                child: ListView.builder(
-                  padding: EdgeInsets.zero,
-                  itemCount: examItems.length,
-                  itemBuilder: (context, index) {
-                    final exam = examItems[index];
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: List.generate(examItems.length, (index) {
+                  final exam = examItems[index];
 
-                    return AnimatedListItem(
-                      index: index,
-                      child: Material(
-                        color: Colors.transparent,
-                        shape: ClubSmoothCorners.shape(ClubRadii.card),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: () {
-                            if (isTablet) {
-                              PlatformDialog.showCustomDialog<void>(
-                                context,
-                                content: _buildExamTip(exam),
-                              );
-                            } else {
-                              showClubModalBottomSheet(
-                                context,
-                                _buildExamTip(exam),
-                              );
-                            }
-                          },
-                          borderRadius: ClubRadii.card,
-                          customBorder: ClubSmoothCorners.shape(ClubRadii.card),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 12.0),
-                            child: Row(
-                              children: [
-                                const SizedBox(width: 20),
-                                Container(
-                                  width: 5,
-                                  height: isTablet ? 42 : 52,
-                                  decoration: ShapeDecoration(
-                                    color: exam.color,
-                                    shape: ClubSmoothCorners.shape(
-                                        ClubRadii.xsBorder),
-                                  ),
+                  return AnimatedListItem(
+                    index: index,
+                    child: Material(
+                      color: Colors.transparent,
+                      shape: ClubSmoothCorners.shape(ClubRadii.card),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () {
+                          if (isTablet) {
+                            PlatformDialog.showCustomDialog<void>(
+                              context,
+                              content: _buildExamTip(exam),
+                            );
+                          } else {
+                            showClubModalBottomSheet(
+                              context,
+                              _buildExamTip(exam),
+                            );
+                          }
+                        },
+                        borderRadius: ClubRadii.card,
+                        customBorder: ClubSmoothCorners.shape(ClubRadii.card),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12.0),
+                          child: Row(
+                            children: [
+                              const SizedBox(width: 20),
+                              Container(
+                                width: 5,
+                                height: isTablet ? 58 : 64,
+                                decoration: ShapeDecoration(
+                                  color: exam.color,
+                                  shape: ClubSmoothCorners.shape(
+                                      ClubRadii.xsBorder),
                                 ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        exam.title,
-                                        style: const TextStyle(
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      exam.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w500,
                                       ),
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 4),
-                                        child: examWrap(exam),
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: examWrap(exam),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: 16),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(width: 16),
+                            ],
                           ),
                         ),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                }),
               ),
             ),
           );
