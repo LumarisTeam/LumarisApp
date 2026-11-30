@@ -995,6 +995,56 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loginSubtitle => 'Bitte verwenden Sie Ihr Konto';
 
   @override
+  String get webViewLoginTitle => 'Einheitliche Anmeldung';
+
+  @override
+  String get webViewLoginHint =>
+      'Schließen Sie die Anmeldung auf der Schulwebsite ab. Die App speichert Ihr Passwort nicht.';
+
+  @override
+  String get webViewLoginValidating =>
+      'Anmeldung erfolgreich. Sitzung wird geprüft…';
+
+  @override
+  String get webViewLoginWaitingCookie =>
+      'Warte auf die akademische Sitzung. Schließen Sie die Anmeldung auf der Schulwebsite ab…';
+
+  @override
+  String get webViewLoginInvalidSession =>
+      'Sitzung ungültig. Bitte erneut anmelden.';
+
+  @override
+  String get webViewLoginRateLimited =>
+      'Zu viele Anfragen. Bitte später erneut versuchen.';
+
+  @override
+  String get webViewLoginServiceUnavailable =>
+      'Dienst vorübergehend nicht verfügbar. Bitte später erneut versuchen.';
+
+  @override
+  String get webViewLoginNetworkError =>
+      'Netzwerkfehler. Bitte erneut versuchen.';
+
+  @override
+  String get webViewLoginUnsupported =>
+      'WebView-Anmeldung wird für diese Schule nicht unterstützt.';
+
+  @override
+  String get webViewLoginRetry => 'Erneut versuchen';
+
+  @override
+  String get webViewLoginFallbackToPassword =>
+      'Die System-WebView ist zu alt. Wechsel zur Anmeldung mit Konto und Passwort.';
+
+  @override
+  String get graduateWebViewUnsupported =>
+      'WebView-Anmeldung wird für das Graduiertensystem nicht unterstützt.';
+
+  @override
+  String get sessionExpiredRelogin =>
+      'Ihre Sitzung ist abgelaufen. Bitte erneut anmelden.';
+
+  @override
   String get studentId => 'Studenten-ID';
 
   @override

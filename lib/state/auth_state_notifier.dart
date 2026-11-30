@@ -50,6 +50,18 @@ class AuthStateNotifier extends Notifier<AuthStateView> {
     });
   }
 
+  /// WebView 会话过期。保持过期态直到登录成功调用 [reset]，避免并发 401
+  /// 反复弹提示/重复跳转登录页。
+  void sessionExpired() {
+    if (state.authState == AuthState.sessionExpired) {
+      return;
+    }
+    state = state.copyWith(
+      authState: AuthState.sessionExpired,
+      relogMessage: '登录已过期，请重新登录',
+    );
+  }
+
   void reset() {
     state = const AuthStateView();
   }

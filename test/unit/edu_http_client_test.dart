@@ -345,6 +345,43 @@ void main() {
       },
     );
 
+    test(
+      'should notify session expired and not retry for a WebView session',
+      () async {
+        await PrefsService.instance.setInt(PrefsKeys.LOGIN_METHOD, 1);
+        var expiredCount = 0;
+        var reloginCount = 0;
+
+        final client = EduHttpClient(
+          baseUrl: 'http://api.test',
+          authStateCallbacks: AuthStateCallbacks(
+            onRelogging: () => reloginCount++,
+            onSessionExpired: () => expiredCount++,
+          ),
+        );
+
+        client.dio.httpClientAdapter = _QueueAdapter([
+          (_) => ResponseBody.fromString(
+            '{"error":"unauthorized"}',
+            401,
+            headers: <String, List<String>>{
+              Headers.contentTypeHeader: <String>['application/json'],
+            },
+          ),
+        ]);
+
+        await expectLater(
+          () => client.get('/need-auth'),
+          throwsA(isA<AuthenticationException>()),
+        );
+        expect(expiredCount, 1);
+        // WebView 会话没有密码，不能走静默重登。
+        expect(reloginCount, 0);
+
+        client.dispose();
+      },
+    );
+
     test('should skip relogin during cooldown window', () async {
       var loginCalled = 0;
       EduHttpClient.setLoginHandlerForTest((_, _) async {
@@ -784,50 +821,47 @@ void main() {
       },
     );
 
-    test(
-      'should not relogin twice when retry keeps returning 401',
-      () async {
-        // 研究生模式下访问尚未支持的成绩/考试接口就是这种情形：重登录本身
-        // 成功，但原请求永远 401。没有一次性的重试闸，拦截器会无限递归。
-        secureStore[PrefsKeys.USERNAME] = 'u1';
-        secureStore[PrefsKeys.PASSWORD] = 'p1';
-        var loginCalls = 0;
-        EduHttpClient.setLoginHandlerForTest((_, _) async {
-          loginCalls++;
-          return <String, dynamic>{
-            'success': true,
-            'studentId': '2026001',
-            'cookie': 'cookie-after-login',
-          };
-        });
+    test('should not relogin twice when retry keeps returning 401', () async {
+      // 研究生模式下访问尚未支持的成绩/考试接口就是这种情形：重登录本身
+      // 成功，但原请求永远 401。没有一次性的重试闸，拦截器会无限递归。
+      secureStore[PrefsKeys.USERNAME] = 'u1';
+      secureStore[PrefsKeys.PASSWORD] = 'p1';
+      var loginCalls = 0;
+      EduHttpClient.setLoginHandlerForTest((_, _) async {
+        loginCalls++;
+        return <String, dynamic>{
+          'success': true,
+          'studentId': '2026001',
+          'cookie': 'cookie-after-login',
+        };
+      });
 
-        final client = EduHttpClient(baseUrl: 'http://api.test');
-        client.dio.httpClientAdapter = _QueueAdapter([
-          (_) => ResponseBody.fromString(
-            '{"error":"unauthorized"}',
-            401,
-            headers: <String, List<String>>{
-              Headers.contentTypeHeader: <String>['application/json'],
-            },
-          ),
-          (_) => ResponseBody.fromString(
-            '{"error":"unauthorized"}',
-            401,
-            headers: <String, List<String>>{
-              Headers.contentTypeHeader: <String>['application/json'],
-            },
-          ),
-        ]);
+      final client = EduHttpClient(baseUrl: 'http://api.test');
+      client.dio.httpClientAdapter = _QueueAdapter([
+        (_) => ResponseBody.fromString(
+          '{"error":"unauthorized"}',
+          401,
+          headers: <String, List<String>>{
+            Headers.contentTypeHeader: <String>['application/json'],
+          },
+        ),
+        (_) => ResponseBody.fromString(
+          '{"error":"unauthorized"}',
+          401,
+          headers: <String, List<String>>{
+            Headers.contentTypeHeader: <String>['application/json'],
+          },
+        ),
+      ]);
 
-        await expectLater(
-          () => client.get('/unsupported-endpoint'),
-          throwsA(isA<AuthenticationException>()),
-        );
-        expect(loginCalls, 1);
+      await expectLater(
+        () => client.get('/unsupported-endpoint'),
+        throwsA(isA<AuthenticationException>()),
+      );
+      expect(loginCalls, 1);
 
-        client.dispose();
-      },
-    );
+      client.dispose();
+    });
 
     test(
       'reLoginWithLockForTest should succeed and persist fresh cookie',

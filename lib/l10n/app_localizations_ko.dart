@@ -956,6 +956,48 @@ class AppLocalizationsKo extends AppLocalizations {
   String get loginSubtitle => '계정을 사용하여 계속 진행하세요';
 
   @override
+  String get webViewLoginTitle => '통합 인증';
+
+  @override
+  String get webViewLoginHint => '학교 페이지에서 로그인을 완료하세요. 앱은 비밀번호를 저장하지 않습니다.';
+
+  @override
+  String get webViewLoginValidating => '로그인되었습니다. 세션을 확인하는 중…';
+
+  @override
+  String get webViewLoginWaitingCookie =>
+      '학사 세션을 기다리는 중입니다. 학교 페이지에서 로그인을 완료하세요…';
+
+  @override
+  String get webViewLoginInvalidSession => '세션이 유효하지 않습니다. 다시 로그인하세요.';
+
+  @override
+  String get webViewLoginRateLimited => '요청이 너무 많습니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get webViewLoginServiceUnavailable =>
+      '서비스를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get webViewLoginNetworkError => '네트워크 오류입니다. 다시 시도하세요.';
+
+  @override
+  String get webViewLoginUnsupported => '이 학교에서는 웹뷰 로그인을 지원하지 않습니다.';
+
+  @override
+  String get webViewLoginRetry => '다시 시도';
+
+  @override
+  String get webViewLoginFallbackToPassword =>
+      '시스템 웹뷰 버전이 낮아 계정 및 비밀번호 로그인으로 전환했습니다.';
+
+  @override
+  String get graduateWebViewUnsupported => '대학원 시스템은 웹뷰 로그인을 지원하지 않습니다.';
+
+  @override
+  String get sessionExpiredRelogin => '로그인이 만료되었습니다. 다시 로그인하세요.';
+
+  @override
   String get studentId => '학번';
 
   @override

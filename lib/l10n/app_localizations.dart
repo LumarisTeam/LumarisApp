@@ -1896,6 +1896,84 @@ abstract class AppLocalizations {
   /// **'请使用您的账号继续'**
   String get loginSubtitle;
 
+  /// WebView 登录相关文案
+  ///
+  /// In zh, this message translates to:
+  /// **'统一身份认证'**
+  String get webViewLoginTitle;
+
+  /// WebView 登录相关文案
+  ///
+  /// In zh, this message translates to:
+  /// **'请在学校页面完成登录，App 不会保存您的密码'**
+  String get webViewLoginHint;
+
+  /// WebView 登录相关文案
+  ///
+  /// In zh, this message translates to:
+  /// **'登录成功，正在校验会话…'**
+  String get webViewLoginValidating;
+
+  /// WebView 登录相关文案
+  ///
+  /// In zh, this message translates to:
+  /// **'正在等待教务会话，请完成学校页面上的登录…'**
+  String get webViewLoginWaitingCookie;
+
+  /// WebView 登录相关文案
+  ///
+  /// In zh, this message translates to:
+  /// **'会话无效，请重新登录'**
+  String get webViewLoginInvalidSession;
+
+  /// WebView 登录相关文案
+  ///
+  /// In zh, this message translates to:
+  /// **'请求过于频繁，请稍后重试'**
+  String get webViewLoginRateLimited;
+
+  /// WebView 登录相关文案
+  ///
+  /// In zh, this message translates to:
+  /// **'服务暂时不可用，请稍后重试'**
+  String get webViewLoginServiceUnavailable;
+
+  /// WebView 登录相关文案
+  ///
+  /// In zh, this message translates to:
+  /// **'网络异常，请重试'**
+  String get webViewLoginNetworkError;
+
+  /// WebView 登录相关文案
+  ///
+  /// In zh, this message translates to:
+  /// **'当前学校暂不支持网页登录'**
+  String get webViewLoginUnsupported;
+
+  /// WebView 登录相关文案
+  ///
+  /// In zh, this message translates to:
+  /// **'重试'**
+  String get webViewLoginRetry;
+
+  /// WebView 登录相关文案
+  ///
+  /// In zh, this message translates to:
+  /// **'当前系统 WebView 版本过低，已切换到账号密码登录'**
+  String get webViewLoginFallbackToPassword;
+
+  /// WebView 登录相关文案
+  ///
+  /// In zh, this message translates to:
+  /// **'研究生系统暂不支持网页登录'**
+  String get graduateWebViewUnsupported;
+
+  /// WebView 登录相关文案
+  ///
+  /// In zh, this message translates to:
+  /// **'登录已过期，请重新登录'**
+  String get sessionExpiredRelogin;
+
   ///
   ///
   /// In zh, this message translates to:

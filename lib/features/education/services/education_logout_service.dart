@@ -1,6 +1,7 @@
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/core/services/secure_storage_service.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
+import 'package:ios_club_app/features/education/services/edu_cookie_service.dart';
 import 'package:ios_club_app/features/system/notifications/notification_service.dart';
 import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/features/system/widget_service.dart';
@@ -22,6 +23,8 @@ class EducationLogoutService {
     await _run('清除支付凭证', _clearPaymentCredentials);
     await _run('清除电费配置', _clearElectricityConfig);
     await _run('清除自定义/游客课程', _clearCustomCourses);
+    // 清除 CASTGC 等 WebView Cookie，换账号时不会自动登回上一个账号。
+    await _run('清除 WebView Cookie', EduCookieService.clearAllCookies);
   }
 
   static Future<void> _cancelNotifications() async {

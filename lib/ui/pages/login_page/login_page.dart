@@ -7,17 +7,25 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/features/basic/models/school.dart';
+import 'package:ios_club_app/features/education/apis/web_view_login_api.dart';
+import 'package:ios_club_app/features/education/models/edu_api_codes.dart';
 import 'package:ios_club_app/features/education/models/login_mode.dart';
 import 'package:ios_club_app/features/education/models/user_data.dart';
-import 'package:ios_club_app/core/services/prefs_service.dart';
-import 'package:ios_club_app/core/utils/app_logger.dart';
+import 'package:ios_club_app/features/education/models/web_view_login_info.dart';
 import 'package:ios_club_app/features/education/services/auth_service.dart';
+import 'package:ios_club_app/features/education/services/edu_cookie_service.dart';
 import 'package:ios_club_app/features/education/services/education_refresh_service.dart';
 import 'package:ios_club_app/features/education/services/login_mode_service.dart';
+import 'package:ios_club_app/core/services/network_exception.dart';
+import 'package:ios_club_app/core/services/prefs_service.dart';
+import 'package:ios_club_app/core/utils/app_logger.dart';
+import 'package:ios_club_app/core/utils/platform_utils.dart';
 import 'package:ios_club_app/routes/router.dart';
+import 'package:ios_club_app/state/auth_state_notifier.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/state/settings_store.dart';
 import 'package:ios_club_app/state/user_store.dart';
+import 'package:ios_club_app/ui/pages/login_page/web_view_login_page.dart';
 import 'package:ios_club_app/ui/components/school_selector.dart';
 import 'package:ios_club_app/ui/components/loading_state_view.dart';
 import 'package:ios_club_app/ui/components/optimized_image.dart';
@@ -28,6 +36,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:ios_club_app/core/services/secure_storage_service.dart';
 
 import '../../../core/utils/error_message_resolver.dart';
+
+/// 登录页的两种形态：WebView 统一身份认证 / 账号密码。
+enum LoginScreenMode { webview, password }
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -46,6 +57,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   late School _selectedSchool;
   late LoginMode _loginMode;
 
+  /// 解析完成前为 null，页面显示一个小的加载态。
+  LoginScreenMode? _mode;
+
+  /// Android 系统 WebView 不支持 `GET_COOKIE_INFO` 时自动回退密码登录。
+  bool _webViewFallbackToPassword = false;
+
   /// 只有西建大有研究生系统；其它学校的后端不认这个选择。
   bool get _supportsGraduateMode =>
       _selectedSchool.code.toUpperCase() == School.defaultCode;
@@ -60,6 +77,30 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     _loginMode = _supportsGraduateMode
         ? LoginModeService.current
         : LoginMode.undergraduate;
+    unawaited(_resolveMode());
+  }
+
+  Future<void> _resolveMode() async {
+    var mode = LoginScreenMode.password;
+    var fallback = false;
+
+    if (PlatformUtils.isIOS || PlatformUtils.isMacOS) {
+      mode = LoginScreenMode.webview;
+    } else if (PlatformUtils.isAndroid) {
+      final supported = await EduCookieService.supportsWebViewLogin();
+      if (supported) {
+        mode = LoginScreenMode.webview;
+      } else {
+        mode = LoginScreenMode.password;
+        fallback = true;
+      }
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _mode = mode;
+      _webViewFallbackToPassword = fallback;
+    });
   }
 
   @override
@@ -70,6 +111,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Future<void> _login() async {
+    switch (_mode) {
+      case LoginScreenMode.webview:
+        await _loginWithWebView();
+      case LoginScreenMode.password:
+        await _loginWithPassword();
+      case null:
+        return;
+    }
+  }
+
+  Future<void> _loginWithPassword() async {
     if (_usernameController.text.isEmpty || _passwordController.text.isEmpty) {
       McFeedback.showMessage(context, message: context.l10n.emptyCredentials);
       return;
@@ -152,6 +204,107 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
   }
 
+  Future<void> _loginWithWebView() async {
+    final l10n = context.l10n;
+    if (_supportsGraduateMode && _loginMode == LoginMode.graduate) {
+      McFeedback.showMessage(context, message: l10n.graduateWebViewUnsupported);
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final info = await WebViewLoginApi.getLoginUrl(
+        baseUrl: _selectedSchool.website,
+      );
+      if (!mounted) return;
+
+      final result = await AppRouter.push<WebViewLoginResult>(
+        AppRoutes.loginWebview,
+        extra: WebViewLoginArgs(
+          url: info.url,
+          serviceUrl: info.serviceUrl,
+          cookieHost: info.cookieHost,
+          apiBaseUrl: _selectedSchool.website,
+        ),
+      );
+      if (!mounted) return;
+      if (result == null) {
+        // 用户取消，不动现有会话。
+        return;
+      }
+
+      // 校验成功后才清旧会话，避免用户中途取消时把现有登录态清掉。
+      await ref
+          .read(settingsStoreProvider.notifier)
+          .prepareSchoolForLogin(_selectedSchool);
+      await PrefsService.instance.remove(PrefsKeys.GUEST_COURSE_DATA);
+
+      final persisted = await AuthService.loginWithWebView(
+        studentId: result.studentId,
+        cookie: result.cookie,
+      );
+      if (!mounted) return;
+      if (!persisted) {
+        McFeedback.showMessage(context, message: l10n.loginFailed);
+        return;
+      }
+
+      await ref
+          .read(userStoreProvider.notifier)
+          .setUserData(
+            UserData(studentId: result.studentId, cookie: result.cookie),
+          );
+      await ref
+          .read(settingsStoreProvider.notifier)
+          .setHasAcceptedAgreement(true);
+
+      // 数据刷新失败不影响登录结果。
+      await EducationRefreshService.refreshWithExistingSession();
+
+      if (!mounted) return;
+      ref.read(authStateNotifierProvider.notifier).reset();
+      AppRouter.pop(true);
+    } on NetworkException catch (e) {
+      if (mounted) {
+        McFeedback.showMessage(context, message: _mapWebViewError(e, l10n));
+      }
+    } catch (e, stackTrace) {
+      AppLogger.error(
+        '[LoginPage] WebView 登录失败',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        McFeedback.showMessage(context, message: l10n.unknownError);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  String _mapWebViewError(NetworkException error, AppLocalizations l10n) {
+    final statusCode = error.statusCode;
+    final apiCode = error.apiCode;
+
+    if (apiCode == EduApiCodes.rateLimited || statusCode == 429) {
+      return l10n.webViewLoginRateLimited;
+    }
+    if (apiCode == EduApiCodes.paramError ||
+        statusCode == 400 ||
+        statusCode == 404) {
+      return l10n.webViewLoginUnsupported;
+    }
+    if ((statusCode != null && statusCode >= 500) ||
+        apiCode == EduApiCodes.internalError ||
+        apiCode == EduApiCodes.upstreamError) {
+      return l10n.webViewLoginServiceUnavailable;
+    }
+    return l10n.webViewLoginNetworkError;
+  }
+
   /// 登录教务系统
   /// 返回 true 表示登录 API 调用成功（数据刷新失败不影响登录状态）
   Future<bool> _loginToEduSystem() async {
@@ -220,6 +373,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final groupBackgroundColor = colors.input;
     final schools =
         ref.watch(schoolListProvider).valueOrNull ?? School.fallbackList;
+    final bool canSubmit =
+        _hasAcceptedAgreement &&
+        _mode != null &&
+        !(_mode == LoginScreenMode.webview &&
+            _supportsGraduateMode &&
+            _loginMode == LoginMode.graduate);
 
     if (_isLoading) {
       return Scaffold(
@@ -272,7 +431,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              l10n.loginSubtitle,
+              _mode == LoginScreenMode.webview
+                  ? l10n.webViewLoginHint
+                  : l10n.loginSubtitle,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16,
                 color: Theme.of(
@@ -310,35 +472,65 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               const SizedBox(height: 12),
             ],
 
-            // Grouped Inputs
-            Container(
-              decoration: BoxDecoration(
-                color: groupBackgroundColor,
-                borderRadius: McRadii.navigationBorder,
+            if (_webViewFallbackToPassword) ...[
+              Text(
+                l10n.webViewLoginFallbackToPassword,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: colors.secondaryLabel),
               ),
-              child: Column(
-                children: [
-                  _buildCupertinoLikeTextField(
-                    context,
-                    controller: _usernameController,
-                    hintText: l10n.studentId,
-                    icon: CupertinoIcons.person,
-                    isFirst: true,
-                    isLast: false,
+              const SizedBox(height: 12),
+            ],
+
+            if (_mode == null)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: groupBackgroundColor,
+                  borderRadius: McRadii.navigationBorder,
+                ),
+                // 这里刻意用静态占位而不是 CircularProgressIndicator：
+                // 原生通道在 widget 测试里可能永不返回，旋转动画会让
+                // pumpAndSettle 永远无法收敛。
+                child: Center(
+                  child: Text(
+                    l10n.loading,
+                    style: TextStyle(color: colors.secondaryLabel),
                   ),
-                  _buildCupertinoLikeTextField(
-                    context,
-                    controller: _passwordController,
-                    hintText: l10n.password,
-                    icon: CupertinoIcons.lock,
-                    obscureText: _obscureText,
-                    isPassword: true,
-                    isFirst: false,
-                    isLast: true,
-                  ),
-                ],
+                ),
+              )
+            else if (_mode == LoginScreenMode.webview)
+              _buildWebViewLoginCard(l10n, groupBackgroundColor)
+            else
+              // Grouped Inputs
+              Container(
+                decoration: BoxDecoration(
+                  color: groupBackgroundColor,
+                  borderRadius: McRadii.navigationBorder,
+                ),
+                child: Column(
+                  children: [
+                    _buildCupertinoLikeTextField(
+                      context,
+                      controller: _usernameController,
+                      hintText: l10n.studentId,
+                      icon: CupertinoIcons.person,
+                      isFirst: true,
+                      isLast: false,
+                    ),
+                    _buildCupertinoLikeTextField(
+                      context,
+                      controller: _passwordController,
+                      hintText: l10n.password,
+                      icon: CupertinoIcons.lock,
+                      obscureText: _obscureText,
+                      isPassword: true,
+                      isFirst: false,
+                      isLast: true,
+                    ),
+                  ],
+                ),
               ),
-            ),
 
             const SizedBox(height: 16),
 
@@ -400,7 +592,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     ),
                   ),
                 ),
-                if (_supportsGraduateMode &&
+                if (_mode == LoginScreenMode.password &&
+                    _supportsGraduateMode &&
                     _loginMode == LoginMode.undergraduate)
                   TextButton(
                     onPressed: () async {
@@ -425,7 +618,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               width: double.infinity,
               height: 52,
               child: CupertinoButton.filled(
-                onPressed: _hasAcceptedAgreement ? _login : null,
+                onPressed: canSubmit ? _login : null,
                 child: Text(
                   l10n.loginTitle,
                   style: const TextStyle(
@@ -474,7 +667,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         if (_loginMode == LoginMode.graduate) ...[
           const SizedBox(height: 8),
           Text(
-            l10n.graduateSystemHint,
+            _mode == LoginScreenMode.webview
+                ? l10n.graduateWebViewUnsupported
+                : l10n.graduateSystemHint,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,
@@ -485,6 +680,31 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ),
         ],
       ],
+    );
+  }
+
+  /// WebView 模式下的说明卡片，替代账号密码输入框。
+  Widget _buildWebViewLoginCard(AppLocalizations l10n, Color backgroundColor) {
+    final colors = context.mc.colors;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: McRadii.navigationBorder,
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(CupertinoIcons.lock_shield, size: 24, color: colors.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              l10n.webViewLoginHint,
+              style: TextStyle(fontSize: 14, color: colors.secondaryLabel),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -88,6 +88,7 @@ void main() async {
       onRelogging: authStateNotifier.startRelogging,
       onRelogSuccess: authStateNotifier.relogSuccess,
       onRelogFailed: authStateNotifier.relogFailed,
+      onSessionExpired: authStateNotifier.sessionExpired,
     ),
   );
 

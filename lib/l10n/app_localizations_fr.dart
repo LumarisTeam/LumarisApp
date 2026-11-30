@@ -993,6 +993,55 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loginSubtitle => 'Veuillez utiliser votre compte';
 
   @override
+  String get webViewLoginTitle => 'Authentification unique';
+
+  @override
+  String get webViewLoginHint =>
+      'Connectez-vous sur la page de l\'école. L\'application n\'enregistre jamais votre mot de passe.';
+
+  @override
+  String get webViewLoginValidating =>
+      'Connexion réussie. Validation de la session…';
+
+  @override
+  String get webViewLoginWaitingCookie =>
+      'En attente de la session académique. Terminez la connexion sur la page de l\'école…';
+
+  @override
+  String get webViewLoginInvalidSession =>
+      'Session invalide. Veuillez vous reconnecter.';
+
+  @override
+  String get webViewLoginRateLimited =>
+      'Trop de requêtes. Réessayez plus tard.';
+
+  @override
+  String get webViewLoginServiceUnavailable =>
+      'Service temporairement indisponible. Réessayez plus tard.';
+
+  @override
+  String get webViewLoginNetworkError => 'Erreur réseau. Réessayez.';
+
+  @override
+  String get webViewLoginUnsupported =>
+      'La connexion WebView n\'est pas prise en charge pour cette école.';
+
+  @override
+  String get webViewLoginRetry => 'Réessayer';
+
+  @override
+  String get webViewLoginFallbackToPassword =>
+      'La version de WebView est trop ancienne. Passage à la connexion par compte et mot de passe.';
+
+  @override
+  String get graduateWebViewUnsupported =>
+      'La connexion WebView n\'est pas prise en charge pour le système de troisième cycle.';
+
+  @override
+  String get sessionExpiredRelogin =>
+      'Votre session a expiré. Veuillez vous reconnecter.';
+
+  @override
   String get studentId => 'Identifiant étudiant';
 
   @override

@@ -11,6 +11,7 @@ class EducationCacheService {
   static const List<String> _sessionPrefsKeys = [
     PrefsKeys.USER_DATA,
     PrefsKeys.LAST_FETCH_TIME,
+    PrefsKeys.LOGIN_METHOD,
   ];
 
   static const List<String> _eduDataPrefsKeys = [

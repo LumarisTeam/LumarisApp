@@ -980,6 +980,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginSubtitle => 'Please use your account';
 
   @override
+  String get webViewLoginTitle => 'Unified Authentication';
+
+  @override
+  String get webViewLoginHint =>
+      'Complete the login on the school page. The app never stores your password.';
+
+  @override
+  String get webViewLoginValidating =>
+      'Login complete. Validating your session...';
+
+  @override
+  String get webViewLoginWaitingCookie =>
+      'Waiting for the academic session. Please finish signing in on the school page...';
+
+  @override
+  String get webViewLoginInvalidSession =>
+      'The session is invalid. Please sign in again.';
+
+  @override
+  String get webViewLoginRateLimited =>
+      'Too many requests. Please try again later.';
+
+  @override
+  String get webViewLoginServiceUnavailable =>
+      'Service temporarily unavailable. Please try again later.';
+
+  @override
+  String get webViewLoginNetworkError => 'Network error. Please try again.';
+
+  @override
+  String get webViewLoginUnsupported =>
+      'WebView login is not supported for this school.';
+
+  @override
+  String get webViewLoginRetry => 'Retry';
+
+  @override
+  String get webViewLoginFallbackToPassword =>
+      'The system WebView is too old. Switched to account and password login.';
+
+  @override
+  String get graduateWebViewUnsupported =>
+      'WebView login is not supported for the graduate system.';
+
+  @override
+  String get sessionExpiredRelogin =>
+      'Your session has expired. Please sign in again.';
+
+  @override
   String get studentId => 'Student ID';
 
   @override

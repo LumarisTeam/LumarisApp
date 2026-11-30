@@ -4,9 +4,12 @@ import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/core/services/secure_storage_service.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
 import 'package:ios_club_app/features/education/apis/login_api.dart';
+import 'package:ios_club_app/features/education/models/login_method.dart';
 import 'package:ios_club_app/features/education/models/login_mode.dart';
+import 'package:ios_club_app/features/education/models/login_response.dart';
 import 'package:ios_club_app/features/education/models/user_data.dart';
 import 'package:ios_club_app/features/education/services/auth_session_guard.dart';
+import 'package:ios_club_app/features/education/services/login_method_service.dart';
 import 'package:ios_club_app/features/education/services/login_mode_service.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 
@@ -97,10 +100,75 @@ class AuthService {
       await LoginModeService.save(mode);
     }
 
-    return _persistUserData(jsonEncode(response.toJson()), epoch);
+    final persisted = await _persistUserData(
+      jsonEncode(response.toJson()),
+      epoch,
+    );
+    if (persisted) {
+      await LoginMethodService.save(LoginMethod.password);
+    }
+    return persisted;
+  }
+
+  /// 用 WebView 统一身份认证换回的 Cookie 写入登录态。
+  ///
+  /// WebView 方案不保存密码：成功后清掉历史遗留的 `PASSWORD`，只保留学号
+  /// 用于资料页/校园卡/侧边栏显示。
+  static Future<bool> loginWithWebView({
+    required String studentId,
+    required String cookie,
+  }) async {
+    final normalizedStudentId = studentId.trim();
+    final normalizedCookie = cookie.trim();
+    if (normalizedStudentId.isEmpty || normalizedCookie.isEmpty) {
+      return false;
+    }
+
+    final epoch = AuthSessionGuard.epoch;
+    final response = LoginResponse(
+      success: true,
+      studentId: normalizedStudentId,
+      cookie: normalizedCookie,
+    );
+    final persisted = await _persistUserData(
+      jsonEncode(response.toJson()),
+      epoch,
+    );
+    if (!persisted) {
+      return false;
+    }
+
+    await LoginModeService.save(LoginMode.undergraduate);
+    await LoginMethodService.save(LoginMethod.webview);
+    await _saveWebViewIdentity(normalizedStudentId);
+    return true;
+  }
+
+  static Future<void> _saveWebViewIdentity(String studentId) async {
+    try {
+      final prefs = PrefsService.instance;
+      final secureStorage = SecureStorageService.instance;
+
+      // 资料页 / macOS 侧边栏会优先读安全存储，两边都写避免显示旧账号。
+      await prefs.setString(PrefsKeys.USERNAME, studentId);
+      await secureStorage.write(key: PrefsKeys.USERNAME, value: studentId);
+
+      // WebView 会话不需要密码，顺手清理旧版本遗留的密码。
+      await prefs.remove(PrefsKeys.PASSWORD);
+      await secureStorage.delete(key: PrefsKeys.PASSWORD);
+    } catch (e, stackTrace) {
+      // 学号展示失败不能影响登录本身。
+      AppLogger.error('保存 WebView 登录账号信息失败', error: e, stackTrace: stackTrace);
+    }
   }
 
   static Future<bool> login() async {
+    // WebView 会话没有保存密码，无法静默重登；由 401 的会话过期提示引导用户
+    // 重新完成学校认证。
+    if (LoginMethodService.current == LoginMethod.webview) {
+      return false;
+    }
+
     final epoch = AuthSessionGuard.epoch;
     final existing = _logins[epoch];
     if (existing != null) return existing;
@@ -218,6 +286,12 @@ class AuthService {
   }
 
   static Future<UserData?> getUserData() async {
+    // WebView 会话的 Cookie 是否有效交给服务端 401 判断，不再使用
+    // 「20 分钟后强制密码重登」的门槛。
+    if (LoginMethodService.current == LoginMethod.webview) {
+      return _readStoredUserData();
+    }
+
     final cachedData = await getCookie();
     if (cachedData is UserData) {
       return cachedData;
@@ -236,6 +310,29 @@ class AuthService {
     throw const FormatException(
       'Cookie data is invalid after successful login',
     );
+  }
+
+  /// 直接读取本地保存的 WebView 会话，不做时间门槛。
+  static Future<UserData?> _readStoredUserData() async {
+    try {
+      final jsonString = PrefsService.instance.getString(PrefsKeys.USER_DATA);
+      if (jsonString == null || jsonString.isEmpty) {
+        return null;
+      }
+
+      final data = UserData.fromJson(
+        Map<String, dynamic>.from(jsonDecode(jsonString) as Map),
+      );
+      if (data.studentId.isEmpty ||
+          data.studentId == '/student/login' ||
+          data.cookie.isEmpty) {
+        return null;
+      }
+      return data;
+    } catch (e, stackTrace) {
+      AppLogger.error('读取本地登录态失败', error: e, stackTrace: stackTrace);
+      return null;
+    }
   }
 
   static Future<UserData?> getCookie() async {

@@ -15,7 +15,15 @@ import '../ui/theme/app_theme_color.dart';
 
 part 'app_states.freezed.dart';
 
-enum AuthState { normal, relogging, relogSuccess, relogFailed }
+enum AuthState {
+  normal,
+  relogging,
+  relogSuccess,
+  relogFailed,
+
+  /// WebView 会话收到 401：没有密码可静默重登，需要引导用户重新认证。
+  sessionExpired,
+}
 
 /// 课表课程块的边框样式。
 enum ScheduleBorderStyle { none, solid, dashed }

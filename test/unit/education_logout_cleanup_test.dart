@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
+import 'package:ios_club_app/features/education/services/edu_cookie_service.dart';
 import 'package:ios_club_app/features/education/services/education_logout_service.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,6 +14,12 @@ void main() {
   });
 
   test('should clear account artifacts and keep tile layout', () async {
+    var cookiesCleared = false;
+    EduCookieService.clearOverrideForTest = () async {
+      cookiesCleared = true;
+    };
+    addTearDown(EduCookieService.resetForTest);
+
     final prefs = PrefsService.instance;
 
     await prefs.setString(PrefsKeys.CUSTOM_COURSE_DATA, '[]');
@@ -39,6 +46,7 @@ void main() {
     expect(prefs.getString(PrefsKeys.PAYMENT_PASSWORD), isNull);
     expect(prefs.getString(PrefsKeys.COURSE_REMINDER_PLAN), isNull);
     expect(prefs.getString(PrefsKeys.LAST_REMIND_DATE), isNull);
+    expect(cookiesCleared, isTrue);
 
     // 磁贴布局按产品要求保留。
     expect(prefs.getString(PrefsKeys.TILE_CONFIGURATIONS), isNotNull);

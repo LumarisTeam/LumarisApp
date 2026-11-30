@@ -947,6 +947,45 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loginSubtitle => '请使用您的账号继续';
 
   @override
+  String get webViewLoginTitle => '统一身份认证';
+
+  @override
+  String get webViewLoginHint => '请在学校页面完成登录，App 不会保存您的密码';
+
+  @override
+  String get webViewLoginValidating => '登录成功，正在校验会话…';
+
+  @override
+  String get webViewLoginWaitingCookie => '正在等待教务会话，请完成学校页面上的登录…';
+
+  @override
+  String get webViewLoginInvalidSession => '会话无效，请重新登录';
+
+  @override
+  String get webViewLoginRateLimited => '请求过于频繁，请稍后重试';
+
+  @override
+  String get webViewLoginServiceUnavailable => '服务暂时不可用，请稍后重试';
+
+  @override
+  String get webViewLoginNetworkError => '网络异常，请重试';
+
+  @override
+  String get webViewLoginUnsupported => '当前学校暂不支持网页登录';
+
+  @override
+  String get webViewLoginRetry => '重试';
+
+  @override
+  String get webViewLoginFallbackToPassword => '当前系统 WebView 版本过低，已切换到账号密码登录';
+
+  @override
+  String get graduateWebViewUnsupported => '研究生系统暂不支持网页登录';
+
+  @override
+  String get sessionExpiredRelogin => '登录已过期，请重新登录';
+
+  @override
   String get studentId => '学号';
 
   @override
@@ -3416,6 +3455,45 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get loginSubtitle => '請使用您的帳號繼續';
+
+  @override
+  String get webViewLoginTitle => '統一身份認證';
+
+  @override
+  String get webViewLoginHint => '請在學校頁面完成登入，App 不會儲存您的密碼';
+
+  @override
+  String get webViewLoginValidating => '登入成功，正在驗證工作階段…';
+
+  @override
+  String get webViewLoginWaitingCookie => '正在等待教務工作階段，請完成學校頁面上的登入…';
+
+  @override
+  String get webViewLoginInvalidSession => '工作階段無效，請重新登入';
+
+  @override
+  String get webViewLoginRateLimited => '請求過於頻繁，請稍後重試';
+
+  @override
+  String get webViewLoginServiceUnavailable => '服務暫時無法使用，請稍後重試';
+
+  @override
+  String get webViewLoginNetworkError => '網路異常，請重試';
+
+  @override
+  String get webViewLoginUnsupported => '目前學校暫不支援網頁登入';
+
+  @override
+  String get webViewLoginRetry => '重試';
+
+  @override
+  String get webViewLoginFallbackToPassword => '目前系統 WebView 版本過低，已切換到帳號密碼登入';
+
+  @override
+  String get graduateWebViewUnsupported => '研究生系統暫不支援網頁登入';
+
+  @override
+  String get sessionExpiredRelogin => '登入已過期，請重新登入';
 
   @override
   String get studentId => '學號';

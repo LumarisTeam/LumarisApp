@@ -951,6 +951,48 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loginSubtitle => 'アカウントでログインしてください';
 
   @override
+  String get webViewLoginTitle => '統合認証';
+
+  @override
+  String get webViewLoginHint => '学校のページでログインを完了してください。アプリはパスワードを保存しません。';
+
+  @override
+  String get webViewLoginValidating => 'ログインに成功しました。セッションを確認しています…';
+
+  @override
+  String get webViewLoginWaitingCookie =>
+      '教務セッションを待っています。学校のページでログインを完了してください…';
+
+  @override
+  String get webViewLoginInvalidSession => 'セッションが無効です。もう一度ログインしてください。';
+
+  @override
+  String get webViewLoginRateLimited => 'リクエストが多すぎます。しばらくしてから再試行してください。';
+
+  @override
+  String get webViewLoginServiceUnavailable =>
+      'サービスは一時的に利用できません。しばらくしてから再試行してください。';
+
+  @override
+  String get webViewLoginNetworkError => 'ネットワークエラーです。再試行してください。';
+
+  @override
+  String get webViewLoginUnsupported => 'この学校ではWebViewログインを利用できません。';
+
+  @override
+  String get webViewLoginRetry => '再試行';
+
+  @override
+  String get webViewLoginFallbackToPassword =>
+      'システムのWebViewが古いため、アカウントとパスワードのログインに切り替えました。';
+
+  @override
+  String get graduateWebViewUnsupported => '大学院システムはWebViewログインに対応していません。';
+
+  @override
+  String get sessionExpiredRelogin => 'ログインの有効期限が切れました。もう一度ログインしてください。';
+
+  @override
   String get studentId => '学籍番号';
 
   @override

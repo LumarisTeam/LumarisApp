@@ -981,6 +981,53 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loginSubtitle => 'Войдите в свою учётную запись';
 
   @override
+  String get webViewLoginTitle => 'Единый вход';
+
+  @override
+  String get webViewLoginHint =>
+      'Завершите вход на странице школы. Приложение не сохраняет ваш пароль.';
+
+  @override
+  String get webViewLoginValidating => 'Вход выполнен. Проверка сеанса…';
+
+  @override
+  String get webViewLoginWaitingCookie =>
+      'Ожидание учебного сеанса. Завершите вход на странице школы…';
+
+  @override
+  String get webViewLoginInvalidSession =>
+      'Сеанс недействителен. Войдите снова.';
+
+  @override
+  String get webViewLoginRateLimited =>
+      'Слишком много запросов. Попробуйте позже.';
+
+  @override
+  String get webViewLoginServiceUnavailable =>
+      'Сервис временно недоступен. Попробуйте позже.';
+
+  @override
+  String get webViewLoginNetworkError => 'Ошибка сети. Повторите попытку.';
+
+  @override
+  String get webViewLoginUnsupported =>
+      'Вход через WebView для этой школы не поддерживается.';
+
+  @override
+  String get webViewLoginRetry => 'Повторить';
+
+  @override
+  String get webViewLoginFallbackToPassword =>
+      'Системный WebView устарел. Переключено на вход по логину и паролю.';
+
+  @override
+  String get graduateWebViewUnsupported =>
+      'Вход через WebView для системы магистратуры не поддерживается.';
+
+  @override
+  String get sessionExpiredRelogin => 'Сеанс истёк. Войдите снова.';
+
+  @override
   String get studentId => 'Номер студенческого';
 
   @override

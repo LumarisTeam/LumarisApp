@@ -12,6 +12,10 @@ class PrefsKeys {
   /// 后续请求通过 `x-loginMode` 头带上。
   static const String LOGIN_MODE = 'login_mode';
 
+  /// 当前会话的获取方式（0 = 账号密码，1 = WebView 统一身份认证）。
+  /// 缺失时按密码会话处理，兼容升级前的旧登录态。
+  static const String LOGIN_METHOD = 'login_method';
+
   /// 课程相关
   /// @deprecated 已迁移到 Hive (CourseRepository)，保留此 Key 仅用于迁移逻辑，禁止新代码写入
   @Deprecated(

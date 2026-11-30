@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +13,7 @@ import 'package:ios_club_app/core/services/app_service.dart';
 import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/features/system/update/check_update_manager.dart';
 import 'package:ios_club_app/routes/router.dart';
+import 'package:ios_club_app/state/auth_state_notifier.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 
@@ -30,10 +33,14 @@ class MainApp extends ConsumerStatefulWidget {
 }
 
 class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
+  ProviderSubscription<AuthStateView>? _sessionExpirySubscription;
+  bool _handlingSessionExpiry = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _listenForSessionExpiry();
 
     if (PlatformUtils.isAndroid) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -58,8 +65,48 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _sessionExpirySubscription?.close();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  /// WebView 会话 401 时没有密码可静默重登：提示并引导回登录页。
+  void _listenForSessionExpiry() {
+    _sessionExpirySubscription = ref.listenManual<AuthStateView>(
+      authStateNotifierProvider,
+      (previous, next) {
+        if (next.authState != AuthState.sessionExpired) {
+          return;
+        }
+        if (_handlingSessionExpiry) {
+          return;
+        }
+        _handlingSessionExpiry = true;
+        // fireImmediately 可能发生在首帧之前，统一延后到帧后再弹提示/跳转。
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _handleSessionExpired();
+        });
+      },
+      fireImmediately: true,
+    );
+  }
+
+  void _handleSessionExpired() {
+    _handlingSessionExpiry = false;
+    if (!mounted) {
+      return;
+    }
+
+    final location = AppRouter.currentLocation;
+    if (location == AppRoutes.login || location == AppRoutes.loginWebview) {
+      return;
+    }
+
+    McFeedback.showMessage(
+      context,
+      message: context.l10n.sessionExpiredRelogin,
+    );
+    unawaited(AppRouter.push(AppRoutes.login));
   }
 
   @override

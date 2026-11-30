@@ -15,6 +15,7 @@ import '../ui/pages/home_page/home_page.dart';
 import '../ui/pages/license_page/license_page.dart';
 import '../ui/pages/link_page/link_page.dart';
 import '../ui/pages/login_page/login_page.dart';
+import '../ui/pages/login_page/web_view_login_page.dart';
 import '../ui/pages/mcp_page/mcp_page.dart';
 import '../ui/pages/payment_page/payment_page.dart';
 import '../ui/pages/payment_page/payment_qr_page.dart';
@@ -42,6 +43,7 @@ class AppRoutes {
   static const score = '/Score';
   static const profile = '/Profile';
   static const login = '/Login';
+  static const loginWebview = '/Login/Webview';
   static const link = '/Link';
   static const about = '/Profile/About';
   static const scheduleSetting = '/Schedule/ScheduleSetting';
@@ -94,7 +96,19 @@ class AppRouter {
                 path: AppRoutes.home,
                 builder: (context, state) => const HomePage(),
                 routes: [
-                  _detailRoute('Login', (context, state) => const LoginPage()),
+                  GoRoute(
+                    path: 'Login',
+                    parentNavigatorKey: _detailNavigatorKey,
+                    builder: (context, state) => const LoginPage(),
+                    routes: [
+                      _detailRoute(
+                        'Webview',
+                        (context, state) => WebViewLoginPage(
+                          args: state.extra as WebViewLoginArgs,
+                        ),
+                      ),
+                    ],
+                  ),
                   _detailRoute('Link', (context, state) => const LinkPage()),
                 ],
               ),

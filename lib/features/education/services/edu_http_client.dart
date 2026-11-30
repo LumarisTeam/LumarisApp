@@ -13,8 +13,10 @@ import '../../../core/utils/app_logger.dart';
 import '../../../core/utils/request_cache.dart';
 import '../../../state/prefs_keys.dart';
 import '../../basic/models/school.dart';
+import '../models/login_method.dart';
 import 'auth_service.dart';
 import 'auth_session_guard.dart';
+import 'login_method_service.dart';
 import 'login_mode_service.dart';
 
 typedef RelogFailedCallback = void Function(String reason);
@@ -25,6 +27,7 @@ class AuthStateCallbacks {
     this.onRelogging,
     this.onRelogSuccess,
     this.onRelogFailed,
+    this.onSessionExpired,
   });
 
   static const noop = AuthStateCallbacks();
@@ -32,6 +35,9 @@ class AuthStateCallbacks {
   final void Function()? onRelogging;
   final void Function()? onRelogSuccess;
   final RelogFailedCallback? onRelogFailed;
+
+  /// WebView 会话收到 401 时触发：没有密码可静默重登，需要引导用户回登录页。
+  final void Function()? onSessionExpired;
 }
 
 /// 教务 API 的认证策略。
@@ -142,6 +148,16 @@ class EduHttpClient extends BaseHttpClient {
           // 只在认证相关错误（401/403）时尝试重登录
           if ((statusCode == 401 || statusCode == 403) &&
               !_isLogin(e.requestOptions)) {
+            // WebView 会话没有密码，不能静默重登；只把 401 当作会话过期信号，
+            // 403 属于普通权限错误，交给调用方处理。
+            if (LoginMethodService.current == LoginMethod.webview) {
+              if (statusCode == 401) {
+                _notifySessionExpired();
+              }
+              handler.next(e);
+              return;
+            }
+
             final int requestEpoch =
                 e.requestOptions.extra[_sessionEpochKey] as int? ??
                 AuthSessionGuard.epoch;
@@ -475,6 +491,15 @@ class EduHttpClient extends BaseHttpClient {
       _authStateCallbacks.onRelogFailed?.call(reason);
     } catch (e) {
       AppLogger.debug('通知重登录失败失败: $e');
+    }
+  }
+
+  /// 通知UI层 WebView 会话已过期，需要重新走学校认证。
+  void _notifySessionExpired() {
+    try {
+      _authStateCallbacks.onSessionExpired?.call();
+    } catch (e) {
+      AppLogger.debug('通知会话过期失败: $e');
     }
   }
 

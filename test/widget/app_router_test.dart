@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
@@ -18,10 +19,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  const cookieChannel = MethodChannel('ios_club_app/edu_cookie');
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await PrefsService.init();
+    // 登录页在测试宿主上会把 defaultTargetPlatform 当作 Android，
+    // 需要让原生 Cookie 通道立即返回，避免挂起的超时定时器。
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(cookieChannel, (call) async {
+          if (call.method == 'isSupported') return false;
+          return null;
+        });
     AppRouter.go(AppRoutes.agreement);
+  });
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(cookieChannel, null);
   });
 
   Widget buildMatchedRoute(BuildContext context, String location) {

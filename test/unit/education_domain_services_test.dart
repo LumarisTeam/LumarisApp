@@ -225,6 +225,79 @@ void main() {
     );
 
     test(
+      'AuthService.loginWithWebView persists session and clears password',
+      () async {
+        await PrefsService.instance.setString(
+          PrefsKeys.PASSWORD,
+          'legacy-pass',
+        );
+        secureStore[PrefsKeys.PASSWORD] = 'legacy-pass';
+
+        final ok = await AuthService.loginWithWebView(
+          studentId: '73990',
+          cookie: '__pstsid__=a; SESSION=b',
+        );
+
+        expect(ok, isTrue);
+        final stored =
+            jsonDecode(PrefsService.instance.getString(PrefsKeys.USER_DATA)!)
+                as Map<String, dynamic>;
+        expect(stored['studentId'], '73990');
+        expect(stored['cookie'], '__pstsid__=a; SESSION=b');
+        expect(PrefsService.instance.getInt(PrefsKeys.LOGIN_METHOD), 1);
+        expect(PrefsService.instance.getInt(PrefsKeys.LOGIN_MODE), 0);
+        expect(PrefsService.instance.getString(PrefsKeys.USERNAME), '73990');
+        expect(secureStore[PrefsKeys.USERNAME], '73990');
+        expect(PrefsService.instance.getString(PrefsKeys.PASSWORD), isNull);
+        expect(secureStore.containsKey(PrefsKeys.PASSWORD), isFalse);
+      },
+    );
+
+    test('AuthService.loginWithWebView rejects empty values', () async {
+      expect(
+        await AuthService.loginWithWebView(studentId: '', cookie: 'c'),
+        isFalse,
+      );
+      expect(
+        await AuthService.loginWithWebView(studentId: 's', cookie: ''),
+        isFalse,
+      );
+      expect(PrefsService.instance.getString(PrefsKeys.USER_DATA), isNull);
+    });
+
+    test(
+      'AuthService.getUserData should not age out a WebView session',
+      () async {
+        await PrefsService.instance.setInt(PrefsKeys.LOGIN_METHOD, 1);
+        await PrefsService.instance.setString(
+          PrefsKeys.USER_DATA,
+          jsonEncode(<String, dynamic>{
+            'studentId': '73990',
+            'cookie': '__pstsid__=a; SESSION=b',
+          }),
+        );
+        // 没有 LAST_FETCH_TIME（或已过期）也应返回会话。
+        await PrefsService.instance.remove(PrefsKeys.LAST_FETCH_TIME);
+
+        final data = await AuthService.getUserData();
+
+        expect(data, isNotNull);
+        expect(data!.studentId, '73990');
+      },
+    );
+
+    test(
+      'AuthService.login should not silently relogin a WebView session',
+      () async {
+        await PrefsService.instance.setInt(PrefsKeys.LOGIN_METHOD, 1);
+        secureStore[PrefsKeys.USERNAME] = '73990';
+        secureStore[PrefsKeys.PASSWORD] = 'legacy-pass';
+
+        expect(await AuthService.login(), isFalse);
+      },
+    );
+
+    test(
       'EducationRefreshService should share a graduate refresh and reuse the session',
       () async {
         await PrefsService.instance.setInt(
