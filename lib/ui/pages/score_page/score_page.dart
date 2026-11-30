@@ -36,6 +36,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
   int _scope = 0;
   bool _calendarLabels = false;
   bool _isRefreshing = false;
+  bool _hasInitialized = false;
 
   late PageController pageController = PageController();
   late int _currentIndex = 0;
@@ -43,10 +44,14 @@ class _ScorePageState extends ConsumerState<ScorePage>
   final List<String> _selectorList = [];
 
   @override
-  void initState() {
-    super.initState();
-    _loadLabelPreference();
-    refresh();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateSelectors();
+    if (!_hasInitialized) {
+      _hasInitialized = true;
+      _loadLabelPreference();
+      refresh();
+    }
   }
 
   Future<void> _loadLabelPreference() async {

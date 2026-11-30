@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -113,73 +111,6 @@ class _ExamCardState extends State<ExamCard> {
     );
   }
 
-  Widget examWrap(ExamData exam) {
-    final l10n = context.l10n;
-    final colors = context.mc.colors;
-
-    return Wrap(
-      spacing: 16,
-      runSpacing: 4,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(CupertinoIcons.clock, size: 16, color: colors.secondaryLabel),
-            const SizedBox(width: 6),
-            Text(
-              exam.time,
-              style: TextStyle(
-                fontSize: 14,
-                color: colors.secondaryLabel,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-          ],
-        ),
-        if (exam.location.isNotEmpty)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                CupertinoIcons.placemark,
-                size: 16,
-                color: colors.secondaryLabel,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                exam.location,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: colors.secondaryLabel,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        if (exam.seat.isNotEmpty)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                CupertinoIcons.calendar,
-                size: 16,
-                color: colors.secondaryLabel,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                l10n.seatNumberLabel(exam.seat),
-                style: TextStyle(
-                  fontSize: 14,
-                  color: colors.secondaryLabel,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-      ],
-    );
-  }
-
   Widget examCard() {
     final l10n = context.l10n;
     if (isLoading) {
@@ -215,6 +146,7 @@ class _ExamCardState extends State<ExamCard> {
     final screenWidth = MediaQuery.of(context).size.width;
     // 判断是否为平板布局（宽度大于600）
     final isTablet = screenWidth > 600;
+    final colors = context.mc.colors;
 
     return examItems.isEmpty
         ? McAnimatedCard(
@@ -230,90 +162,151 @@ class _ExamCardState extends State<ExamCard> {
         : McAnimatedCard(
             child: McCard.elevated(
               padding: EdgeInsets.zero,
-              child: SizedBox(
-                height: math.min(
-                  examItems.length * (isTablet ? 72.0 : 84.0),
-                  isTablet ? 420.0 : 360.0,
-                ),
-                child: ListView.builder(
-                  padding: EdgeInsets.zero,
-                  itemCount: examItems.length,
-                  itemBuilder: (context, index) {
-                    final exam = examItems[index];
+              child: ListView.builder(
+                // 高度由考试内容决定，滚动交给首页的外层列表。
+                shrinkWrap: true,
+                primary: false,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                itemCount: examItems.length,
+                itemBuilder: (context, index) {
+                  final exam = examItems[index];
 
-                    return McAnimatedListItem(
-                      index: index,
-                      child: Material(
-                        color: Colors.transparent,
-                        shape: McSmoothCorners.shape(McRadii.cardBorder),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: () {
-                            if (isTablet) {
-                              showMcDialog(
-                                context: context,
-                                content: _buildExamTip(exam),
-                              );
-                            } else {
-                              showMcBottomSheet(
-                                context: context,
-                                builder: (_) => _buildExamTip(exam),
-                                showHandle: true,
-                                contentPadding: const EdgeInsets.all(24),
-                                scrollable: true,
-                                maxHeight:
-                                    MediaQuery.sizeOf(context).height * 0.6,
-                              );
-                            }
-                          },
-                          borderRadius: McRadii.cardBorder,
-                          customBorder: McSmoothCorners.shape(
-                            McRadii.cardBorder,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 12.0),
-                            child: Row(
-                              children: [
-                                const SizedBox(width: 20),
-                                Container(
-                                  width: 5,
-                                  height: isTablet ? 42 : 52,
-                                  decoration: ShapeDecoration(
-                                    color: exam.color,
-                                    shape: McSmoothCorners.shape(
-                                      McRadii.xsBorder,
+                  return McAnimatedListItem(
+                    index: index,
+                    child: Material(
+                      color: Colors.transparent,
+                      shape: McSmoothCorners.shape(McRadii.cardBorder),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () {
+                          if (isTablet) {
+                            showMcDialog(
+                              context: context,
+                              content: _buildExamTip(exam),
+                            );
+                          } else {
+                            showMcBottomSheet(
+                              context: context,
+                              builder: (_) => _buildExamTip(exam),
+                              showHandle: true,
+                              contentPadding: const EdgeInsets.all(24),
+                              scrollable: true,
+                              maxHeight:
+                                  MediaQuery.sizeOf(context).height * 0.6,
+                            );
+                          }
+                        },
+                        borderRadius: McRadii.cardBorder,
+                        customBorder: McSmoothCorners.shape(McRadii.cardBorder),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12.0),
+                          child: Row(
+                            children: [
+                              const SizedBox(width: 20),
+                              Container(
+                                width: 5,
+                                height: isTablet ? 42 : 52,
+                                decoration: ShapeDecoration(
+                                  color: exam.color,
+                                  shape: McSmoothCorners.shape(
+                                    McRadii.xsBorder,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      exam.title,
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        exam.title,
-                                        style: const TextStyle(
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.w500,
+                                    SizedBox(height: 4),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          CupertinoIcons.clock,
+                                          size: 16,
+                                          color: colors.secondaryLabel,
                                         ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 4),
-                                        child: examWrap(exam),
-                                      ),
-                                    ],
-                                  ),
+                                        const SizedBox(width: 6),
+                                        Flexible(
+                                          child: Text(
+                                            exam.time,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: colors.secondaryLabel,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    if (exam.location.isNotEmpty ||
+                                        exam.seat.isNotEmpty)
+                                      SizedBox(height: 4),
+                                    Row(
+                                      children: [
+                                        if (exam.location.isNotEmpty)
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                CupertinoIcons.placemark,
+                                                size: 16,
+                                                color: colors.secondaryLabel,
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Text(
+                                                exam.location,
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: colors.secondaryLabel,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        const SizedBox(width: 16),
+                                        if (exam.seat.isNotEmpty)
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                CupertinoIcons.calendar,
+                                                size: 16,
+                                                color: colors.secondaryLabel,
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Text(
+                                                l10n.seatNumberLabel(exam.seat),
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: colors.secondaryLabel,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                      ],
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: 16),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(width: 16),
+                            ],
                           ),
                         ),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
               ),
             ),
           );
