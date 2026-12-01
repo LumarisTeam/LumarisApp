@@ -12,7 +12,6 @@ import '../../../routes/router.dart';
 import '../../../state/app_states.dart';
 import '../../../state/payment_store.dart';
 import '../../../state/school_store.dart';
-import '../../components/loading_state_view.dart';
 
 class PaymentPage extends ConsumerStatefulWidget {
   const PaymentPage({super.key});
@@ -87,7 +86,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
         actions: [
           IconButton(
             icon: const Icon(CupertinoIcons.arrow_clockwise),
-            onPressed: controller.loadData,
+            onPressed: payment.isLoading ? null : controller.loadData,
             tooltip: l10n.refreshData,
           ),
         ],
@@ -118,13 +117,13 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
           _buildQrCodeEntry(colors, l10n),
         ],
         const SizedBox(height: 24),
-        if (payment.isLoading)
-          LoadingStateView(
-            title: l10n.paymentLoading,
-            subtitle: l10n.paymentLoadingSubtitle,
-            showCard: true,
-          )
-        else if (payment.errorMessage.isNotEmpty)
+        if (payment.isLoading) ...[
+          _buildLoadingStatus(context, colors, l10n),
+          if (payment.hasData) ...[
+            const SizedBox(height: 16),
+            _buildRecentTransactionsSection(payment, colors, l10n),
+          ],
+        ] else if (payment.errorMessage.isNotEmpty)
           _buildLoginPrompt(colors, l10n)
         else
           _buildRecentTransactionsSection(payment, colors, l10n),
@@ -132,6 +131,40 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
         _buildSettingsSection(payment, controller, colors, l10n),
         const SizedBox(height: 32),
       ],
+    );
+  }
+
+  Widget _buildLoadingStatus(
+    BuildContext context,
+    McColors colors,
+    AppLocalizations l10n,
+  ) {
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CupertinoActivityIndicator(
+              radius: 8,
+              color: colors.secondaryLabel,
+              animating: !MediaQuery.disableAnimationsOf(context),
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                l10n.paymentLoading,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.4,
+                  color: colors.secondaryLabel,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

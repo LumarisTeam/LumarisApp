@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ios_club_app/core/models/tile_configuration.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
+import 'package:ios_club_app/features/education/models/payment_model.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'package:ios_club_app/state/app_states.dart';
 import 'package:ios_club_app/state/payment_store.dart';
@@ -26,6 +27,8 @@ import 'package:ios_club_app/ui/pages/setting_page/home_page_setting.dart';
 class _PaymentStore extends PaymentStore {
   @override
   PaymentState build() => super.build().copyWith(isLoading: false);
+
+  void showState(PaymentState value) => state = value;
 }
 
 class _SchoolStore extends SchoolStore {
@@ -119,6 +122,58 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await PrefsService.init();
     await PrefsService.instance.clear();
+  });
+
+  testWidgets('should_keep_cached_content_when_refreshing_payment', (
+    tester,
+  ) async {
+    _configurePhone(tester);
+    final container = ProviderContainer(
+      overrides: [
+        tileStoreAutoLoadProvider.overrideWithValue(false),
+        paymentStoreProvider.overrideWith(_PaymentStore.new),
+        schoolStoreProvider.overrideWith(_SchoolStore.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    final store =
+        container.read(paymentStoreProvider.notifier) as _PaymentStore;
+    const cached = PaymentState(
+      isLoading: true,
+      hasData: true,
+      totalRecharge: 28.5,
+      records: [
+        PaymentModel(
+          turnoverType: '消费',
+          datetimeStr: '2026-12-01 12:00',
+          resume: '校园餐厅',
+          amount: 12,
+        ),
+      ],
+    );
+    store.showState(cached);
+    await tester.pumpWidget(_app(container, const PaymentPage()));
+    await tester.pump();
+
+    expect(find.text('正在同步饭卡余额'), findsOneWidget);
+    expect(find.text('¥28.50'), findsOneWidget);
+    expect(find.text('校园餐厅'), findsOneWidget);
+    expect(find.text('支付码'), findsOneWidget);
+    expect(
+      tester.widget<IconButton>(find.byType(IconButton).last).onPressed,
+      isNull,
+    );
+    await _savePreview(tester, 'payment-loading-inline');
+
+    store.showState(cached.copyWith(isLoading: false));
+    await tester.pumpAndSettle();
+    expect(find.text('正在同步饭卡余额'), findsNothing);
+    expect(find.text('校园餐厅'), findsOneWidget);
+    expect(
+      tester.widget<IconButton>(find.byType(IconButton).last).onPressed,
+      isNotNull,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('should_save_launch_page_when_action_is_selected', (

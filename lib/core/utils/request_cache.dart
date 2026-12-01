@@ -214,17 +214,19 @@ class RequestCache {
   }
 
   String _hashRequestIdentity(String requestIdentity) {
-    const int fnvOffsetBasis = 0xcbf29ce484222325;
-    const int fnvPrime = 0x100000001b3;
-    const int fnv64Mask = 0xFFFFFFFFFFFFFFFF;
+    // JavaScript 的 int 无法精确表示 64 位哈希，使用 BigInt 保持各平台一致。
+    final BigInt fnvOffsetBasis = BigInt.parse('cbf29ce484222325', radix: 16);
+    final BigInt fnvPrime = BigInt.from(0x100000001b3);
+    final BigInt fnv64Mask = (BigInt.one << 64) - BigInt.one;
 
-    int hash = fnvOffsetBasis;
+    BigInt hash = fnvOffsetBasis;
     for (final byte in utf8.encode(requestIdentity)) {
-      hash ^= byte;
+      hash ^= BigInt.from(byte);
       hash = (hash * fnvPrime) & fnv64Mask;
     }
 
-    return hash.toRadixString(16).padLeft(16, '0');
+    // 保留原生 int 的有符号输出，确保已有 Hive 缓存键仍然可读。
+    return hash.toSigned(64).toRadixString(16).padLeft(16, '0');
   }
 
   ({String key, dynamic rawData})? _findRawCacheEntry(

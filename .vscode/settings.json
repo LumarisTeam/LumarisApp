@@ -1,5 +1,11 @@
 {
   "cmake.ignoreCMakeListsMissing": true,
-  "dart.flutterSdkPath": ".fvm/versions/ohos/oh-3.47.9-dev",
-  "dart.addSdkToTerminalPath": false
+  "dart.flutterSdkPath": "/Users/luckyfish/Documents/tools/flutter",
+  "dart.flutterSdkPaths": [
+    "/Users/luckyfish/Documents/tools/flutter",
+    ".fvm/versions/ohos/oh-3.47.9-dev"
+  ],
+  "dart.addSdkToTerminalPath": false,
+  "dart.flutterWidgetPreview": "startEagerly",
+  "dart.flutterWidgetPreviewLocation": "beside"
 }

@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Flutter: Widget Preview",
+      "type": "process",
+      "command": "${config:dart.flutterSdkPath}/bin/flutter",
+      "windows": {
+        "command": "${config:dart.flutterSdkPath}\\bin\\flutter.bat"
+      },
+      "args": ["widget-preview", "start"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "runOptions": {
+        "instanceLimit": 1
+      }
+    }
+  ]
+}

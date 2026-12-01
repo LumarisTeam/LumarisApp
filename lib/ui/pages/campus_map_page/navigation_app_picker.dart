@@ -55,7 +55,10 @@ class NavigationAppPicker extends StatelessWidget {
 
 @Preview(name: 'Navigation apps', size: Size(390, 360))
 Widget navigationAppPickerPreview() => const MaterialApp(
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: [
+    AppLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ],
   supportedLocales: AppLocalizations.supportedLocales,
   locale: Locale('zh'),
   home: Scaffold(body: NavigationAppPicker(maps: ExternalMap.values)),

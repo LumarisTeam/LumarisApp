@@ -67,6 +67,36 @@ void main() {
       expect(result, 'hello');
     });
 
+    test(
+      'should_preserve_existing_native_keys_when_hashing_requests',
+      () async {
+        const Map<String, String> existingKeys = {
+          'https://example.com/api/test': 'request_cache_515e865cb0290651',
+          'https://example.com/api/negative': 'request_cache_-52ddc19f640bbefe',
+          'https://example.com/课程': 'request_cache_06bcc9c5c46a5bbb',
+        };
+        final Box<dynamic> box = Hive.box(HiveManager.requestCacheBoxName);
+
+        for (final MapEntry<String, String> entry in existingKeys.entries) {
+          await box.put(
+            entry.value,
+            CacheEntry(
+              data: 'existing',
+              expiryTime: DateTime.now()
+                  .add(const Duration(hours: 1))
+                  .millisecondsSinceEpoch,
+              requestUrl: entry.key,
+            ).toJson(),
+          );
+          expect(await cache.get<String>(entry.key), 'existing');
+
+          await cache.set(entry.key, 'updated');
+          expect((box.get(entry.value) as Map)['data'], 'updated');
+        }
+        expect(box.length, existingKeys.length);
+      },
+    );
+
     test('should_store_and_retrieve_map_data', () async {
       final data = {'name': '张三', 'score': 95};
       await cache.set('https://example.com/api/user', data);
