@@ -114,39 +114,42 @@ void main() {
         service.bindSource('/wxAccount.aspx'),
         throwsA(ElectricitySourceError.invalidUrl),
       );
-      await expectLater(
-        service.bindSource('https://example.com/wxAccount.aspx?exp=1&sig=x'),
-        throwsA(ElectricitySourceError.expired),
-      );
+      const String expired = 'https://example.com/wxAccount.aspx?exp=1&sig=x';
+      expect(await service.bindSource(expired), isNull);
       const String unavailable = 'https://example.com/wxAccount.aspx?id=2';
       expect(await service.bindSource(unavailable), isNull);
 
-      expect(requestedUrls, [unavailable]);
+      expect(requestedUrls, [expired, unavailable]);
       expect(
         PrefsService.instance.getString(PrefsKeys.ELECTRICITY_URL),
         previous,
       );
     });
 
-    test('should_report_expiry_when_a_saved_link_expires', () async {
-      await PrefsService.instance.setString(
-        PrefsKeys.ELECTRICITY_URL,
-        'https://example.com/wxAccount.aspx?exp=1&sig=x',
-      );
+    test('should_request_backend_when_a_saved_link_has_expired', () async {
+      const String source = 'https://example.com/wxAccount.aspx?exp=1&sig=x';
+      await PrefsService.instance.setString(PrefsKeys.ELECTRICITY_URL, source);
+      final List<String?> requestedUrls = [];
       final service = ElectricityService(
-        balanceReader: ({String? url}) async => fail('Queried expired link'),
-        weeklyDataReader: ({String? url}) async => fail('Queried expired link'),
+        balanceReader: ({String? url}) async {
+          requestedUrls.add(url);
+          return 12.34;
+        },
+        weeklyDataReader: ({String? url}) async {
+          requestedUrls.add(url);
+          return [];
+        },
+        rechargeUrlReader: ({String? url}) async {
+          requestedUrls.add(url);
+          return url;
+        },
       );
 
       expect(await service.hasConfiguredSource(), isTrue);
-      await expectLater(
-        service.fetchCurrentBalance(),
-        throwsA(ElectricitySourceError.expired),
-      );
-      await expectLater(
-        service.fetchWeeklyData(),
-        throwsA(ElectricitySourceError.expired),
-      );
+      expect(await service.fetchCurrentBalance(), 12.34);
+      expect(await service.fetchWeeklyData(), isEmpty);
+      expect(await service.getRechargeUrl(), source);
+      expect(requestedUrls, [source, source, source]);
     });
 
     test('should_delegate_weekly_data_request_with_cached_url', () async {

@@ -233,9 +233,7 @@ class ElectricityService {
           ? int.tryParse(values.single)
           : null;
       if (expiration == null) throw ElectricitySourceError.invalidUrl;
-      if (expiration <= DateTime.now().millisecondsSinceEpoch ~/ 1000) {
-        throw ElectricitySourceError.expired;
-      }
+      // 过期时间由后端更新；客户端保留原始链接并允许请求。
     }
     return source;
   }
