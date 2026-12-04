@@ -106,47 +106,54 @@ class _NavigationItemState extends State<_NavigationItem>
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Expanded(
-      child: GestureDetector(
-        onTapDown: (_) => _pressController.value = 1,
-        onTapUp: (_) => _releasePress(),
-        onTapCancel: _releasePress,
+      child: Semantics(
+        label: widget.destination.label,
+        button: true,
+        selected: widget.isSelected,
         onTap: widget.onTap,
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedBuilder(
-          animation: _pressController,
-          builder: (context, child) {
-            final double press = _pressController.value;
-            return reduceMotion
-                ? Opacity(opacity: 1 - 0.12 * press, child: child)
-                : Transform.scale(scale: 1 - 0.03 * press, child: child);
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconTheme(
-                  data: IconThemeData(color: itemColor, size: 24),
-                  child: widget.isSelected
-                      ? widget.destination.selectedIcon ??
-                            widget.destination.icon
-                      : widget.destination.icon,
-                ),
-                const SizedBox(height: 4),
-                DefaultTextStyle(
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: itemColor,
-                    letterSpacing: 0.2,
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTapDown: (_) => _pressController.value = 1,
+          onTapUp: (_) => _releasePress(),
+          onTapCancel: _releasePress,
+          onTap: widget.onTap,
+          behavior: HitTestBehavior.opaque,
+          child: AnimatedBuilder(
+            animation: _pressController,
+            builder: (context, child) {
+              final double press = _pressController.value;
+              return reduceMotion
+                  ? Opacity(opacity: 1 - 0.12 * press, child: child)
+                  : Transform.scale(scale: 1 - 0.03 * press, child: child);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconTheme(
+                    data: IconThemeData(color: itemColor, size: 24),
+                    child: widget.isSelected
+                        ? widget.destination.selectedIcon ??
+                              widget.destination.icon
+                        : widget.destination.icon,
                   ),
-                  child: Text(
-                    widget.destination.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  const SizedBox(height: 4),
+                  DefaultTextStyle(
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: itemColor,
+                      letterSpacing: 0.2,
+                    ),
+                    child: Text(
+                      widget.destination.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

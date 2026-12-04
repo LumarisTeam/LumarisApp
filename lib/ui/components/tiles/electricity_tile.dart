@@ -1,11 +1,12 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ios_club_app/core/extensions/localization_extensions.dart';
-import 'package:ios_club_app/routes/router.dart';
-import 'package:ios_club_app/ui/components/loading_state_view.dart';
+
+import '../../../core/extensions/localization_extensions.dart';
+import '../../../routes/router.dart';
 import '../../../state/electricity_store.dart';
+import 'campus_service_tile.dart';
 
 class ElectricityTile extends ConsumerWidget {
   const ElectricityTile({super.key});
@@ -15,127 +16,32 @@ class ElectricityTile extends ConsumerWidget {
     final l10n = context.l10n;
     final electricity = ref.watch(electricityStoreProvider);
     final colors = context.mc.colors;
+    final bool hasData = !electricity.isLoading && electricity.hasData;
+    final bool isLow = hasData && electricity.electricity <= 10;
 
-    return McCard.elevated(
-      radius: McRadii.tile,
-      padding: EdgeInsets.zero,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => AppRouter.push(AppRoutes.electricity),
-          borderRadius: McRadii.tileBorder,
-          customBorder: McSmoothCorners.shape(McRadii.tileBorder),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Builder(
-              builder: (context) {
-                // Loading state
-                if (electricity.isLoading) {
-                  return Center(
-                    child: LoadingStateView(
-                      title: l10n.electricityLoading,
-                      subtitle: '',
-                      compact: true,
-                      padding: EdgeInsets.zero,
-                    ),
-                  );
-                }
-
-                // Has Data state
-                if (electricity.hasData) {
-                  final amount = electricity.electricity;
-                  final isLow = amount <= 10;
-                  final primaryColor = isLow ? colors.danger : colors.primary;
-
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: primaryColor.withValues(alpha: 0.12),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              CupertinoIcons.bolt_fill,
-                              color: primaryColor,
-                              size: 24,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      Text(
-                        l10n.electricityBalance,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: colors.secondaryLabel,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '¥${amount.toStringAsFixed(2)}',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: -0.5,
-                          color: isLow ? colors.danger : colors.label,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  );
-                }
-
-                // Unsubscribed state
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceMuted,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        CupertinoIcons.bolt_fill,
-                        color: colors.secondaryLabel,
-                        size: 24,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      l10n.electricity,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: colors.secondaryLabel,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      electricity.hasConfiguredSource
-                          ? l10n.electricityNoData
-                          : l10n.tapToSubscribe,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: -0.5,
-                        color: colors.secondaryLabel,
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
-      ),
+    return CampusServiceTile(
+      title: hasData ? l10n.electricityBalance : l10n.electricity,
+      icon: CupertinoIcons.bolt_fill,
+      accentColor: isLow
+          ? colors.danger
+          : hasData
+          ? colors.primary
+          : colors.secondaryLabel,
+      content: electricity.isLoading
+          ? l10n.electricityLoading
+          : hasData
+          ? '¥${electricity.electricity.toStringAsFixed(2)}'
+          : electricity.hasConfiguredSource
+          ? l10n.electricityNoData
+          : l10n.tapToSubscribe,
+      isLoading: electricity.isLoading,
+      isMetric: hasData,
+      contentColor: isLow
+          ? colors.danger
+          : hasData
+          ? colors.label
+          : colors.secondaryLabel,
+      onTap: () => AppRouter.push(AppRoutes.electricity),
     );
   }
 }

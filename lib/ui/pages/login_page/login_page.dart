@@ -352,8 +352,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         SizedBox(
-                          width: 24,
-                          height: 24,
+                          width: 44,
+                          height: 44,
                           child: Checkbox(
                             value: _hasAcceptedAgreement,
                             onChanged: (v) => setState(
