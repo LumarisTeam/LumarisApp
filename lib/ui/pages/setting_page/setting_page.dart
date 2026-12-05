@@ -381,6 +381,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
         size: 20,
         color: context.mc.colors.primary,
       ),
+      showChevron: true,
       title: Text(context.l10n.feedback),
       subtitle: Text(context.l10n.feedbackSubtitle),
       onTap: () {
@@ -396,6 +397,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
         size: 20,
         color: context.mc.colors.warning,
       ),
+      showChevron: true,
       title: Text(context.l10n.team),
       subtitle: Text(context.l10n.teamName),
       onTap: () {
@@ -411,6 +413,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
         size: 20,
         color: context.mc.colors.success,
       ),
+      showChevron: true,
       title: Text(context.l10n.openSourceLicense),
       subtitle: Text(context.l10n.mitLicense),
       onTap: () {
@@ -428,6 +431,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
       ),
       title: Text(context.l10n.icp),
       subtitle: Text("陕ICP备2024031872号-2A"),
+      showChevron: true,
       onTap: () async {
         final Uri url = Uri.parse('https://beian.miit.gov.cn/');
         if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
@@ -444,6 +448,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
         size: 20,
         color: context.mc.colors.primary,
       ),
+      showChevron: true,
       title: Text(context.l10n.privacyPolicy),
       subtitle: Text(context.l10n.privacyPolicySubtitle),
       onTap: () {
@@ -459,6 +464,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
         size: 20,
         color: context.mc.colors.purple,
       ),
+      showChevron: true,
       title: Text(context.l10n.userAgreement),
       subtitle: Text(context.l10n.userAgreementSubtitle),
       onTap: () {
