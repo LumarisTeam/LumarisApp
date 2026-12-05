@@ -31,24 +31,28 @@ class BottomNavigation extends StatelessWidget {
     final unselectedColor = unselectedItemColor ?? colors.secondaryLabel;
 
     return Container(
-      decoration: BoxDecoration(color: bgColor),
-      constraints: const BoxConstraints(minHeight: 60),
-      padding: const EdgeInsets.fromLTRB(0, 0, 0, 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(
-          destinations.length,
-          (index) => _NavigationItem(
-            destination: destinations[index],
-            isSelected: selectedIndex == index,
-            onTap: () {
-              // if (settingsStore.enableHapticFeedback) {
-              //   Feedback.forLongPress(context);
-              // }
-              onDestinationSelected(index);
-            },
-            selectedColor: selectedColor,
-            unselectedColor: unselectedColor,
+      decoration: BoxDecoration(
+        color: bgColor,
+      ),
+      // Keep the home-indicator inset inside the bar's background, once only.
+      child: SafeArea(
+        top: false,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: List.generate(
+            destinations.length,
+            (index) => _NavigationItem(
+              destination: destinations[index],
+              isSelected: selectedIndex == index,
+              onTap: () {
+                // if (settingsStore.enableHapticFeedback) {
+                //   Feedback.forLongPress(context);
+                // }
+                onDestinationSelected(index);
+              },
+              selectedColor: selectedColor,
+              unselectedColor: unselectedColor,
+            ),
           ),
         ),
       ),
@@ -127,7 +131,8 @@ class _NavigationItemState extends State<_NavigationItem>
                   : Transform.scale(scale: 1 - 0.03 * press, child: child);
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              constraints: const BoxConstraints(minHeight: 50),
+              padding: const EdgeInsets.symmetric(vertical: 6),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -139,10 +144,11 @@ class _NavigationItemState extends State<_NavigationItem>
                               widget.destination.icon
                         : widget.destination.icon,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   DefaultTextStyle(
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
+                      height: 1,
                       color: itemColor,
                       letterSpacing: 0.2,
                     ),

@@ -322,18 +322,15 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
       shell = Scaffold(
         body: SafeArea(child: routedChild),
         bottomNavigationBar: showBottomNav
-            ? SafeArea(
-                top: false,
-                child: BottomNavigation(
-                  destinations: primaryDestinations,
-                  selectedIndex: currentIndex,
-                  onDestinationSelected: (int index) {
-                    _navigateToMainRoute(index);
-                  },
-                  backgroundColor: Theme.of(
-                    context,
-                  ).scaffoldBackgroundColor.withValues(alpha: 0.95),
-                ),
+            ? BottomNavigation(
+                destinations: primaryDestinations,
+                selectedIndex: currentIndex,
+                onDestinationSelected: (int index) {
+                  _navigateToMainRoute(index);
+                },
+                backgroundColor: Theme.of(
+                  context,
+                ).scaffoldBackgroundColor.withValues(alpha: 0.95),
               )
             : null,
       );
