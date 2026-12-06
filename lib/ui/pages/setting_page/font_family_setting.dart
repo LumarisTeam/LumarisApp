@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/state/settings_store.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 
+import '../../components/settings_group.dart';
+
 // 添加字体设置组件
 class FontFamilySetting extends ConsumerWidget {
   const FontFamilySetting({super.key});
@@ -27,7 +29,7 @@ class FontFamilySetting extends ConsumerWidget {
     final colors = context.mc.colors;
     final l10n = context.l10n;
 
-    return McListTile(
+    return SettingsTile(
       leading: Icon(CupertinoIcons.textformat, size: 20, color: colors.primary),
       title: Text(l10n.fontSetting),
       subtitle: Text(l10n.fontSettingSubtitle),

@@ -7,6 +7,8 @@ import 'package:ios_club_app/core/services/permission_service.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
 import 'package:ios_club_app/features/system/permissions/course_feature_permissions.dart';
 
+import '../settings_group.dart';
+
 /// 设置页中的“课表提醒 / 课程小组件权限”入口。
 ///
 /// 展示功能所需权限的授予状态；点击后先说明用途，再逐个申请缺失的权限。
@@ -75,7 +77,7 @@ class _CourseFeaturePermissionTileState
     final colors = context.mc.colors;
     final isGranted = CourseFeaturePermissions.allGranted(_statuses.values);
 
-    return McListTile(
+    return SettingsTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       leading: Icon(
         widget.feature == CourseFeaturePermission.reminder

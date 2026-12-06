@@ -5,6 +5,8 @@ import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/core/services/app_locale_service.dart';
 import 'package:ios_club_app/state/settings_store.dart';
 
+import '../../components/settings_group.dart';
+
 class LanguageSetting extends ConsumerWidget {
   const LanguageSetting({super.key});
 
@@ -15,7 +17,7 @@ class LanguageSetting extends ConsumerWidget {
     final settings = ref.watch(settingsStoreProvider);
     final settingsStore = ref.read(settingsStoreProvider.notifier);
 
-    return McListTile(
+    return SettingsTile(
       leading: Icon(CupertinoIcons.globe, size: 20, color: colors.primary),
       title: Text(l10n.language),
       subtitle: Text(AppLocaleService.labelOf(l10n, settings.localeCode)),

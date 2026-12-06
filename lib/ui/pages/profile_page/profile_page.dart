@@ -232,7 +232,7 @@ class _ProfileAccount extends StatelessWidget {
   Widget build(BuildContext context) {
     return SettingsGroup(
       children: [
-        McListTile(
+        SettingsTile(
           leading: ExcludeSemantics(
             child: SizedBox(
               width: 24,
@@ -291,7 +291,7 @@ class _ProfileLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return McListTile(
+    return SettingsTile(
       leading: ExcludeSemantics(
         child: Icon(
           icon,

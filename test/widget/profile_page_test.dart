@@ -109,13 +109,13 @@ void main() {
 
     final Finder accountTile = find.ancestor(
       of: find.text(account),
-      matching: find.byType(McListTile),
+      matching: find.byType(SettingsTile),
     );
-    expect(tester.widget<McListTile>(accountTile).onTap, isNull);
+    expect(tester.widget<SettingsTile>(accountTile).onTap, isNull);
 
     final Finder programTile = find.ancestor(
       of: find.text('培养方案'),
-      matching: find.byType(McListTile),
+      matching: find.byType(SettingsTile),
     );
     final Icon programIcon = tester.widget<Icon>(
       find.descendant(of: programTile, matching: find.byType(Icon)).first,
@@ -167,9 +167,9 @@ void main() {
     expect(find.text('登录教务系统'), findsOneWidget);
     final Finder guestTile = find.ancestor(
       of: find.text('登录教务系统'),
-      matching: find.byType(McListTile),
+      matching: find.byType(SettingsTile),
     );
-    expect(tester.widget<McListTile>(guestTile).onTap, isNotNull);
+    expect(tester.widget<SettingsTile>(guestTile).onTap, isNotNull);
     expect(tester.takeException(), isNull);
   });
 }
