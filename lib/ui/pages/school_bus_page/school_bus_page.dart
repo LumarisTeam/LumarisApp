@@ -465,6 +465,7 @@ class _BusDepartureTile extends StatelessWidget {
         final double timeWidth = MediaQuery.textScalerOf(context).scale(70);
         final bool stackTime = constraints.maxWidth < timeWidth + 190;
         return McListTile(
+          borderRadius: BorderRadius.zero,
           leading: stackTime ? null : SizedBox(width: timeWidth, child: time),
           title: stackTime
               ? Column(

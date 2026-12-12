@@ -140,7 +140,8 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                     _buildClearCacheTile(context),
                     if (userState.isLogin) _buildLogoutTile(context, userStore),
                     if (kDebugMode)
-                      SettingsTile(
+                      McListTile(
+                        borderRadius: BorderRadius.zero,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 12,
@@ -216,7 +217,8 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   }
 
   Widget _buildRefreshTile(BuildContext context) {
-    return SettingsTile(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.refresh,
         size: 20,
@@ -255,7 +257,8 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   ) {
     final colors = context.mc.colors;
 
-    return SettingsTile(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
       leading: Icon(CupertinoIcons.moon_stars, size: 20, color: colors.primary),
       title: Text(context.l10n.appearance),
       subtitle: Text(_themeModeLabel(context, settings.themeMode)),
@@ -270,7 +273,8 @@ class _SettingPageState extends ConsumerState<SettingPage> {
     SettingsStore settingsStore,
   ) {
     final colors = context.mc.colors;
-    return SettingsTile(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
       leading: Icon(CupertinoIcons.paintbrush, size: 20, color: colors.primary),
       title: Text(context.l10n.appThemeColor),
       subtitle: Text(_themeColorLabel(context, settings.themeColor)),
@@ -361,7 +365,8 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   }
 
   Widget _buildPermissionTile(BuildContext context) {
-    return SettingsTile(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.checkmark_shield_fill,
         size: 20,
@@ -375,7 +380,8 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   }
 
   Widget _buildFeedbackTile(BuildContext context) {
-    return SettingsTile(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.chat_bubble_text,
         size: 20,
@@ -391,7 +397,8 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   }
 
   Widget _buildTeamTile(BuildContext context) {
-    return SettingsTile(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.person_2_fill,
         size: 20,
@@ -407,7 +414,8 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   }
 
   Widget _buildLicenseTile(BuildContext context) {
-    return SettingsTile(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.doc_text_fill,
         size: 20,
@@ -423,7 +431,8 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   }
 
   Widget _buildICPTile(BuildContext context) {
-    return SettingsTile(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.checkmark_shield_fill,
         size: 20,
@@ -442,7 +451,8 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   }
 
   Widget _buildPrivacyPolicyTile(BuildContext context) {
-    return SettingsTile(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.shield_fill,
         size: 20,
@@ -458,7 +468,8 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   }
 
   Widget _buildUserAgreementTile(BuildContext context) {
-    return SettingsTile(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.doc_text_fill,
         size: 20,
@@ -474,7 +485,8 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   }
 
   Widget _buildLogoutTile(BuildContext context, UserStore userStore) {
-    return SettingsTile(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.square_arrow_left,
         size: 20,
@@ -499,7 +511,8 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   }
 
   Widget _buildWidgetTile(BuildContext context) {
-    return SettingsTile(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.square_grid_2x2_fill,
         size: 20,
@@ -603,7 +616,8 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   }
 
   Widget _buildClearCacheTile(BuildContext context) {
-    return SettingsTile(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.trash_fill,
         size: 20,

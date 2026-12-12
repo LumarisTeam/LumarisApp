@@ -7,8 +7,6 @@ import 'package:ios_club_app/features/system/notifications/notification_service.
 import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:numberpicker/numberpicker.dart';
 
-import '../../components/settings_group.dart';
-
 class RemindSetting extends ConsumerWidget {
   const RemindSetting({super.key});
 
@@ -21,7 +19,8 @@ class RemindSetting extends ConsumerWidget {
 
     return Column(
       children: [
-        SettingsTile(
+        McListTile(
+          borderRadius: BorderRadius.zero,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 12,
@@ -54,7 +53,8 @@ class RemindSetting extends ConsumerWidget {
           ),
         ),
         settings.isRemind
-            ? SettingsTile(
+            ? McListTile(
+                borderRadius: BorderRadius.zero,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 12,

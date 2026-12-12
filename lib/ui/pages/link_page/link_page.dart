@@ -4,12 +4,12 @@ import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../components/page_app_bar.dart';
 import '../../../core/extensions/localization_extensions.dart';
 import '../../../features/education/apis/link_api.dart';
 import '../../../features/education/models/link_model.dart';
 import '../../../state/user_store.dart';
 import '../../components/loading_state_view.dart';
+import '../../components/page_app_bar.dart';
 
 class LinkPage extends ConsumerStatefulWidget {
   const LinkPage({super.key});
@@ -200,8 +200,8 @@ class _LinkItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return McListTile(
-      onTap: onTap,
       borderRadius: BorderRadius.zero,
+      onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 19),
       titleTextStyle: TextStyle(fontSize: 17, color: context.mc.primary),
       title: Text(link.name),

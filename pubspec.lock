@@ -1051,11 +1051,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.5.4"
-      resolved-ref: "9680aff9b326156861d60519ed87e1b90cef0995"
+      ref: "v0.5.5"
+      resolved-ref: "6302227295bd7a72dc6ff850e73998c3d931143f"
       url: "https://github.com/LumarisTeam/luamris_ui.git"
     source: git
-    version: "0.5.4"
+    version: "0.5.5"
   markdown:
     dependency: transitive
     description:

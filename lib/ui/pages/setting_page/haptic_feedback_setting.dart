@@ -1,10 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/state/settings_store.dart';
-
-import '../../components/settings_group.dart';
 
 // 添加触觉反馈设置组件
 class HapticFeedbackSetting extends ConsumerWidget {
@@ -15,7 +14,8 @@ class HapticFeedbackSetting extends ConsumerWidget {
     final settings = ref.watch(settingsStoreProvider);
     final settingsStore = ref.read(settingsStoreProvider.notifier);
 
-    return SettingsTile(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       leading: Icon(
         CupertinoIcons.device_phone_portrait,

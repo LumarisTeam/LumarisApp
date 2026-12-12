@@ -5,8 +5,6 @@ import 'package:luamris_ui/luamris_ui.dart';
 import '../../../core/extensions/localization_extensions.dart';
 import '../../../state/settings_store.dart';
 
-import '../../components/settings_group.dart';
-
 class HomePageSetting extends ConsumerWidget {
   const HomePageSetting({super.key});
 
@@ -23,7 +21,8 @@ class HomePageSetting extends ConsumerWidget {
       l10n.profilePage,
     ];
 
-    return SettingsTile(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.rectangle_stack,
         size: 20,

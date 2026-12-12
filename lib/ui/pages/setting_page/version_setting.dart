@@ -11,7 +11,6 @@ import 'package:ios_club_app/features/system/update/check_update_manager.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 
 import '../../../core/utils/app_logger.dart';
-import '../../components/settings_group.dart';
 
 class VersionSetting extends ConsumerStatefulWidget {
   const VersionSetting({super.key});
@@ -55,7 +54,8 @@ class _VersionSettingState extends ConsumerState<VersionSetting> {
 
     return Column(
       children: [
-        SettingsTile(
+        McListTile(
+          borderRadius: BorderRadius.zero,
           contentPadding: const EdgeInsets.symmetric(
             vertical: 12,
             horizontal: 16,
@@ -116,7 +116,8 @@ class _VersionSettingState extends ConsumerState<VersionSetting> {
           },
         ),
         if (CheckUpdateManager.shouldCheckForUpdates())
-          SettingsTile(
+          McListTile(
+            borderRadius: BorderRadius.zero,
             contentPadding: const EdgeInsets.symmetric(
               vertical: 12,
               horizontal: 16,
