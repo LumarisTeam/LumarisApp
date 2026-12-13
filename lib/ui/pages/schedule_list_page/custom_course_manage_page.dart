@@ -426,16 +426,7 @@ Future<void> showAddEditCourseSheet({
 }) {
   return showMcSheet<void>(
     context: context,
-    builder: (sheetContext) => Material(
-      color: sheetContext.mc.surfaceRaised,
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(McSpacing.xl),
-          child: AddEditCourseDialog(course: course, onSave: onSave),
-        ),
-      ),
-    ),
+    builder: (_) => AddEditCourseDialog(course: course, onSave: onSave),
   );
 }
 
@@ -482,28 +473,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
     _selectedWeeks =
         widget.course != null && widget.course!.weekIndexes.isNotEmpty
         ? List.from(widget.course!.weekIndexes)
-        : [
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12,
-            13,
-            14,
-            15,
-            16,
-            17,
-            18,
-            19,
-            20,
-          ];
+        : List.of(_availableWeeks);
   }
 
   @override
@@ -552,364 +522,279 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
     final l10n = context.l10n;
     final weekdays = _getWeekdayNames(l10n);
     final colors = context.mc.colors;
-    final primaryColor = Theme.of(context).colorScheme.primary;
+    final phone = McResponsive.isPhone(context);
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Header
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              widget.course == null ? l10n.addCourse : l10n.editCourse,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-            ),
-          ],
+    return Material(
+      color: CupertinoColors.systemGroupedBackground.resolveFrom(context),
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
-
-        const SizedBox(height: 12),
-
-        // Content
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildTextField(
-              l10n.courseName,
-              _courseNameController,
-              l10n.courseName,
-              CupertinoIcons.book,
-              required: true,
-            ),
-            const SizedBox(height: 16),
-            _buildTextField(
-              l10n.courseRoom,
-              _roomController,
-              l10n.courseRoom,
-              CupertinoIcons.placemark,
-            ),
-            const SizedBox(height: 16),
-            _buildTextField(
-              l10n.courseTeacher,
-              _teacherController,
-              l10n.courseTeacher,
-              CupertinoIcons.person,
-            ),
-            const SizedBox(height: 16),
-            _buildTextField(
-              l10n.courseCredits,
-              _creditsController,
-              l10n.courseCredits,
-              CupertinoIcons.building_2_fill,
-            ),
-            const SizedBox(height: 20),
-
-            // Weekday selector
-            Text(
-              l10n.courseWeekday,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.3,
-              ),
-            ),
-            const SizedBox(height: 12),
-            _buildDropdownField<int>(
-              label: weekdays[_selectedWeekday],
-              value: _selectedWeekday,
-              items: _weekdayDropdownValues
-                  .map(
-                    (weekday) => McPopoverMenuItem<int>(
-                      value: weekday,
-                      label: weekdays[weekday],
-                    ),
-                  )
-                  .toList(growable: false),
-              onSelected: (value) {
-                setState(() {
-                  _selectedWeekday = value;
-                });
-              },
-            ),
-            const SizedBox(height: 20),
-
-            // Time selector
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.courseStartUnit,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      _buildDropdownField<int>(
-                        label: l10n.periodUnit(_startUnit),
-                        value: _startUnit,
-                        items: List.generate(
-                          12,
-                          (index) => McPopoverMenuItem<int>(
-                            value: index + 1,
-                            label: l10n.periodUnit(index + 1),
-                          ),
-                        ),
-                        onSelected: (value) {
-                          setState(() {
-                            _startUnit = value;
-                            if (_startUnit > _endUnit) {
-                              _endUnit = _startUnit;
-                            }
-                          });
-                        },
-                      ),
-                    ],
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (phone)
+                Container(
+                  margin: const EdgeInsets.only(top: 6),
+                  width: 36,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: colors.tertiaryLabel,
+                    borderRadius: BorderRadius.circular(3),
                   ),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.courseEndUnit,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      _buildDropdownField<int>(
-                        label: l10n.periodUnit(_endUnit),
-                        value: _endUnit,
-                        items: List.generate(
-                          12,
-                          (index) => McPopoverMenuItem<int>(
-                            value: index + 1,
-                            label: l10n.periodUnit(index + 1),
-                          ),
-                        ),
-                        onSelected: (value) {
-                          if (value >= _startUnit) {
-                            setState(() {
-                              _endUnit = value;
-                            });
-                          }
-                        },
-                      ),
-                    ],
+              Row(
+                children: [
+                  CupertinoButton(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(l10n.cancel),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-
-            // Week selector
-            Text(
-              l10n.courseWeeks,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.3,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: _availableWeeks.map((week) {
-                final isSelected = _selectedWeeks.contains(week);
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      if (isSelected) {
-                        _selectedWeeks.remove(week);
-                      } else {
-                        _selectedWeeks.add(week);
-                      }
-                    });
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    decoration: ShapeDecoration(
-                      color: isSelected ? primaryColor : colors.surfaceMuted,
-                      shape: McSmoothCorners.shape(
-                        McRadii.cardBorder,
-                        side: BorderSide(
-                          color: isSelected
-                              ? primaryColor
-                              : colors.borderStrong,
-                        ),
-                      ),
-                    ),
+                  Expanded(
                     child: Text(
-                      l10n.weekUnit(week),
-                      style: TextStyle(
-                        color: isSelected
-                            ? colors.onAccent
-                            : colors.secondaryLabel,
-                        fontWeight: isSelected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
-                        fontSize: 13,
+                      widget.course == null ? l10n.addCourse : l10n.editCourse,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 32),
-          ],
-        ),
-
-        // Footer
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                l10n.cancel,
-                style: TextStyle(color: colors.secondaryLabel),
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _courseNameController,
+                    builder: (_, value, _) => CupertinoButton(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      onPressed: value.text.trim().isEmpty ? null : _save,
+                      child: Text(
+                        l10n.save,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(width: 12),
-            ElevatedButton(
-              onPressed: _save,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: primaryColor,
-                foregroundColor: colors.onAccent,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
+              Flexible(
+                fit: phone ? FlexFit.tight : FlexFit.loose,
+                child: SingleChildScrollView(
+                  primary: phone,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _group([
+                        _field(
+                          l10n.courseName,
+                          _courseNameController,
+                          CupertinoIcons.book,
+                        ),
+                        _field(
+                          l10n.courseRoom,
+                          _roomController,
+                          CupertinoIcons.placemark,
+                        ),
+                        _field(
+                          l10n.courseTeacher,
+                          _teacherController,
+                          CupertinoIcons.person,
+                        ),
+                        _field(
+                          l10n.courseCredits,
+                          _creditsController,
+                          CupertinoIcons.number,
+                        ),
+                      ]),
+                      const SizedBox(height: 20),
+                      _group([
+                        _picker(
+                          l10n.courseWeekday,
+                          _selectedWeekday,
+                          _weekdayDropdownValues,
+                          (i) => weekdays[i],
+                          (i) => _selectedWeekday = i,
+                        ),
+                        _picker(
+                          l10n.courseStartUnit,
+                          _startUnit,
+                          List.generate(12, (i) => i + 1),
+                          l10n.periodUnit,
+                          (i) {
+                            _startUnit = i;
+                            if (_endUnit < i) _endUnit = i;
+                          },
+                        ),
+                        _picker(
+                          l10n.courseEndUnit,
+                          _endUnit,
+                          List.generate(13 - _startUnit, (i) => i + _startUnit),
+                          l10n.periodUnit,
+                          (i) => _endUnit = i,
+                        ),
+                      ]),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 20, 0, 8),
+                        child: Text(
+                          l10n.courseWeeks,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: colors.secondaryLabel,
+                          ),
+                        ),
+                      ),
+                      _group([_weekGrid()]),
+                    ],
+                  ),
                 ),
-                shape: McSmoothCorners.shape(McRadii.controlBorder),
-                elevation: 0,
               ),
-              child: Text(
-                l10n.save,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDropdownField<T>({
-    required String label,
-    required T value,
-    required List<McPopoverMenuItem<T>> items,
-    required ValueChanged<T> onSelected,
-  }) {
-    final colors = context.mc.colors;
-    return McPopoverMenu<T>(
-      items: items,
-      selectedValue: value,
-      matchTriggerWidth: true,
-      offset: const Offset(0, 6),
-      onSelected: onSelected,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: ShapeDecoration(
-          color: colors.surfaceRaised,
-          shape: McSmoothCorners.shape(
-            McRadii.navigationBorder,
-            side: BorderSide(color: colors.borderStrong),
+            ],
           ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            Icon(
-              CupertinoIcons.chevron_down,
-              size: 16,
-              color: colors.secondaryLabel,
-            ),
-          ],
         ),
       ),
     );
   }
 
-  Widget _buildTextField(
-    String label,
-    TextEditingController controller,
-    String hint,
-    IconData icon, {
-    bool required = false,
-  }) {
-    final colors = context.mc.colors;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(
-              label,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
-            ),
-            if (required)
-              Text(
-                ' *',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color: colors.danger,
+  Widget _weekGrid() {
+    final double cellWidth = MediaQuery.textScalerOf(context).scale(16) * 3;
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final int columns = (constraints.maxWidth / cellWidth).floor().clamp(
+            1,
+            5,
+          );
+          return Wrap(
+            children: [
+              for (final week in _availableWeeks)
+                SizedBox(
+                  width: constraints.maxWidth / columns,
+                  child: _weekButton(week),
                 ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _weekButton(int week) {
+    final bool selected = _selectedWeeks.contains(week);
+    final Color accent = CupertinoColors.activeBlue.resolveFrom(context);
+    return Semantics(
+      label: context.l10n.weekUnit(week),
+      selected: selected,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        onPressed: () => setState(() {
+          if (!_selectedWeeks.remove(week)) {
+            _selectedWeeks.add(week);
+          }
+        }),
+        child: ExcludeSemantics(
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 36),
+            alignment: Alignment.center,
+            margin: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              color: selected ? accent.withValues(alpha: 0.13) : null,
+            ),
+            child: Text(
+              '$week',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: selected ? accent : context.mc.colors.secondaryLabel,
               ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        TextField(
-          controller: controller,
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: TextStyle(color: colors.tertiaryLabel),
-            prefixIcon: Icon(icon, size: 20, color: colors.tertiaryLabel),
-            filled: true,
-            fillColor: colors.surfaceRaised,
-            border: OutlineInputBorder(
-              borderRadius: McRadii.controlBorder,
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: McRadii.controlBorder,
-              borderSide: BorderSide.none,
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: McRadii.controlBorder,
-              borderSide: BorderSide(
-                color: Theme.of(context).colorScheme.primary,
-                width: 2,
-              ),
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 12,
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _group(List<Widget> rows) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
+        context,
+      ),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Column(
+      children: [
+        for (final row in rows) ...[
+          if (row != rows.first)
+            Divider(
+              height: 0,
+              thickness: 0.5,
+              indent: 16,
+              color: CupertinoColors.separator.resolveFrom(context),
+            ),
+          row,
+        ],
       ],
+    ),
+  );
+
+  Widget _field(String label, TextEditingController controller, IconData icon) {
+    final credits = controller == _creditsController;
+    return CupertinoTextField(
+      controller: controller,
+      decoration: null,
+      placeholder: controller == _courseNameController ? '$label *' : label,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      prefix: Padding(
+        padding: const EdgeInsets.only(left: 16),
+        child: Icon(icon, size: 20, color: context.mc.colors.secondaryLabel),
+      ),
+      clearButtonMode: OverlayVisibilityMode.editing,
+      keyboardType: credits
+          ? const TextInputType.numberWithOptions(decimal: true)
+          : TextInputType.text,
+      textInputAction: credits ? TextInputAction.done : TextInputAction.next,
+    );
+  }
+
+  Widget _picker(
+    String title,
+    int value,
+    List<int> options,
+    String Function(int) format,
+    ValueChanged<int> select,
+  ) {
+    return McPopoverMenu<int>(
+      selectedValue: value,
+      items: [
+        for (final i in options) McPopoverMenuItem(value: i, label: format(i)),
+      ],
+      onSelected: (i) => setState(() => select(i)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Expanded(child: Text(title, style: const TextStyle(fontSize: 16))),
+            Expanded(
+              child: Text(
+                format(value),
+                textAlign: TextAlign.end,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: context.mc.colors.secondaryLabel,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Icon(
+              CupertinoIcons.chevron_up_chevron_down,
+              size: 14,
+              color: context.mc.colors.secondaryLabel,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
