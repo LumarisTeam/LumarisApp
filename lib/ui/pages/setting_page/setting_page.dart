@@ -91,6 +91,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                 SettingsSectionTitle(title: context.l10n.basicSettings),
                 const SizedBox(height: 12),
                 SettingsGroup(
+                  dividerIndent: McSpacing.listDividerIndentWithLeading,
                   children: [
                     _buildRefreshTile(context),
                     _buildThemeModeTile(context, settings, settingsStore),
