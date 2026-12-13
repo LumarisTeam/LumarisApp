@@ -62,8 +62,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   @override
   Widget build(BuildContext context) {
     final colors = context.mc.colors;
-    final userState = ref.watch(userStoreProvider);
-    final userStore = ref.read(userStoreProvider.notifier);
     final settings = ref.watch(settingsStoreProvider);
     final settingsStore = ref.read(settingsStoreProvider.notifier);
 
@@ -132,7 +130,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                 const SizedBox(height: 12),
                 SettingsGroup(
                   children: [
-                    _buildFeedbackTile(context),
                     _buildTeamTile(context),
                     _buildLicenseTile(context),
                     _buildPrivacyPolicyTile(context),
@@ -146,7 +143,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                 SettingsGroup(
                   children: [
                     _buildClearCacheTile(context),
-                    if (userState.isLogin) _buildLogoutTile(context, userStore),
                     if (kDebugMode)
                       McListTile(
                         borderRadius: BorderRadius.zero,
@@ -387,23 +383,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
     );
   }
 
-  Widget _buildFeedbackTile(BuildContext context) {
-    return McListTile(
-      borderRadius: BorderRadius.zero,
-      leading: Icon(
-        CupertinoIcons.chat_bubble_text,
-        size: 20,
-        color: context.mc.colors.primary,
-      ),
-      showChevron: true,
-      title: Text(context.l10n.feedback),
-      subtitle: Text(context.l10n.feedbackSubtitle),
-      onTap: () {
-        AppRouter.push(AppRoutes.feedback);
-      },
-    );
-  }
-
   Widget _buildTeamTile(BuildContext context) {
     return McListTile(
       borderRadius: BorderRadius.zero,
@@ -488,32 +467,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
       subtitle: Text(context.l10n.userAgreementSubtitle),
       onTap: () {
         AppRouter.push(AppRoutes.userAgreement);
-      },
-    );
-  }
-
-  Widget _buildLogoutTile(BuildContext context, UserStore userStore) {
-    return McListTile(
-      borderRadius: BorderRadius.zero,
-      leading: Icon(
-        CupertinoIcons.square_arrow_left,
-        size: 20,
-        color: context.mc.colors.tertiaryLabel,
-      ),
-      title: Text(context.l10n.logoutEduSystem),
-      onTap: () async {
-        final result = await showMcConfirmDialog(
-          context: context,
-          title: context.l10n.confirmLogoutTitle,
-          message: context.l10n.confirmLogoutContent,
-          confirmText: context.l10n.logout,
-          cancelText: context.l10n.cancel,
-        );
-
-        if (result == true) {
-          await userStore.logout();
-          AppRouter.go(AppRoutes.profile);
-        }
       },
     );
   }

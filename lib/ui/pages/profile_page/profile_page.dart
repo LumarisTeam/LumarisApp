@@ -210,10 +210,40 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     l10n.mcpSubtitle,
                   ),
                   _ProfileLink(
+                    CupertinoIcons.chat_bubble_text,
+                    l10n.feedback,
+                    AppRoutes.feedback,
+                    l10n.feedbackSubtitle,
+                  ),
+                  _ProfileLink(
                     CupertinoIcons.question_circle,
                     l10n.help,
                     AppRoutes.helper,
                   ),
+                  if (isLogin)
+                    McListTile(
+                      borderRadius: BorderRadius.zero,
+                      leading: Icon(
+                        CupertinoIcons.square_arrow_left,
+                        size: 20,
+                        color: context.mc.colors.tertiaryLabel,
+                      ),
+                      title: Text(context.l10n.logoutEduSystem),
+                      onTap: () async {
+                        final result = await showMcConfirmDialog(
+                          context: context,
+                          title: context.l10n.confirmLogoutTitle,
+                          message: context.l10n.confirmLogoutContent,
+                          confirmText: context.l10n.logout,
+                          cancelText: context.l10n.cancel,
+                        );
+
+                        if (result == true) {
+                          await ref.read(userStoreProvider.notifier).logout();
+                          AppRouter.go(AppRoutes.profile);
+                        }
+                      },
+                    ),
                 ],
               ),
             ],
@@ -272,7 +302,7 @@ class _ProfileSection extends StatelessWidget {
   });
 
   final String title;
-  final List<_ProfileLink> entries;
+  final List<Widget> entries;
   final Widget? footer;
 
   @override
@@ -282,7 +312,7 @@ class _ProfileSection extends StatelessWidget {
       children: [
         SettingsSectionTitle(title: title),
         const SizedBox(height: 12),
-        SettingsGroup(children: entries),
+        SettingsGroup(dividerIndent: McSpacing.listDividerIndent,children: entries,),
         ?footer,
       ],
     );
