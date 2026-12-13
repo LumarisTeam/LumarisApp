@@ -1,5 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../ui/components/frosted_glass_bar.dart';
 
 class BottomNavigation extends StatelessWidget {
   const BottomNavigation({
@@ -26,12 +28,12 @@ class BottomNavigation extends StatelessWidget {
     final colors = context.mc.colors;
 
     // 定义颜色
-    final bgColor = backgroundColor ?? colors.cardOverlay;
     final selectedColor = selectedItemColor ?? colorScheme.primary;
     final unselectedColor = unselectedItemColor ?? colors.secondaryLabel;
 
-    return Container(
-      decoration: BoxDecoration(color: bgColor),
+    return FrostedGlassBar(
+      backgroundColor: backgroundColor,
+      showTopBorder: false,
       // Keep the home-indicator inset inside the bar's background, once only.
       child: SafeArea(
         top: false,

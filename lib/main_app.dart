@@ -318,9 +318,10 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
         child: routedChild,
       );
     } else {
-      // 手机 - 使用底部导航栏（仅在四个主页面显示）
+      // 手机 - 使用底部毛玻璃导航栏（仅在四个主页面显示），内容延伸至底栏后方
       shell = Scaffold(
-        body: SafeArea(child: routedChild),
+        extendBody: showBottomNav,
+        body: routedChild,
         bottomNavigationBar: showBottomNav
             ? BottomNavigation(
                 destinations: primaryDestinations,
@@ -328,9 +329,6 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
                 onDestinationSelected: (int index) {
                   _navigateToMainRoute(index);
                 },
-                backgroundColor: Theme.of(
-                  context,
-                ).scaffoldBackgroundColor.withValues(alpha: 0.95),
               )
             : null,
       );

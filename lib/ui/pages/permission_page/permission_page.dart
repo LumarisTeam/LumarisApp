@@ -123,6 +123,7 @@ class _PermissionPageState extends State<PermissionPage>
         .length;
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: PageAppBar(
         title: l10n.permissionManagement,
         actions: [
@@ -142,11 +143,14 @@ class _PermissionPageState extends State<PermissionPage>
       body: LayoutBuilder(
         builder: (context, constraints) {
           final horizontalPadding = constraints.maxWidth > 600 ? 32.0 : 16.0;
+          final mediaPadding = MediaQuery.paddingOf(context);
 
           return SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: horizontalPadding,
-              vertical: 24,
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              mediaPadding.top + 24,
+              horizontalPadding,
+              mediaPadding.bottom + 24,
             ),
             child: Center(
               child: ConstrainedBox(

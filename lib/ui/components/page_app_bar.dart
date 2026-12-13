@@ -1,15 +1,29 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 
+import 'frosted_glass_bar.dart';
+
 class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const PageAppBar({super.key, this.title, this.titleWidget, this.actions});
+  const PageAppBar({
+    super.key,
+    this.title,
+    this.titleWidget,
+    this.actions,
+    this.bottom,
+    this.translucent = true,
+    this.showBottomBorder = false,
+  });
 
   final String? title;
   final Widget? titleWidget;
   final List<Widget>? actions;
+  final PreferredSizeWidget? bottom;
+  final bool translucent;
+  final bool showBottomBorder;
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize =>
+      Size.fromHeight(kToolbarHeight + (bottom?.preferredSize.height ?? 0));
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +39,7 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
           ),
       actions: actions,
+      bottom: bottom,
       automaticallyImplyLeading: false,
       leading: canPop
           ? IconButton(
@@ -34,8 +49,13 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
             )
           : null,
       backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
       elevation: 0,
       centerTitle: true,
+      flexibleSpace: translucent
+          ? FrostedGlassBar(showBottomBorder: showBottomBorder)
+          : null,
     );
   }
 }

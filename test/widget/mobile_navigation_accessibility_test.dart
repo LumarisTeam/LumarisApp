@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:ios_club_app/platform/mobile/bottom_navigation.dart';
+import 'package:ios_club_app/ui/components/frosted_glass_bar.dart';
 import 'theme_test_helpers.dart';
 
 void main() {
@@ -72,5 +73,28 @@ void main() {
       ),
     );
     handle.dispose();
+  });
+
+  testWidgets('should_render_frosted_glass_surface_with_top_border', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      themedTestApp(
+        child: BottomNavigation(
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.home), label: '首页'),
+            NavigationDestination(icon: Icon(Icons.person), label: '我的'),
+          ],
+          selectedIndex: 0,
+          onDestinationSelected: (_) {},
+        ),
+      ),
+    );
+
+    expect(find.byType(FrostedGlassBar), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsOneWidget);
+    final FrostedGlassBar bar = tester.widget(find.byType(FrostedGlassBar));
+    expect(bar.showTopBorder, isTrue);
+    expect(bar.showBottomBorder, isFalse);
   });
 }

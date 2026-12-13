@@ -68,14 +68,21 @@ class _SettingPageState extends ConsumerState<SettingPage> {
     final settingsStore = ref.read(settingsStoreProvider.notifier);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: PageAppBar(title: context.l10n.settings),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isTablet = constraints.maxWidth > 600;
           final horizontalPadding = isTablet ? 32.0 : 16.0;
+          final mediaPadding = MediaQuery.paddingOf(context);
 
           return SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              mediaPadding.top,
+              horizontalPadding,
+              mediaPadding.bottom,
+            ),
             child: Column(
               children: [
                 const SizedBox(height: 24),

@@ -170,10 +170,18 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
+    final mediaPadding = MediaQuery.paddingOf(context);
+
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: PageAppBar(title: l10n.feedback),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          mediaPadding.top + kToolbarHeight + 16,
+          16,
+          mediaPadding.bottom + 16,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

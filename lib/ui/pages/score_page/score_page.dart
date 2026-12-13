@@ -18,6 +18,7 @@ import 'package:ios_club_app/features/basic/models/school.dart';
 import 'package:ios_club_app/state/school_store.dart';
 
 import '../../../core/utils/error_message_resolver.dart';
+import '../../components/page_app_bar.dart';
 
 class ScorePage extends ConsumerStatefulWidget {
   const ScorePage({super.key});
@@ -307,7 +308,8 @@ class _ScorePageState extends ConsumerState<ScorePage>
 
     if (school != null && !canGradeQuery) {
       return Scaffold(
-        appBar: AppBar(title: Text(context.l10n.scoresAndGpa)),
+        extendBodyBehindAppBar: true,
+        appBar: PageAppBar(title: context.l10n.scoresAndGpa),
         body: Center(child: Text(context.l10n.schoolNotSupported)),
       );
     }
@@ -395,35 +397,38 @@ class _ScorePageState extends ConsumerState<ScorePage>
   }
 
   Widget _buildAppBar() {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            context.l10n.scoresAndGpa,
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-          Row(
-            children: [
-              if (_scoreList.isNotEmpty)
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              context.l10n.scoresAndGpa,
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            Row(
+              children: [
+                if (_scoreList.isNotEmpty)
+                  IconButton(
+                    onPressed: _showLabelSettings,
+                    tooltip: context.l10n.scoreSemesterFormat,
+                    icon: const Icon(CupertinoIcons.gear),
+                  ),
+                if (!_isFool)
+                  IconButton(
+                    onPressed: _handleFoolishMode,
+                    icon: const Icon(CupertinoIcons.smiley),
+                  ),
                 IconButton(
-                  onPressed: _showLabelSettings,
-                  tooltip: context.l10n.scoreSemesterFormat,
-                  icon: const Icon(CupertinoIcons.gear),
+                  onPressed: () => refresh(isRefresh: true),
+                  icon: const Icon(CupertinoIcons.arrow_clockwise),
                 ),
-              if (!_isFool)
-                IconButton(
-                  onPressed: _handleFoolishMode,
-                  icon: const Icon(CupertinoIcons.smiley),
-                ),
-              IconButton(
-                onPressed: () => refresh(isRefresh: true),
-                icon: const Icon(CupertinoIcons.arrow_clockwise),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -632,8 +637,9 @@ class _ScorePageState extends ConsumerState<ScorePage>
   }
 
   Widget _buildCumulativeList() {
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
       children: [
         for (var i = 0; i < _scoreList.length; i++) ...[
           Padding(
@@ -731,8 +737,9 @@ class _ScorePageState extends ConsumerState<ScorePage>
   }
 
   Widget _buildScoreSliverList(List<ScoreModel> scores) {
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + bottomInset),
       sliver: SliverToBoxAdapter(child: _buildScoreGroup(scores)),
     );
   }

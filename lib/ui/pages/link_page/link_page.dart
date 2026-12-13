@@ -39,6 +39,7 @@ class _LinkPageState extends ConsumerState<LinkPage> {
     final isLogin = ref.watch(userStoreProvider).isLogin;
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: PageAppBar(
         title: l10n.campusNavigation,
         actions: [
@@ -74,11 +75,17 @@ class _LinkPageState extends ConsumerState<LinkPage> {
                     subtitle: l10n.linkNoDataSubtitle,
                   );
                 }
+                final mediaPadding = MediaQuery.paddingOf(context);
                 return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 680),
                     child: ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                      padding: EdgeInsets.fromLTRB(
+                        20,
+                        mediaPadding.top + 12,
+                        20,
+                        mediaPadding.bottom + 32,
+                      ),
                       itemCount: categories.length,
                       itemBuilder: (context, index) => Padding(
                         padding: const EdgeInsets.only(bottom: 28),

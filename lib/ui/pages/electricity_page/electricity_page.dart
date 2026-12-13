@@ -107,7 +107,11 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
         ),
       );
     }
+    final mediaPadding = MediaQuery.paddingOf(context);
+    final topInset = mediaPadding.top + kToolbarHeight;
+
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: PageAppBar(
         title: l10n.electricityManagement,
         actions: [
@@ -127,9 +131,15 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
         ],
       ),
       body: RefreshIndicator(
+        edgeOffset: topInset,
         onRefresh: _handlePullToRefresh,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            topInset + 20,
+            16,
+            mediaPadding.bottom + 20,
+          ),
           physics: const AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
           ),

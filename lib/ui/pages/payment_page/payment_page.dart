@@ -80,7 +80,11 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
       );
     }
 
+    final mediaPadding = MediaQuery.paddingOf(context);
+    final topInset = mediaPadding.top + kToolbarHeight;
+
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: PageAppBar(
         title: l10n.payment,
         actions: [
@@ -92,8 +96,17 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
         ],
       ),
       body: RefreshIndicator(
+        edgeOffset: topInset,
         onRefresh: controller.loadData,
-        child: _buildContent(context, payment, controller, colors, l10n),
+        child: _buildContent(
+          context,
+          payment,
+          controller,
+          colors,
+          l10n,
+          topInset: topInset,
+          bottomInset: mediaPadding.bottom,
+        ),
       ),
     );
   }
@@ -103,10 +116,12 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
     PaymentState payment,
     PaymentStore controller,
     McColors colors,
-    AppLocalizations l10n,
-  ) {
+    AppLocalizations l10n, {
+    required double topInset,
+    required double bottomInset,
+  }) {
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, bottomInset + 8),
       physics: const AlwaysScrollableScrollPhysics(
         parent: BouncingScrollPhysics(),
       ),

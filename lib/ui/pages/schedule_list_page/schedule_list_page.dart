@@ -30,6 +30,7 @@ import 'package:ios_club_app/ui/pages/schedule_list_page/custom_course_manage_pa
 
 import '../../../core/utils/app_logger.dart';
 import '../../../core/utils/error_message_resolver.dart';
+import '../../components/page_app_bar.dart';
 import '../../components/schedule/schedule_import_empty_state.dart';
 
 enum _CustomCourseAction { edit, delete }
@@ -73,7 +74,8 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
 
     if (school != null && !canCourseSchedule) {
       return Scaffold(
-        appBar: AppBar(title: Text(context.l10n.schedule)),
+        extendBodyBehindAppBar: true,
+        appBar: PageAppBar(title: context.l10n.schedule),
         body: Center(child: Text(context.l10n.schoolNotSupported)),
       );
     }
@@ -187,28 +189,31 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
     bool isDesktop,
     Color? pageTextColor,
   ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              // 左侧：周次导航
-              if (isDesktop) ...[
-                _buildDesktopWeekNav(context, pageTextColor),
-                const Spacer(),
-              ] else
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: _buildWeekPicker(context, pageTextColor),
+    return SafeArea(
+      bottom: false,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                // 左侧：周次导航
+                if (isDesktop) ...[
+                  _buildDesktopWeekNav(context, pageTextColor),
+                  const Spacer(),
+                ] else
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _buildWeekPicker(context, pageTextColor),
+                    ),
                   ),
-                ),
-              // 右侧：操作按钮
-              _buildActionButtons(context),
-            ],
-          ),
-        ],
+                // 右侧：操作按钮
+                _buildActionButtons(context),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -651,6 +656,9 @@ class _WeekScheduleViewState extends State<_WeekScheduleView> {
         Expanded(
           child: SingleChildScrollView(
             controller: _scrollController,
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.paddingOf(context).bottom,
+            ),
             child: SizedBox(
               height: widget.visualStyle.gridHeight,
               child: ScheduleGrid(

@@ -3,6 +3,7 @@ import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/extensions/localization_extensions.dart';
+import '../../components/page_app_bar.dart';
 
 class HelperPage extends StatefulWidget {
   const HelperPage({super.key});
@@ -50,14 +51,18 @@ class _HelperPageState extends State<HelperPage> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final mediaPadding = MediaQuery.paddingOf(context);
+    final pagePadding = EdgeInsets.fromLTRB(
+      20,
+      mediaPadding.top + kToolbarHeight + 44 + 20,
+      20,
+      mediaPadding.bottom + 20,
+    );
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          context.l10n.help,
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-        ),
-        centerTitle: true,
-        elevation: 0,
+      extendBodyBehindAppBar: true,
+      appBar: PageAppBar(
+        title: context.l10n.help,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(44),
           child: TabBar(
@@ -74,21 +79,21 @@ class _HelperPageState extends State<HelperPage> with TickerProviderStateMixin {
           _tabController.animateTo(index);
         },
         children: [
-          _buildFeaturesPage(),
-          _buildInstructionsPage(),
-          _buildNotesPage(),
+          _buildFeaturesPage(pagePadding),
+          _buildInstructionsPage(pagePadding),
+          _buildNotesPage(pagePadding),
         ],
       ),
     );
   }
 
-  Widget _buildFeaturesPage() {
+  Widget _buildFeaturesPage(EdgeInsets padding) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isTablet = screenWidth > 600;
     final colors = context.mc.colors;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -198,13 +203,13 @@ class _HelperPageState extends State<HelperPage> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildInstructionsPage() {
+  Widget _buildInstructionsPage(EdgeInsets padding) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isTablet = screenWidth > 600;
     final colors = context.mc.colors;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -284,11 +289,11 @@ class _HelperPageState extends State<HelperPage> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildNotesPage() {
+  Widget _buildNotesPage(EdgeInsets padding) {
     final colors = context.mc.colors;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

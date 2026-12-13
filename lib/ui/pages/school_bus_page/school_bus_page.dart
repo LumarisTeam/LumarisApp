@@ -118,7 +118,11 @@ class _BusScheduleView extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     final DateTime? selectedDate = DateTime.tryParse(state.selectedDate);
 
+    final mediaPadding = MediaQuery.paddingOf(context);
+    final topInset = mediaPadding.top + kToolbarHeight;
+
     return Scaffold(
+      extendBodyBehindAppBar: true,
       backgroundColor: context.mc.groupedBackground,
       appBar: PageAppBar(
         title: l10n.schoolBus,
@@ -142,38 +146,41 @@ class _BusScheduleView extends StatelessWidget {
             ),
         ],
       ),
-      body: SafeArea(
-        top: false,
-        child: RefreshIndicator(
-          onRefresh: onRefresh,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            children: [
-              Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (state.selectedCampus.isNotEmpty) ...[
-                        _buildStation(context),
-                        const SizedBox(height: 12),
-                      ],
-                      _BusDateStrip(
-                        dates: dates,
-                        selectedDate: selectedDate,
-                        onSelected: onDateSelected,
-                      ),
-                      const SizedBox(height: 20),
-                      _buildDepartures(context),
+      body: RefreshIndicator(
+        edgeOffset: topInset,
+        onRefresh: onRefresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            topInset + 8,
+            20,
+            mediaPadding.bottom + 24,
+          ),
+          children: [
+            Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (state.selectedCampus.isNotEmpty) ...[
+                      _buildStation(context),
+                      const SizedBox(height: 12),
                     ],
-                  ),
+                    _BusDateStrip(
+                      dates: dates,
+                      selectedDate: selectedDate,
+                      onSelected: onDateSelected,
+                    ),
+                    const SizedBox(height: 20),
+                    _buildDepartures(context),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

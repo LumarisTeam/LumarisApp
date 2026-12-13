@@ -153,10 +153,18 @@ class _ScheduleSettingPageState extends ConsumerState<ScheduleSettingPage>
         (school?.supports(Feature.timetable) ?? false);
     final canEdit = school?.supports(Feature.timetable) ?? false;
 
+    final mediaPadding = MediaQuery.paddingOf(context);
+
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: PageAppBar(title: l10n.scheduleSettingsTitle),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.fromLTRB(
+          16.0,
+          mediaPadding.top + kToolbarHeight + 16.0,
+          16.0,
+          mediaPadding.bottom + 16.0,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

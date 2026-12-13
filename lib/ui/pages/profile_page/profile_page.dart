@@ -120,96 +120,103 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     ].join(' · ');
 
     final isMobile = MediaQuery.of(context).size.width <= 600;
+    final mediaPadding = MediaQuery.paddingOf(context);
 
     return Scaffold(
+      extendBodyBehindAppBar: isMobile,
       appBar: isMobile ? appBar : null,
-      body: SafeArea(
-        top: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-              children: [
-                _ProfileAccount(
-                  title: isLogin
-                      ? (_username.isEmpty ? l10n.academicAccount : _username)
-                      : l10n.loginEduSystem,
-                  subtitle: isLogin ? accountDescription : l10n.guest,
-                  onTap: isLogin ? null : _login,
-                ),
-                if (isLogin) ...[
-                  const SizedBox(height: 24),
-                  _ProfileSection(
-                    title: l10n.profileCampusServices,
-                    entries: [
-                      _ProfileLink(
-                        CupertinoIcons.bus,
-                        l10n.schoolBus,
-                        AppRoutes.schoolBus,
-                      ),
-                      _ProfileLink(
-                        CupertinoIcons.map,
-                        l10n.campusMap,
-                        AppRoutes.campusMap,
-                      ),
-                      _ProfileLink(
-                        CupertinoIcons.creditcard,
-                        l10n.payment,
-                        AppRoutes.payment,
-                      ),
-                      if (!kIsWeb)
-                        _ProfileLink(
-                          CupertinoIcons.bolt,
-                          l10n.electricity,
-                          AppRoutes.electricity,
-                        ),
-                      _ProfileLink(
-                        CupertinoIcons.link,
-                        l10n.campusNavigation,
-                        AppRoutes.link,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  _ProfileSection(
-                    title: l10n.profileAcademics,
-                    entries: [
-                      _ProfileLink(
-                        CupertinoIcons.list_bullet,
-                        l10n.programLabel,
-                        AppRoutes.program,
-                      ),
-                    ],
-                    footer: (school?.supports(Feature.studyProgress) ?? true)
-                        ? _StudyProgress(schoolCode: school?.code)
-                        : null,
-                  ),
-                ],
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              (isMobile
+                      ? mediaPadding.top + kToolbarHeight
+                      : mediaPadding.top) +
+                  16,
+              16,
+              mediaPadding.bottom + 32,
+            ),
+            children: [
+              _ProfileAccount(
+                title: isLogin
+                    ? (_username.isEmpty ? l10n.academicAccount : _username)
+                    : l10n.loginEduSystem,
+                subtitle: isLogin ? accountDescription : l10n.guest,
+                onTap: isLogin ? null : _login,
+              ),
+              if (isLogin) ...[
                 const SizedBox(height: 24),
                 _ProfileSection(
-                  title: l10n.profileSettingsAndSupport,
+                  title: l10n.profileCampusServices,
                   entries: [
                     _ProfileLink(
-                      CupertinoIcons.gear_solid,
-                      l10n.settingsAbout,
-                      AppRoutes.about,
+                      CupertinoIcons.bus,
+                      l10n.schoolBus,
+                      AppRoutes.schoolBus,
                     ),
+                    _ProfileLink(
+                      CupertinoIcons.map,
+                      l10n.campusMap,
+                      AppRoutes.campusMap,
+                    ),
+                    _ProfileLink(
+                      CupertinoIcons.creditcard,
+                      l10n.payment,
+                      AppRoutes.payment,
+                    ),
+                    if (!kIsWeb)
+                      _ProfileLink(
+                        CupertinoIcons.bolt,
+                        l10n.electricity,
+                        AppRoutes.electricity,
+                      ),
                     _ProfileLink(
                       CupertinoIcons.link,
-                      l10n.mcpTitle,
-                      AppRoutes.mcp,
-                      l10n.mcpSubtitle,
-                    ),
-                    _ProfileLink(
-                      CupertinoIcons.question_circle,
-                      l10n.help,
-                      AppRoutes.helper,
+                      l10n.campusNavigation,
+                      AppRoutes.link,
                     ),
                   ],
                 ),
+                const SizedBox(height: 24),
+                _ProfileSection(
+                  title: l10n.profileAcademics,
+                  entries: [
+                    _ProfileLink(
+                      CupertinoIcons.list_bullet,
+                      l10n.programLabel,
+                      AppRoutes.program,
+                    ),
+                  ],
+                  footer: (school?.supports(Feature.studyProgress) ?? true)
+                      ? _StudyProgress(schoolCode: school?.code)
+                      : null,
+                ),
               ],
-            ),
+              const SizedBox(height: 24),
+              _ProfileSection(
+                title: l10n.profileSettingsAndSupport,
+                entries: [
+                  _ProfileLink(
+                    CupertinoIcons.gear_solid,
+                    l10n.settingsAbout,
+                    AppRoutes.about,
+                  ),
+                  _ProfileLink(
+                    CupertinoIcons.link,
+                    l10n.mcpTitle,
+                    AppRoutes.mcp,
+                    l10n.mcpSubtitle,
+                  ),
+                  _ProfileLink(
+                    CupertinoIcons.question_circle,
+                    l10n.help,
+                    AppRoutes.helper,
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

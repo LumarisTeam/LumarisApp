@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/services/course_color_manager.dart';
 import 'package:ios_club_app/ui/components/loading_state_view.dart';
+import 'package:ios_club_app/ui/components/page_app_bar.dart';
 import 'package:ios_club_app/state/program_page_notifier.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/features/basic/models/school.dart';
@@ -67,7 +68,8 @@ class _ProgramPageState extends ConsumerState<ProgramPage>
 
     if (school != null && !canProgram) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.programLabel)),
+        extendBodyBehindAppBar: true,
+        appBar: PageAppBar(title: l10n.programLabel),
         body: Center(child: Text(l10n.schoolNotSupported)),
       );
     }
@@ -77,12 +79,9 @@ class _ProgramPageState extends ConsumerState<ProgramPage>
     _ensureTabController(programState.programs.length);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          l10n.programLabel,
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-        ),
-        centerTitle: true,
+      extendBodyBehindAppBar: true,
+      appBar: PageAppBar(
+        title: l10n.programLabel,
         actions: [
           IconButton(
             onPressed: programState.isLoading
@@ -186,8 +185,14 @@ class _ProgramPageState extends ConsumerState<ProgramPage>
             itemBuilder: (context, index) {
               final program = programState.programs[index];
 
+              final mediaPadding = MediaQuery.paddingOf(context);
               return ListView.builder(
-                padding: const EdgeInsets.only(top: 16.0),
+                padding: EdgeInsets.fromLTRB(
+                  0,
+                  mediaPadding.top + 16.0,
+                  0,
+                  mediaPadding.bottom + 16.0,
+                ),
                 physics: const AlwaysScrollableScrollPhysics(),
                 itemCount:
                     program.courses.length +
