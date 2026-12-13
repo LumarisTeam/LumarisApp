@@ -79,6 +79,21 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     if (mounted) ref.invalidate(_studyProgressProvider);
   }
 
+  Future<void> _logout() async {
+    final bool? result = await showMcConfirmDialog(
+      context: context,
+      title: context.l10n.confirmLogoutTitle,
+      message: context.l10n.confirmLogoutContent,
+      confirmText: context.l10n.logout,
+      cancelText: context.l10n.cancel,
+    );
+
+    if (result == true && mounted) {
+      await ref.read(userStoreProvider.notifier).logout();
+      if (mounted) AppRouter.go(AppRoutes.profile);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -144,7 +159,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     ? (_username.isEmpty ? l10n.academicAccount : _username)
                     : l10n.loginEduSystem,
                 subtitle: isLogin ? accountDescription : l10n.guest,
-                onTap: isLogin ? null : _login,
+                isLogin: isLogin,
+                onTap: isLogin ? _logout : _login,
               ),
               if (isLogin) ...[
                 const SizedBox(height: 24),
@@ -220,30 +236,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     l10n.help,
                     AppRoutes.helper,
                   ),
-                  if (isLogin)
-                    McListTile(
-                      borderRadius: BorderRadius.zero,
-                      leading: Icon(
-                        CupertinoIcons.square_arrow_left,
-                        size: 20,
-                        color: context.mc.colors.tertiaryLabel,
-                      ),
-                      title: Text(context.l10n.logoutEduSystem),
-                      onTap: () async {
-                        final result = await showMcConfirmDialog(
-                          context: context,
-                          title: context.l10n.confirmLogoutTitle,
-                          message: context.l10n.confirmLogoutContent,
-                          confirmText: context.l10n.logout,
-                          cancelText: context.l10n.cancel,
-                        );
-
-                        if (result == true) {
-                          await ref.read(userStoreProvider.notifier).logout();
-                          AppRouter.go(AppRoutes.profile);
-                        }
-                      },
-                    ),
                 ],
               ),
             ],
@@ -258,11 +250,13 @@ class _ProfileAccount extends StatelessWidget {
   const _ProfileAccount({
     required this.title,
     required this.subtitle,
+    required this.isLogin,
     this.onTap,
   });
 
   final String title;
   final String subtitle;
+  final bool isLogin;
   final VoidCallback? onTap;
 
   @override
@@ -286,7 +280,17 @@ class _ProfileAccount extends StatelessWidget {
           ),
           title: Text(title),
           subtitle: Text(subtitle),
-          showChevron: onTap != null,
+          trailing: isLogin
+              ? Semantics(
+                  label: context.l10n.logoutEduSystem,
+                  child: Icon(
+                    CupertinoIcons.square_arrow_left,
+                    size: 20,
+                    color: context.mc.colors.tertiaryLabel,
+                  ),
+                )
+              : null,
+          showChevron: !isLogin && onTap != null,
           onTap: onTap,
         ),
       ],
@@ -312,7 +316,10 @@ class _ProfileSection extends StatelessWidget {
       children: [
         SettingsSectionTitle(title: title),
         const SizedBox(height: 12),
-        SettingsGroup(dividerIndent: McSpacing.listDividerIndent,children: entries,),
+        SettingsGroup(
+          dividerIndent: McSpacing.listDividerIndent,
+          children: entries,
+        ),
         ?footer,
       ],
     );
