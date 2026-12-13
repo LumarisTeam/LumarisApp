@@ -48,8 +48,6 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
   double _northResetFrom = 0;
   double _northResetDelta = 0;
   CampusPOI? _selectedPOI;
-  final DraggableScrollableController _sheetController =
-      DraggableScrollableController();
   bool _isSidebarOpen = true;
   bool _isOpeningNavigation = false;
   final ExternalNavigationService _navigation = ExternalNavigationService();
@@ -87,7 +85,6 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
     _mapRotation.dispose();
     _mapController.dispose();
     _searchController.dispose();
-    _sheetController.dispose();
     super.dispose();
   }
 
@@ -142,18 +139,33 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
     _northResetAnimation.forward(from: 0);
   }
 
-  void _onPOITap(CampusPOI poi) {
-    setState(() {
-      _selectedPOI = poi;
-    });
+  Future<void> _onPOITap(CampusPOI poi, {required bool showDetails}) async {
+    setState(() => _selectedPOI = poi);
     _moveToLocation(poi.position);
-    if (_sheetController.isAttached) {
-      _sheetController.animateTo(
-        0.35,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
-      );
-    }
+    if (!showDetails) return;
+
+    await showMcBottomSheet<void>(
+      context: context,
+      detents: const [0.35, 0.6],
+      scrollable: true,
+      contentPadding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+      builder: (context) => StatefulBuilder(
+        builder: (context, refresh) {
+          Future<void> navigate({bool chooseApp = false}) async {
+            final action = _openNavigation(
+              destination: poi,
+              chooseApp: chooseApp,
+            );
+            refresh(() {});
+            await action;
+            if (context.mounted) refresh(() {});
+          }
+
+          return _buildPOIDetails(context, poi, navigate);
+        },
+      ),
+    );
+    if (mounted) setState(() => _selectedPOI = null);
   }
 
   void _toggleSidebar() {
@@ -252,13 +264,6 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
                     onMapEvent: _onMapEvent,
                     onTap: (_, _) {
                       setState(() => _selectedPOI = null);
-                      if (_sheetController.isAttached) {
-                        _sheetController.animateTo(
-                          0.0,
-                          duration: const Duration(milliseconds: 200),
-                          curve: Curves.easeIn,
-                        );
-                      }
                     },
                   ),
                   children: [
@@ -296,7 +301,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
                             width: 120,
                             height: 60,
                             child: GestureDetector(
-                              onTap: () => _onPOITap(poi),
+                              onTap: () => _onPOITap(poi, showDetails: !isWide),
                               child: _buildPOIMarker(
                                 poi,
                                 colors,
@@ -385,9 +390,6 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
                   right: 16,
                   child: _buildMapControls(mapState, colors),
                 ),
-
-                // 6. Bottom Sheet (Mobile)
-                if (!isWide) _buildPOIBottomSheet(colors),
               ],
             );
           },
@@ -660,7 +662,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
                 child: FilterChip(
                   label: Text(poi.name),
                   selected: isSelected,
-                  onSelected: (_) => _onPOITap(poi),
+                  onSelected: (_) => _onPOITap(poi, showDetails: true),
                   backgroundColor: colors.cardOverlay,
                   selectedColor: colors.primarySoft,
                   labelStyle: TextStyle(
@@ -991,7 +993,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
                               ],
                             )
                           : null,
-                      onTap: () => _onPOITap(poi),
+                      onTap: () => _onPOITap(poi, showDetails: false),
                     );
                   },
                 ),
@@ -1058,112 +1060,70 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
     }
   }
 
-  Widget _buildPOIBottomSheet(McColors colors) {
+  Widget _buildPOIDetails(
+    BuildContext context,
+    CampusPOI poi,
+    Future<void> Function({bool chooseApp}) navigate,
+  ) {
     final l10n = context.l10n;
-    return DraggableScrollableSheet(
-      controller: _sheetController,
-      initialChildSize: 0,
-      minChildSize: 0,
-      maxChildSize: 0.6,
-      snap: true,
-      builder: (context, scrollController) {
-        // DraggableScrollableSheet requires the provided controller to stay
-        // attached. Without it, its controller may report isAttached while
-        // animateTo still fails because there is no ScrollPosition.
-        if (_selectedPOI == null) {
-          return ListView(
-            controller: scrollController,
-            padding: EdgeInsets.zero,
-          );
-        }
-
-        return Container(
-          decoration: ShapeDecoration(
-            color: colors.cardBackground,
-            shape: McSmoothCorners.shape(
-              const BorderRadius.vertical(top: Radius.circular(24)),
+    final colors = context.mc.colors;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                poi.name,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: colors.label,
+                ),
+              ),
             ),
-            shadows: [
-              BoxShadow(
-                color: colors.shadowColor.withValues(alpha: 0.1),
-                blurRadius: 10,
-                spreadRadius: 2,
+            IconButton.filled(
+              onPressed: _isOpeningNavigation
+                  ? null
+                  : () => navigate(chooseApp: true),
+              tooltip: l10n.otherNavigationMaps,
+              icon: const Icon(CupertinoIcons.ellipsis),
+              style: IconButton.styleFrom(
+                backgroundColor: colors.onAccent,
+                foregroundColor: colors.primary,
               ),
-            ],
+            ),
+            IconButton.filled(
+              onPressed: _isOpeningNavigation ? null : () => navigate(),
+              tooltip: l10n.startWalkingNavigation,
+              icon: const Icon(CupertinoIcons.location_fill),
+              style: IconButton.styleFrom(
+                backgroundColor: colors.primary,
+                foregroundColor: colors.onAccent,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        if (poi.description.isNotEmpty) ...[
+          _buildInfoSection(
+            title: l10n.buildingIntro,
+            content: poi.description,
+            icon: CupertinoIcons.info_circle,
+            colors: colors,
           ),
-          child: ListView(
-            controller: scrollController,
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 5,
-                  decoration: ShapeDecoration(
-                    color: colors.separator.withValues(alpha: 0.3),
-                    shape: McSmoothCorners.shape(BorderRadius.circular(10)),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      _selectedPOI!.name,
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: colors.label,
-                      ),
-                    ),
-                  ),
-                  IconButton.filled(
-                    onPressed: _isOpeningNavigation
-                        ? null
-                        : () => _openNavigation(chooseApp: true),
-                    tooltip: l10n.otherNavigationMaps,
-                    icon: const Icon(CupertinoIcons.ellipsis),
-                    style: IconButton.styleFrom(
-                      backgroundColor: colors.onAccent,
-                      foregroundColor: colors.primary,
-                    ),
-                  ),
-                  IconButton.filled(
-                    onPressed: _isOpeningNavigation
-                        ? null
-                        : () => _openNavigation(),
-                    tooltip: l10n.startWalkingNavigation,
-                    icon: const Icon(CupertinoIcons.location_fill),
-                    style: IconButton.styleFrom(
-                      backgroundColor: colors.primary,
-                      foregroundColor: colors.onAccent,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              if (_selectedPOI!.description.isNotEmpty) ...[
-                _buildInfoSection(
-                  title: l10n.buildingIntro,
-                  content: _selectedPOI!.description,
-                  icon: CupertinoIcons.info_circle,
-                  colors: colors,
-                ),
-                const SizedBox(height: 16),
-              ],
-              _buildInfoSection(
-                title: l10n.specificLocation,
-                content:
-                    '${_selectedPOI!.position.latitude.toStringAsFixed(6)}, ${_selectedPOI!.position.longitude.toStringAsFixed(6)}',
-                icon: CupertinoIcons.map,
-                colors: colors,
-              ),
-            ],
-          ),
-        );
-      },
+          const SizedBox(height: 16),
+        ],
+        _buildInfoSection(
+          title: l10n.specificLocation,
+          content:
+              '${poi.position.latitude.toStringAsFixed(6)}, ${poi.position.longitude.toStringAsFixed(6)}',
+          icon: CupertinoIcons.map,
+          colors: colors,
+        ),
+      ],
     );
   }
 

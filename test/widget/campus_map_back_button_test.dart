@@ -28,6 +28,18 @@ class _FakeMapNotifier extends MapNotifier {
   @override
   MapState build() => const MapState();
 
+  void addLocation() {
+    state = state.copyWith(
+      campusPOIs: const [
+        CampusPOI(
+          name: '1号公寓',
+          description: '',
+          position: LatLng(34.240691, 108.966147),
+        ),
+      ],
+    );
+  }
+
   @override
   Future<void> checkLocationPermission({
     bool openSettingsOnFailure = false,
@@ -200,7 +212,7 @@ void main() {
     },
   );
 
-  testWidgets('should_not_show_back_button_on_phone_layout', (tester) async {
+  Future<void> pumpPhoneMap(WidgetTester tester) async {
     // 直接渲染地图页，避免首页/个人中心在小屏测试尺寸下的既有布局溢出干扰。
     tester.view.physicalSize = const Size(430, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -223,7 +235,42 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 500));
+  }
 
+  testWidgets('should_expand_luui_bottom_sheet_when_tapping_campus_location', (
+    tester,
+  ) async {
+    await pumpPhoneMap(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(CampusMapPage)),
+      listen: false,
+    );
+    (container.read(mapNotifierProvider.notifier) as _FakeMapNotifier)
+        .addLocation();
+    await tester.pump();
+    await tester.tap(find.text('1号公寓').last);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    final coordinates = find.text('34.240691, 108.966147');
+    expect(coordinates, findsOneWidget);
+    final content = find.ancestor(
+      of: coordinates,
+      matching: find.byType(SingleChildScrollView),
+    );
+    final top = tester.getRect(content).topCenter;
+    expect(top.dy, greaterThan(450));
+    await tester.dragFrom(top - const Offset(0, 10), const Offset(0, -210));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(content).topCenter.dy, lessThan(top.dy - 100));
+    await tester.tapAt(const Offset(20, 40));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(coordinates, findsNothing);
+    expect(find.byType(FlutterMap), findsOneWidget);
+  });
+
+  testWidgets('should_not_show_back_button_on_phone_layout', (tester) async {
+    await pumpPhoneMap(tester);
     expect(find.byType(CampusMapPage), findsOneWidget);
     // 手机端继续依赖系统返回手势，地图内不额外增加返回键。
     expect(find.byIcon(CupertinoIcons.arrow_left), findsNothing);
