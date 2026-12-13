@@ -55,7 +55,6 @@ class _McpPageState extends State<McpPage> {
   late final McpProbeService _probeService;
 
   bool _tokenLoaded = false;
-  bool _obscureToken = true;
   bool _savingToken = false;
   bool _testing = false;
   String? _savedToken;
@@ -336,59 +335,18 @@ class _McpPageState extends State<McpPage> {
             },
           ),
           const SizedBox(height: 12),
-          CupertinoTextField(
+          McField.password(
             controller: _tokenController,
-            obscureText: _obscureToken,
-            autocorrect: false,
-            enableSuggestions: false,
             placeholder: 'Bearer …',
-            placeholderStyle: TextStyle(
-              fontSize: 15,
-              color: colors.secondaryLabel,
-            ),
-            style: TextStyle(fontSize: 15, color: colors.label),
-            cursorColor: colors.primary,
-            padding: const EdgeInsets.only(
-              left: 14,
-              right: 6,
-              top: 13,
-              bottom: 13,
-            ),
-            decoration: BoxDecoration(
-              color: colors.input,
-              borderRadius: BorderRadius.circular(10),
-            ),
+            helper: l10n.mcpTokenHint,
+            showPasswordTooltip: l10n.mcpTokenShow,
+            hidePasswordTooltip: l10n.mcpTokenHide,
             textInputAction: TextInputAction.done,
-            onSubmitted: (_) {
+            onFieldSubmitted: (_) {
               if (_canSave) {
                 _saveToken();
               }
             },
-            suffix: Tooltip(
-              message: _obscureToken ? l10n.mcpTokenShow : l10n.mcpTokenHide,
-              child: CupertinoButton(
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(_kMinTapTarget, _kMinTapTarget),
-                pressedOpacity: 0.4,
-                onPressed: () {
-                  setState(() => _obscureToken = !_obscureToken);
-                },
-                child: Icon(
-                  _obscureToken ? CupertinoIcons.eye : CupertinoIcons.eye_slash,
-                  size: 18,
-                  color: colors.secondaryLabel,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.mcpTokenHint,
-            style: TextStyle(
-              fontSize: 12.5,
-              height: 1.4,
-              color: colors.secondaryLabel,
-            ),
           ),
           const SizedBox(height: 14),
           // 用 Wrap 而不是 Row：长语种文案或更大的动态字体下按钮换行而不是溢出。

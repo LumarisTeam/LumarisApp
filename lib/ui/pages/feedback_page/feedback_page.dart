@@ -193,60 +193,38 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
               ),
             ),
             const SizedBox(height: 24),
-            _buildFieldLabel(
-              context,
-              l10n.feedbackContentLabel,
-              required: true,
-            ),
-            const SizedBox(height: 8),
-            CupertinoTextField(
-              controller: _contentController,
-              minLines: 5,
-              maxLines: 8,
-              maxLength: _config.maxContentLength,
-              placeholder: l10n.feedbackContentHint,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: CupertinoDynamicColor.withBrightness(
-                  color: CupertinoColors.white,
-                  darkColor: CupertinoColors.black,
-                ),
-                border: Border.all(
-                  color: CupertinoDynamicColor.withBrightness(
-                    color: Color(0x33000000),
-                    darkColor: Color(0x33FFFFFF),
-                  ),
-                  width: 1,
-                ),
+            McFormSection(
+              header: _buildFieldLabel(
+                context,
+                l10n.feedbackContentLabel,
+                required: true,
               ),
-              onChanged: (_) => _markDirty(),
-            ),
-            const SizedBox(height: 16),
-            _buildFieldLabel(
-              context,
-              l10n.feedbackContactLabel,
-              required: true,
-            ),
-            const SizedBox(height: 8),
-            CupertinoTextField(
-              controller: _contactController,
-              maxLength: _config.maxContactLength,
-              placeholder: l10n.feedbackContactHint,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: CupertinoDynamicColor.withBrightness(
-                  color: CupertinoColors.white,
-                  darkColor: CupertinoColors.black,
+              children: [
+                McField.text(
+                  controller: _contentController,
+                  minLines: 5,
+                  maxLines: 8,
+                  maxLength: _config.maxContentLength,
+                  placeholder: l10n.feedbackContentHint,
+                  onChanged: (_) => _markDirty(),
                 ),
-                border: Border.all(
-                  color: CupertinoDynamicColor.withBrightness(
-                    color: Color(0x33000000),
-                    darkColor: Color(0x33FFFFFF),
-                  ),
-                  width: 1,
-                ),
+              ],
+            ),
+            const SizedBox(height: McSpacing.lg),
+            McFormSection(
+              header: _buildFieldLabel(
+                context,
+                l10n.feedbackContactLabel,
+                required: true,
               ),
-              onChanged: (_) => _markDirty(),
+              children: [
+                McField.text(
+                  controller: _contactController,
+                  maxLength: _config.maxContactLength,
+                  placeholder: l10n.feedbackContactHint,
+                  onChanged: (_) => _markDirty(),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             _buildFieldLabel(context, l10n.feedbackImagesLabel),

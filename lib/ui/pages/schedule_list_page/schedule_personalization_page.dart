@@ -652,7 +652,7 @@ class _CommitSliderState extends State<_CommitSlider> {
               ),
             ),
             const SizedBox(height: 12),
-            CupertinoTextField(
+            McField.text(
               controller: controller,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,

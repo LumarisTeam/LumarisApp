@@ -40,7 +40,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  bool _obscureText = true;
   bool _isLoading = false;
   bool _hasAcceptedAgreement = false;
   late School _selectedSchool;
@@ -311,33 +310,21 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             ],
 
             // Grouped Inputs
-            Container(
-              decoration: BoxDecoration(
-                color: groupBackgroundColor,
-                borderRadius: McRadii.navigationBorder,
-              ),
-              child: Column(
-                children: [
-                  _buildCupertinoLikeTextField(
-                    context,
-                    controller: _usernameController,
-                    hintText: l10n.studentId,
-                    icon: CupertinoIcons.person,
-                    isFirst: true,
-                    isLast: false,
-                  ),
-                  _buildCupertinoLikeTextField(
-                    context,
-                    controller: _passwordController,
-                    hintText: l10n.password,
-                    icon: CupertinoIcons.lock,
-                    obscureText: _obscureText,
-                    isPassword: true,
-                    isFirst: false,
-                    isLast: true,
-                  ),
-                ],
-              ),
+            McFormSection(
+              children: [
+                McField.text(
+                  controller: _usernameController,
+                  placeholder: l10n.studentId,
+                  prefix: const Icon(CupertinoIcons.person),
+                  textInputAction: TextInputAction.next,
+                ),
+                McField.password(
+                  controller: _passwordController,
+                  placeholder: l10n.password,
+                  prefix: const Icon(CupertinoIcons.lock),
+                  textInputAction: TextInputAction.done,
+                ),
+              ],
             ),
 
             const SizedBox(height: 16),
@@ -498,61 +485,4 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     );
   }
 
-  Widget _buildCupertinoLikeTextField(
-    BuildContext context, {
-    required TextEditingController controller,
-    required String hintText,
-    required IconData icon,
-    bool obscureText = false,
-    bool isPassword = false,
-    bool isFirst = false,
-    bool isLast = false,
-  }) {
-    return TextField(
-      controller: controller,
-      obscureText: obscureText,
-      style: const TextStyle(fontSize: 17),
-      decoration: InputDecoration(
-        // 关闭主题默认的填充，背景与圆角由外层分组容器负责绘制。
-        filled: false,
-        hintText: hintText,
-        hintStyle: TextStyle(
-          color: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
-        ),
-        prefixIcon: Icon(
-          icon,
-          color: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.color?.withValues(alpha: 0.5),
-          size: 22,
-        ),
-        suffixIcon: isPassword
-            ? IconButton(
-                icon: Icon(
-                  obscureText ? CupertinoIcons.eye_slash : CupertinoIcons.eye,
-                  color: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.color?.withValues(alpha: 0.5),
-                  size: 20,
-                ),
-                onPressed: () {
-                  setState(() {
-                    _obscureText = !_obscureText;
-                  });
-                },
-              )
-            : null,
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: InputBorder.none,
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: 16,
-          horizontal: 16,
-        ),
-        isDense: true,
-      ),
-    );
-  }
 }

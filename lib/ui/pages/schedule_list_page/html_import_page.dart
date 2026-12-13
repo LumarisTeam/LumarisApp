@@ -180,41 +180,28 @@ class _HtmlImportPageState extends ConsumerState<HtmlImportPage> {
                 //   ),
                 // ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-                  child: Text(
-                    l10n.enterCustomUrl,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: colors.label,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: TextField(
-                    controller: _urlController,
-                    decoration: InputDecoration(
-                      hintText: l10n.urlHint,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+                  child: McFormSection(
+                    header: Text(l10n.enterCustomUrl),
+                    children: [
+                      McField.text(
+                        controller: _urlController,
+                        placeholder: l10n.urlHint,
+                        keyboardType: TextInputType.url,
+                        // 无论清空选中还是首次输入都要重建，否则「导入」按钮的可用
+                        // 状态不会跟着输入更新。
+                        onChanged: (_) {
+                          setState(() {
+                            if (_urlController.text.trim().isNotEmpty) {
+                              _selectedCode = null;
+                              _selectedUrl = null;
+                            }
+                          });
+                        },
                       ),
-                      filled: true,
-                      fillColor: colors.groupedBackground,
-                    ),
-                    // 无论清空选中还是首次输入都要重建，否则「导入」按钮的可用
-                    // 状态不会跟着输入更新。
-                    onChanged: (_) {
-                      setState(() {
-                        if (_urlController.text.trim().isNotEmpty) {
-                          _selectedCode = null;
-                          _selectedUrl = null;
-                        }
-                      });
-                    },
+                    ],
                   ),
                 ),
-                const SizedBox(height: 16),
               ],
             ),
           ),

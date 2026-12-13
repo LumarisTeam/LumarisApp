@@ -716,41 +716,14 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
     );
   }
 
-  Widget _group(List<Widget> rows) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
-        context,
-      ),
-      borderRadius: BorderRadius.circular(14),
-    ),
-    child: Column(
-      children: [
-        for (final row in rows) ...[
-          if (row != rows.first)
-            Divider(
-              height: 0,
-              thickness: 0.5,
-              indent: 16,
-              color: CupertinoColors.separator.resolveFrom(context),
-            ),
-          row,
-        ],
-      ],
-    ),
-  );
+  Widget _group(List<Widget> rows) => McFormSection(children: rows);
 
   Widget _field(String label, TextEditingController controller, IconData icon) {
     final credits = controller == _creditsController;
-    return CupertinoTextField(
+    return McField.text(
       controller: controller,
-      decoration: null,
       placeholder: controller == _courseNameController ? '$label *' : label,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      prefix: Padding(
-        padding: const EdgeInsets.only(left: 16),
-        child: Icon(icon, size: 20, color: context.mc.colors.secondaryLabel),
-      ),
-      clearButtonMode: OverlayVisibilityMode.editing,
+      prefix: Icon(icon),
       keyboardType: credits
           ? const TextInputType.numberWithOptions(decimal: true)
           : TextInputType.text,
