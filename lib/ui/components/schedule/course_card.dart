@@ -78,7 +78,6 @@ class CourseCard extends StatelessWidget {
     final double tertiaryFontSize = (isTablet ? 10 : 8) + addNum;
     final double padding = isTablet ? innerPadding + 4 : innerPadding;
     final radius = BorderRadius.circular(cornerRadius);
-    final shape = McSmoothCorners.shape(radius);
     final effectiveColor = courseColor.withValues(alpha: opacity);
     final effectiveBorderColor = (borderColor ?? colors.separator).withValues(
       alpha: opacity,
@@ -180,11 +179,11 @@ class CourseCard extends StatelessWidget {
         ),
       );
     } else {
-      content = InkWell(
-        borderRadius: radius,
-        customBorder: shape,
+      content = McAnimatedButton(
         onTap: onTap,
         onLongPress: onLongPress,
+        scaleOnPress: 0.97,
+        opacityOnPress: 0.88,
         child: Padding(
           padding: EdgeInsets.all(padding),
           child: LayoutBuilder(

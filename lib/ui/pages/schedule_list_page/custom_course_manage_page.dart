@@ -245,97 +245,82 @@ class _CustomCourseManagePageState
                       final course = customCourses[index];
                       return McCard.elevated(
                         margin: const EdgeInsets.only(bottom: 12),
-                        padding: EdgeInsets.zero,
-                        child: Material(
-                          color: Colors.transparent,
-                          shape: McSmoothCorners.shape(McRadii.cardBorder),
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            borderRadius: McRadii.cardBorder,
-                            customBorder: McSmoothCorners.shape(
-                              McRadii.cardBorder,
-                            ),
-                            onTap: () {
-                              _showEditCourseDialog(course);
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Row(
+                        padding: const EdgeInsets.all(16),
+                        onPressed: () {
+                          _showEditCourseDialog(course);
+                        },
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          course.courseName,
-                                          style: const TextStyle(
-                                            fontSize: 17,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 12),
-                                        Wrap(
-                                          spacing: 8,
-                                          runSpacing: 8,
-                                          children: [
-                                            _buildInfoChip(
-                                              CupertinoIcons.placemark,
-                                              course.room.isEmpty
-                                                  ? l10n.noLocation
-                                                  : course.room,
-                                              colors.primary,
-                                            ),
-                                            _buildInfoChip(
-                                              CupertinoIcons.clock,
-                                              _formatCourseTime(course),
-                                              colors.success,
-                                            ),
-                                          ],
-                                        ),
-                                      ],
+                                  Text(
+                                    course.courseName,
+                                    style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                  const SizedBox(width: 12),
-                                  McPopoverMenu<String>(
-                                    showCheckmark: false,
-                                    items: <McPopoverMenuItem<String>>[
-                                      McPopoverMenuItem<String>(
-                                        value: 'edit',
-                                        label: l10n.editCourse,
-                                        icon: CupertinoIcons.pencil,
+                                  const SizedBox(height: 12),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      _buildInfoChip(
+                                        CupertinoIcons.placemark,
+                                        course.room.isEmpty
+                                            ? l10n.noLocation
+                                            : course.room,
+                                        colors.primary,
                                       ),
-                                      McPopoverMenuItem<String>(
-                                        value: 'delete',
-                                        label: l10n.deleteCourse,
-                                        icon: CupertinoIcons.trash,
-                                        isDestructive: true,
+                                      _buildInfoChip(
+                                        CupertinoIcons.clock,
+                                        _formatCourseTime(course),
+                                        colors.success,
                                       ),
                                     ],
-                                    onSelected: (String value) {
-                                      if (value == 'edit') {
-                                        _showEditCourseDialog(course);
-                                      } else if (value == 'delete') {
-                                        _deleteCourse(course);
-                                      }
-                                    },
-                                    child: Tooltip(
-                                      message: l10n.moreFunctions,
-                                      child: SizedBox(
-                                        width: 40,
-                                        height: 40,
-                                        child: Icon(
-                                          CupertinoIcons.ellipsis_circle,
-                                          size: 19,
-                                          color: colors.secondaryLabel,
-                                        ),
-                                      ),
-                                    ),
                                   ),
                                 ],
                               ),
                             ),
-                          ),
+                            const SizedBox(width: 12),
+                            McPopoverMenu<String>(
+                              showCheckmark: false,
+                              items: <McPopoverMenuItem<String>>[
+                                McPopoverMenuItem<String>(
+                                  value: 'edit',
+                                  label: l10n.editCourse,
+                                  icon: CupertinoIcons.pencil,
+                                ),
+                                McPopoverMenuItem<String>(
+                                  value: 'delete',
+                                  label: l10n.deleteCourse,
+                                  icon: CupertinoIcons.trash,
+                                  isDestructive: true,
+                                ),
+                              ],
+                              onSelected: (String value) {
+                                if (value == 'edit') {
+                                  _showEditCourseDialog(course);
+                                } else if (value == 'delete') {
+                                  _deleteCourse(course);
+                                }
+                              },
+                              child: Tooltip(
+                                message: l10n.moreFunctions,
+                                child: SizedBox(
+                                  width: 40,
+                                  height: 40,
+                                  child: Icon(
+                                    CupertinoIcons.ellipsis_circle,
+                                    size: 19,
+                                    color: colors.secondaryLabel,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       );
                     },

@@ -102,7 +102,9 @@ class WarehouseCourseMapper {
           customStartTime: course.isCustomTime
               ? (course.customStartTime ?? '')
               : '',
-          customEndTime: course.isCustomTime ? (course.customEndTime ?? '') : '',
+          customEndTime: course.isCustomTime
+              ? (course.customEndTime ?? '')
+              : '',
         ),
       );
     }
@@ -123,7 +125,11 @@ class WarehouseCourseMapper {
     if (startMinutes == null) return null;
     final endMinutes = _parseMinutes(course.customEndTime) ?? startMinutes + 45;
 
-    final start = _nearestSection(table.start, startMinutes, preferEarlier: true);
+    final start = _nearestSection(
+      table.start,
+      startMinutes,
+      preferEarlier: true,
+    );
     final end = _nearestSection(table.end, endMinutes, preferEarlier: false);
     if (start == null || end == null) return null;
 
@@ -140,7 +146,11 @@ class WarehouseCourseMapper {
     int? best;
     var bestDistance = 1 << 30;
 
-    for (var index = minUnit; index < times.length && index <= maxUnit; index++) {
+    for (
+      var index = minUnit;
+      index < times.length && index <= maxUnit;
+      index++
+    ) {
       final minutes = _parseMinutes(times[index]);
       if (minutes == null) continue;
       final distance = (minutes - target).abs();

@@ -79,9 +79,7 @@ class WidgetScheduleSnapshot {
     List<ScheduleTable> tables,
   ) {
     final defaultCampus = TimeService.defaultCampusName;
-    final hasDefault = tables.any(
-      (table) => table.campusName == defaultCampus,
-    );
+    final hasDefault = tables.any((table) => table.campusName == defaultCampus);
     if (hasDefault) {
       return tables;
     }

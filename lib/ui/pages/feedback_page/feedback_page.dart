@@ -292,9 +292,9 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
 
   Widget _buildAddTile(BuildContext context) {
     final colors = context.mc.colors;
-    return InkWell(
+    return McAnimatedButton(
       onTap: _pickImages,
-      borderRadius: BorderRadius.circular(12),
+      scaleOnPress: 0.96,
       child: Container(
         width: 88,
         height: 88,

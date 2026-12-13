@@ -101,11 +101,10 @@ class _HtmlImportPageState extends ConsumerState<HtmlImportPage> {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  child: Material(
-                    color: colors.groupedBackground,
-                    shape: McSmoothCorners.shape(BorderRadius.circular(12)),
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
+                  child: McCard.grouped(
+                    radius: McRadii.navigation,
+                    child: McListTile(
+                      borderRadius: McRadii.navigationBorder,
                       leading: Icon(
                         CupertinoIcons.compass,
                         color: colors.primary,
@@ -119,7 +118,7 @@ class _HtmlImportPageState extends ConsumerState<HtmlImportPage> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      trailing: const Icon(CupertinoIcons.chevron_right),
+                      showChevron: true,
                       onTap: _openWarehouseImport,
                     ),
                   ),

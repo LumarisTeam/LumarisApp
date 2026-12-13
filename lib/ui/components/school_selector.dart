@@ -83,9 +83,12 @@ class SchoolSelector extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final school = options.elementAt(index);
                   final isSelected = school.code == selectedSchool?.code;
-                  return ListTile(
+                  return McListTile(
                     selected: isSelected,
-                    selectedTileColor: colors.primary.withValues(alpha: 0.1),
+                    selectedBackgroundColor: colors.primary.withValues(
+                      alpha: 0.1,
+                    ),
+                    borderRadius: BorderRadius.zero,
                     leading: Icon(
                       CupertinoIcons.building_2_fill,
                       color: isSelected ? colors.primary : null,

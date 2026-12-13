@@ -489,8 +489,9 @@ class _ScorePageState extends ConsumerState<ScorePage>
             label: context.l10n.passedCourses,
             color: context.mc.colors.primary,
           ),
-          InkWell(
+          McAnimatedButton(
             onTap: _showCreditInfoDialog,
+            scaleOnPress: 0.94,
             child: _buildStatItem(
               icon: CupertinoIcons.chart_bar,
               value: scoreList == null
@@ -744,50 +745,35 @@ class _ScorePageState extends ConsumerState<ScorePage>
             .school
             ?.supports(Feature.gpaCalculation) ??
         true;
-    return InkWell(
+    return McListTile(
+      borderRadius: BorderRadius.zero,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       onTap: () => _showScoreDetails(item),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${item.name}${item.isMinor ? ' (${context.l10n.minorCourse})' : ''}',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    [
-                      context.l10n.creditUnit(item.credit),
-                      if (canGpa) context.l10n.gpaLabel(item.gpa),
-                    ].join(' · '),
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: colors.secondaryLabel,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              item.grade,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(width: 8),
-            Icon(
-              CupertinoIcons.chevron_right,
-              size: 15,
-              color: colors.secondaryLabel,
-            ),
-          ],
-        ),
+      title: Text(
+        '${item.name}${item.isMinor ? ' (${context.l10n.minorCourse})' : ''}',
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(
+        [
+          context.l10n.creditUnit(item.credit),
+          if (canGpa) context.l10n.gpaLabel(item.gpa),
+        ].join(' · '),
+        style: TextStyle(fontSize: 13, color: colors.secondaryLabel),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            item.grade,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(width: 8),
+          Icon(
+            CupertinoIcons.chevron_right,
+            size: 15,
+            color: colors.secondaryLabel,
+          ),
+        ],
       ),
     );
   }

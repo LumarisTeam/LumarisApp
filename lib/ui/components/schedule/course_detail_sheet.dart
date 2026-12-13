@@ -333,16 +333,12 @@ class _CourseColorSwatch extends ConsumerWidget {
       child: Semantics(
         button: true,
         label: label,
-        child: Material(
-          color: Colors.transparent,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: () => _openPicker(context, ref, color),
-            child: Padding(
-              padding: const EdgeInsets.all(_tapPadding),
-              child: dot,
-            ),
+        child: McAnimatedButton(
+          onTap: () => _openPicker(context, ref, color),
+          scaleOnPress: 0.92,
+          child: Padding(
+            padding: const EdgeInsets.all(_tapPadding),
+            child: dot,
           ),
         ),
       ),

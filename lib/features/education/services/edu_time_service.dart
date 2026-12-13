@@ -84,7 +84,10 @@ class EduTimeService {
         ? (WarehouseImportStore.read()?.config?.firstDayOfWeek ?? weekStartDay)
         : weekStartDay;
 
-    final startWeek = WeekStartUtils.getWeekStart(startTime, effectiveWeekStartDay);
+    final startWeek = WeekStartUtils.getWeekStart(
+      startTime,
+      effectiveWeekStartDay,
+    );
     final currentWeek = WeekStartUtils.getWeekStart(now, effectiveWeekStartDay);
     final endWeek = WeekStartUtils.getWeekStart(endTime, effectiveWeekStartDay);
 

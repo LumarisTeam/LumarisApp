@@ -221,10 +221,13 @@ class TimeService {
   /// 把 `number` 直接当数组下标，0 号位留空。没有有效节次时清除导入表，
   /// 让课表退回内置/远端作息。
   static void installImportedSlots(Iterable<TimeSlot> slots) {
-    final ordered = slots
-        .where((slot) => slot.number >= 1 && slot.startTime.trim().isNotEmpty)
-        .toList()
-      ..sort((a, b) => a.number.compareTo(b.number));
+    final ordered =
+        slots
+            .where(
+              (slot) => slot.number >= 1 && slot.startTime.trim().isNotEmpty,
+            )
+            .toList()
+          ..sort((a, b) => a.number.compareTo(b.number));
     if (ordered.isEmpty) {
       _importedTable = null;
       return;

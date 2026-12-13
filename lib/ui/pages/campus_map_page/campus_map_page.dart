@@ -793,19 +793,13 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
     required McColors colors,
     Color? iconColor,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Icon(
-            icon,
-            color: iconColor ?? colors.secondaryLabel,
-            size: 22,
-          ),
-        ),
+    return McAnimatedButton(
+      onTap: onTap,
+      scaleOnPress: 0.92,
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Icon(icon, color: iconColor ?? colors.secondaryLabel, size: 22),
       ),
     );
   }
@@ -931,10 +925,11 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
                   itemBuilder: (context, index) {
                     final poi = filteredPOIs[index];
                     final isSelected = _selectedPOI == poi;
-                    return ListTile(
+                    return McListTile(
+                      borderRadius: BorderRadius.zero,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 24,
-                        vertical: 4,
+                        vertical: 8,
                       ),
                       leading: Container(
                         padding: const EdgeInsets.all(10),

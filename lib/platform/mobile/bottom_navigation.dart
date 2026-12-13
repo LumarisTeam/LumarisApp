@@ -31,9 +31,7 @@ class BottomNavigation extends StatelessWidget {
     final unselectedColor = unselectedItemColor ?? colors.secondaryLabel;
 
     return Container(
-      decoration: BoxDecoration(
-        color: bgColor,
-      ),
+      decoration: BoxDecoration(color: bgColor),
       // Keep the home-indicator inset inside the bar's background, once only.
       child: SafeArea(
         top: false,

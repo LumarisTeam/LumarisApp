@@ -73,21 +73,19 @@ class MapCompassButton extends StatelessWidget {
               ),
             ),
           ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              key: const ValueKey('map-compass-button'),
-              onTap: onResetNorth,
-              child: Tooltip(
-                message: tooltip,
-                child: Center(
-                  child: Transform.rotate(
-                    angle: normalized * math.pi / 180,
-                    child: Icon(
-                      CupertinoIcons.location_north_fill,
-                      size: 22,
-                      color: isNorthUp ? colors.secondaryLabel : colors.primary,
-                    ),
+          child: McAnimatedButton(
+            key: const ValueKey('map-compass-button'),
+            onTap: onResetNorth,
+            scaleOnPress: 0.92,
+            child: Tooltip(
+              message: tooltip,
+              child: Center(
+                child: Transform.rotate(
+                  angle: normalized * math.pi / 180,
+                  child: Icon(
+                    CupertinoIcons.location_north_fill,
+                    size: 22,
+                    color: isNorthUp ? colors.secondaryLabel : colors.primary,
                   ),
                 ),
               ),

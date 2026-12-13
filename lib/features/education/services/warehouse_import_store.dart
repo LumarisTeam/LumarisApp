@@ -81,7 +81,8 @@ class WarehouseImportedTimetable {
       timeSlots: rawSlots is List
           ? <TimeSlot>[
               for (final item in rawSlots)
-                if (item is Map) TimeSlot.fromJson(item.cast<String, dynamic>()),
+                if (item is Map)
+                  TimeSlot.fromJson(item.cast<String, dynamic>()),
             ]
           : const <TimeSlot>[],
       config: rawConfig is Map
@@ -101,7 +102,9 @@ class WarehouseImportStore {
   /// 读取最近一次导入；没有或已损坏时返回 null。
   static WarehouseImportedTimetable? read() {
     if (!PrefsService.isInitialized) return null;
-    final raw = PrefsService.instance.getString(PrefsKeys.WAREHOUSE_IMPORT_DATA);
+    final raw = PrefsService.instance.getString(
+      PrefsKeys.WAREHOUSE_IMPORT_DATA,
+    );
     if (raw == null || raw.isEmpty) return null;
 
     try {

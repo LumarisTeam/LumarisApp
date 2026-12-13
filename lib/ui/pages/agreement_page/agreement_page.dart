@@ -278,14 +278,15 @@ class _AgreementHomeView extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     final colors = context.mc.colors;
-    return Material(
-      color: colors.surfaceRaised,
-      shape: McSmoothCorners.shape(McRadii.panelBorder),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        borderRadius: McRadii.panelBorder,
-        customBorder: McSmoothCorners.shape(McRadii.panelBorder),
-        onTap: onTap,
+    return McAnimatedButton(
+      onTap: onTap,
+      scaleOnPress: 0.985,
+      opacityOnPress: 0.9,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: colors.surfaceRaised,
+          shape: McSmoothCorners.shape(McRadii.panelBorder),
+        ),
         child: Padding(
           padding: EdgeInsets.all(isWide ? 20 : 18),
           child: Row(

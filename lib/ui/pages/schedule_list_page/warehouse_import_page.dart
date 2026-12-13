@@ -257,7 +257,8 @@ class _WarehouseImportPageState extends State<WarehouseImportPage> {
               ),
             ),
             for (final adapter in school.adapters)
-              ListTile(
+              McListTile(
+                borderRadius: BorderRadius.zero,
                 title: Text(adapter.adapterName),
                 subtitle: adapter.description == null
                     ? null
@@ -266,7 +267,7 @@ class _WarehouseImportPageState extends State<WarehouseImportPage> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                trailing: const Icon(CupertinoIcons.chevron_right),
+                showChevron: true,
                 onTap: () => Navigator.of(context).pop(adapter),
               ),
           ],
@@ -349,11 +350,10 @@ class _SchoolTile extends StatelessWidget {
     final colors = context.mc.colors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: colors.groupedBackground,
-        shape: McSmoothCorners.shape(BorderRadius.circular(12)),
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
+      child: McCard.grouped(
+        radius: McRadii.navigation,
+        child: McListTile(
+          borderRadius: McRadii.navigationBorder,
           title: Text(school.name),
           subtitle: Text(
             school.adapters.map((adapter) => adapter.adapterName).join(' / '),
@@ -369,7 +369,11 @@ class _SchoolTile extends StatelessWidget {
                   style: TextStyle(color: colors.secondaryLabel, fontSize: 12),
                 ),
               const SizedBox(width: 4),
-              const Icon(CupertinoIcons.chevron_right),
+              Icon(
+                CupertinoIcons.chevron_right,
+                size: 18,
+                color: colors.tertiaryLabel,
+              ),
             ],
           ),
           onTap: onTap,

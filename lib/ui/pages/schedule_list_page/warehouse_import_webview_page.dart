@@ -542,7 +542,8 @@ class _WebViewImportHost implements WarehouseImportHost {
               ),
             ),
             for (var index = 0; index < items.length; index++)
-              ListTile(
+              McListTile(
+                borderRadius: BorderRadius.zero,
                 selected: index == defaultIndex,
                 leading: index == defaultIndex
                     ? const Icon(CupertinoIcons.checkmark_circle_fill)

@@ -126,16 +126,16 @@ class _ScheduleWidgetState extends ConsumerState<ScheduleWidget> {
         Padding(
           padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
           child: McAnimatedCard(
-            child: McCard.elevated(
-              padding: EdgeInsets.zero,
-              child: Builder(
-                builder: (context) {
-                  final todayCourses = homeCourses.courses;
+            child: Builder(
+              builder: (context) {
+                final todayCourses = homeCourses.courses;
 
-                  if (!isLogin &&
-                      scheduleState.allCourses.isEmpty &&
-                      todayCourses.isEmpty) {
-                    return scheduleState.isLoading
+                if (!isLogin &&
+                    scheduleState.allCourses.isEmpty &&
+                    todayCourses.isEmpty) {
+                  return McCard.elevated(
+                    padding: EdgeInsets.zero,
+                    child: scheduleState.isLoading
                         ? LoadingStateView(
                             title: l10n.loadingSchedule,
                             subtitle: l10n.loadingScheduleSubtitle,
@@ -144,62 +144,61 @@ class _ScheduleWidgetState extends ConsumerState<ScheduleWidget> {
                         : ScheduleImportEmptyState(
                             onImport: () =>
                                 context.push<bool>(AppRoutes.htmlImport),
-                          );
-                  }
-
-                  return todayCourses.isEmpty
-                      ? Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: EmptyWidget(
-                            title: l10n.noCourseToday,
-                            icon: CupertinoIcons.book_fill,
-                            subtitle: l10n.noCourseTodaySubtitle,
                           ),
-                        )
-                      : Column(
-                          children: todayCourses.asMap().entries.map((entry) {
-                            final index = entry.key;
-                            final course = entry.value;
-                            final weekdayNames = _getWeekdayNames(context);
-                            final time = TimeService.getStartAndEnd(course);
-                            final item = ScheduleItem(
-                              title: course.courseName,
-                              time:
-                                  '${l10n.periodRange(course.startUnit, course.endUnit)} ${time.start}-${time.end}',
-                              location: course.room,
-                              teacher: course.teachers.join(','),
-                              description: l10n.scheduleCourseTime(
-                                CourseModel.formatWeekRanges(
-                                  course.weekIndexes,
-                                ),
-                                weekdayNames[course.weekday],
-                                course.startUnit,
-                                course.endUnit,
-                              ),
-                            );
-                            return McAnimatedListItem(
-                              index: index,
-                              child: _buildScheduleItem(
-                                course,
-                                item,
-                                isTablet,
-                                isDark,
-                                ScheduleColorResolver.colorForCourse(
-                                  course,
-                                  isDark
-                                      ? style.darkColorPool
-                                      : style.lightColorPool,
-                                  style.courseColorOverrides,
-                                  themeId: isDark
-                                      ? style.darkColorPoolThemeId
-                                      : style.lightColorPoolThemeId,
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        );
-                },
-              ),
+                  );
+                }
+
+                if (todayCourses.isEmpty) {
+                  return McCard.elevated(
+                    padding: const EdgeInsets.all(16.0),
+                    child: EmptyWidget(
+                      title: l10n.noCourseToday,
+                      icon: CupertinoIcons.book_fill,
+                      subtitle: l10n.noCourseTodaySubtitle,
+                    ),
+                  );
+                }
+
+                return McCard.groupedList(
+                  dividerIndent: 37.0,
+                  children: todayCourses.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final course = entry.value;
+                    final weekdayNames = _getWeekdayNames(context);
+                    final time = TimeService.getStartAndEnd(course);
+                    final item = ScheduleItem(
+                      title: course.courseName,
+                      time:
+                          '${l10n.periodRange(course.startUnit, course.endUnit)} ${time.start}-${time.end}',
+                      location: course.room,
+                      teacher: course.teachers.join(','),
+                      description: l10n.scheduleCourseTime(
+                        CourseModel.formatWeekRanges(course.weekIndexes),
+                        weekdayNames[course.weekday],
+                        course.startUnit,
+                        course.endUnit,
+                      ),
+                    );
+                    return McAnimatedListItem(
+                      index: index,
+                      child: _buildScheduleItem(
+                        course,
+                        item,
+                        isTablet,
+                        isDark,
+                        ScheduleColorResolver.colorForCourse(
+                          course,
+                          isDark ? style.darkColorPool : style.lightColorPool,
+                          style.courseColorOverrides,
+                          themeId: isDark
+                              ? style.darkColorPoolThemeId
+                              : style.lightColorPoolThemeId,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
             ),
           ),
         ),
@@ -214,94 +213,23 @@ class _ScheduleWidgetState extends ConsumerState<ScheduleWidget> {
     bool isDark,
     Color courseColor,
   ) {
-    final colors = context.mc.colors;
-    return Material(
-      shape: McSmoothCorners.shape(McRadii.cardBorder),
-      clipBehavior: Clip.antiAlias,
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: McRadii.cardBorder,
-        customBorder: McSmoothCorners.shape(McRadii.cardBorder),
-        onTap: () {
-          CourseDetailSheet.show(context, course, isDark: isDark);
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12.0),
-          child: Row(
-            children: [
-              const SizedBox(width: 20),
-              Container(
-                key: const ValueKey('homeCourseColorBar'),
-                width: 5,
-                height: 52,
-                decoration: ShapeDecoration(
-                  color: courseColor,
-                  shape: McSmoothCorners.shape(McRadii.xsBorder),
-                ),
-              ),
-              const SizedBox(width: 20),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 2,
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Icon(
-                          CupertinoIcons.clock,
-                          size: 18,
-                          color: colors.secondaryLabel,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            item.time,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w400,
-                              color: colors.secondaryLabel,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Icon(
-                          CupertinoIcons.placemark_fill,
-                          size: 18,
-                          color: colors.secondaryLabel,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            item.location,
-                            style: TextStyle(
-                              fontSize: 15,
-                              color: colors.secondaryLabel,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 20),
-            ],
-          ),
-        ),
-      ),
+    return McEventTile(
+      accentBarKey: const ValueKey('homeCourseColorBar'),
+      accentColor: courseColor,
+      title: item.title,
+      metaRows: [
+        [McEventMeta(icon: CupertinoIcons.clock, label: item.time)],
+        if (item.location.isNotEmpty)
+          [
+            McEventMeta(
+              icon: CupertinoIcons.placemark_fill,
+              label: item.location,
+            ),
+          ],
+      ],
+      onTap: () {
+        CourseDetailSheet.show(context, course, isDark: isDark);
+      },
     );
   }
 

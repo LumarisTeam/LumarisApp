@@ -160,7 +160,10 @@ class _ScheduleSettingPageState extends ConsumerState<ScheduleSettingPage>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (!isDesktop && canSyncCalendar && _webcalCalendarSubscriptionUrl != null && _webcalCalendarSubscriptionUrl!.isNotEmpty) ...[
+            if (!isDesktop &&
+                canSyncCalendar &&
+                _webcalCalendarSubscriptionUrl != null &&
+                _webcalCalendarSubscriptionUrl!.isNotEmpty) ...[
               _buildSectionTitle(l10n.calendarSubscription),
               const SizedBox(height: 12),
               _buildCalendarSection(context, colors),
@@ -282,51 +285,16 @@ class _ScheduleSettingPageState extends ConsumerState<ScheduleSettingPage>
 
   Widget _buildManagementSection(BuildContext context, McColors colors) {
     final l10n = context.l10n;
-    return McCard.elevated(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          Material(
-            color: Colors.transparent,
-            shape: McSmoothCorners.shape(McRadii.cardBorder),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              borderRadius: McRadii.cardBorder,
-              customBorder: McSmoothCorners.shape(McRadii.cardBorder),
-              onTap: () => AppRouter.push(AppRoutes.customCourseManage),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          CupertinoIcons.square_pencil,
-                          color: colors.secondaryLabel,
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          l10n.customCourseManage,
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        const Icon(CupertinoIcons.chevron_forward, size: 16),
-                        const SizedBox(width: 8),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
+    return McCard.grouped(
+      child: McListTile(
+        borderRadius: McRadii.cardBorder,
+        leading: Icon(
+          CupertinoIcons.square_pencil,
+          color: colors.secondaryLabel,
+        ),
+        title: Text(l10n.customCourseManage),
+        showChevron: true,
+        onTap: () => AppRouter.push(AppRoutes.customCourseManage),
       ),
     );
   }
@@ -481,38 +449,18 @@ class CourseIgnoreItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.mc.colors;
-    return Material(
-      color: Colors.transparent,
-      shape: McSmoothCorners.shape(McRadii.cardBorder),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        borderRadius: McRadii.cardBorder,
-        customBorder: McSmoothCorners.shape(McRadii.cardBorder),
-        onTap: () => onChanged(ignore, !ignore.isCompleted),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          child: Row(
-            children: [
-              Icon(
-                ignore.isCompleted
-                    ? CupertinoIcons.checkmark_square_fill
-                    : CupertinoIcons.square,
-                color: ignore.isCompleted
-                    ? Theme.of(context).colorScheme.primary
-                    : colors.tertiaryLabel,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  ignore.title,
-                  style: const TextStyle(fontSize: 16),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ),
+    return McListTile(
+      borderRadius: McRadii.cardBorder,
+      leading: Icon(
+        ignore.isCompleted
+            ? CupertinoIcons.checkmark_square_fill
+            : CupertinoIcons.square,
+        color: ignore.isCompleted
+            ? Theme.of(context).colorScheme.primary
+            : colors.tertiaryLabel,
       ),
+      title: Text(ignore.title, overflow: TextOverflow.ellipsis),
+      onTap: () => onChanged(ignore, !ignore.isCompleted),
     );
   }
 }

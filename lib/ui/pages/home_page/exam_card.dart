@@ -146,7 +146,6 @@ class _ExamCardState extends State<ExamCard> {
     final screenWidth = MediaQuery.of(context).size.width;
     // 判断是否为平板布局（宽度大于600）
     final isTablet = screenWidth > 600;
-    final colors = context.mc.colors;
 
     return examItems.isEmpty
         ? McAnimatedCard(
@@ -160,154 +159,59 @@ class _ExamCardState extends State<ExamCard> {
             ),
           )
         : McAnimatedCard(
-            child: McCard.elevated(
-              padding: EdgeInsets.zero,
-              child: ListView.builder(
-                // 高度由考试内容决定，滚动交给首页的外层列表。
-                shrinkWrap: true,
-                primary: false,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.zero,
-                itemCount: examItems.length,
-                itemBuilder: (context, index) {
-                  final exam = examItems[index];
-
-                  return McAnimatedListItem(
+            child: McCard.groupedList(
+              dividerIndent: 37.0,
+              children: [
+                for (var index = 0; index < examItems.length; index++)
+                  McAnimatedListItem(
                     index: index,
-                    child: Material(
-                      color: Colors.transparent,
-                      shape: McSmoothCorners.shape(McRadii.cardBorder),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () {
-                          if (isTablet) {
-                            showMcDialog(
-                              context: context,
-                              content: _buildExamTip(exam),
-                            );
-                          } else {
-                            showMcBottomSheet(
-                              context: context,
-                              builder: (_) => _buildExamTip(exam),
-                              showHandle: true,
-                              contentPadding: const EdgeInsets.all(24),
-                              scrollable: true,
-                              maxHeight:
-                                  MediaQuery.sizeOf(context).height * 0.6,
-                            );
-                          }
-                        },
-                        borderRadius: McRadii.cardBorder,
-                        customBorder: McSmoothCorners.shape(McRadii.cardBorder),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12.0),
-                          child: Row(
-                            children: [
-                              const SizedBox(width: 20),
-                              Container(
-                                width: 5,
-                                height: isTablet ? 42 : 52,
-                                decoration: ShapeDecoration(
-                                  color: exam.color,
-                                  shape: McSmoothCorners.shape(
-                                    McRadii.xsBorder,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      exam.title,
-                                      style: const TextStyle(
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    SizedBox(height: 4),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          CupertinoIcons.clock,
-                                          size: 16,
-                                          color: colors.secondaryLabel,
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Flexible(
-                                          child: Text(
-                                            exam.time,
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: colors.secondaryLabel,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    if (exam.location.isNotEmpty ||
-                                        exam.seat.isNotEmpty)
-                                      SizedBox(height: 4),
-                                    Row(
-                                      children: [
-                                        if (exam.location.isNotEmpty)
-                                          Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                CupertinoIcons.placemark,
-                                                size: 16,
-                                                color: colors.secondaryLabel,
-                                              ),
-                                              const SizedBox(width: 6),
-                                              Text(
-                                                exam.location,
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: colors.secondaryLabel,
-                                                  fontWeight: FontWeight.w400,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        const SizedBox(width: 16),
-                                        if (exam.seat.isNotEmpty)
-                                          Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                CupertinoIcons.calendar,
-                                                size: 16,
-                                                color: colors.secondaryLabel,
-                                              ),
-                                              const SizedBox(width: 6),
-                                              Text(
-                                                l10n.seatNumberLabel(exam.seat),
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: colors.secondaryLabel,
-                                                  fontWeight: FontWeight.w400,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                            ],
+                    child: McEventTile(
+                      accentColor: examItems[index].color,
+                      accentBarHeight: isTablet ? 42 : 52,
+                      title: examItems[index].title,
+                      metaRows: [
+                        [
+                          McEventMeta(
+                            icon: CupertinoIcons.clock,
+                            label: examItems[index].time,
                           ),
-                        ),
-                      ),
+                        ],
+                        [
+                          if (examItems[index].location.isNotEmpty)
+                            McEventMeta(
+                              icon: CupertinoIcons.placemark_fill,
+                              label: examItems[index].location,
+                            ),
+                          if (examItems[index].seat.isNotEmpty)
+                            McEventMeta(
+                              icon: CupertinoIcons.calendar,
+                              label: l10n.seatNumberLabel(
+                                examItems[index].seat,
+                              ),
+                            ),
+                        ],
+                      ],
+                      onTap: () {
+                        final exam = examItems[index];
+                        if (isTablet) {
+                          showMcDialog(
+                            context: context,
+                            content: _buildExamTip(exam),
+                          );
+                        } else {
+                          showMcBottomSheet(
+                            context: context,
+                            builder: (_) => _buildExamTip(exam),
+                            showHandle: true,
+                            contentPadding: const EdgeInsets.all(24),
+                            scrollable: true,
+                            maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+                          );
+                        }
+                      },
                     ),
-                  );
-                },
-              ),
+                  ),
+              ],
             ),
           );
   }

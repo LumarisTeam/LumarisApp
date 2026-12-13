@@ -208,15 +208,14 @@ class ScheduleGrid extends StatelessWidget {
         borderColor: context.mc.colors.separator.withValues(alpha: opacity),
         margin: EdgeInsets.all(outerPadding),
         borderRadius: radius,
-        child: InkWell(
-          borderRadius: radius,
-          customBorder: McSmoothCorners.shape(radius),
+        child: McAnimatedButton(
           onTap: onConflictCourseTap != null
               ? () => onConflictCourseTap!(courses)
               : (onCourseTap != null
                     ? () => onCourseTap!(courses.first)
                     : null),
-          onLongPress: null,
+          scaleOnPress: 0.97,
+          opacityOnPress: 0.88,
           child: Padding(
             padding: EdgeInsets.all(isTablet ? innerPadding + 4 : innerPadding),
             child: Center(
