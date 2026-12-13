@@ -31,7 +31,7 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
 
   void _viewProtocol(ProtocolDocument document) {
     _navigatorKey.currentState?.push(
-      MaterialPageRoute(builder: (_) => ProtocolPage(document: document)),
+      McPageRoute<void>(builder: (_) => ProtocolPage(document: document)),
     );
   }
 
@@ -40,7 +40,7 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
     return Navigator(
       key: _navigatorKey,
       onGenerateRoute: (_) {
-        return MaterialPageRoute<void>(
+        return McPageRoute<void>(
           builder: (context) => _AgreementHomeView(
             onAgree: () => _onAgree(context, ref),
             onDisagree: _onDisagree,

@@ -160,31 +160,13 @@ class ScoreBuilder extends StatelessWidget {
           ),
         ),
         if (categoryList.links.isNotEmpty)
-          McCard.grouped(
-            radius: 24,
-            child: Column(
-              children: [
-                for (
-                  var index = 0;
-                  index < categoryList.links.length;
-                  index++
-                ) ...[
-                  if (index > 0)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Divider(
-                        height: 1,
-                        thickness: 0.5,
-                        color: colors.separator,
-                      ),
-                    ),
-                  _LinkItem(
-                    link: categoryList.links[index],
-                    onTap: () => _launchURL(categoryList.links[index].url),
-                  ),
-                ],
-              ],
-            ),
+          McCard.groupedList(
+            radius: McRadii.xl,
+            dividerIndent: McSpacing.lg,
+            children: [
+              for (final link in categoryList.links)
+                _LinkItem(link: link, onTap: () => _launchURL(link.url)),
+            ],
           ),
       ],
     );

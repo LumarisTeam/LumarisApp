@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:luamris_ui/luamris_ui.dart';
 import 'package:ios_club_app/main_app.dart';
 import 'package:ios_club_app/ui/pages/campus_map_page/campus_map_page.dart';
 
@@ -106,10 +107,9 @@ class AppRouter {
                 path: AppRoutes.schedule,
                 builder: (context, state) => const ScheduleListPage(),
                 routes: [
-                  GoRoute(
-                    path: 'ScheduleSetting',
-                    parentNavigatorKey: _detailNavigatorKey,
-                    builder: (context, state) => const ScheduleSettingPage(),
+                  _detailRoute(
+                    'ScheduleSetting',
+                    (context, state) => const ScheduleSettingPage(),
                     routes: [
                       _detailRoute(
                         'CustomCourseManage',
@@ -117,16 +117,13 @@ class AppRouter {
                       ),
                     ],
                   ),
-                  GoRoute(
-                    path: 'Personalization',
-                    parentNavigatorKey: _detailNavigatorKey,
-                    builder: (context, state) =>
-                        const SchedulePersonalizationPage(),
+                  _detailRoute(
+                    'Personalization',
+                    (context, state) => const SchedulePersonalizationPage(),
                   ),
-                  GoRoute(
-                    path: 'HtmlImport',
-                    parentNavigatorKey: _detailNavigatorKey,
-                    builder: (context, state) => const HtmlImportPage(),
+                  _detailRoute(
+                    'HtmlImport',
+                    (context, state) => const HtmlImportPage(),
                     routes: [
                       _detailRoute(
                         'Webview',
@@ -138,10 +135,9 @@ class AppRouter {
                       ),
                     ],
                   ),
-                  GoRoute(
-                    path: 'WarehouseImport',
-                    parentNavigatorKey: _detailNavigatorKey,
-                    builder: (context, state) => const WarehouseImportPage(),
+                  _detailRoute(
+                    'WarehouseImport',
+                    (context, state) => const WarehouseImportPage(),
                     routes: [
                       _detailRoute(
                         'Webview',
@@ -177,10 +173,9 @@ class AppRouter {
                     'Helper',
                     (context, state) => const HelperPage(),
                   ),
-                  GoRoute(
-                    path: 'About',
-                    parentNavigatorKey: _detailNavigatorKey,
-                    builder: (context, state) => const SettingPage(),
+                  _detailRoute(
+                    'About',
+                    (context, state) => const SettingPage(),
                     routes: [
                       _detailRoute(
                         'License',
@@ -285,13 +280,33 @@ class AppRouter {
 
   static GoRoute _detailRoute(
     String path,
-    Widget Function(BuildContext, GoRouterState) builder,
-  ) {
+    Widget Function(BuildContext, GoRouterState) builder, {
+    List<RouteBase> routes = const <RouteBase>[],
+  }) {
     return GoRoute(
       path: path,
       parentNavigatorKey: _detailNavigatorKey,
-      builder: builder,
+      pageBuilder: (context, state) => McGoPage<void>(
+        key: state.pageKey,
+        name: state.name ?? path,
+        child: builder(context, state),
+      ),
+      routes: routes,
     );
+  }
+}
+
+/// Bridges [GoRouter] to [McPageRoute] for unified Apple HIG push/pop
+/// transitions (500 ms `fastEaseInToSlowEaseOut`, `-1/3` parallax, 20pt edge
+/// back-swipe) with automatic reduce-motion cross-fade fallback.
+class McGoPage<T> extends Page<T> {
+  const McGoPage({required this.child, super.key, super.name});
+
+  final Widget child;
+
+  @override
+  Route<T> createRoute(BuildContext context) {
+    return McPageRoute<T>(settings: this, builder: (_) => child);
   }
 }
 

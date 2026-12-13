@@ -495,26 +495,15 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
   }
 
   void _editCustomCourse(CourseModel course) {
-    final screenHeight = MediaQuery.of(context).size.height;
-
-    showMcBottomSheet(
+    showAddEditCourseSheet(
       context: context,
-      builder: (_) => AddEditCourseDialog(
-        course: course,
-        onSave: (updatedCourse) async {
-          await _saveUpdatedCustomCourse(updatedCourse);
-          if (mounted && context.mounted) {
-            McFeedback.showMessage(
-              context,
-              message: context.l10n.courseModified,
-            );
-          }
-        },
-      ),
-      showHandle: true,
-      contentPadding: const EdgeInsets.all(24),
-      scrollable: true,
-      maxHeight: screenHeight * 0.7,
+      course: course,
+      onSave: (updatedCourse) async {
+        await _saveUpdatedCustomCourse(updatedCourse);
+        if (mounted && context.mounted) {
+          McFeedback.showMessage(context, message: context.l10n.courseModified);
+        }
+      },
     );
   }
 

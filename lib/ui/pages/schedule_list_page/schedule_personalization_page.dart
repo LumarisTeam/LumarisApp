@@ -498,7 +498,7 @@ class _SchedulePersonalizationPageState
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(l10n.borderStyle),
           ),
-          CupertinoSlidingSegmentedControl<ScheduleBorderStyle>(
+          McSegmentedControl<ScheduleBorderStyle>(
             groupValue: value,
             onValueChanged: (next) {
               if (next != null) styleStore.setBorderStyle(next);

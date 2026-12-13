@@ -33,7 +33,13 @@ void main() {
       match,
       metadata: const {},
     );
-    return match.last.route.builder!(context, state);
+    final route = match.last.route;
+    if (route.builder != null) {
+      return route.builder!(context, state);
+    }
+    final page = route.pageBuilder!(context, state);
+    expect(page, isA<McGoPage<void>>());
+    return (page as McGoPage<void>).child;
   }
 
   Widget buildRouterApp() {

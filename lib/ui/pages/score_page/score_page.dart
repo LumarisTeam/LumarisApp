@@ -365,10 +365,13 @@ class _ScorePageState extends ConsumerState<ScorePage>
           _buildStatsCard(),
           if (_scoreList.isNotEmpty) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(
+                horizontal: McSpacing.md,
+                vertical: McSpacing.xs,
+              ),
               child: SizedBox(
                 width: double.infinity,
-                child: CupertinoSlidingSegmentedControl<int>(
+                child: McSegmentedControl<int>(
                   groupValue: _scope,
                   onValueChanged: _setScope,
                   children: {

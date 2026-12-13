@@ -1,5 +1,4 @@
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoIcons, CupertinoSlidingSegmentedControl;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:curriculum/warehouse.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
@@ -200,7 +199,7 @@ class _WarehouseImportPageState extends State<WarehouseImportPage> {
           scrollDirection: Axis.horizontal,
           child: ConstrainedBox(
             constraints: BoxConstraints(minWidth: constraints.maxWidth),
-            child: CupertinoSlidingSegmentedControl<int>(
+            child: McSegmentedControl<int>(
               groupValue: options.indexWhere(
                 (option) => option.$1 == _category,
               ),

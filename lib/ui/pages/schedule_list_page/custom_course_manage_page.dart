@@ -83,67 +83,40 @@ class _CustomCourseManagePageState
   }
 
   void _showAddCourseDialog() {
-    final screenHeight = MediaQuery.of(context).size.height;
-
-    showMcBottomSheet(
+    showAddEditCourseSheet(
       context: context,
-      builder: (_) => AddEditCourseDialog(
-        onSave: (course) async {
-          setState(() {
-            customCourses.add(course);
-          });
-          await _saveCustomCourses();
-          await _refreshCourseStore();
-          if (mounted) {
-            if (context.mounted) {
-              McFeedback.showMessage(
-                context,
-                message: context.l10n.courseAdded,
-              );
-            }
-          }
-        },
-      ),
-      showHandle: true,
-      contentPadding: const EdgeInsets.all(24),
-      scrollable: true,
-      maxHeight: screenHeight * 0.7,
+      onSave: (course) async {
+        setState(() {
+          customCourses.add(course);
+        });
+        await _saveCustomCourses();
+        await _refreshCourseStore();
+        if (mounted && context.mounted) {
+          McFeedback.showMessage(context, message: context.l10n.courseAdded);
+        }
+      },
     );
   }
 
   void _showEditCourseDialog(CourseModel course) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    showMcBottomSheet(
+    showAddEditCourseSheet(
       context: context,
-      builder: (_) => AddEditCourseDialog(
-        course: course,
-        onSave: (updatedCourse) async {
-          setState(() {
-            final index = customCourses.indexWhere(
-              (c) => c.lessonId == course.lessonId,
-            );
-            if (index != -1) {
-              customCourses[index] = updatedCourse;
-            }
-          });
-          await _saveCustomCourses();
-          await _refreshCourseStore();
-          if (mounted) {
-            if (context.mounted) {
-              if (context.mounted) {
-                McFeedback.showMessage(
-                  context,
-                  message: context.l10n.courseAdded,
-                );
-              }
-            }
+      course: course,
+      onSave: (updatedCourse) async {
+        setState(() {
+          final index = customCourses.indexWhere(
+            (c) => c.lessonId == course.lessonId,
+          );
+          if (index != -1) {
+            customCourses[index] = updatedCourse;
           }
-        },
-      ),
-      showHandle: true,
-      contentPadding: const EdgeInsets.all(24),
-      scrollable: true,
-      maxHeight: screenHeight * 0.7,
+        });
+        await _saveCustomCourses();
+        await _refreshCourseStore();
+        if (mounted && context.mounted) {
+          McFeedback.showMessage(context, message: context.l10n.courseAdded);
+        }
+      },
     );
   }
 
@@ -460,6 +433,27 @@ CourseModel _copyCourseWithWeekday(CourseModel course, int weekday) {
 }
 
 /// 添加/编辑课程对话框
+/// 以 Apple HIG 卡片堆叠 Sheet 弹出添加/编辑自定义课程表单。
+Future<void> showAddEditCourseSheet({
+  required BuildContext context,
+  CourseModel? course,
+  required Function(CourseModel) onSave,
+}) {
+  return showMcSheet<void>(
+    context: context,
+    builder: (sheetContext) => Material(
+      color: sheetContext.mc.surfaceRaised,
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(McSpacing.xl),
+          child: AddEditCourseDialog(course: course, onSave: onSave),
+        ),
+      ),
+    ),
+  );
+}
+
 class AddEditCourseDialog extends StatefulWidget {
   final CourseModel? course;
   final Function(CourseModel) onSave;

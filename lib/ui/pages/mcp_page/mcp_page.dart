@@ -909,9 +909,7 @@ class _FormatSelector extends StatelessWidget {
       );
     }
 
-    // 保留 CupertinoSlidingSegmentedControl 的系统外观：轨道和选中滑块都用
-    // 系统动态色（浅色白滑块 / 深色 #636366），随主题自动适配，无需手写分支。
-    return CupertinoSlidingSegmentedControl<_ConfigFormat>(
+    return McSegmentedControl<_ConfigFormat>(
       groupValue: value,
       onValueChanged: (next) {
         if (next != null && next != value) {

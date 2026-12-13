@@ -450,7 +450,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       children: [
         SizedBox(
           width: double.infinity,
-          child: CupertinoSlidingSegmentedControl<LoginMode>(
+          child: McSegmentedControl<LoginMode>(
             proportionalWidth: true,
             groupValue: _loginMode,
             onValueChanged: (mode) {
