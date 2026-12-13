@@ -51,7 +51,7 @@ void main() {
     expect(find.byType(FrostedGlassBar), findsOneWidget);
     expect(find.byType(BackdropFilter), findsOneWidget);
     final FrostedGlassBar bar = tester.widget(find.byType(FrostedGlassBar));
-    expect(bar.showBottomBorder, isTrue);
+    expect(bar.showBottomBorder, isFalse);
   });
 
   testWidgets('should_omit_frosted_glass_when_translucent_is_false', (
@@ -67,6 +67,60 @@ void main() {
     );
 
     expect(find.byType(FrostedGlassBar), findsNothing);
+    expect(find.byType(BackdropFilter), findsNothing);
+  });
+
+  testWidgets('should_render_progressive_blur_when_top_padding_is_positive', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(padding: EdgeInsets.only(top: 59)),
+          child: Scaffold(
+            body: Stack(
+              children: [
+                SizedBox.expand(),
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: ProgressiveBlurOverlay(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(ProgressiveBlurOverlay), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsNWidgets(5));
+    expect(
+      find.descendant(
+        of: find.byType(ProgressiveBlurOverlay),
+        matching: find.byType(IgnorePointer),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.getSize(find.byType(ProgressiveBlurOverlay)).height,
+      59 + ProgressiveBlurOverlay.defaultExtraExtent,
+    );
+  });
+
+  testWidgets('should_hide_progressive_blur_when_top_padding_is_zero', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(padding: EdgeInsets.zero),
+          child: Scaffold(body: ProgressiveBlurOverlay()),
+        ),
+      ),
+    );
+
     expect(find.byType(BackdropFilter), findsNothing);
   });
 }

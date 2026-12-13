@@ -8,6 +8,7 @@ import 'package:ios_club_app/state/school_store.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/state/user_store.dart';
 
+import 'package:ios_club_app/ui/components/frosted_glass_bar.dart';
 import 'package:ios_club_app/ui/pages/home_page/exam_card.dart';
 import 'package:ios_club_app/ui/pages/home_page/schedule_widget.dart';
 import 'package:ios_club_app/ui/pages/home_page/tiles_widget.dart';
@@ -64,11 +65,21 @@ class _HomePageState extends ConsumerState<HomePage> {
         }
       },
       child: Scaffold(
-        body: ListView(
+        body: Stack(
           children: [
-            const ScheduleWidget(),
-            if (isLogin) const TilesWidget(),
-            if (isLogin && canExamSchedule) const ExamCard(),
+            ListView(
+              children: [
+                const ScheduleWidget(),
+                if (isLogin) const TilesWidget(),
+                if (isLogin && canExamSchedule) const ExamCard(),
+              ],
+            ),
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: ProgressiveBlurOverlay(),
+            ),
           ],
         ),
       ),
