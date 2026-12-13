@@ -5,6 +5,7 @@ import 'package:ios_club_app/core/services/hive_manager.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
+import 'package:ios_club_app/core/utils/perf_tracer.dart';
 
 /// 课程数据仓库
 ///
@@ -22,6 +23,7 @@ class CourseRepository {
 
   /// 保存课程列表（全量替换）
   Future<void> saveCourses(List<CourseModel> courses) async {
+    PerfTracer.increment(PerfCounters.courseRepoWrite);
     try {
       final box = await _getBox();
 
@@ -54,6 +56,7 @@ class CourseRepository {
 
   /// 获取课程列表
   Future<List<CourseModel>> getCourses() async {
+    PerfTracer.increment(PerfCounters.courseRepoRead);
     try {
       final box = await _getBox();
 

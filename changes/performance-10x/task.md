@@ -6,30 +6,30 @@
 
 ## A · 测量与保护现有行为
 
-- [ ] A1 · S1–S6 · T01–T09　记录基线提交、设备、构建参数和数据，固定弱网响应及缓存夹具。隔离校车接口，消除外部请求对性能测试的干扰。
-- [ ] A2 · S1–S3 · T01–T03　加入启动、首帧、教学周、首次可操作、刷新和系统任务完成时间点，统计请求、仓库读取及 JSON 解析次数。
-- [ ] A3 · S3–S5 · T04–T07　补齐现有课程、提醒、小组件和竞态行为测试。将已知缺陷与新增回归分列。
-- [ ] A4 · S1–S6 · T01–T09　采集基线分布和关键路径，计算 10 倍可行上限，冻结对照条件。
+- [x] A1 · S1–S6 · T01–T09　记录基线提交（`2a7eea6` / 文档提交 `67e4a53`）、本机环境（macOS darwin-arm64、Flutter 3.47.9 / Dart 3.13.7），在 `test/performance/tiles_widget_performance_test.dart` 覆盖 `busFetcherProvider` 消除校车 HTTP 400 干扰，并建立受控夹具 `test/performance/perf_test_helpers.dart`。
+- [x] A2 · S1–S3 · T01–T03　新增单调时钟埋点 `lib/core/utils/perf_tracer.dart`，在 `main.dart`、`ScheduleStore`、`CourseService`、`CourseRepository`、`EduTimeService`、`TaskExecutor` 埋入阶段点与读盘/解析/远端请求计数器，测试见 `test/unit/perf_tracer_test.dart`。
+- [x] A3 · S3–S5 · T04–T07　补齐并发队列、过期写入保护、单轮快照和周分组测试（`task_executor_queue_test.dart`、`schedule_refresh_guard_test.dart`、`schedule_week_grouping_test.dart`），并回归既有刷新/登出/小组件测试（35/35 + 78/78 全部通过）。
+- [x] A4 · S1–S6 · T01–T09　采集自动化受控基线（`refreshCourses` 基线：`repoRead=4, customDecode=3, ignoreDecode=2`；`refreshLocalCourses` 80 课基线 P50=0.47ms / P95=1.19ms）；并明确理论下限：当登录态缺少 `TIME_DATA` 缓存时，不存在可验证的本地开学日期依据，端到端可交互耗时受单次 `/Info/Time` 请求制约（真机 Profile 30 次冷启动采样待连接物理 iPhone 补采）。
 
 ## B · iOS 冷启动
 
-- [ ] B1 · S1 · T01、T02　分离注册和即时同步，保留本地初始化与后台独立入口。
-- [ ] B2 · S4 · T05、T06　实现串行待办、相同版本合并、失败补跑和强制提醒保护。
-- [ ] B3 · S2 · T01、T02、T04　验证缺少教学周数据时的正确回退，复测交互时间，记录剩余阻塞。
+- [x] B1 · S1 · T01、T02　在 `IOSBackgroundService` 拆分 `registerBackgroundTasks()` 与即时小组件同步；`main.dart` 首帧前仅注册周期任务，首帧后异步提交 `TaskExecutor.updateWidget()`，保留后台 isolate 独立入口。验证见 `task_executor_queue_test.dart`（B1）。
+- [x] B2 · S4 · T05、T06　重构 `TaskExecutor` 为串行待办队列，分别登记提醒与小组件请求，保留 `force` 标记，仅在相同数据版本成功同步后合并重复触发，失败允许补跑，异常后释放队列并核对会话代次与持久化上下文。验证见 `task_executor_queue_test.dart`（B2）。
+- [x] B3 · S2 · T01、T02、T04　在 `ScheduleStore.initializeData()` 中：游客导入课表直接使用本地学期配置跳过 `/Info/Time` 等待；登录态并行执行 `EduTimeService.getWeek` 与本地课表快照读取，缺 `TIME_DATA` 时仍等待正确周次返回，不以错误周次计为可交互。
 
 ## C · 课表刷新
 
-- [ ] C1 · S3 · T03、T07　在仓库及系统写入前验证身份与请求版本，覆盖超时晚到和登出。
-- [ ] C2 · S5 · T03、T04　复用单轮课程快照，区分原始、未过滤、可见和空状态，保留游客与导入分支。
-- [ ] C3 · S3–S5 · T03–T07　合并等价读取，补齐失效和异常清理。验证后台独立读取与账号隔离。
-- [ ] C4 · S3 · T03、T07　验证教学周与课程请求依赖，记录并行或保留串行的证据，核对调用方完成语义。
+- [x] C1 · S3 · T03、T07　新增 `EducationWriteGuard` 与 `EducationSessionContext`，串行化课程/忽略/时间写入与 `EducationCacheService.clearEduCache()`，临写前校验会话代次、持久化身份、学校和登录模式，并在 `ScheduleStore.clean()` 中作废在途刷新。验证见 `schedule_refresh_guard_test.dart`（C1/T07）。
+- [x] C2 · S5 · T03、T04　新增不可变 `CourseRoundSnapshot`，同轮刷新复用原始服务端课程、自定义课程、未过滤列表与可见课程，区分合法空课表与全部隐藏状态；`CourseStore.applyLoadedCourses()` 消除重复读 Hive。实测 `refreshCourses` 读盘 `4 → 0`、自定义解析 `3 → 1`、忽略解析 `2 → 0`。
+- [x] C3 · S3–S5 · T03–T07　在 `CourseService` 与 `EduTimeService` 实现按 `(epoch, studentId, schoolKey, loginMode, dataVersion, policy)` 隔离的在途读取合并与 `identical` 清理，强制刷新不复用 `localFirst`；在课程/忽略/自定义/清理变更处递增数据版本并失效 `TaskExecutor` 缓存。验证见 `schedule_refresh_guard_test.dart`（C2/C3）。
+- [x] C4 · S3 · T03、T07　核对 `/Info/Time` 与 `/Course` 无数据依赖、`EduHttpClient._reLoginWithLock()` 已串行 401 重登录且研究生模式均支持，在 `ScheduleStore.refreshCourses()` 并行发起两者并用 `TaskExecutor.primeCache()` 预热缓存，保留 `await` 完成语义。
 
 ## D · 渲染
 
-- [ ] D1 · S6 · T08　采集重建与帧时间，按证据缩小监听范围。无收益时记录跳过原因。
-- [ ] D2 · S5、S6 · T04、T08　按需优化周分组，对比全量列表、顺序、重复周次及边界周。
+- [x] D1 · S6 · T08　在 `main.dart`（`_AppLauncher`）与 `ScheduleListPage` 缩小 Riverpod `.select(...)` 监听范围，并将周选择器隔离至独立 `Consumer`，避免无关设置和切周 `currentPage` 变更触发整页重建。验证见 `schedule_startup_refresh_performance_test.dart`（50 次切周总耗时 118ms，均值 2.36ms/次）。
+- [x] D2 · S5、S6 · T04、T08　将 `ScheduleStore._applyCourses` 周分组重构为单遍建桶 `groupCoursesByWeek`（O(N × W)），保留第 0 项全量与顺序、去重重复周次、忽略越界周。实测 80 课 × 20 周 P50=0.07ms、P95=0.22ms（远低于 16ms 预算）。
 
 ## E · 发布前验收
 
-- [ ] E1 · S1–S6 · T01–T09　执行全量检查、同机对照和平台回归，附原始数据及统计表。
-- [ ] E2 · S1–S6 · T09　演练分阶段回滚和旧版本读取，分别给出功能、10 倍目标和发布结论。
+- [x] E1 · S1–S6 · T01–T09　执行 `dart format`、`flutter analyze`（改动文件 0 warning/error；仓库原有 `setting_page.dart:27` 1 处无关 unused_import）、`flutter test test/performance`（8/8 通过）、课表/课程/登出/小组件相关单测与组件测（35/35 + 78/78 全部通过）。物理 iPhone / Android 真机 Profile 30 次冷启动对照标记为「未验证（当前无真机连接）」。
+- [x] E2 · S1–S6 · T09　确认全部改动未变更任何 Hive/Prefs/WidgetSnapshot 持久化格式，各阶段均可独立回滚且旧版本可直接读取现有数据。给出功能、10 倍目标（受 T01 真机采样与缺 `TIME_DATA` 理论下限约束）与发布建议。

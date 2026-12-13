@@ -4,6 +4,8 @@ import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
 import 'package:ios_club_app/core/utils/request_cache.dart';
 import 'package:ios_club_app/features/education/services/auth_session_guard.dart';
+import 'package:ios_club_app/features/education/services/education_write_guard.dart';
+import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 
 class EducationCacheService {
@@ -50,30 +52,35 @@ class EducationCacheService {
     if (clearSession) {
       AuthSessionGuard.invalidate();
     }
+    EducationWriteGuard.bumpDataVersion();
+    TaskExecutor.clearCache();
 
-    AppLogger.debug('[EducationCacheService] 开始清理教务系统缓存');
+    // 与在途课程/时间写入串行化，避免写入与清场交错导致旧数据残留。
+    await EducationWriteGuard.runSerialized(() async {
+      AppLogger.debug('[EducationCacheService] 开始清理教务系统缓存');
 
-    final prefsKeys = clearSession
-        ? [..._sessionPrefsKeys, ..._eduDataPrefsKeys]
-        : _eduDataPrefsKeys;
+      final prefsKeys = clearSession
+          ? [..._sessionPrefsKeys, ..._eduDataPrefsKeys]
+          : _eduDataPrefsKeys;
 
-    // 每一步独立容错：某一步失败不能阻止后续缓存被清理。
-    await _runStep('清理 SharedPreferences', () async {
-      final prefs = PrefsService.instance;
-      for (final key in prefsKeys) {
-        await prefs.remove(key);
+      // 每一步独立容错：某一步失败不能阻止后续缓存被清理。
+      await _runStep('清理 SharedPreferences', () async {
+        final prefs = PrefsService.instance;
+        for (final key in prefsKeys) {
+          await prefs.remove(key);
+        }
+      });
+
+      await _runStep('清理课程仓库', () => CourseRepository().clear());
+      await _runStep('清理成绩仓库', () => ScoreRepository().clear());
+
+      for (final pattern in _requestCachePatterns) {
+        await _runStep(
+          '清理请求缓存 $pattern',
+          () => RequestCache().deleteByPattern(RegExp(pattern)),
+        );
       }
     });
-
-    await _runStep('清理课程仓库', () => CourseRepository().clear());
-    await _runStep('清理成绩仓库', () => ScoreRepository().clear());
-
-    for (final pattern in _requestCachePatterns) {
-      await _runStep(
-        '清理请求缓存 $pattern',
-        () => RequestCache().deleteByPattern(RegExp(pattern)),
-      );
-    }
   }
 
   static Future<void> _runStep(

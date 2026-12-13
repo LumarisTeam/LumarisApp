@@ -9,8 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:ios_club_app/core/models/tile_configuration.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
+import 'package:ios_club_app/features/education/models/bus_model.dart';
 import 'package:ios_club_app/features/education/models/payment_model.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
+import 'package:ios_club_app/state/bus_tile_store.dart';
 import 'package:ios_club_app/state/electricity_store.dart';
 import 'package:ios_club_app/state/payment_store.dart';
 import 'package:ios_club_app/state/tile_edit_notifier.dart';
@@ -32,6 +34,9 @@ List<Override> _overrides() => [
   paymentStudentIdReaderProvider.overrideWithValue(() async => 'student-1'),
   paymentDataFetcherProvider.overrideWithValue(
     (_, _) async => const PaymentData([], 20),
+  ),
+  busFetcherProvider.overrideWithValue(
+    () async => BusModel(total: 0, records: const []),
   ),
   tileVisibilityReaderProvider.overrideWithValue((_) async => true),
 ];

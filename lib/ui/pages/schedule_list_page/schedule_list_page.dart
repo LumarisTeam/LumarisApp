@@ -10,6 +10,8 @@ import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/core/utils/week_start_utils.dart';
 
 import 'package:ios_club_app/features/education/models/course_model.dart';
+import 'package:ios_club_app/features/education/services/education_write_guard.dart';
+import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/core/utils/platform_utils.dart';
 import 'package:ios_club_app/routes/router.dart';
 import 'package:ios_club_app/state/schedule_store.dart';
@@ -69,10 +71,17 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
   @override
   Widget build(BuildContext context) {
     final isDesktop = PlatformUtils.isDesktop;
-    final school = ref.watch(schoolStoreProvider).school;
-    final canCourseSchedule = school?.supports(Feature.courseSelection) ?? true;
+    final (hasSchool, canCourseSchedule, weekStartDay) = ref.watch(
+      schoolStoreProvider.select(
+        (value) => (
+          value.school != null,
+          value.school?.supports(Feature.courseSelection) ?? true,
+          value.school?.weekStartDay ?? School.defaultWeekStartDay,
+        ),
+      ),
+    );
 
-    if (school != null && !canCourseSchedule) {
+    if (hasSchool && !canCourseSchedule) {
       return Scaffold(
         extendBodyBehindAppBar: true,
         appBar: PageAppBar(title: context.l10n.schedule),
@@ -81,28 +90,42 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
     }
 
     final systemIsDark = Theme.of(context).brightness == Brightness.dark;
-    final settings = ref.watch(settingsStoreProvider);
-    final scheduleState = ref.watch(scheduleStoreProvider);
-    final isLogin = ref.watch(userStoreProvider.select((user) => user.isLogin));
-    final styleState = ref.watch(scheduleStyleStoreProvider);
-    final weekStartDay = ref.watch(
-      schoolStoreProvider.select(
-        (value) => value.school?.weekStartDay ?? School.defaultWeekStartDay,
+    // 仅订阅课表外观与背景相关设置字段，无关设置变更不触发课表页重建。
+    final (scheduleBackground, showCourseGrid, _, _, _, _, _, _) = ref.watch(
+      settingsStoreProvider.select(
+        (s) => (
+          s.scheduleBackground,
+          s.showCourseGrid,
+          s.customBackgroundImage,
+          s.customBackgroundImageLight,
+          s.customBackgroundImageDark,
+          s.customBackgroundIsDark,
+          s.customBackgroundIsDarkLight,
+          s.customBackgroundIsDarkDark,
+        ),
       ),
     );
+    // 不在此处监听 currentPage / maxWeek，避免滑动切周时重建整个课表页。
+    final (isLoading, allCourses, currentWeek, cellHeight, isYanTa) = ref.watch(
+      scheduleStoreProvider.select(
+        (s) => (s.isLoading, s.allCourses, s.currentWeek, s.height, s.isYanTa),
+      ),
+    );
+    final isLogin = ref.watch(userStoreProvider.select((user) => user.isLogin));
+    final styleState = ref.watch(scheduleStyleStoreProvider);
     final settingsStore = ref.read(settingsStoreProvider.notifier);
 
     final backgroundPath = settingsStore.backgroundImageFor(
       isDark: systemIsDark,
     );
     final hasCustomBackground =
-        settings.scheduleBackground == 'custom' && backgroundPath.isNotEmpty;
+        scheduleBackground == 'custom' && backgroundPath.isNotEmpty;
     final isDark = settingsStore.scheduleIsDark(systemIsDark: systemIsDark);
 
     final visualStyle = ScheduleVisualStyle.from(
       styleState: styleState,
-      showGrid: settings.showCourseGrid,
-      cellHeight: scheduleState.height,
+      showGrid: showCourseGrid,
+      cellHeight: cellHeight,
       isDark: isDark,
     );
 
@@ -117,7 +140,7 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
               Expanded(
                 child: Builder(
                   builder: (context) {
-                    if (scheduleState.isLoading) {
+                    if (isLoading) {
                       return Center(
                         child: LoadingStateView(
                           title: context.l10n.loadingSchedule,
@@ -126,7 +149,7 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
                       );
                     }
 
-                    if (!isLogin && scheduleState.allCourses.isEmpty) {
+                    if (!isLogin && allCourses.isEmpty) {
                       return Center(
                         child: SingleChildScrollView(
                           child: ScheduleImportEmptyState(
@@ -139,21 +162,23 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
 
                     return PageView.builder(
                       controller: _pageController ??= PageController(
-                        initialPage: scheduleState.currentPage,
+                        initialPage: ref
+                            .read(scheduleStoreProvider)
+                            .currentPage,
                       ),
                       onPageChanged: (index) {
                         ref
                             .read(scheduleStoreProvider.notifier)
                             .setCurrentPage(index);
                       },
-                      itemCount: scheduleState.allCourses.length,
+                      itemCount: allCourses.length,
                       itemBuilder: (context, index) {
                         return _WeekScheduleView(
                           weekIndex: index,
-                          currentWeek: scheduleState.currentWeek,
-                          courses: scheduleState.allCourses[index],
+                          currentWeek: currentWeek,
+                          courses: allCourses[index],
                           weekStartDay: weekStartDay,
-                          isYanTa: scheduleState.isYanTa,
+                          isYanTa: isYanTa,
                           visualStyle: visualStyle,
                           onCourseTap: (course) =>
                               _showCourseDetail(course, visualStyle.isDark),
@@ -223,99 +248,112 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
     Color? pageTextColor, {
     bool compact = false,
   }) {
-    final scheduleState = ref.watch(scheduleStoreProvider);
-    final colors = context.mc.colors;
-    final l10n = context.l10n;
-    final currentWeek = scheduleState.currentWeek;
-    final hasCurrentWeek =
-        currentWeek > 0 && currentWeek <= scheduleState.maxWeek;
-    final currentPage = scheduleState.currentPage;
-    final displayedWeek = currentPage <= 0
-        ? l10n.allSchedules
-        : l10n.weekUnit(currentPage);
-    final displayedLabel =
-        compact && hasCurrentWeek && currentPage == currentWeek
-        ? '$displayedWeek (${l10n.currentWeekLabel})'
-        : displayedWeek;
-    final weekText = currentWeek <= 0
-        ? l10n.weeksUntilStart(1 - currentWeek)
-        : l10n.currentWeek(currentWeek);
-
-    return McPopoverMenu<int>(
-      width: 240,
-      selectedValue: currentPage,
-      items: [
-        if (hasCurrentWeek)
-          McPopoverMenuItem(
-            value: currentWeek,
-            label: '${l10n.currentWeekLabel} · ${l10n.weekUnit(currentWeek)}',
+    return Consumer(
+      builder: (context, ref, _) {
+        final (currentWeek, maxWeek, currentPage) = ref.watch(
+          scheduleStoreProvider.select(
+            (s) => (s.currentWeek, s.maxWeek, s.currentPage),
           ),
-        McPopoverMenuItem(value: 0, label: l10n.allSchedules),
-        for (int week = 1; week <= scheduleState.maxWeek; week++)
-          if (week != currentWeek)
-            McPopoverMenuItem(value: week, label: l10n.weekUnit(week)),
-      ],
-      onSelected: _jumpToPage,
-      child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+        );
+        final colors = context.mc.colors;
+        final l10n = context.l10n;
+        final hasCurrentWeek = currentWeek > 0 && currentWeek <= maxWeek;
+        final displayedWeek = currentPage <= 0
+            ? l10n.allSchedules
+            : l10n.weekUnit(currentPage);
+        final displayedLabel =
+            compact && hasCurrentWeek && currentPage == currentWeek
+            ? '$displayedWeek (${l10n.currentWeekLabel})'
+            : displayedWeek;
+        final weekText = currentWeek <= 0
+            ? l10n.weeksUntilStart(1 - currentWeek)
+            : l10n.currentWeek(currentWeek);
+
+        return McPopoverMenu<int>(
+          width: 240,
+          selectedValue: currentPage,
+          items: [
+            if (hasCurrentWeek)
+              McPopoverMenuItem(
+                value: currentWeek,
+                label:
+                    '${l10n.currentWeekLabel} · ${l10n.weekUnit(currentWeek)}',
+              ),
+            McPopoverMenuItem(value: 0, label: l10n.allSchedules),
+            for (int week = 1; week <= maxWeek; week++)
+              if (week != currentWeek)
+                McPopoverMenuItem(value: week, label: l10n.weekUnit(week)),
+          ],
+          onSelected: _jumpToPage,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Flexible(
-                  child: Text(
-                    displayedLabel,
-                    style: TextStyle(
-                      fontSize: compact ? 18 : 20,
-                      fontWeight: compact ? FontWeight.w600 : FontWeight.w700,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        displayedLabel,
+                        style: TextStyle(
+                          fontSize: compact ? 18 : 20,
+                          fontWeight: compact
+                              ? FontWeight.w600
+                              : FontWeight.w700,
+                          color: pageTextColor ?? colors.label,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      CupertinoIcons.chevron_down,
+                      size: 12,
                       color: pageTextColor ?? colors.label,
                     ),
+                  ],
+                ),
+                if (!compact) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    weekText,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color:
+                          pageTextColor?.withValues(alpha: 0.8) ??
+                          Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                Icon(
-                  CupertinoIcons.chevron_down,
-                  size: 12,
-                  color: pageTextColor ?? colors.label,
-                ),
+                ],
               ],
             ),
-            if (!compact) ...[
-              const SizedBox(height: 2),
-              Text(
-                weekText,
-                style: TextStyle(
-                  fontSize: 13,
-                  color:
-                      pageTextColor?.withValues(alpha: 0.8) ??
-                      Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
   Widget _buildDesktopWeekNav(BuildContext context, Color? pageTextColor) {
-    final scheduleState = ref.watch(scheduleStoreProvider);
     final l10n = context.l10n;
     return Row(
       children: [
         IconButton(
           icon: const Icon(CupertinoIcons.chevron_left),
-          onPressed: () => _jumpToPage((scheduleState.currentPage - 1).ceil()),
+          onPressed: () {
+            final currentPage = ref.read(scheduleStoreProvider).currentPage;
+            _jumpToPage((currentPage - 1).ceil());
+          },
           tooltip: l10n.previousWeek,
         ),
         _buildWeekPicker(context, pageTextColor, compact: true),
         IconButton(
           icon: const Icon(CupertinoIcons.chevron_right),
-          onPressed: () => _jumpToPage(scheduleState.currentPage + 1),
+          onPressed: () {
+            final currentPage = ref.read(scheduleStoreProvider).currentPage;
+            _jumpToPage(currentPage + 1);
+          },
           tooltip: l10n.nextWeek,
         ),
       ],
@@ -324,7 +362,7 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
 
   Widget _buildActionButtons(BuildContext context) {
     final l10n = context.l10n;
-    final isLogin = ref.watch(userStoreProvider).isLogin;
+    final isLogin = ref.watch(userStoreProvider.select((u) => u.isLogin));
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -547,6 +585,8 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
             PrefsKeys.CUSTOM_COURSE_DATA,
             updatedJsonString,
           );
+          EducationWriteGuard.bumpDataVersion();
+          TaskExecutor.invalidateCache();
           await ref.read(scheduleStoreProvider.notifier).refreshLocalCourses();
 
           if (mounted) {
@@ -584,6 +624,8 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
           customCourses.map((c) => c.toJson()).toList(),
         );
         await prefs.setString(PrefsKeys.CUSTOM_COURSE_DATA, updatedJsonString);
+        EducationWriteGuard.bumpDataVersion();
+        TaskExecutor.invalidateCache();
         await ref.read(scheduleStoreProvider.notifier).refreshLocalCourses();
       } catch (e) {
         // 处理错误

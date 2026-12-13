@@ -13,6 +13,7 @@ import 'package:ios_club_app/core/services/hive_manager.dart';
 import 'package:ios_club_app/core/services/permission_service.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
+import 'package:ios_club_app/core/utils/perf_tracer.dart';
 import 'package:ios_club_app/core/utils/platform_utils.dart';
 import 'package:ios_club_app/core/utils/request_cache.dart';
 import 'package:ios_club_app/features/education/services/auth_service.dart';
@@ -37,21 +38,27 @@ import 'package:ios_club_app/state/schedule_layout_defaults.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
 
 void main() async {
+  PerfTracer.reset();
+  PerfTracer.mark(PerfStages.appStart);
   WidgetsFlutterBinding.ensureInitialized();
 
   AppLogger.info('光序 启动中...');
 
   // Hive 和 SharedPreferences 互相独立，并行初始化
   await Future.wait([HiveManager.init(), PrefsService.init()]);
+  PerfTracer.mark(PerfStages.storageInitDone);
 
   // 课表首帧就要用到节次时间，先用本地缓存的作息表装载
   await ScheduleTimeService.loadFromCache();
+  PerfTracer.mark(PerfStages.scheduleTimeLoaded);
 
   // 旧用户升级时一次性把课表尺寸重置为新默认 55 / 45 / 45。
   await ScheduleLayoutDefaults.migrateIfNeeded();
+  PerfTracer.mark(PerfStages.layoutMigrated);
 
   if (PlatformUtils.isIOS) {
     await WidgetService.initialize();
+    PerfTracer.mark(PerfStages.widgetServiceInitDone);
   }
 
   final providerContainer = ProviderContainer();
@@ -81,6 +88,7 @@ void main() async {
       school: initialSchool?.code.toLowerCase() ?? '',
     ),
   );
+  PerfTracer.mark(PerfStages.feedbackSdkInitDone);
 
   EduHttpClientManager.initialize(
     school: initialSchool,
@@ -90,6 +98,7 @@ void main() async {
       onRelogFailed: authStateNotifier.relogFailed,
     ),
   );
+  PerfTracer.mark(PerfStages.clientInitDone);
 
   // 远程配置在后台刷新，SchoolStore 会同步更新 API 基址。
   unawaited(schoolStore.fetchSchool(settingsStore.schoolId));
@@ -122,14 +131,19 @@ void main() async {
     });
   } else if (PlatformUtils.isIOS) {
     await IOSBackgroundService.initializeService();
-    await IOSBackgroundService.startService();
+    // 首帧前仅完成原生周期任务注册，不等待小组件远程取数与快照写入
+    await IOSBackgroundService.registerBackgroundTasks();
+    PerfTracer.mark(PerfStages.iosBgRegisterDone);
   }
 
   // 先渲染 UI，再执行非关键初始化
+  PerfTracer.mark(PerfStages.runAppCalled);
   initApp(providerContainer);
 
   // 延后到首帧渲染之后：凭证迁移、请求缓存、后台服务等
   WidgetsBinding.instance.addPostFrameCallback((_) {
+    PerfTracer.mark(PerfStages.firstFrameRendered);
+    PerfTracer.logSummary('first_frame');
     _deferredInit();
   });
 }
@@ -146,6 +160,11 @@ Future<void> _deferredInit() async {
     await FlutterDisplayMode.setHighRefreshRate();
     await BackgroundService.initializeService();
     await BackgroundService.startService();
+  }
+
+  if (PlatformUtils.isIOS) {
+    // 首帧渲染完成后异步提交一次即时小组件同步（与后续延迟任务按数据版本去重）
+    unawaited(TaskExecutor.updateWidget());
   }
 
   if (PlatformUtils.isMobile || PlatformUtils.isMacOS) {
@@ -181,13 +200,17 @@ class _AppLauncher extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settingsStore = ref.watch(settingsStoreProvider);
+    final (localeCode, rawFontFamily, themeColor, themeMode) = ref.watch(
+      settingsStoreProvider.select(
+        (s) => (s.localeCode, s.fontFamily, s.themeColor, s.themeMode),
+      ),
+    );
     final router = ref.watch(appRouterProvider);
-    final locale = AppLocaleService.localeOf(settingsStore.localeCode);
+    final locale = AppLocaleService.localeOf(localeCode);
     // 直接从 settingsStore 获取需要的字体信息
-    final fontFamily = settingsStore.fontFamily.isEmpty
+    final fontFamily = rawFontFamily.isEmpty
         ? PlatformUtils.getWindowsFontFamily()
-        : PlatformUtils.getDesktopFontFamily(settingsStore.fontFamily);
+        : PlatformUtils.getDesktopFontFamily(rawFontFamily);
 
     return MaterialApp.router(
       title: AppLocaleService.currentL10n().appName,
@@ -199,17 +222,17 @@ class _AppLauncher extends ConsumerWidget {
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
-      theme: settingsStore.themeColor.materialTheme(
+      theme: themeColor.materialTheme(
         Brightness.light,
         fontFamily: fontFamily,
         locale: locale,
       ),
-      darkTheme: settingsStore.themeColor.materialTheme(
+      darkTheme: themeColor.materialTheme(
         Brightness.dark,
         fontFamily: fontFamily,
         locale: locale,
       ),
-      themeMode: settingsStore.themeMode,
+      themeMode: themeMode,
       routerConfig: router,
       // 部分第三方依赖仍引用旧 SDK 的 material/cupertino，兼容桥为其注入
       // 旧版 Theme/Localizations，待依赖完成迁移后移除。

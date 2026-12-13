@@ -14,16 +14,28 @@ class IOSBackgroundService {
     AppLogger.debug('iOS Background Service 初始化完成');
   }
 
-  /// 启动服务
-  static Future<void> startService() async {
-    AppLogger.debug('iOS Background Service 已启动');
+  /// 仅注册周期性后台任务，不阻塞首帧执行即时小组件同步。
+  static Future<void> registerBackgroundTasks() async {
+    AppLogger.debug('iOS Background Service 注册周期任务');
 
     // 注册周期性后台任务（iOS 通过 BGTaskScheduler 实现）
     await WorkmanagerService.startWidgetRefresh();
     await WorkmanagerService.startReminderCheck();
+  }
 
-    // 立即执行一次更新
-    await TaskExecutor.updateWidget();
+  /// 启动服务
+  ///
+  /// [immediateUpdate] 为 false 时仅注册后台任务（用于冷启动首帧前路径），
+  /// 即时更新由首帧后的延后初始化提交。
+  static Future<void> startService({bool immediateUpdate = true}) async {
+    AppLogger.debug('iOS Background Service 已启动');
+
+    await registerBackgroundTasks();
+
+    if (immediateUpdate) {
+      // 立即执行一次更新
+      await TaskExecutor.updateWidget();
+    }
   }
 
   /// 停止服务

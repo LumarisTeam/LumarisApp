@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/repositories/course_repository.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/features/education/models/course_model.dart';
+import 'package:ios_club_app/features/education/services/education_write_guard.dart';
+import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/state/app_states.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 
@@ -34,8 +36,15 @@ class CourseStore extends Notifier<CourseState> {
     state = state.copyWith(courses: courses);
   }
 
+  /// 直接应用当轮已加载的仓库原始课程，避免重复读 Hive。
+  void applyLoadedCourses(List<CourseModel> courses) {
+    state = state.copyWith(courses: List<CourseModel>.of(courses));
+  }
+
   Future<void> saveCourses(List<CourseModel> courses) async {
     await _repository.saveCourses(courses);
+    EducationWriteGuard.bumpDataVersion();
+    TaskExecutor.invalidateCache();
     state = state.copyWith(courses: courses);
   }
 
@@ -67,6 +76,8 @@ class CourseStore extends Notifier<CourseState> {
       PrefsKeys.IGNORE_DATA,
       jsonEncode({'data': ignoreList}),
     );
+    EducationWriteGuard.bumpDataVersion();
+    TaskExecutor.invalidateCache();
   }
 
   Future<void> addIgnoreCourse(String courseName) async {
@@ -89,6 +100,8 @@ class CourseStore extends Notifier<CourseState> {
 
   void clearCourseData() {
     PrefsService.instance.remove(PrefsKeys.GUEST_COURSE_DATA);
+    EducationWriteGuard.bumpDataVersion();
+    TaskExecutor.invalidateCache();
     state = state.copyWith(courses: const []);
   }
 
@@ -98,6 +111,8 @@ class CourseStore extends Notifier<CourseState> {
       PrefsKeys.GUEST_COURSE_DATA,
       jsonEncode(jsonList),
     );
+    EducationWriteGuard.bumpDataVersion();
+    TaskExecutor.invalidateCache();
     state = state.copyWith(courses: courses);
   }
 
@@ -149,6 +164,8 @@ class CourseStore extends Notifier<CourseState> {
 
   Future<void> clearGuestCourses() async {
     await PrefsService.instance.remove(PrefsKeys.GUEST_COURSE_DATA);
+    EducationWriteGuard.bumpDataVersion();
+    TaskExecutor.invalidateCache();
     state = state.copyWith(courses: const []);
   }
 }

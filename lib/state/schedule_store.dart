@@ -5,14 +5,19 @@ import 'package:ios_club_app/core/constants/schedule_constants.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/core/services/time_service.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
+import 'package:ios_club_app/core/utils/perf_tracer.dart';
 import 'package:ios_club_app/core/utils/platform_utils.dart';
 import 'package:ios_club_app/core/utils/stale_request_guard.dart';
 import 'package:ios_club_app/core/utils/week_start_utils.dart';
 import 'package:ios_club_app/features/basic/models/school.dart';
 import 'package:ios_club_app/features/education/models/course_model.dart';
+import 'package:ios_club_app/features/education/models/course_round_snapshot.dart';
+import 'package:ios_club_app/features/education/models/edu_fetch_models.dart';
+import 'package:ios_club_app/features/education/models/time_info.dart';
 import 'package:ios_club_app/features/education/models/week_info.dart';
 import 'package:ios_club_app/features/education/services/course_service.dart';
 import 'package:ios_club_app/features/education/services/edu_time_service.dart';
+import 'package:ios_club_app/features/education/services/education_write_guard.dart';
 import 'package:ios_club_app/features/education/services/warehouse_course_mapper.dart';
 import 'package:ios_club_app/features/education/services/warehouse_import_store.dart';
 import 'package:ios_club_app/features/system/notifications/task_executor.dart';
@@ -67,34 +72,51 @@ class ScheduleStore extends Notifier<ScheduleState> {
       School.defaultWeekStartDay;
 
   Future<void> initializeData() async {
+    final sessionCtx = EducationWriteGuard.capture();
     try {
-      final weekData = await EduTimeService.getWeek(
-        weekStartDay: _weekStartDay,
-      );
-      _handleWeekData(weekData);
       final isLogin = ref.read(userStoreProvider).isLogin;
       if (isLogin) {
         // 登录态使用学校服务端的作息；导入作息只在游客课表下生效。
         TimeService.clearImportedTable();
-        await getRemindCourses();
-        await _loadCourses();
+        // 并行读取教学周与单轮课表快照，消除本地读取与教学周网络等待的串行叠加。
+        final results = await Future.wait<Object>([
+          EduTimeService.getWeek(weekStartDay: _weekStartDay),
+          CourseService.loadRoundSnapshot(policy: FetchPolicy.localFirst),
+        ]);
+        if (!EducationWriteGuard.isCurrent(sessionCtx)) return;
+
+        final weekData = results[0] as WeekInfo;
+        final snapshot = results[1] as CourseRoundSnapshot;
+        PerfTracer.mark(PerfStages.scheduleWeekLoaded);
+        _handleWeekData(weekData);
+        _allCoursesRemind = List<CourseModel>.of(snapshot.unfilteredCourses);
+        _applyCourses(snapshot.visibleCourses);
       } else {
         final imported = WarehouseImportStore.read();
         if (imported != null) {
           if (imported.timeSlots.isNotEmpty) {
             TimeService.installImportedSlots(imported.timeSlots);
           }
+          // 游客导入课表已有本地学期配置，直接计算教学周，无需等待远端 /Info/Time。
           applyImportedWeekConfig(
             semesterStartDate: imported.config?.semesterStartDate,
             semesterTotalWeeks: imported.config?.semesterTotalWeeks,
             firstDayOfWeek: imported.config?.firstDayOfWeek,
           );
+          PerfTracer.mark(PerfStages.scheduleWeekLoaded);
         } else {
           TimeService.clearImportedTable();
+          final weekData = await EduTimeService.getWeek(
+            weekStartDay: _weekStartDay,
+          );
+          if (!EducationWriteGuard.isCurrent(sessionCtx)) return;
+          PerfTracer.mark(PerfStages.scheduleWeekLoaded);
+          _handleWeekData(weekData);
         }
         final guestCourses = await ref
             .read(courseStoreProvider.notifier)
             .loadGuestAndCustomCourses();
+        if (!EducationWriteGuard.isCurrent(sessionCtx)) return;
         _allCoursesRemind = guestCourses;
         if (guestCourses.isNotEmpty) {
           _applyCourses(_filterIgnored(guestCourses));
@@ -197,9 +219,35 @@ class ScheduleStore extends Notifier<ScheduleState> {
         .toList();
   }
 
-  Future<void> _loadCourses() async {
-    final courses = await CourseService.getAllCourse();
-    _applyCourses(courses);
+  /// 单遍按周次建桶分组。
+  ///
+  /// - 第 0 项保留全量课程与原始顺序；
+  /// - 1..maxWeek 按课程有效周次填充，去重同一课程中的重复周次并忽略越界周；
+  /// - 复杂度由 O(maxWeek × N × W) 降至 O(N × W)。
+  static List<List<CourseModel>> groupCoursesByWeek(
+    List<CourseModel> courses,
+    int maxWeek,
+  ) {
+    final safeMaxWeek = maxWeek < 0 ? 0 : maxWeek;
+    final buckets = List<List<CourseModel>>.generate(
+      safeMaxWeek + 1,
+      (i) => i == 0 ? List<CourseModel>.of(courses) : <CourseModel>[],
+    );
+    if (safeMaxWeek == 0 || courses.isEmpty) {
+      return buckets;
+    }
+
+    for (final course in courses) {
+      final weeks = course.weekIndexes;
+      if (weeks.isEmpty) continue;
+      final seen = <int>{};
+      for (final week in weeks) {
+        if (week >= 1 && week <= safeMaxWeek && seen.add(week)) {
+          buckets[week].add(course);
+        }
+      }
+    }
+    return buckets;
   }
 
   void _applyCourses(List<CourseModel> courses) {
@@ -213,16 +261,11 @@ class ScheduleStore extends Notifier<ScheduleState> {
     }
 
     state = state.copyWith(
-      allCourses: List.generate(state.maxWeek + 1, (i) {
-        return i == 0
-            ? courses
-            : courses
-                  .where((course) => course.weekIndexes.contains(i))
-                  .toList();
-      }),
+      allCourses: groupCoursesByWeek(courses, state.maxWeek),
       isYanTa: isYanTa,
       isLoading: false,
     );
+    PerfTracer.mark(PerfStages.scheduleCoursesPublished, overwrite: true);
   }
 
   Future<void> _loadPreferences() async {
@@ -240,52 +283,78 @@ class ScheduleStore extends Notifier<ScheduleState> {
 
   Future<void> refreshCourses() async {
     final requestId = _refreshGuard.beginRequest();
+    final sessionCtx = EducationWriteGuard.capture();
+    PerfTracer.mark(PerfStages.scheduleRefreshStart, overwrite: true);
     AppLogger.debug('[ScheduleStore] 开始刷新课程');
     state = state.copyWith(isLoading: true);
     try {
-      AppLogger.debug('[ScheduleStore] 调用 CourseService.getCourse');
+      AppLogger.debug('[ScheduleStore] 并行请求学期时间与课表快照');
 
-      final weekData = await EduTimeService.getWeek(
-        isRefresh: true,
+      // /Info/Time 与 /Course 互不依赖且 EduHttpClient 内部已串行化 401 重登录，
+      // 本科与研究生模式均支持这两个接口，可安全并行。
+      final results = await Future.wait<Object>([
+        EduTimeService.getTimeInfo(policy: FetchPolicy.refresh),
+        CourseService.loadRoundSnapshot(policy: FetchPolicy.refresh).timeout(
+          const Duration(seconds: 20),
+          onTimeout: () {
+            AppLogger.warning('[ScheduleStore] 刷新课程超时');
+            throw TimeoutException('刷新课程超时');
+          },
+        ),
+      ]);
+
+      if (!_refreshGuard.isCurrent(requestId) ||
+          !EducationWriteGuard.isCurrent(sessionCtx)) {
+        return;
+      }
+
+      final timeInfo = results[0] as TimeInfo;
+      final snapshot = results[1] as CourseRoundSnapshot;
+      AppLogger.debug('[ScheduleStore] 远端学期与课表快照获取完成');
+
+      final weekData = EduTimeService.computeWeekFromTimeInfo(
+        timeInfo,
         weekStartDay: _weekStartDay,
       );
-
-      if (!_refreshGuard.isCurrent(requestId)) return;
-
       _handleWeekData(weekData);
 
-      await CourseService.getCourse(isRefresh: true).timeout(
-        const Duration(seconds: 20),
-        onTimeout: () {
-          AppLogger.warning('[ScheduleStore] 刷新课程超时');
-          throw TimeoutException('刷新课程超时');
-        },
+      // 单轮快照同时供给未过滤提醒列表、CourseStore 与可见课表，消除重复读盘与解析。
+      _allCoursesRemind = List<CourseModel>.of(snapshot.unfilteredCourses);
+      ref
+          .read(courseStoreProvider.notifier)
+          .applyLoadedCourses(snapshot.rawServerCourses);
+      _applyCourses(snapshot.visibleCourses);
+      PerfTracer.mark(
+        PerfStages.scheduleRefreshCoursesPublished,
+        overwrite: true,
       );
 
-      if (!_refreshGuard.isCurrent(requestId)) return;
-
-      AppLogger.debug('[ScheduleStore] CourseService.getCourse 完成');
-
-      await getRemindCourses();
-      AppLogger.debug('[ScheduleStore] getRemindCourses 完成');
-
-      await ref.read(courseStoreProvider.notifier).loadCourses();
-      AppLogger.debug('[ScheduleStore] CourseStore.loadCourses 完成');
-
-      await _loadCourses();
-      AppLogger.debug('[ScheduleStore] _loadCourses 完成');
+      // 用当轮快照预热 TaskExecutor 缓存，避免小组件与提醒任务再次读盘。
+      TaskExecutor.primeCache(
+        courses: snapshot.visibleCourses,
+        time: timeInfo,
+        weekStartDay: _weekStartDay,
+        sessionEpoch: sessionCtx.epoch,
+      );
 
       await _syncHomeWidget();
       await TaskExecutor.checkAndSendCourseReminder();
+      PerfTracer.mark(PerfStages.scheduleRefreshDone, overwrite: true);
       AppLogger.debug('[ScheduleStore] 小组件同步与通知安排完成');
 
       AppLogger.debug('[ScheduleStore] 刷新课程成功');
     } on TimeoutException catch (e) {
-      if (!_refreshGuard.isCurrent(requestId)) return;
+      if (!_refreshGuard.isCurrent(requestId) ||
+          !EducationWriteGuard.isCurrent(sessionCtx)) {
+        return;
+      }
       AppLogger.warning('[ScheduleStore] 刷新课程超时: $e');
       rethrow;
     } catch (e, stackTrace) {
-      if (!_refreshGuard.isCurrent(requestId)) return;
+      if (!_refreshGuard.isCurrent(requestId) ||
+          !EducationWriteGuard.isCurrent(sessionCtx)) {
+        return;
+      }
       AppLogger.error(
         '[ScheduleStore] 刷新课程失败',
         error: e,
@@ -301,11 +370,16 @@ class ScheduleStore extends Notifier<ScheduleState> {
   }
 
   Future<void> refreshLocalCourses() async {
+    final sessionCtx = EducationWriteGuard.capture();
     state = state.copyWith(isLoading: true);
     try {
       if (ref.read(userStoreProvider).isLogin) {
-        await getRemindCourses();
-        await _loadCourses();
+        final snapshot = await CourseService.loadRoundSnapshot(
+          policy: FetchPolicy.localFirst,
+        );
+        if (!EducationWriteGuard.isCurrent(sessionCtx)) return;
+        _allCoursesRemind = List<CourseModel>.of(snapshot.unfilteredCourses);
+        _applyCourses(snapshot.visibleCourses);
       } else {
         await loadGuestCourseData();
       }
@@ -433,6 +507,7 @@ class ScheduleStore extends Notifier<ScheduleState> {
   }
 
   void clean() {
+    _refreshGuard.beginRequest();
     _allCoursesRemind = [];
     state = state.copyWith(allCourses: const []);
   }

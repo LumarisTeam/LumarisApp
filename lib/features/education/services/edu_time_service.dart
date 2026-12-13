@@ -4,6 +4,7 @@ import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/core/utils/week_start_utils.dart';
 import 'package:ios_club_app/features/basic/models/school.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
+import 'package:ios_club_app/core/utils/perf_tracer.dart';
 import 'package:ios_club_app/features/education/models/time_info.dart';
 import 'package:ios_club_app/features/education/models/week_info.dart';
 import 'package:ios_club_app/features/education/services/warehouse_import_store.dart';
@@ -11,8 +12,12 @@ import 'package:ios_club_app/state/prefs_keys.dart';
 
 import '../models/edu_fetch_models.dart';
 import '../apis/info_api.dart';
+import 'education_write_guard.dart';
 
 class EduTimeService {
+  static final Map<String, Future<FetchSnapshot<TimeInfo>>>
+  _inFlightTimeSnapshots = <String, Future<FetchSnapshot<TimeInfo>>>{};
+
   static Future<void> syncTime() async {
     await fetchTimeInfoFromRemote();
   }
@@ -20,10 +25,25 @@ class EduTimeService {
   static Future<TimeInfo?> fetchTimeInfoFromRemote({
     bool forceRefresh = false,
   }) async {
+    final captured = EducationWriteGuard.capture();
     try {
+      PerfTracer.increment(PerfCounters.eduTimeRemoteRequest);
       final response = await InfoApi.getTime(forceRefresh: forceRefresh);
-      final prefs = PrefsService.instance;
-      await prefs.setString(PrefsKeys.TIME_DATA, jsonEncode(response.toJson()));
+      final written = await EducationWriteGuard.runGuardedWrite(
+        captured,
+        () async {
+          final prefs = PrefsService.instance;
+          await prefs.setString(
+            PrefsKeys.TIME_DATA,
+            jsonEncode(response.toJson()),
+          );
+          EducationWriteGuard.bumpDataVersion();
+        },
+      );
+      if (!written) {
+        AppLogger.info('学期时间响应已过期（会话或学校已切换），丢弃写入');
+        return null;
+      }
       return response;
     } catch (e, stackTrace) {
       AppLogger.error('获取时间信息失败', error: e, stackTrace: stackTrace);
@@ -47,6 +67,28 @@ class EduTimeService {
 
   static Future<FetchSnapshot<TimeInfo>> getTimeSnapshot({
     FetchPolicy policy = FetchPolicy.localFirst,
+  }) {
+    final captured = EducationWriteGuard.capture();
+    final version = EducationWriteGuard.dataVersion;
+    final key = '${captured.cacheKey}|v=$version|p=${policy.name}';
+
+    final existing = _inFlightTimeSnapshots[key];
+    if (existing != null) {
+      return existing;
+    }
+
+    late final Future<FetchSnapshot<TimeInfo>> future;
+    future = _getTimeSnapshotUncached(policy: policy).whenComplete(() {
+      if (identical(_inFlightTimeSnapshots[key], future)) {
+        _inFlightTimeSnapshots.remove(key);
+      }
+    });
+    _inFlightTimeSnapshots[key] = future;
+    return future;
+  }
+
+  static Future<FetchSnapshot<TimeInfo>> _getTimeSnapshotUncached({
+    required FetchPolicy policy,
   }) async {
     final localTime = readTimeInfoFromPrefs();
 
@@ -73,6 +115,14 @@ class EduTimeService {
     final time = await getTimeInfo(
       policy: isRefresh ? FetchPolicy.refresh : FetchPolicy.localFirst,
     );
+    return computeWeekFromTimeInfo(time, weekStartDay: weekStartDay);
+  }
+
+  /// 直接基于已获取的 [TimeInfo] 计算教学周，避免重复读取与解析 TIME_DATA。
+  static WeekInfo computeWeekFromTimeInfo(
+    TimeInfo time, {
+    int weekStartDay = School.defaultWeekStartDay,
+  }) {
     if (time.startTime == null || time.endTime == null) {
       return WeekInfo(week: 0, maxWeek: 0);
     }
@@ -145,6 +195,7 @@ class EduTimeService {
     }
 
     try {
+      PerfTracer.increment(PerfCounters.eduTimePrefsDecode);
       final decoded = jsonDecode(jsonString) as Map<String, dynamic>;
       return TimeInfo.fromJson(decoded);
     } catch (e) {
