@@ -76,10 +76,10 @@ class AppRouter {
   static final GlobalKey<NavigatorState> rootNavigatorKey =
       GlobalKey<NavigatorState>();
 
-  // macOS 详情页留在分支内容区，使侧边栏与顶部工具栏持续可见。
+  // 桌面端详情页留在分支内容区，使侧边栏与顶部工具栏持续可见。
   // 其他平台继续在根 Navigator 打开详情页。
   static GlobalKey<NavigatorState>? get _detailNavigatorKey =>
-      PlatformUtils.isMacOS ? null : rootNavigatorKey;
+      PlatformUtils.isDesktop ? null : rootNavigatorKey;
 
   static final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,

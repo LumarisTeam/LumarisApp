@@ -280,6 +280,31 @@ void main() {
         expect(find.byType(MacosSidebar), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
+
+    testWidgets(
+      'should_omit_macos_window_button_padding_on_non_macos_desktop',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            MacosShell(
+              items: _items,
+              selectedIndex: 0,
+              onItemSelected: (_) {},
+              child: const Text('content'),
+            ),
+          ),
+        );
+
+        final toggle = find.byIcon(CupertinoIcons.sidebar_left);
+        expect(tester.getCenter(toggle).dx, lessThan(80));
+        expect(find.byType(MacosSidebar), findsOneWidget);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.windows,
+        TargetPlatform.linux,
+      }),
     );
 
     testWidgets('should lay the sidebar out next to the child at 220 wide', (

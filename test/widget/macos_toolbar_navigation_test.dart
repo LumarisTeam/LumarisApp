@@ -92,6 +92,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(MacosSidebar), findsOneWidget);
     },
-    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    variant: const TargetPlatformVariant({
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+    }),
   );
 }

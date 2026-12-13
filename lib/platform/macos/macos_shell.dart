@@ -5,6 +5,7 @@ import 'package:window_manager/window_manager.dart';
 
 import '../../core/extensions/localization_extensions.dart';
 import '../../core/utils/app_logger.dart';
+import '../../core/utils/platform_utils.dart';
 import '../../core/utils/sidebar_destination.dart';
 import 'macos_sidebar.dart';
 
@@ -94,16 +95,18 @@ class _MacosShellState extends State<MacosShell> {
               final appTitle = l10n.appName;
               final canPop =
                   router?.canPop() ?? (ModalRoute.of(context)?.canPop ?? false);
+              // macOS 隐藏系统标题栏时需为左上角原生窗口按钮预留 80px；
+              // Windows/Linux 保留系统标题栏，仅需常规左侧边距。
+              final leadingPadding = PlatformUtils.isMacOS ? 80.0 : 8.0;
               return McToolBar(
                 title: Text(appTitle),
                 automaticallyImplyLeading: false,
-                // 与 MainFlutterWindow.swift 的原生窗口按钮预留区域一致。
-                leadingWidth: 160,
+                leadingWidth: leadingPadding + 80,
                 onBackgroundPanStart: _startWindowDrag,
                 onBackgroundDoubleTap: _toggleWindowZoom,
                 leading: Row(
                   children: [
-                    const SizedBox(width: 80),
+                    SizedBox(width: leadingPadding),
                     SizedBox(
                       width: 40,
                       child: McToolBarIconButton(

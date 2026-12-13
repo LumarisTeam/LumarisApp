@@ -18,7 +18,6 @@ import 'core/utils/app_logger.dart';
 import 'platform/mobile/bottom_navigation.dart';
 import 'platform/tablet/tablet_navigation.dart';
 import 'platform/macos/macos_shell.dart';
-import 'platform/windows/windows_sidebar.dart';
 
 class MainApp extends ConsumerStatefulWidget {
   const MainApp({super.key, required this.navigationShell});
@@ -272,40 +271,20 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
 
     final screenWidth = MediaQuery.of(context).size.width;
     // 判断设备类型
-    final isMacOS = PlatformUtils.isMacOS;
-    final isWindows = PlatformUtils.isWindows;
-    final isLinux = !isMacOS && !isWindows && PlatformUtils.isDesktop;
+    final isDesktop = PlatformUtils.isDesktop;
 
     // 平板判断：宽度 > 600 且不是桌面平台
-    final isTablet = screenWidth > 600 && !PlatformUtils.isDesktop;
+    final isTablet = screenWidth > 600 && !isDesktop;
 
-    // macOS - 使用原生 macOS UI
     late final Widget shell;
 
-    if (isMacOS) {
+    if (isDesktop) {
+      // 桌面端（macOS / Windows / Linux）统一使用 macOS 风格侧边栏与工具栏外壳
       shell = MacosShell(
         items: destinations,
         selectedIndex: currentIndex,
         onItemSelected: _navigateToMainRoute,
         child: routedChild,
-      );
-    } else if (isWindows || isLinux) {
-      // Windows/Linux - 使用 Windows 11 Fluent Design 风格侧边栏
-      shell = Scaffold(
-        body: SafeArea(
-          child: Row(
-            children: [
-              WindowsSidebar(
-                items: destinations,
-                selectedIndex: currentIndex,
-                onItemSelected: (int index) {
-                  _navigateToMainRoute(index);
-                },
-              ),
-              Expanded(child: routedChild),
-            ],
-          ),
-        ),
       );
     } else if (isTablet) {
       // 平板 - 使用 NavigationRail，并与手机端主导航保持一致
