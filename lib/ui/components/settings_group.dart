@@ -11,13 +11,12 @@ class SettingsSectionTitle extends StatelessWidget {
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: McSpacing.xxs),
         child: Semantics(
           header: true,
           child: Text(
             title.toUpperCase(),
-            style: TextStyle(
-              fontSize: 14,
+            style: McTextStyles.footnote(context).copyWith(
               fontWeight: FontWeight.w500,
               letterSpacing: 0.5,
               color: context.mc.secondaryLabel,
@@ -30,12 +29,13 @@ class SettingsSectionTitle extends StatelessWidget {
 }
 
 class SettingsGroup extends StatelessWidget {
-  const SettingsGroup({required this.children, super.key});
+  const SettingsGroup({required this.children, this.dividerIndent, super.key});
 
   final List<Widget> children;
+  final double? dividerIndent;
 
   @override
   Widget build(BuildContext context) {
-    return McCard.grouped(child: Column(children: children));
+    return McCard.groupedList(dividerIndent: dividerIndent, children: children);
   }
 }
