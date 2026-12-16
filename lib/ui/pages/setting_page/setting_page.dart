@@ -113,7 +113,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                 const SizedBox(height: 24),
                 SettingsSectionTitle(title: context.l10n.version),
                 const SizedBox(height: 12),
-                SettingsGroup(children: [const VersionSetting()]),
+                const VersionSetting(),
                 const SizedBox(height: 24),
                 if (PlatformUtils.isMobile)
                   SettingsSectionTitle(title: context.l10n.widgets),

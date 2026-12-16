@@ -27,6 +27,7 @@ import 'package:ios_club_app/ui/pages/developer_page/developer_overview_page.dar
 import 'package:ios_club_app/ui/pages/developer_page/developer_source_page.dart';
 import 'package:ios_club_app/ui/pages/setting_page/setting_page.dart';
 import 'package:ios_club_app/ui/pages/setting_page/version_setting.dart';
+
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -594,6 +595,14 @@ void main() {
         expect(tile.onTap, isNotNull);
         expect(tile.onLongPress, isNull);
         expect(find.byType(McContextMenu), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(McContextMenu),
+            matching: find.byType(McCard),
+          ),
+          findsOneWidget,
+        );
+        final originalCardSize = tester.getSize(find.byType(McCard));
         expect(readDeveloperModeEnabled(), isFalse);
 
         await tester.tap(tileFinder);
@@ -606,6 +615,10 @@ void main() {
         await gesture.up();
         await tester.pumpAndSettle();
         expect(readDeveloperModeEnabled(), isFalse);
+        final previewCard = find.byType(McCard).last;
+        final previewCardSize = tester.getSize(previewCard);
+        expect(previewCardSize.width, originalCardSize.width);
+        expect(previewCardSize.height, originalCardSize.height);
         final action = find.widgetWithText(CupertinoContextMenuAction, '开发者模式');
         expect(action, findsOneWidget);
         await tester.tap(action);

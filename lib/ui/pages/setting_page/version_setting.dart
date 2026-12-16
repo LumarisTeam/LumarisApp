@@ -12,6 +12,7 @@ import 'package:ios_club_app/features/system/update/check_update_manager.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 
 import '../../../core/utils/app_logger.dart';
+import '../../components/settings_group.dart';
 
 class VersionSetting extends ConsumerStatefulWidget {
   const VersionSetting({super.key});
@@ -53,28 +54,28 @@ class _VersionSettingState extends ConsumerState<VersionSetting> {
     final colors = context.mc.colors;
     final l10n = context.l10n;
 
-    return Column(
-      children: [
-        McContextMenu(
-          enableHapticFeedback: settings.enableHapticFeedback,
-          actions: [
-            McContextMenuAction(
-              label: l10n.developerMode,
-              icon: CupertinoIcons.chevron_left_slash_chevron_right,
-              onPressed: () async {
-                if (!readDeveloperModeEnabled()) {
-                  await ref.read(developerModeStoreProvider.notifier).enable();
-                }
-                if (context.mounted) {
-                  McFeedback.showSuccess(
-                    context,
-                    message: l10n.developerModeEnabled,
-                  );
-                }
-              },
-            ),
-          ],
-          child: McListTile(
+    return McContextMenu(
+      enableHapticFeedback: settings.enableHapticFeedback,
+      actions: [
+        McContextMenuAction(
+          label: l10n.developerMode,
+          icon: CupertinoIcons.chevron_left_slash_chevron_right,
+          onPressed: () async {
+            if (!readDeveloperModeEnabled()) {
+              await ref.read(developerModeStoreProvider.notifier).enable();
+            }
+            if (context.mounted) {
+              McFeedback.showSuccess(
+                context,
+                message: l10n.developerModeEnabled,
+              );
+            }
+          },
+        ),
+      ],
+      child: SettingsGroup(
+        children: [
+          McListTile(
             borderRadius: BorderRadius.zero,
             contentPadding: const EdgeInsets.symmetric(
               vertical: 12,
@@ -138,33 +139,33 @@ class _VersionSettingState extends ConsumerState<VersionSetting> {
               }
             },
           ),
-        ),
-        if (CheckUpdateManager.shouldCheckForUpdates())
-          McListTile(
-            borderRadius: BorderRadius.zero,
-            contentPadding: const EdgeInsets.symmetric(
-              vertical: 12,
-              horizontal: 16,
+          if (CheckUpdateManager.shouldCheckForUpdates())
+            McListTile(
+              borderRadius: BorderRadius.zero,
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 12,
+                horizontal: 16,
+              ),
+              leading: Icon(
+                CupertinoIcons.arrow_down_circle,
+                size: 20,
+                color: colors.warning,
+              ),
+              title: Text(l10n.updateLog),
+              subtitle: Text(l10n.ignoreVersionUpdate),
+              subtitleTextStyle: TextStyle(
+                fontSize: 12,
+                color: colors.secondaryLabel,
+              ),
+              trailing: CupertinoSwitch(
+                value: settings.updateIgnored,
+                onChanged: (bool value) async {
+                  await settingsStore.setUpdateIgnored(value);
+                },
+              ),
             ),
-            leading: Icon(
-              CupertinoIcons.arrow_down_circle,
-              size: 20,
-              color: colors.warning,
-            ),
-            title: Text(l10n.updateLog),
-            subtitle: Text(l10n.ignoreVersionUpdate),
-            subtitleTextStyle: TextStyle(
-              fontSize: 12,
-              color: colors.secondaryLabel,
-            ),
-            trailing: CupertinoSwitch(
-              value: settings.updateIgnored,
-              onChanged: (bool value) async {
-                await settingsStore.setUpdateIgnored(value);
-              },
-            ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
