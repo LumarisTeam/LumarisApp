@@ -2472,6 +2472,362 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scoreAcademicYear => '学年';
+
+  @override
+  String get developerMode => '开发者模式';
+
+  @override
+  String get developerModeSubtitle => '只读查看本机已有数据与诊断信息';
+
+  @override
+  String get developerModeEnabled => '开发者模式已开启';
+
+  @override
+  String get developerModeDisabled => '开发者模式已关闭';
+
+  @override
+  String get developerModeEnableHint => '长按版本信息可开启开发者模式';
+
+  @override
+  String developerAvailableSources(int available, int total) {
+    return '$available/$total 个来源可用';
+  }
+
+  @override
+  String developerFailedSources(int count) {
+    return '$count 个来源异常';
+  }
+
+  @override
+  String developerLastCollected(String time) {
+    return '最近采集：$time';
+  }
+
+  @override
+  String get developerNeverCollected => '尚未采集';
+
+  @override
+  String get developerRefresh => '刷新';
+
+  @override
+  String get developerRefreshing => '正在只读采集本地数据…';
+
+  @override
+  String get developerExport => '导出脱敏快照';
+
+  @override
+  String developerExportSuccess(String path) {
+    return '已导出到 $path';
+  }
+
+  @override
+  String developerExportFailed(String message) {
+    return '导出失败：$message';
+  }
+
+  @override
+  String get developerCloseMode => '关闭开发者模式';
+
+  @override
+  String get developerCloseConfirmTitle => '关闭开发者模式？';
+
+  @override
+  String get developerCloseConfirmMessage => '关闭后将清空当前快照、临时明文与受管理导出文件。';
+
+  @override
+  String get developerSearchHint => '搜索名称、键名或脱敏值';
+
+  @override
+  String get developerNotCollectedHint => '未采集来源不参与搜索';
+
+  @override
+  String get developerSearchEmpty => '没有匹配的数据';
+
+  @override
+  String get developerNoSnapshot => '尚未采集数据，点击刷新开始只读采集';
+
+  @override
+  String get developerSectionOverview => '应用概览';
+
+  @override
+  String get developerSectionBusiness => '业务数据';
+
+  @override
+  String get developerSectionRuntime => '运行状态';
+
+  @override
+  String get developerSectionStorage => '本地存储';
+
+  @override
+  String get developerSectionSession => '会话与凭据';
+
+  @override
+  String get developerSectionSystem => '系统与资源';
+
+  @override
+  String get developerSectionLogs => '日志';
+
+  @override
+  String get developerAllSections => '全部';
+
+  @override
+  String get developerStatusSuccess => '读取成功';
+
+  @override
+  String get developerStatusEmpty => '合法空值';
+
+  @override
+  String get developerStatusNotLoaded => '未加载';
+
+  @override
+  String get developerStatusNotFound => '不存在';
+
+  @override
+  String get developerStatusFailed => '读取失败';
+
+  @override
+  String get developerStatusUnsupported => '平台不支持';
+
+  @override
+  String developerEntryCount(int count) {
+    return '$count 条';
+  }
+
+  @override
+  String get developerTruncated => '已截断';
+
+  @override
+  String developerTruncatedDetail(String size, String count) {
+    return '原始大小 $size 字节，原始数量 $count';
+  }
+
+  @override
+  String get developerDetail => '数据详情';
+
+  @override
+  String get developerSourceDetail => '来源详情';
+
+  @override
+  String get developerTreeTab => '树形';
+
+  @override
+  String get developerJsonTab => 'JSON';
+
+  @override
+  String get developerRawTab => '原始值';
+
+  @override
+  String get developerCopyField => '复制字段';
+
+  @override
+  String get developerCopyEntry => '复制条目';
+
+  @override
+  String get developerCopied => '已复制脱敏内容';
+
+  @override
+  String get developerReveal => '临时查看';
+
+  @override
+  String get developerHide => '隐藏';
+
+  @override
+  String get developerRevealCredential => '临时查看凭据';
+
+  @override
+  String get developerRevealCredentialConfirmTitle => '查看凭据？';
+
+  @override
+  String get developerRevealCredentialConfirmMessage =>
+      '凭据原文仅在当前页面临时显示，离开页面或进入后台将立即清除。';
+
+  @override
+  String get developerRevealUnavailable => '该字段无法查看原文';
+
+  @override
+  String get developerRevealFailed => '读取失败';
+
+  @override
+  String get developerCredentialMetadataOnly => '仅显示配置状态与来源，不包含凭据原文';
+
+  @override
+  String get developerLocation => '位置';
+
+  @override
+  String get developerReadApi => '读取接口';
+
+  @override
+  String get developerSensitivity => '敏感级别';
+
+  @override
+  String get developerSideEffects => '只读说明';
+
+  @override
+  String get developerPlatformNotes => '平台说明';
+
+  @override
+  String get developerUpdatedAt => '更新时间';
+
+  @override
+  String get developerSize => '大小';
+
+  @override
+  String get developerType => '类型';
+
+  @override
+  String get developerKey => '键';
+
+  @override
+  String get developerStatus => '状态';
+
+  @override
+  String get developerError => '错误';
+
+  @override
+  String get developerNoEntries => '没有可展示的条目';
+
+  @override
+  String get developerSelectEntry => '选择条目查看详情';
+
+  @override
+  String get developerEntriesTitle => '数据列表';
+
+  @override
+  String developerShowingCount(int shown, int total) {
+    return '显示 $shown/$total';
+  }
+
+  @override
+  String get developerLoadMore => '加载更多';
+
+  @override
+  String get developerSessionExpired => '身份上下文已变化，请刷新';
+
+  @override
+  String get developerRevealRevoked => '临时查看已撤销';
+
+  @override
+  String get developerSensitivityPublic => '公开';
+
+  @override
+  String get developerSensitivityPersonal => '个人';
+
+  @override
+  String get developerSensitivityCredential => '凭据';
+
+  @override
+  String get developerEmptyState => '暂无数据';
+
+  @override
+  String get developerSourceAppInfo => '应用信息';
+
+  @override
+  String get developerSourceUserProfile => '用户资料';
+
+  @override
+  String get developerSourceCourses => '课程记录';
+
+  @override
+  String get developerSourceCoursesLegacy => '课程旧版缓存';
+
+  @override
+  String get developerSourceIgnoreCourses => '忽略课程';
+
+  @override
+  String get developerSourceCustomCourses => '自定义课程';
+
+  @override
+  String get developerSourceGuestCourses => '游客课程';
+
+  @override
+  String get developerSourceWarehouseImport => '课表导入数据';
+
+  @override
+  String get developerSourceSemester => '学期数据';
+
+  @override
+  String get developerSourceTimeInfo => '作息时间';
+
+  @override
+  String get developerSourceScheduleTime => '作息缓存';
+
+  @override
+  String get developerSourceScores => '成绩记录';
+
+  @override
+  String get developerSourceScoresLegacy => '成绩旧版缓存';
+
+  @override
+  String get developerSourceExams => '考试安排';
+
+  @override
+  String get developerSourceInfo => '通知信息';
+
+  @override
+  String get developerSourceProgram => '培养方案';
+
+  @override
+  String get developerSourceBus => '校车';
+
+  @override
+  String get developerSourceElectricity => '电费数据';
+
+  @override
+  String get developerSourceElectricityPrefs => '电费设置';
+
+  @override
+  String get developerSourcePayment => '饭卡记录';
+
+  @override
+  String get developerSourceMap => '校园地图';
+
+  @override
+  String get developerSourceStores => 'Riverpod 状态';
+
+  @override
+  String get developerSourceStaticCaches => '静态缓存摘要';
+
+  @override
+  String get developerSourceWarehouseRepo => '适配仓库元数据';
+
+  @override
+  String get developerSourcePrefs => '偏好设置';
+
+  @override
+  String get developerSourceHiveBoxes => 'Hive Box 元数据';
+
+  @override
+  String get developerSourceRequestCache => '请求缓存';
+
+  @override
+  String get developerSourceAuth => '会话上下文';
+
+  @override
+  String get developerSourceCredentials => '凭据状态';
+
+  @override
+  String get developerSourceNotifications => '通知排期';
+
+  @override
+  String get developerSourceWidget => '小组件快照';
+
+  @override
+  String get developerSourceSchoolConfig => '学校配置';
+
+  @override
+  String get developerSourceWarehouseFiles => '仓库文件';
+
+  @override
+  String get developerSourceFiles => '应用文件';
+
+  @override
+  String get developerSourceErrorLog => '错误日志';
+
+  @override
+  String get developerCollectedAt => '采集时间';
+
+  @override
+  String get developerTapToExpand => '点击展开';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4943,4 +5299,360 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get scoreAcademicYear => '學年';
+
+  @override
+  String get developerMode => '開發者模式';
+
+  @override
+  String get developerModeSubtitle => '唯讀檢視本機既有資料與診斷資訊';
+
+  @override
+  String get developerModeEnabled => '開發者模式已開啟';
+
+  @override
+  String get developerModeDisabled => '開發者模式已關閉';
+
+  @override
+  String get developerModeEnableHint => '長按版本資訊可開啟開發者模式';
+
+  @override
+  String developerAvailableSources(int available, int total) {
+    return '$available/$total 個來源可用';
+  }
+
+  @override
+  String developerFailedSources(int count) {
+    return '$count 個來源異常';
+  }
+
+  @override
+  String developerLastCollected(String time) {
+    return '最近採集：$time';
+  }
+
+  @override
+  String get developerNeverCollected => '尚未採集';
+
+  @override
+  String get developerRefresh => '重新整理';
+
+  @override
+  String get developerRefreshing => '正在唯讀採集本機資料…';
+
+  @override
+  String get developerExport => '匯出遮罩快照';
+
+  @override
+  String developerExportSuccess(String path) {
+    return '已匯出至 $path';
+  }
+
+  @override
+  String developerExportFailed(String message) {
+    return '匯出失敗：$message';
+  }
+
+  @override
+  String get developerCloseMode => '關閉開發者模式';
+
+  @override
+  String get developerCloseConfirmTitle => '關閉開發者模式？';
+
+  @override
+  String get developerCloseConfirmMessage => '關閉後將清除目前快照、臨時明文與受管理匯出檔案。';
+
+  @override
+  String get developerSearchHint => '搜尋名稱、鍵名或遮罩值';
+
+  @override
+  String get developerNotCollectedHint => '未採集來源不參與搜尋';
+
+  @override
+  String get developerSearchEmpty => '沒有符合的資料';
+
+  @override
+  String get developerNoSnapshot => '尚未採集資料，點擊重新整理開始唯讀採集';
+
+  @override
+  String get developerSectionOverview => '應用概覽';
+
+  @override
+  String get developerSectionBusiness => '業務資料';
+
+  @override
+  String get developerSectionRuntime => '執行狀態';
+
+  @override
+  String get developerSectionStorage => '本機儲存';
+
+  @override
+  String get developerSectionSession => '工作階段與憑證';
+
+  @override
+  String get developerSectionSystem => '系統與資源';
+
+  @override
+  String get developerSectionLogs => '日誌';
+
+  @override
+  String get developerAllSections => '全部';
+
+  @override
+  String get developerStatusSuccess => '讀取成功';
+
+  @override
+  String get developerStatusEmpty => '合法空值';
+
+  @override
+  String get developerStatusNotLoaded => '未載入';
+
+  @override
+  String get developerStatusNotFound => '不存在';
+
+  @override
+  String get developerStatusFailed => '讀取失敗';
+
+  @override
+  String get developerStatusUnsupported => '平台不支援';
+
+  @override
+  String developerEntryCount(int count) {
+    return '$count 筆';
+  }
+
+  @override
+  String get developerTruncated => '已截斷';
+
+  @override
+  String developerTruncatedDetail(String size, String count) {
+    return '原始大小 $size 位元組，原始數量 $count';
+  }
+
+  @override
+  String get developerDetail => '資料詳情';
+
+  @override
+  String get developerSourceDetail => '來源詳情';
+
+  @override
+  String get developerTreeTab => '樹狀';
+
+  @override
+  String get developerJsonTab => 'JSON';
+
+  @override
+  String get developerRawTab => '原始值';
+
+  @override
+  String get developerCopyField => '複製欄位';
+
+  @override
+  String get developerCopyEntry => '複製條目';
+
+  @override
+  String get developerCopied => '已複製遮罩內容';
+
+  @override
+  String get developerReveal => '臨時檢視';
+
+  @override
+  String get developerHide => '隱藏';
+
+  @override
+  String get developerRevealCredential => '臨時檢視憑證';
+
+  @override
+  String get developerRevealCredentialConfirmTitle => '檢視憑證？';
+
+  @override
+  String get developerRevealCredentialConfirmMessage =>
+      '憑證原文僅在目前頁面臨時顯示，離開頁面或進入背景將立即清除。';
+
+  @override
+  String get developerRevealUnavailable => '此欄位無法檢視原文';
+
+  @override
+  String get developerRevealFailed => '讀取失敗';
+
+  @override
+  String get developerCredentialMetadataOnly => '僅顯示設定狀態與來源，不含憑證原文';
+
+  @override
+  String get developerLocation => '位置';
+
+  @override
+  String get developerReadApi => '讀取介面';
+
+  @override
+  String get developerSensitivity => '敏感層級';
+
+  @override
+  String get developerSideEffects => '唯讀說明';
+
+  @override
+  String get developerPlatformNotes => '平台說明';
+
+  @override
+  String get developerUpdatedAt => '更新時間';
+
+  @override
+  String get developerSize => '大小';
+
+  @override
+  String get developerType => '類型';
+
+  @override
+  String get developerKey => '鍵';
+
+  @override
+  String get developerStatus => '狀態';
+
+  @override
+  String get developerError => '錯誤';
+
+  @override
+  String get developerNoEntries => '沒有可顯示的條目';
+
+  @override
+  String get developerSelectEntry => '選擇條目檢視詳情';
+
+  @override
+  String get developerEntriesTitle => '資料列表';
+
+  @override
+  String developerShowingCount(int shown, int total) {
+    return '顯示 $shown/$total';
+  }
+
+  @override
+  String get developerLoadMore => '載入更多';
+
+  @override
+  String get developerSessionExpired => '身分上下文已變更，請重新整理';
+
+  @override
+  String get developerRevealRevoked => '臨時檢視已撤銷';
+
+  @override
+  String get developerSensitivityPublic => '公開';
+
+  @override
+  String get developerSensitivityPersonal => '個人';
+
+  @override
+  String get developerSensitivityCredential => '憑證';
+
+  @override
+  String get developerEmptyState => '暫無資料';
+
+  @override
+  String get developerSourceAppInfo => '應用資訊';
+
+  @override
+  String get developerSourceUserProfile => '使用者資料';
+
+  @override
+  String get developerSourceCourses => '課程記錄';
+
+  @override
+  String get developerSourceCoursesLegacy => '課程舊版快取';
+
+  @override
+  String get developerSourceIgnoreCourses => '忽略課程';
+
+  @override
+  String get developerSourceCustomCourses => '自訂課程';
+
+  @override
+  String get developerSourceGuestCourses => '訪客課程';
+
+  @override
+  String get developerSourceWarehouseImport => '課表匯入資料';
+
+  @override
+  String get developerSourceSemester => '學期資料';
+
+  @override
+  String get developerSourceTimeInfo => '作息時間';
+
+  @override
+  String get developerSourceScheduleTime => '作息快取';
+
+  @override
+  String get developerSourceScores => '成績記錄';
+
+  @override
+  String get developerSourceScoresLegacy => '成績舊版快取';
+
+  @override
+  String get developerSourceExams => '考試安排';
+
+  @override
+  String get developerSourceInfo => '通知資訊';
+
+  @override
+  String get developerSourceProgram => '培養方案';
+
+  @override
+  String get developerSourceBus => '校車';
+
+  @override
+  String get developerSourceElectricity => '電費資料';
+
+  @override
+  String get developerSourceElectricityPrefs => '電費設定';
+
+  @override
+  String get developerSourcePayment => '飯卡記錄';
+
+  @override
+  String get developerSourceMap => '校園地圖';
+
+  @override
+  String get developerSourceStores => 'Riverpod 狀態';
+
+  @override
+  String get developerSourceStaticCaches => '靜態快取摘要';
+
+  @override
+  String get developerSourceWarehouseRepo => '適配倉庫中繼資料';
+
+  @override
+  String get developerSourcePrefs => '偏好設定';
+
+  @override
+  String get developerSourceHiveBoxes => 'Hive Box 中繼資料';
+
+  @override
+  String get developerSourceRequestCache => '請求快取';
+
+  @override
+  String get developerSourceAuth => '工作階段上下文';
+
+  @override
+  String get developerSourceCredentials => '憑證狀態';
+
+  @override
+  String get developerSourceNotifications => '通知排程';
+
+  @override
+  String get developerSourceWidget => '小工具快照';
+
+  @override
+  String get developerSourceSchoolConfig => '學校設定';
+
+  @override
+  String get developerSourceWarehouseFiles => '倉庫檔案';
+
+  @override
+  String get developerSourceFiles => '應用檔案';
+
+  @override
+  String get developerSourceErrorLog => '錯誤日誌';
+
+  @override
+  String get developerCollectedAt => '採集時間';
+
+  @override
+  String get developerTapToExpand => '點擊展開';
 }

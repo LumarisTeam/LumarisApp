@@ -21,6 +21,64 @@ import 'package:ios_club_app/features/system/notifications/notification_service.
 import 'package:ios_club_app/features/system/widget_service.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 
+/// 任务执行器内存缓存的只读诊断摘要。
+class TaskExecutorCacheSummary {
+  const TaskExecutorCacheSummary({
+    required this.hasCachedCourses,
+    required this.cachedCourseCount,
+    required this.hasCachedTime,
+    required this.cachedWeekStartDay,
+    required this.cacheTimestamp,
+    required this.cachedSessionEpoch,
+    required this.cachedDataVersion,
+    required this.cacheValid,
+    required this.dataVersion,
+    required this.lastSucceededWidgetVersion,
+    required this.pendingReminder,
+    required this.pendingReminderForce,
+    required this.pendingWidgetAll,
+    required this.pendingWidgetToday,
+    required this.pendingWidgetTodayAndTomorrow,
+    required this.isDraining,
+  });
+
+  final bool hasCachedCourses;
+  final int? cachedCourseCount;
+  final bool hasCachedTime;
+  final int cachedWeekStartDay;
+  final DateTime? cacheTimestamp;
+  final int? cachedSessionEpoch;
+  final int? cachedDataVersion;
+  final bool cacheValid;
+  final int dataVersion;
+  final int? lastSucceededWidgetVersion;
+  final bool pendingReminder;
+  final bool pendingReminderForce;
+  final bool pendingWidgetAll;
+  final bool pendingWidgetToday;
+  final bool pendingWidgetTodayAndTomorrow;
+  final bool isDraining;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'hasCachedCourses': hasCachedCourses,
+    'cachedCourseCount': cachedCourseCount,
+    'hasCachedTime': hasCachedTime,
+    'cachedWeekStartDay': cachedWeekStartDay,
+    'cacheTimestamp': cacheTimestamp?.toIso8601String(),
+    'cachedSessionEpoch': cachedSessionEpoch,
+    'cachedDataVersion': cachedDataVersion,
+    'cacheValid': cacheValid,
+    'dataVersion': dataVersion,
+    'lastSucceededWidgetVersion': lastSucceededWidgetVersion,
+    'pendingReminder': pendingReminder,
+    'pendingReminderForce': pendingReminderForce,
+    'pendingWidgetAll': pendingWidgetAll,
+    'pendingWidgetToday': pendingWidgetToday,
+    'pendingWidgetTodayAndTomorrow': pendingWidgetTodayAndTomorrow,
+    'isDraining': isDraining,
+  };
+}
+
 /// 任务执行器 - 实际的业务逻辑
 @pragma('vm:entry-point')
 class TaskExecutor {
@@ -64,6 +122,28 @@ class TaskExecutor {
 
   /// 当前数据版本。
   static int get dataVersion => _dataVersion;
+
+  /// 只读诊断摘要：不读取新数据、不改变缓存或调度状态。
+  static TaskExecutorCacheSummary get diagnosticCacheSummary {
+    return TaskExecutorCacheSummary(
+      hasCachedCourses: _cachedCourses != null,
+      cachedCourseCount: _cachedCourses?.length,
+      hasCachedTime: _cachedTime != null,
+      cachedWeekStartDay: _cachedWeekStartDay,
+      cacheTimestamp: _cacheTimestamp,
+      cachedSessionEpoch: _cachedSessionEpoch,
+      cachedDataVersion: _cachedDataVersion,
+      cacheValid: _isCacheValid(),
+      dataVersion: _dataVersion,
+      lastSucceededWidgetVersion: _lastSucceededWidgetVersion,
+      pendingReminder: _pendingReminder,
+      pendingReminderForce: _pendingReminderForce,
+      pendingWidgetAll: _pendingWidgetAll,
+      pendingWidgetToday: _pendingWidgetToday,
+      pendingWidgetTodayAndTomorrow: _pendingWidgetTodayAndTomorrow,
+      isDraining: _isDraining,
+    );
+  }
 
   /// 检查缓存是否有效
   static bool _isCacheValid() {

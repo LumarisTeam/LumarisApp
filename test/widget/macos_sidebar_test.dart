@@ -58,9 +58,30 @@ Widget _wrap(Widget child, {ThemeMode themeMode = ThemeMode.light}) {
 Finder _itemContainer(String label) =>
     find.ancestor(of: find.text(label), matching: find.byType(Container)).first;
 
-ShapeDecoration _itemDecoration(WidgetTester tester, String label) {
-  final container = tester.widget<Container>(_itemContainer(label));
+/// 选中态由列表唯一的滑动高亮层绘制，而不是由每个导航项自绘。
+Finder _selectionOverlayFinder() => find.byWidgetPredicate((widget) {
+  if (widget is! Container) return false;
+  final decoration = widget.decoration;
+  return decoration is ShapeDecoration &&
+      decoration.shape is RoundedRectangleBorder;
+});
+
+ShapeDecoration _selectionDecoration(WidgetTester tester) {
+  expect(_selectionOverlayFinder(), findsOneWidget);
+  final container = tester.widget<Container>(_selectionOverlayFinder());
   return container.decoration! as ShapeDecoration;
+}
+
+double _selectionTop(WidgetTester tester) {
+  final transform = tester.widget<Transform>(
+    find
+        .ancestor(
+          of: _selectionOverlayFinder(),
+          matching: find.byType(Transform),
+        )
+        .first,
+  );
+  return transform.transform.getTranslation().y;
 }
 
 Icon _itemIcon(WidgetTester tester, String label) {
@@ -114,8 +135,9 @@ void main() {
         ),
       );
 
-      expect(_itemDecoration(tester, '首页').color, _expectedSelectionLight);
-      expect(_itemDecoration(tester, '课表').color, Colors.transparent);
+      expect(_selectionDecoration(tester).color, _expectedSelectionLight);
+      expect(_selectionTop(tester), 0);
+      expect(tester.widget<Container>(_itemContainer('课表')).decoration, isNull);
 
       expect(_itemIcon(tester, '首页').color, const Color(0xFFFFFFFF));
       expect(_itemIcon(tester, '课表').color, McColors.light.primary);
@@ -134,8 +156,12 @@ void main() {
         ),
       );
 
-      expect(_itemDecoration(tester, '课表').color, _expectedSelectionDark);
-      expect(_itemDecoration(tester, '首页').color, Colors.transparent);
+      expect(_selectionDecoration(tester).color, _expectedSelectionDark);
+      expect(
+        _selectionTop(tester),
+        _expectedItemHeight,
+      );
+      expect(tester.widget<Container>(_itemContainer('首页')).decoration, isNull);
       expect(_labelColor(tester, '首页'), _expectedLabelDark);
     });
 

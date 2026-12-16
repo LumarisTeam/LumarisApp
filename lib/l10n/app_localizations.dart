@@ -4847,6 +4847,684 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'学年'**
   String get scoreAcademicYear;
+
+  /// Developer mode: developerMode
+  ///
+  /// In zh, this message translates to:
+  /// **'开发者模式'**
+  String get developerMode;
+
+  /// Developer mode: developerModeSubtitle
+  ///
+  /// In zh, this message translates to:
+  /// **'只读查看本机已有数据与诊断信息'**
+  String get developerModeSubtitle;
+
+  /// Developer mode: developerModeEnabled
+  ///
+  /// In zh, this message translates to:
+  /// **'开发者模式已开启'**
+  String get developerModeEnabled;
+
+  /// Developer mode: developerModeDisabled
+  ///
+  /// In zh, this message translates to:
+  /// **'开发者模式已关闭'**
+  String get developerModeDisabled;
+
+  /// Developer mode: developerModeEnableHint
+  ///
+  /// In zh, this message translates to:
+  /// **'长按版本信息可开启开发者模式'**
+  String get developerModeEnableHint;
+
+  /// Developer mode: developerAvailableSources
+  ///
+  /// In zh, this message translates to:
+  /// **'{available}/{total} 个来源可用'**
+  String developerAvailableSources(int available, int total);
+
+  /// Developer mode: developerFailedSources
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 个来源异常'**
+  String developerFailedSources(int count);
+
+  /// Developer mode: developerLastCollected
+  ///
+  /// In zh, this message translates to:
+  /// **'最近采集：{time}'**
+  String developerLastCollected(String time);
+
+  /// Developer mode: developerNeverCollected
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未采集'**
+  String get developerNeverCollected;
+
+  /// Developer mode: developerRefresh
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新'**
+  String get developerRefresh;
+
+  /// Developer mode: developerRefreshing
+  ///
+  /// In zh, this message translates to:
+  /// **'正在只读采集本地数据…'**
+  String get developerRefreshing;
+
+  /// Developer mode: developerExport
+  ///
+  /// In zh, this message translates to:
+  /// **'导出脱敏快照'**
+  String get developerExport;
+
+  /// Developer mode: developerExportSuccess
+  ///
+  /// In zh, this message translates to:
+  /// **'已导出到 {path}'**
+  String developerExportSuccess(String path);
+
+  /// Developer mode: developerExportFailed
+  ///
+  /// In zh, this message translates to:
+  /// **'导出失败：{message}'**
+  String developerExportFailed(String message);
+
+  /// Developer mode: developerCloseMode
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭开发者模式'**
+  String get developerCloseMode;
+
+  /// Developer mode: developerCloseConfirmTitle
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭开发者模式？'**
+  String get developerCloseConfirmTitle;
+
+  /// Developer mode: developerCloseConfirmMessage
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭后将清空当前快照、临时明文与受管理导出文件。'**
+  String get developerCloseConfirmMessage;
+
+  /// Developer mode: developerSearchHint
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索名称、键名或脱敏值'**
+  String get developerSearchHint;
+
+  /// Developer mode: developerNotCollectedHint
+  ///
+  /// In zh, this message translates to:
+  /// **'未采集来源不参与搜索'**
+  String get developerNotCollectedHint;
+
+  /// Developer mode: developerSearchEmpty
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的数据'**
+  String get developerSearchEmpty;
+
+  /// Developer mode: developerNoSnapshot
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未采集数据，点击刷新开始只读采集'**
+  String get developerNoSnapshot;
+
+  /// Developer mode: developerSectionOverview
+  ///
+  /// In zh, this message translates to:
+  /// **'应用概览'**
+  String get developerSectionOverview;
+
+  /// Developer mode: developerSectionBusiness
+  ///
+  /// In zh, this message translates to:
+  /// **'业务数据'**
+  String get developerSectionBusiness;
+
+  /// Developer mode: developerSectionRuntime
+  ///
+  /// In zh, this message translates to:
+  /// **'运行状态'**
+  String get developerSectionRuntime;
+
+  /// Developer mode: developerSectionStorage
+  ///
+  /// In zh, this message translates to:
+  /// **'本地存储'**
+  String get developerSectionStorage;
+
+  /// Developer mode: developerSectionSession
+  ///
+  /// In zh, this message translates to:
+  /// **'会话与凭据'**
+  String get developerSectionSession;
+
+  /// Developer mode: developerSectionSystem
+  ///
+  /// In zh, this message translates to:
+  /// **'系统与资源'**
+  String get developerSectionSystem;
+
+  /// Developer mode: developerSectionLogs
+  ///
+  /// In zh, this message translates to:
+  /// **'日志'**
+  String get developerSectionLogs;
+
+  /// Developer mode: developerAllSections
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get developerAllSections;
+
+  /// Developer mode: developerStatusSuccess
+  ///
+  /// In zh, this message translates to:
+  /// **'读取成功'**
+  String get developerStatusSuccess;
+
+  /// Developer mode: developerStatusEmpty
+  ///
+  /// In zh, this message translates to:
+  /// **'合法空值'**
+  String get developerStatusEmpty;
+
+  /// Developer mode: developerStatusNotLoaded
+  ///
+  /// In zh, this message translates to:
+  /// **'未加载'**
+  String get developerStatusNotLoaded;
+
+  /// Developer mode: developerStatusNotFound
+  ///
+  /// In zh, this message translates to:
+  /// **'不存在'**
+  String get developerStatusNotFound;
+
+  /// Developer mode: developerStatusFailed
+  ///
+  /// In zh, this message translates to:
+  /// **'读取失败'**
+  String get developerStatusFailed;
+
+  /// Developer mode: developerStatusUnsupported
+  ///
+  /// In zh, this message translates to:
+  /// **'平台不支持'**
+  String get developerStatusUnsupported;
+
+  /// Developer mode: developerEntryCount
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 条'**
+  String developerEntryCount(int count);
+
+  /// Developer mode: developerTruncated
+  ///
+  /// In zh, this message translates to:
+  /// **'已截断'**
+  String get developerTruncated;
+
+  /// Developer mode: developerTruncatedDetail
+  ///
+  /// In zh, this message translates to:
+  /// **'原始大小 {size} 字节，原始数量 {count}'**
+  String developerTruncatedDetail(String size, String count);
+
+  /// Developer mode: developerDetail
+  ///
+  /// In zh, this message translates to:
+  /// **'数据详情'**
+  String get developerDetail;
+
+  /// Developer mode: developerSourceDetail
+  ///
+  /// In zh, this message translates to:
+  /// **'来源详情'**
+  String get developerSourceDetail;
+
+  /// Developer mode: developerTreeTab
+  ///
+  /// In zh, this message translates to:
+  /// **'树形'**
+  String get developerTreeTab;
+
+  /// Developer mode: developerJsonTab
+  ///
+  /// In zh, this message translates to:
+  /// **'JSON'**
+  String get developerJsonTab;
+
+  /// Developer mode: developerRawTab
+  ///
+  /// In zh, this message translates to:
+  /// **'原始值'**
+  String get developerRawTab;
+
+  /// Developer mode: developerCopyField
+  ///
+  /// In zh, this message translates to:
+  /// **'复制字段'**
+  String get developerCopyField;
+
+  /// Developer mode: developerCopyEntry
+  ///
+  /// In zh, this message translates to:
+  /// **'复制条目'**
+  String get developerCopyEntry;
+
+  /// Developer mode: developerCopied
+  ///
+  /// In zh, this message translates to:
+  /// **'已复制脱敏内容'**
+  String get developerCopied;
+
+  /// Developer mode: developerReveal
+  ///
+  /// In zh, this message translates to:
+  /// **'临时查看'**
+  String get developerReveal;
+
+  /// Developer mode: developerHide
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏'**
+  String get developerHide;
+
+  /// Developer mode: developerRevealCredential
+  ///
+  /// In zh, this message translates to:
+  /// **'临时查看凭据'**
+  String get developerRevealCredential;
+
+  /// Developer mode: developerRevealCredentialConfirmTitle
+  ///
+  /// In zh, this message translates to:
+  /// **'查看凭据？'**
+  String get developerRevealCredentialConfirmTitle;
+
+  /// Developer mode: developerRevealCredentialConfirmMessage
+  ///
+  /// In zh, this message translates to:
+  /// **'凭据原文仅在当前页面临时显示，离开页面或进入后台将立即清除。'**
+  String get developerRevealCredentialConfirmMessage;
+
+  /// Developer mode: developerRevealUnavailable
+  ///
+  /// In zh, this message translates to:
+  /// **'该字段无法查看原文'**
+  String get developerRevealUnavailable;
+
+  /// Developer mode: developerRevealFailed
+  ///
+  /// In zh, this message translates to:
+  /// **'读取失败'**
+  String get developerRevealFailed;
+
+  /// Developer mode: developerCredentialMetadataOnly
+  ///
+  /// In zh, this message translates to:
+  /// **'仅显示配置状态与来源，不包含凭据原文'**
+  String get developerCredentialMetadataOnly;
+
+  /// Developer mode: developerLocation
+  ///
+  /// In zh, this message translates to:
+  /// **'位置'**
+  String get developerLocation;
+
+  /// Developer mode: developerReadApi
+  ///
+  /// In zh, this message translates to:
+  /// **'读取接口'**
+  String get developerReadApi;
+
+  /// Developer mode: developerSensitivity
+  ///
+  /// In zh, this message translates to:
+  /// **'敏感级别'**
+  String get developerSensitivity;
+
+  /// Developer mode: developerSideEffects
+  ///
+  /// In zh, this message translates to:
+  /// **'只读说明'**
+  String get developerSideEffects;
+
+  /// Developer mode: developerPlatformNotes
+  ///
+  /// In zh, this message translates to:
+  /// **'平台说明'**
+  String get developerPlatformNotes;
+
+  /// Developer mode: developerUpdatedAt
+  ///
+  /// In zh, this message translates to:
+  /// **'更新时间'**
+  String get developerUpdatedAt;
+
+  /// Developer mode: developerSize
+  ///
+  /// In zh, this message translates to:
+  /// **'大小'**
+  String get developerSize;
+
+  /// Developer mode: developerType
+  ///
+  /// In zh, this message translates to:
+  /// **'类型'**
+  String get developerType;
+
+  /// Developer mode: developerKey
+  ///
+  /// In zh, this message translates to:
+  /// **'键'**
+  String get developerKey;
+
+  /// Developer mode: developerStatus
+  ///
+  /// In zh, this message translates to:
+  /// **'状态'**
+  String get developerStatus;
+
+  /// Developer mode: developerError
+  ///
+  /// In zh, this message translates to:
+  /// **'错误'**
+  String get developerError;
+
+  /// Developer mode: developerNoEntries
+  ///
+  /// In zh, this message translates to:
+  /// **'没有可展示的条目'**
+  String get developerNoEntries;
+
+  /// Developer mode: developerSelectEntry
+  ///
+  /// In zh, this message translates to:
+  /// **'选择条目查看详情'**
+  String get developerSelectEntry;
+
+  /// Developer mode: developerEntriesTitle
+  ///
+  /// In zh, this message translates to:
+  /// **'数据列表'**
+  String get developerEntriesTitle;
+
+  /// Developer mode: developerShowingCount
+  ///
+  /// In zh, this message translates to:
+  /// **'显示 {shown}/{total}'**
+  String developerShowingCount(int shown, int total);
+
+  /// Developer mode: developerLoadMore
+  ///
+  /// In zh, this message translates to:
+  /// **'加载更多'**
+  String get developerLoadMore;
+
+  /// Developer mode: developerSessionExpired
+  ///
+  /// In zh, this message translates to:
+  /// **'身份上下文已变化，请刷新'**
+  String get developerSessionExpired;
+
+  /// Developer mode: developerRevealRevoked
+  ///
+  /// In zh, this message translates to:
+  /// **'临时查看已撤销'**
+  String get developerRevealRevoked;
+
+  /// Developer mode: developerSensitivityPublic
+  ///
+  /// In zh, this message translates to:
+  /// **'公开'**
+  String get developerSensitivityPublic;
+
+  /// Developer mode: developerSensitivityPersonal
+  ///
+  /// In zh, this message translates to:
+  /// **'个人'**
+  String get developerSensitivityPersonal;
+
+  /// Developer mode: developerSensitivityCredential
+  ///
+  /// In zh, this message translates to:
+  /// **'凭据'**
+  String get developerSensitivityCredential;
+
+  /// Developer mode: developerEmptyState
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无数据'**
+  String get developerEmptyState;
+
+  /// Developer mode: developerSourceAppInfo
+  ///
+  /// In zh, this message translates to:
+  /// **'应用信息'**
+  String get developerSourceAppInfo;
+
+  /// Developer mode: developerSourceUserProfile
+  ///
+  /// In zh, this message translates to:
+  /// **'用户资料'**
+  String get developerSourceUserProfile;
+
+  /// Developer mode: developerSourceCourses
+  ///
+  /// In zh, this message translates to:
+  /// **'课程记录'**
+  String get developerSourceCourses;
+
+  /// Developer mode: developerSourceCoursesLegacy
+  ///
+  /// In zh, this message translates to:
+  /// **'课程旧版缓存'**
+  String get developerSourceCoursesLegacy;
+
+  /// Developer mode: developerSourceIgnoreCourses
+  ///
+  /// In zh, this message translates to:
+  /// **'忽略课程'**
+  String get developerSourceIgnoreCourses;
+
+  /// Developer mode: developerSourceCustomCourses
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义课程'**
+  String get developerSourceCustomCourses;
+
+  /// Developer mode: developerSourceGuestCourses
+  ///
+  /// In zh, this message translates to:
+  /// **'游客课程'**
+  String get developerSourceGuestCourses;
+
+  /// Developer mode: developerSourceWarehouseImport
+  ///
+  /// In zh, this message translates to:
+  /// **'课表导入数据'**
+  String get developerSourceWarehouseImport;
+
+  /// Developer mode: developerSourceSemester
+  ///
+  /// In zh, this message translates to:
+  /// **'学期数据'**
+  String get developerSourceSemester;
+
+  /// Developer mode: developerSourceTimeInfo
+  ///
+  /// In zh, this message translates to:
+  /// **'作息时间'**
+  String get developerSourceTimeInfo;
+
+  /// Developer mode: developerSourceScheduleTime
+  ///
+  /// In zh, this message translates to:
+  /// **'作息缓存'**
+  String get developerSourceScheduleTime;
+
+  /// Developer mode: developerSourceScores
+  ///
+  /// In zh, this message translates to:
+  /// **'成绩记录'**
+  String get developerSourceScores;
+
+  /// Developer mode: developerSourceScoresLegacy
+  ///
+  /// In zh, this message translates to:
+  /// **'成绩旧版缓存'**
+  String get developerSourceScoresLegacy;
+
+  /// Developer mode: developerSourceExams
+  ///
+  /// In zh, this message translates to:
+  /// **'考试安排'**
+  String get developerSourceExams;
+
+  /// Developer mode: developerSourceInfo
+  ///
+  /// In zh, this message translates to:
+  /// **'通知信息'**
+  String get developerSourceInfo;
+
+  /// Developer mode: developerSourceProgram
+  ///
+  /// In zh, this message translates to:
+  /// **'培养方案'**
+  String get developerSourceProgram;
+
+  /// Developer mode: developerSourceBus
+  ///
+  /// In zh, this message translates to:
+  /// **'校车'**
+  String get developerSourceBus;
+
+  /// Developer mode: developerSourceElectricity
+  ///
+  /// In zh, this message translates to:
+  /// **'电费数据'**
+  String get developerSourceElectricity;
+
+  /// Developer mode: developerSourceElectricityPrefs
+  ///
+  /// In zh, this message translates to:
+  /// **'电费设置'**
+  String get developerSourceElectricityPrefs;
+
+  /// Developer mode: developerSourcePayment
+  ///
+  /// In zh, this message translates to:
+  /// **'饭卡记录'**
+  String get developerSourcePayment;
+
+  /// Developer mode: developerSourceMap
+  ///
+  /// In zh, this message translates to:
+  /// **'校园地图'**
+  String get developerSourceMap;
+
+  /// Developer mode: developerSourceStores
+  ///
+  /// In zh, this message translates to:
+  /// **'Riverpod 状态'**
+  String get developerSourceStores;
+
+  /// Developer mode: developerSourceStaticCaches
+  ///
+  /// In zh, this message translates to:
+  /// **'静态缓存摘要'**
+  String get developerSourceStaticCaches;
+
+  /// Developer mode: developerSourceWarehouseRepo
+  ///
+  /// In zh, this message translates to:
+  /// **'适配仓库元数据'**
+  String get developerSourceWarehouseRepo;
+
+  /// Developer mode: developerSourcePrefs
+  ///
+  /// In zh, this message translates to:
+  /// **'偏好设置'**
+  String get developerSourcePrefs;
+
+  /// Developer mode: developerSourceHiveBoxes
+  ///
+  /// In zh, this message translates to:
+  /// **'Hive Box 元数据'**
+  String get developerSourceHiveBoxes;
+
+  /// Developer mode: developerSourceRequestCache
+  ///
+  /// In zh, this message translates to:
+  /// **'请求缓存'**
+  String get developerSourceRequestCache;
+
+  /// Developer mode: developerSourceAuth
+  ///
+  /// In zh, this message translates to:
+  /// **'会话上下文'**
+  String get developerSourceAuth;
+
+  /// Developer mode: developerSourceCredentials
+  ///
+  /// In zh, this message translates to:
+  /// **'凭据状态'**
+  String get developerSourceCredentials;
+
+  /// Developer mode: developerSourceNotifications
+  ///
+  /// In zh, this message translates to:
+  /// **'通知排期'**
+  String get developerSourceNotifications;
+
+  /// Developer mode: developerSourceWidget
+  ///
+  /// In zh, this message translates to:
+  /// **'小组件快照'**
+  String get developerSourceWidget;
+
+  /// Developer mode: developerSourceSchoolConfig
+  ///
+  /// In zh, this message translates to:
+  /// **'学校配置'**
+  String get developerSourceSchoolConfig;
+
+  /// Developer mode: developerSourceWarehouseFiles
+  ///
+  /// In zh, this message translates to:
+  /// **'仓库文件'**
+  String get developerSourceWarehouseFiles;
+
+  /// Developer mode: developerSourceFiles
+  ///
+  /// In zh, this message translates to:
+  /// **'应用文件'**
+  String get developerSourceFiles;
+
+  /// Developer mode: developerSourceErrorLog
+  ///
+  /// In zh, this message translates to:
+  /// **'错误日志'**
+  String get developerSourceErrorLog;
+
+  /// Developer mode: developerCollectedAt
+  ///
+  /// In zh, this message translates to:
+  /// **'采集时间'**
+  String get developerCollectedAt;
+
+  /// Developer mode: developerTapToExpand
+  ///
+  /// In zh, this message translates to:
+  /// **'点击展开'**
+  String get developerTapToExpand;
 }
 
 class _AppLocalizationsDelegate

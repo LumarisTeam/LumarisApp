@@ -2489,4 +2489,361 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get scoreAcademicYear => '年度';
+
+  @override
+  String get developerMode => '開発者モード';
+
+  @override
+  String get developerModeSubtitle => '端末内の既存データと診断情報を閲覧専用で表示';
+
+  @override
+  String get developerModeEnabled => '開発者モードを有効にしました';
+
+  @override
+  String get developerModeDisabled => '開発者モードを無効にしました';
+
+  @override
+  String get developerModeEnableHint => 'バージョン情報を長押しして開発者モードを有効にします';
+
+  @override
+  String developerAvailableSources(int available, int total) {
+    return '$available/$total 件のソースが利用可能';
+  }
+
+  @override
+  String developerFailedSources(int count) {
+    return '$count 件のソースでエラー';
+  }
+
+  @override
+  String developerLastCollected(String time) {
+    return '最終取得：$time';
+  }
+
+  @override
+  String get developerNeverCollected => '未取得';
+
+  @override
+  String get developerRefresh => '更新';
+
+  @override
+  String get developerRefreshing => 'ローカルデータを読み取り専用で取得中…';
+
+  @override
+  String get developerExport => 'マスク済みスナップショットを書き出す';
+
+  @override
+  String developerExportSuccess(String path) {
+    return '$path に書き出しました';
+  }
+
+  @override
+  String developerExportFailed(String message) {
+    return '書き出しに失敗しました：$message';
+  }
+
+  @override
+  String get developerCloseMode => '開発者モードをオフにする';
+
+  @override
+  String get developerCloseConfirmTitle => '開発者モードをオフにしますか？';
+
+  @override
+  String get developerCloseConfirmMessage =>
+      '現在のスナップショット、一時的な平文、管理対象の書き出しファイルを削除します。';
+
+  @override
+  String get developerSearchHint => '名前・キー・マスク済みの値を検索';
+
+  @override
+  String get developerNotCollectedHint => '未取得のソースは検索対象外です';
+
+  @override
+  String get developerSearchEmpty => '一致するデータがありません';
+
+  @override
+  String get developerNoSnapshot => 'スナップショットがありません。更新して読み取り専用で取得してください。';
+
+  @override
+  String get developerSectionOverview => 'アプリ概要';
+
+  @override
+  String get developerSectionBusiness => '業務データ';
+
+  @override
+  String get developerSectionRuntime => '実行状態';
+
+  @override
+  String get developerSectionStorage => 'ローカルストレージ';
+
+  @override
+  String get developerSectionSession => 'セッションと認証情報';
+
+  @override
+  String get developerSectionSystem => 'システムとリソース';
+
+  @override
+  String get developerSectionLogs => 'ログ';
+
+  @override
+  String get developerAllSections => 'すべて';
+
+  @override
+  String get developerStatusSuccess => '読み込み成功';
+
+  @override
+  String get developerStatusEmpty => '空';
+
+  @override
+  String get developerStatusNotLoaded => '未読み込み';
+
+  @override
+  String get developerStatusNotFound => '存在しない';
+
+  @override
+  String get developerStatusFailed => '読み込み失敗';
+
+  @override
+  String get developerStatusUnsupported => '未対応';
+
+  @override
+  String developerEntryCount(int count) {
+    return '$count 件';
+  }
+
+  @override
+  String get developerTruncated => '切り詰め';
+
+  @override
+  String developerTruncatedDetail(String size, String count) {
+    return '元のサイズ $size バイト、元の件数 $count';
+  }
+
+  @override
+  String get developerDetail => 'エントリ詳細';
+
+  @override
+  String get developerSourceDetail => 'ソース詳細';
+
+  @override
+  String get developerTreeTab => 'ツリー';
+
+  @override
+  String get developerJsonTab => 'JSON';
+
+  @override
+  String get developerRawTab => '生の値';
+
+  @override
+  String get developerCopyField => 'フィールドをコピー';
+
+  @override
+  String get developerCopyEntry => 'エントリをコピー';
+
+  @override
+  String get developerCopied => 'マスク済みの内容をコピーしました';
+
+  @override
+  String get developerReveal => '一時的に表示';
+
+  @override
+  String get developerHide => '隠す';
+
+  @override
+  String get developerRevealCredential => '認証情報を表示';
+
+  @override
+  String get developerRevealCredentialConfirmTitle => '認証情報を表示しますか？';
+
+  @override
+  String get developerRevealCredentialConfirmMessage =>
+      '認証情報は一時的にのみ表示され、ページを離れるかバックグラウンドに移ると消去されます。';
+
+  @override
+  String get developerRevealUnavailable => '元の値を表示できません';
+
+  @override
+  String get developerRevealFailed => '読み込み失敗';
+
+  @override
+  String get developerCredentialMetadataOnly => '設定状態と取得元のみ表示し、認証情報自体は含みません';
+
+  @override
+  String get developerLocation => '場所';
+
+  @override
+  String get developerReadApi => '読み取り API';
+
+  @override
+  String get developerSensitivity => '機密度';
+
+  @override
+  String get developerSideEffects => '読み取り専用の注記';
+
+  @override
+  String get developerPlatformNotes => 'プラットフォーム注記';
+
+  @override
+  String get developerUpdatedAt => '更新日時';
+
+  @override
+  String get developerSize => 'サイズ';
+
+  @override
+  String get developerType => '種類';
+
+  @override
+  String get developerKey => 'キー';
+
+  @override
+  String get developerStatus => '状態';
+
+  @override
+  String get developerError => 'エラー';
+
+  @override
+  String get developerNoEntries => '表示できるエントリがありません';
+
+  @override
+  String get developerSelectEntry => 'エントリを選択して詳細を表示';
+
+  @override
+  String get developerEntriesTitle => 'データ一覧';
+
+  @override
+  String developerShowingCount(int shown, int total) {
+    return '$shown/$total 件を表示';
+  }
+
+  @override
+  String get developerLoadMore => 'さらに読み込む';
+
+  @override
+  String get developerSessionExpired => 'ID コンテキストが変更されました。更新してください';
+
+  @override
+  String get developerRevealRevoked => '一時表示を取り消しました';
+
+  @override
+  String get developerSensitivityPublic => '公開';
+
+  @override
+  String get developerSensitivityPersonal => '個人';
+
+  @override
+  String get developerSensitivityCredential => '認証情報';
+
+  @override
+  String get developerEmptyState => 'データがありません';
+
+  @override
+  String get developerSourceAppInfo => 'アプリ情報';
+
+  @override
+  String get developerSourceUserProfile => 'ユーザープロフィール';
+
+  @override
+  String get developerSourceCourses => 'コース';
+
+  @override
+  String get developerSourceCoursesLegacy => '旧コースキャッシュ';
+
+  @override
+  String get developerSourceIgnoreCourses => '除外コース';
+
+  @override
+  String get developerSourceCustomCourses => 'カスタムコース';
+
+  @override
+  String get developerSourceGuestCourses => 'ゲストコース';
+
+  @override
+  String get developerSourceWarehouseImport => '時間割インポート';
+
+  @override
+  String get developerSourceSemester => '学期';
+
+  @override
+  String get developerSourceTimeInfo => '時限情報';
+
+  @override
+  String get developerSourceScheduleTime => '時限キャッシュ';
+
+  @override
+  String get developerSourceScores => '成績';
+
+  @override
+  String get developerSourceScoresLegacy => '旧成績キャッシュ';
+
+  @override
+  String get developerSourceExams => '試験';
+
+  @override
+  String get developerSourceInfo => 'お知らせ';
+
+  @override
+  String get developerSourceProgram => 'カリキュラム';
+
+  @override
+  String get developerSourceBus => 'スクールバス';
+
+  @override
+  String get developerSourceElectricity => '電気代';
+
+  @override
+  String get developerSourceElectricityPrefs => '電気代設定';
+
+  @override
+  String get developerSourcePayment => '食堂カード';
+
+  @override
+  String get developerSourceMap => 'キャンパスマップ';
+
+  @override
+  String get developerSourceStores => 'Riverpod ストア';
+
+  @override
+  String get developerSourceStaticCaches => '静的キャッシュ概要';
+
+  @override
+  String get developerSourceWarehouseRepo => 'アダプターリポジトリ';
+
+  @override
+  String get developerSourcePrefs => '環境設定';
+
+  @override
+  String get developerSourceHiveBoxes => 'Hive Box メタデータ';
+
+  @override
+  String get developerSourceRequestCache => 'リクエストキャッシュ';
+
+  @override
+  String get developerSourceAuth => 'セッションコンテキスト';
+
+  @override
+  String get developerSourceCredentials => '認証情報の状態';
+
+  @override
+  String get developerSourceNotifications => '通知スケジュール';
+
+  @override
+  String get developerSourceWidget => 'ウィジェットスナップショット';
+
+  @override
+  String get developerSourceSchoolConfig => '学校設定';
+
+  @override
+  String get developerSourceWarehouseFiles => 'リポジトリファイル';
+
+  @override
+  String get developerSourceFiles => 'アプリファイル';
+
+  @override
+  String get developerSourceErrorLog => 'エラーログ';
+
+  @override
+  String get developerCollectedAt => '取得日時';
+
+  @override
+  String get developerTapToExpand => 'タップして展開';
 }

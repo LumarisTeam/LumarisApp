@@ -1,7 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ios_club_app/core/services/prefs_service.dart';
+import 'package:ios_club_app/core/services/secure_storage_service.dart';
 import 'package:ios_club_app/features/mcp/mcp_constants.dart';
 import 'package:ios_club_app/features/mcp/services/mcp_token_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -10,7 +15,10 @@ void main() {
   final storage = <String, String>{};
   const tokenStore = McpTokenStore();
 
-  setUp(() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await PrefsService.init();
+    await PrefsService.instance.clear();
     storage.clear();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
@@ -63,13 +71,24 @@ void main() {
     expect(await tokenStore.read(), isNull);
   });
 
-  test('platform failures surface as false and null', () async {
+  test('platform failures follow the host macOS fallback policy', () async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           throw PlatformException(code: 'err', message: 'mock error');
         });
+    final fallbackKey =
+        '${SecureStorageService.macOsFallbackPrefix}${McpConstants.tokenStorageKey}';
 
-    expect(await tokenStore.save('abc'), isFalse);
-    expect(await tokenStore.read(), isNull);
+    if (Platform.isMacOS) {
+      expect(await tokenStore.save('new-token'), isTrue);
+      expect(await tokenStore.read(), 'new-token');
+      expect(PrefsService.instance.getString(fallbackKey), 'new-token');
+    } else {
+      expect(await tokenStore.save('new-token'), isFalse);
+      expect(await tokenStore.read(), isNull);
+      expect(storage.containsKey(McpConstants.tokenStorageKey), isFalse);
+      expect(PrefsService.instance.containsKey(fallbackKey), isFalse);
+      expect(PrefsService.instance.getString(fallbackKey), isNull);
+    }
   });
 }

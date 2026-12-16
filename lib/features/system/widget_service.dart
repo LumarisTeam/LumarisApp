@@ -20,6 +20,20 @@ class WidgetService {
   static const String iOSScheduleSnapshotKey = 'flutter.schedule';
   static bool _isInitialized = false;
 
+  /// 只读状态：小组件服务是否已在当前进程初始化。
+  static bool get isInitialized => _isInitialized;
+
+  /// 小组件可用的已知快照 key。
+  static const List<String> knownWidgetKeys = <String>[
+    iOSScheduleSnapshotKey,
+    'flutter.date',
+    'flutter.courses',
+    'flutter.tomorrow.courses',
+    'flutter.tomorrow.tomorrowCourses',
+    'flutter.tomorrow.date',
+    'flutter.tomorrow.tomorrowDate',
+  ];
+
   static Future<void> initialize() async {
     if (_isInitialized) {
       return;

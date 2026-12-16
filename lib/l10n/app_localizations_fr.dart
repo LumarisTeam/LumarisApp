@@ -2619,4 +2619,369 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get scoreAcademicYear => 'Année universitaire';
+
+  @override
+  String get developerMode => 'Mode développeur';
+
+  @override
+  String get developerModeSubtitle =>
+      'Consultation en lecture seule des données locales et diagnostics';
+
+  @override
+  String get developerModeEnabled => 'Mode développeur activé';
+
+  @override
+  String get developerModeDisabled => 'Mode développeur désactivé';
+
+  @override
+  String get developerModeEnableHint =>
+      'Appui long sur la version pour activer le mode développeur';
+
+  @override
+  String developerAvailableSources(int available, int total) {
+    return '$available/$total sources disponibles';
+  }
+
+  @override
+  String developerFailedSources(int count) {
+    return '$count sources en erreur';
+  }
+
+  @override
+  String developerLastCollected(String time) {
+    return 'Dernière collecte : $time';
+  }
+
+  @override
+  String get developerNeverCollected => 'Pas encore collecté';
+
+  @override
+  String get developerRefresh => 'Actualiser';
+
+  @override
+  String get developerRefreshing =>
+      'Collecte en lecture seule des données locales…';
+
+  @override
+  String get developerExport => 'Exporter l’instantané masqué';
+
+  @override
+  String developerExportSuccess(String path) {
+    return 'Exporté vers $path';
+  }
+
+  @override
+  String developerExportFailed(String message) {
+    return 'Échec de l’export : $message';
+  }
+
+  @override
+  String get developerCloseMode => 'Désactiver le mode développeur';
+
+  @override
+  String get developerCloseConfirmTitle => 'Désactiver le mode développeur ?';
+
+  @override
+  String get developerCloseConfirmMessage =>
+      'L’instantané actuel, le texte en clair temporaire et les exports gérés seront effacés.';
+
+  @override
+  String get developerSearchHint => 'Rechercher noms, clés ou valeurs masquées';
+
+  @override
+  String get developerNotCollectedHint =>
+      'Les sources non collectées ne sont pas recherchées';
+
+  @override
+  String get developerSearchEmpty => 'Aucune donnée correspondante';
+
+  @override
+  String get developerNoSnapshot =>
+      'Aucun instantané. Actualisez pour une collecte en lecture seule.';
+
+  @override
+  String get developerSectionOverview => 'Vue d’ensemble';
+
+  @override
+  String get developerSectionBusiness => 'Données métier';
+
+  @override
+  String get developerSectionRuntime => 'État d’exécution';
+
+  @override
+  String get developerSectionStorage => 'Stockage local';
+
+  @override
+  String get developerSectionSession => 'Session et identifiants';
+
+  @override
+  String get developerSectionSystem => 'Système et ressources';
+
+  @override
+  String get developerSectionLogs => 'Journaux';
+
+  @override
+  String get developerAllSections => 'Tout';
+
+  @override
+  String get developerStatusSuccess => 'Chargé';
+
+  @override
+  String get developerStatusEmpty => 'Vide';
+
+  @override
+  String get developerStatusNotLoaded => 'Non chargé';
+
+  @override
+  String get developerStatusNotFound => 'Introuvable';
+
+  @override
+  String get developerStatusFailed => 'Échec de lecture';
+
+  @override
+  String get developerStatusUnsupported => 'Non pris en charge';
+
+  @override
+  String developerEntryCount(int count) {
+    return '$count entrées';
+  }
+
+  @override
+  String get developerTruncated => 'Tronqué';
+
+  @override
+  String developerTruncatedDetail(String size, String count) {
+    return 'Taille d’origine $size octets, nombre d’origine $count';
+  }
+
+  @override
+  String get developerDetail => 'Détails de l’entrée';
+
+  @override
+  String get developerSourceDetail => 'Détails de la source';
+
+  @override
+  String get developerTreeTab => 'Arbre';
+
+  @override
+  String get developerJsonTab => 'JSON';
+
+  @override
+  String get developerRawTab => 'Brut';
+
+  @override
+  String get developerCopyField => 'Copier le champ';
+
+  @override
+  String get developerCopyEntry => 'Copier l’entrée';
+
+  @override
+  String get developerCopied => 'Contenu masqué copié';
+
+  @override
+  String get developerReveal => 'Afficher temporairement';
+
+  @override
+  String get developerHide => 'Masquer';
+
+  @override
+  String get developerRevealCredential => 'Afficher l’identifiant';
+
+  @override
+  String get developerRevealCredentialConfirmTitle =>
+      'Afficher l’identifiant ?';
+
+  @override
+  String get developerRevealCredentialConfirmMessage =>
+      'L’identifiant n’est affiché que temporairement et est effacé en quittant la page ou en passant en arrière-plan.';
+
+  @override
+  String get developerRevealUnavailable => 'Valeur d’origine indisponible';
+
+  @override
+  String get developerRevealFailed => 'Échec de lecture';
+
+  @override
+  String get developerCredentialMetadataOnly =>
+      'Affiche uniquement l’état et la source, jamais l’identifiant';
+
+  @override
+  String get developerLocation => 'Emplacement';
+
+  @override
+  String get developerReadApi => 'API de lecture';
+
+  @override
+  String get developerSensitivity => 'Sensibilité';
+
+  @override
+  String get developerSideEffects => 'Notes de lecture seule';
+
+  @override
+  String get developerPlatformNotes => 'Notes de plateforme';
+
+  @override
+  String get developerUpdatedAt => 'Mis à jour le';
+
+  @override
+  String get developerSize => 'Taille';
+
+  @override
+  String get developerType => 'Type';
+
+  @override
+  String get developerKey => 'Clé';
+
+  @override
+  String get developerStatus => 'Statut';
+
+  @override
+  String get developerError => 'Erreur';
+
+  @override
+  String get developerNoEntries => 'Aucune entrée à afficher';
+
+  @override
+  String get developerSelectEntry => 'Sélectionnez une entrée pour les détails';
+
+  @override
+  String get developerEntriesTitle => 'Liste des données';
+
+  @override
+  String developerShowingCount(int shown, int total) {
+    return 'Affichage $shown/$total';
+  }
+
+  @override
+  String get developerLoadMore => 'Charger plus';
+
+  @override
+  String get developerSessionExpired =>
+      'Contexte d’identité modifié, veuillez actualiser';
+
+  @override
+  String get developerRevealRevoked => 'Affichage temporaire révoqué';
+
+  @override
+  String get developerSensitivityPublic => 'Public';
+
+  @override
+  String get developerSensitivityPersonal => 'Personnel';
+
+  @override
+  String get developerSensitivityCredential => 'Identifiant';
+
+  @override
+  String get developerEmptyState => 'Aucune donnée';
+
+  @override
+  String get developerSourceAppInfo => 'Infos application';
+
+  @override
+  String get developerSourceUserProfile => 'Profil utilisateur';
+
+  @override
+  String get developerSourceCourses => 'Cours';
+
+  @override
+  String get developerSourceCoursesLegacy => 'Ancien cache des cours';
+
+  @override
+  String get developerSourceIgnoreCourses => 'Cours ignorés';
+
+  @override
+  String get developerSourceCustomCourses => 'Cours personnalisés';
+
+  @override
+  String get developerSourceGuestCourses => 'Cours invité';
+
+  @override
+  String get developerSourceWarehouseImport => 'Import d’emploi du temps';
+
+  @override
+  String get developerSourceSemester => 'Semestre';
+
+  @override
+  String get developerSourceTimeInfo => 'Horaires';
+
+  @override
+  String get developerSourceScheduleTime => 'Cache des horaires';
+
+  @override
+  String get developerSourceScores => 'Notes';
+
+  @override
+  String get developerSourceScoresLegacy => 'Ancien cache des notes';
+
+  @override
+  String get developerSourceExams => 'Examens';
+
+  @override
+  String get developerSourceInfo => 'Informations';
+
+  @override
+  String get developerSourceProgram => 'Plan de formation';
+
+  @override
+  String get developerSourceBus => 'Bus scolaire';
+
+  @override
+  String get developerSourceElectricity => 'Électricité';
+
+  @override
+  String get developerSourceElectricityPrefs => 'Paramètres d’électricité';
+
+  @override
+  String get developerSourcePayment => 'Carte de cantine';
+
+  @override
+  String get developerSourceMap => 'Plan du campus';
+
+  @override
+  String get developerSourceStores => 'Stores Riverpod';
+
+  @override
+  String get developerSourceStaticCaches => 'Résumé des caches';
+
+  @override
+  String get developerSourceWarehouseRepo => 'Dépôt d’adaptateurs';
+
+  @override
+  String get developerSourcePrefs => 'Préférences';
+
+  @override
+  String get developerSourceHiveBoxes => 'Métadonnées Hive';
+
+  @override
+  String get developerSourceRequestCache => 'Cache de requêtes';
+
+  @override
+  String get developerSourceAuth => 'Contexte de session';
+
+  @override
+  String get developerSourceCredentials => 'État des identifiants';
+
+  @override
+  String get developerSourceNotifications => 'Notifications';
+
+  @override
+  String get developerSourceWidget => 'Instantanés de widgets';
+
+  @override
+  String get developerSourceSchoolConfig => 'Configuration de l’école';
+
+  @override
+  String get developerSourceWarehouseFiles => 'Fichiers du dépôt';
+
+  @override
+  String get developerSourceFiles => 'Fichiers de l’application';
+
+  @override
+  String get developerSourceErrorLog => 'Journal d’erreurs';
+
+  @override
+  String get developerCollectedAt => 'Collecté le';
+
+  @override
+  String get developerTapToExpand => 'Appuyez pour développer';
 }

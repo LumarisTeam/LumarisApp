@@ -2594,4 +2594,368 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get scoreAcademicYear => 'Учебный год';
+
+  @override
+  String get developerMode => 'Режим разработчика';
+
+  @override
+  String get developerModeSubtitle =>
+      'Просмотр локальных данных и диагностики только для чтения';
+
+  @override
+  String get developerModeEnabled => 'Режим разработчика включён';
+
+  @override
+  String get developerModeDisabled => 'Режим разработчика выключен';
+
+  @override
+  String get developerModeEnableHint =>
+      'Долгое нажатие на версию включает режим разработчика';
+
+  @override
+  String developerAvailableSources(int available, int total) {
+    return 'Доступно источников: $available/$total';
+  }
+
+  @override
+  String developerFailedSources(int count) {
+    return 'Источников с ошибками: $count';
+  }
+
+  @override
+  String developerLastCollected(String time) {
+    return 'Последний сбор: $time';
+  }
+
+  @override
+  String get developerNeverCollected => 'Ещё не собрано';
+
+  @override
+  String get developerRefresh => 'Обновить';
+
+  @override
+  String get developerRefreshing => 'Сбор локальных данных только для чтения…';
+
+  @override
+  String get developerExport => 'Экспорт обезличенного снимка';
+
+  @override
+  String developerExportSuccess(String path) {
+    return 'Экспортировано в $path';
+  }
+
+  @override
+  String developerExportFailed(String message) {
+    return 'Ошибка экспорта: $message';
+  }
+
+  @override
+  String get developerCloseMode => 'Выключить режим разработчика';
+
+  @override
+  String get developerCloseConfirmTitle => 'Выключить режим разработчика?';
+
+  @override
+  String get developerCloseConfirmMessage =>
+      'Текущий снимок, временный открытый текст и управляемые экспорты будут удалены.';
+
+  @override
+  String get developerSearchHint =>
+      'Поиск по имени, ключу или скрытому значению';
+
+  @override
+  String get developerNotCollectedHint =>
+      'Несобранные источники не участвуют в поиске';
+
+  @override
+  String get developerSearchEmpty => 'Подходящих данных нет';
+
+  @override
+  String get developerNoSnapshot =>
+      'Снимка пока нет. Нажмите «Обновить» для сбора только для чтения.';
+
+  @override
+  String get developerSectionOverview => 'Обзор приложения';
+
+  @override
+  String get developerSectionBusiness => 'Бизнес-данные';
+
+  @override
+  String get developerSectionRuntime => 'Состояние выполнения';
+
+  @override
+  String get developerSectionStorage => 'Локальное хранилище';
+
+  @override
+  String get developerSectionSession => 'Сессия и учётные данные';
+
+  @override
+  String get developerSectionSystem => 'Система и ресурсы';
+
+  @override
+  String get developerSectionLogs => 'Журналы';
+
+  @override
+  String get developerAllSections => 'Все';
+
+  @override
+  String get developerStatusSuccess => 'Загружено';
+
+  @override
+  String get developerStatusEmpty => 'Пусто';
+
+  @override
+  String get developerStatusNotLoaded => 'Не загружено';
+
+  @override
+  String get developerStatusNotFound => 'Не найдено';
+
+  @override
+  String get developerStatusFailed => 'Ошибка чтения';
+
+  @override
+  String get developerStatusUnsupported => 'Не поддерживается';
+
+  @override
+  String developerEntryCount(int count) {
+    return 'Записей: $count';
+  }
+
+  @override
+  String get developerTruncated => 'Обрезано';
+
+  @override
+  String developerTruncatedDetail(String size, String count) {
+    return 'Исходный размер $size байт, исходное количество $count';
+  }
+
+  @override
+  String get developerDetail => 'Детали записи';
+
+  @override
+  String get developerSourceDetail => 'Детали источника';
+
+  @override
+  String get developerTreeTab => 'Дерево';
+
+  @override
+  String get developerJsonTab => 'JSON';
+
+  @override
+  String get developerRawTab => 'Исходное значение';
+
+  @override
+  String get developerCopyField => 'Копировать поле';
+
+  @override
+  String get developerCopyEntry => 'Копировать запись';
+
+  @override
+  String get developerCopied => 'Скрытое содержимое скопировано';
+
+  @override
+  String get developerReveal => 'Показать временно';
+
+  @override
+  String get developerHide => 'Скрыть';
+
+  @override
+  String get developerRevealCredential => 'Показать учётные данные';
+
+  @override
+  String get developerRevealCredentialConfirmTitle =>
+      'Показать учётные данные?';
+
+  @override
+  String get developerRevealCredentialConfirmMessage =>
+      'Учётные данные показываются временно и очищаются при уходе со страницы или переходе в фон.';
+
+  @override
+  String get developerRevealUnavailable => 'Исходное значение недоступно';
+
+  @override
+  String get developerRevealFailed => 'Ошибка чтения';
+
+  @override
+  String get developerCredentialMetadataOnly =>
+      'Показаны только статус и источник, без самих учётных данных';
+
+  @override
+  String get developerLocation => 'Расположение';
+
+  @override
+  String get developerReadApi => 'API чтения';
+
+  @override
+  String get developerSensitivity => 'Чувствительность';
+
+  @override
+  String get developerSideEffects => 'Примечания о чтении';
+
+  @override
+  String get developerPlatformNotes => 'Примечания о платформе';
+
+  @override
+  String get developerUpdatedAt => 'Обновлено';
+
+  @override
+  String get developerSize => 'Размер';
+
+  @override
+  String get developerType => 'Тип';
+
+  @override
+  String get developerKey => 'Ключ';
+
+  @override
+  String get developerStatus => 'Статус';
+
+  @override
+  String get developerError => 'Ошибка';
+
+  @override
+  String get developerNoEntries => 'Нет записей для отображения';
+
+  @override
+  String get developerSelectEntry => 'Выберите запись для подробностей';
+
+  @override
+  String get developerEntriesTitle => 'Список данных';
+
+  @override
+  String developerShowingCount(int shown, int total) {
+    return 'Показано $shown/$total';
+  }
+
+  @override
+  String get developerLoadMore => 'Загрузить ещё';
+
+  @override
+  String get developerSessionExpired => 'Контекст личности изменился, обновите';
+
+  @override
+  String get developerRevealRevoked => 'Временный показ отменён';
+
+  @override
+  String get developerSensitivityPublic => 'Открытые';
+
+  @override
+  String get developerSensitivityPersonal => 'Личные';
+
+  @override
+  String get developerSensitivityCredential => 'Учётные данные';
+
+  @override
+  String get developerEmptyState => 'Данных пока нет';
+
+  @override
+  String get developerSourceAppInfo => 'О приложении';
+
+  @override
+  String get developerSourceUserProfile => 'Профиль пользователя';
+
+  @override
+  String get developerSourceCourses => 'Курсы';
+
+  @override
+  String get developerSourceCoursesLegacy => 'Старый кэш курсов';
+
+  @override
+  String get developerSourceIgnoreCourses => 'Игнорируемые курсы';
+
+  @override
+  String get developerSourceCustomCourses => 'Пользовательские курсы';
+
+  @override
+  String get developerSourceGuestCourses => 'Курсы гостя';
+
+  @override
+  String get developerSourceWarehouseImport => 'Импорт расписания';
+
+  @override
+  String get developerSourceSemester => 'Семестр';
+
+  @override
+  String get developerSourceTimeInfo => 'Расписание звонков';
+
+  @override
+  String get developerSourceScheduleTime => 'Кэш расписания';
+
+  @override
+  String get developerSourceScores => 'Оценки';
+
+  @override
+  String get developerSourceScoresLegacy => 'Старый кэш оценок';
+
+  @override
+  String get developerSourceExams => 'Экзамены';
+
+  @override
+  String get developerSourceInfo => 'Объявления';
+
+  @override
+  String get developerSourceProgram => 'Учебный план';
+
+  @override
+  String get developerSourceBus => 'Школьный автобус';
+
+  @override
+  String get developerSourceElectricity => 'Электричество';
+
+  @override
+  String get developerSourceElectricityPrefs => 'Настройки электричества';
+
+  @override
+  String get developerSourcePayment => 'Карта питания';
+
+  @override
+  String get developerSourceMap => 'Карта кампуса';
+
+  @override
+  String get developerSourceStores => 'Хранилища Riverpod';
+
+  @override
+  String get developerSourceStaticCaches => 'Сводка кэшей';
+
+  @override
+  String get developerSourceWarehouseRepo => 'Репозиторий адаптеров';
+
+  @override
+  String get developerSourcePrefs => 'Настройки';
+
+  @override
+  String get developerSourceHiveBoxes => 'Метаданные Hive Box';
+
+  @override
+  String get developerSourceRequestCache => 'Кэш запросов';
+
+  @override
+  String get developerSourceAuth => 'Контекст сессии';
+
+  @override
+  String get developerSourceCredentials => 'Статус учётных данных';
+
+  @override
+  String get developerSourceNotifications => 'Уведомления';
+
+  @override
+  String get developerSourceWidget => 'Снимки виджетов';
+
+  @override
+  String get developerSourceSchoolConfig => 'Настройки школы';
+
+  @override
+  String get developerSourceWarehouseFiles => 'Файлы репозитория';
+
+  @override
+  String get developerSourceFiles => 'Файлы приложения';
+
+  @override
+  String get developerSourceErrorLog => 'Журнал ошибок';
+
+  @override
+  String get developerCollectedAt => 'Время сбора';
+
+  @override
+  String get developerTapToExpand => 'Нажмите для раскрытия';
 }

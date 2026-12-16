@@ -93,8 +93,11 @@ final paymentStoreProvider = NotifierProvider<PaymentStore, PaymentState>(
 );
 
 class PaymentStore extends Notifier<PaymentState> {
+  bool _disposed = false;
+
   @override
   PaymentState build() {
+    ref.onDispose(() => _disposed = true);
     if (ref.read(tileStoreAutoLoadProvider)) {
       Future<void>.microtask(loadData);
     }
@@ -117,6 +120,7 @@ class PaymentStore extends Notifier<PaymentState> {
   bool _isUpdatingTileVisibility = false;
 
   Future<void> loadData() async {
+    if (_disposed) return;
     final requestId = _loadGuard.beginRequest();
     final tileVisibilityRevision = _tileVisibilityRevision;
     final shouldUpdateTileVisibility = !_isUpdatingTileVisibility;
@@ -125,7 +129,7 @@ class PaymentStore extends Notifier<PaymentState> {
 
       // 磁贴设置独立于余额请求，未登录或请求失败时也应正确显示。
       final isVisible = await ref.read(tileVisibilityReaderProvider)('饭卡');
-      if (!_loadGuard.isCurrent(requestId)) return;
+      if (_disposed || !_loadGuard.isCurrent(requestId)) return;
       if (shouldUpdateTileVisibility &&
           tileVisibilityRevision == _tileVisibilityRevision) {
         state = state.copyWith(isShowTile: isVisible);
@@ -133,6 +137,7 @@ class PaymentStore extends Notifier<PaymentState> {
 
       final studentId = await ref.read(paymentStudentIdReaderProvider)();
       final password = await ref.read(paymentPasswordReaderProvider)();
+      if (_disposed) return;
 
       if (studentId == null || studentId.isEmpty) {
         if (!_loadGuard.isCurrent(requestId)) return;
@@ -148,7 +153,7 @@ class PaymentStore extends Notifier<PaymentState> {
         password,
       );
 
-      if (!_loadGuard.isCurrent(requestId)) return;
+      if (_disposed || !_loadGuard.isCurrent(requestId)) return;
 
       state = state.copyWith(
         records: recordsResult.payments,
@@ -157,14 +162,15 @@ class PaymentStore extends Notifier<PaymentState> {
         password: password ?? '',
       );
     } catch (e) {
-      if (!_loadGuard.isCurrent(requestId)) return;
+      if (_disposed || !_loadGuard.isCurrent(requestId)) return;
       final password = await ref.read(paymentPasswordReaderProvider)();
+      if (_disposed) return;
       state = state.copyWith(
         errorMessage: 'load_failed',
         password: password ?? '',
       );
     } finally {
-      if (_loadGuard.isCurrent(requestId)) {
+      if (!_disposed && _loadGuard.isCurrent(requestId)) {
         state = state.copyWith(isLoading: false);
       }
     }
@@ -198,7 +204,9 @@ class PaymentStore extends Notifier<PaymentState> {
         await ref.read(tileRemoverProvider)('饭卡');
       }
 
-      await ref.read(tileEditControllerProvider.notifier).reload();
+      if (!_disposed) {
+        await ref.read(tileEditControllerProvider.notifier).reload();
+      }
     } finally {
       _isUpdatingTileVisibility = false;
     }

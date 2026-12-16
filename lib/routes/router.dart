@@ -3,12 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:ios_club_app/main_app.dart';
+import 'package:ios_club_app/state/developer_mode_store.dart';
 import 'package:ios_club_app/ui/pages/campus_map_page/campus_map_page.dart';
 
 import '../core/utils/platform_utils.dart';
 import '../ui/pages/under_maintenance_screen/under_maintenance_screen.dart';
 import '../ui/pages/agreement_page/agreement_page.dart';
 import '../ui/pages/author_page/author_page.dart';
+import '../ui/pages/developer_page/developer_common.dart';
+import '../ui/pages/developer_page/developer_entry_page.dart';
+import '../ui/pages/developer_page/developer_overview_page.dart';
+import '../ui/pages/developer_page/developer_source_page.dart';
 import '../ui/pages/electricity_page/electricity_page.dart';
 import '../ui/pages/feedback_page/feedback_page.dart';
 import '../ui/pages/helper_page/helper_page.dart';
@@ -63,6 +68,11 @@ class AppRoutes {
   static const feedback = '/Profile/About/Feedback';
   static const mcp = '/Profile/About/Mcp';
   static const permissions = '/Profile/About/Permissions';
+  static const developer = '/Profile/About/Developer';
+  static String developerSourcePath(String sourceId) =>
+      '$developer/Source/${Uri.encodeComponent(sourceId)}';
+  static String developerEntryPath(String sourceId, String entryId) =>
+      '${developerSourcePath(sourceId)}/Entry?entryId=${Uri.encodeQueryComponent(entryId)}';
   static const htmlImport = '/Schedule/HtmlImport';
   static const htmlImportWebview = '/Schedule/HtmlImport/Webview';
   static const warehouseImport = '/Schedule/WarehouseImport';
@@ -84,6 +94,14 @@ class AppRouter {
   static final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.home,
+    redirect: (context, state) {
+      final path = state.uri.path;
+      if (path == AppRoutes.developer ||
+          path.startsWith('${AppRoutes.developer}/')) {
+        if (!readDeveloperModeEnabled()) return AppRoutes.about;
+      }
+      return null;
+    },
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -209,6 +227,37 @@ class AppRouter {
                       _detailRoute(
                         'Permissions',
                         (context, state) => const PermissionPage(),
+                      ),
+                      _detailRoute(
+                        'Developer',
+                        (context, state) => const DeveloperAccessGuard(
+                          child: DeveloperOverviewPage(),
+                        ),
+                        routes: [
+                          _detailRoute(
+                            'Source/:sourceId',
+                            (context, state) => DeveloperAccessGuard(
+                              child: DeveloperSourcePage(
+                                sourceId:
+                                    state.pathParameters['sourceId'] ?? '',
+                              ),
+                            ),
+                            routes: [
+                              _detailRoute(
+                                'Entry',
+                                (context, state) => DeveloperAccessGuard(
+                                  child: DeveloperEntryPage(
+                                    sourceId:
+                                        state.pathParameters['sourceId'] ?? '',
+                                    entryId:
+                                        state.uri.queryParameters['entryId'] ??
+                                        '',
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ],
                   ),

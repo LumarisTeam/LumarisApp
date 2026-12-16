@@ -1,4 +1,5 @@
 import 'package:ios_club_app/core/services/prefs_service.dart';
+import 'package:ios_club_app/features/education/services/auth_session_guard.dart';
 import 'package:ios_club_app/features/education/models/login_mode.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 
@@ -35,5 +36,6 @@ class LoginModeService {
     }
 
     await PrefsService.instance.setInt(PrefsKeys.LOGIN_MODE, mode.value);
+    AuthSessionGuard.notifyIdentityChanged();
   }
 }

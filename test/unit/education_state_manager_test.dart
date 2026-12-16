@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_club_app/features/basic/models/school.dart';
@@ -146,6 +148,26 @@ void main() {
       await store.toggleTile('电费', true);
       expect(container.read(electricityStoreProvider).tiles, contains('电费'));
       expect(touchedTiles, ['remove:电费', 'add:电费']);
+    });
+
+    test('PaymentStore should ignore async load results after dispose', () async {
+      final visibility = Completer<bool>();
+      final container = ProviderContainer(
+        overrides: [
+          tileVisibilityReaderProvider.overrideWithValue(
+            (_) => visibility.future,
+          ),
+          tileConfigurationReaderProvider.overrideWithValue(
+            () async => throw StateError('not needed'),
+          ),
+        ],
+      );
+      container.read(paymentStoreProvider.notifier);
+      container.dispose();
+
+      visibility.complete(true);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
     });
 
     test('PaymentStore.toggleTileShow should switch local state', () async {

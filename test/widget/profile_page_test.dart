@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ios_club_app/core/services/course_color_manager.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/features/education/models/info_model.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
@@ -95,14 +96,16 @@ void main() {
     await tester.pumpWidget(_profileApp(user));
     await tester.pumpAndSettle();
 
-    expect(find.byType(PageAppBar), findsOneWidget);
+    // 桌面宽度复用 macOS 侧边栏，不再渲染移动端 PageAppBar 标题栏。
+    expect(find.byType(PageAppBar), findsNothing);
     expect(find.byType(SettingsSectionTitle), findsNWidgets(3));
     expect(find.byType(SettingsGroup), findsNWidgets(4));
-    expect(find.byType(Divider), findsNothing);
-    expect(_fontSize(tester, '我的'), 22);
+    // McCard.groupedList 为同组条目绘制分隔线：4 + 3 条。
+    expect(find.byType(Divider), findsNWidgets(7));
     expect(_fontSize(tester, account), 16);
     expect(_fontSize(tester, accountNote), 13);
-    expect(_fontSize(tester, '校园服务'), 14);
+    // SettingsSectionTitle 使用 footnote 字号（基线组件样式）。
+    expect(_fontSize(tester, '校园服务'), 13);
     expect(_fontSize(tester, '培养方案'), 16);
     expect(_fontSize(tester, '主修学分'), 16);
     expect(_fontSize(tester, '通识教育'), 15);
@@ -111,7 +114,7 @@ void main() {
       of: find.text(account),
       matching: find.byType(McListTile),
     );
-    expect(tester.widget<McListTile>(accountTile).onTap, isNull);
+    expect(tester.widget<McListTile>(accountTile).onTap, isNotNull);
 
     final Finder programTile = find.ancestor(
       of: find.text('培养方案'),
@@ -121,7 +124,10 @@ void main() {
       find.descendant(of: programTile, matching: find.byType(Icon)).first,
     );
     expect(programIcon.size, 20);
-    expect(programIcon.color, tester.element(programTile).mc.primary);
+    expect(
+      programIcon.color,
+      CourseColorManager.generateSoftColor('培养方案', isDark: true),
+    );
 
     final Rect program = tester.getRect(programTile);
     final Rect credits = tester.getRect(find.byType(StudyCreditCard));
@@ -133,6 +139,27 @@ void main() {
       tester.getTopLeft(find.text('设置与支持')).dy,
       greaterThan(credits.bottom),
     );
+  });
+
+  testWidgets('should_show_mobile_page_app_bar_on_narrow_layout', (
+    WidgetTester tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    final _ProfileUserStore user = _ProfileUserStore(isSignedIn: true);
+    await tester.pumpWidget(_profileApp(user));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PageAppBar), findsOneWidget);
+    expect(_fontSize(tester, '我的'), 22);
+    final Finder accountTile = find.ancestor(
+      of: find.text(account),
+      matching: find.byType(McListTile),
+    );
+    expect(tester.widget<McListTile>(accountTile).onTap, isNotNull);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('should_fit_large_text_and_hide_credits_when_signing_out', (

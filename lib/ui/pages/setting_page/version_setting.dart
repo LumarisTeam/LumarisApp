@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/services/app_service.dart';
 import 'package:ios_club_app/core/utils/platform_utils.dart';
+import 'package:ios_club_app/state/developer_mode_store.dart';
 import 'package:ios_club_app/state/settings_store.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -112,6 +113,17 @@ class _VersionSettingState extends ConsumerState<VersionSetting> {
                   }
                 }
               }
+            }
+          },
+          onLongPress: () async {
+            if (!readDeveloperModeEnabled()) {
+              await ref.read(developerModeStoreProvider.notifier).enable();
+            }
+            if (context.mounted) {
+              McFeedback.showSuccess(
+                context,
+                message: l10n.developerModeEnabled,
+              );
             }
           },
         ),

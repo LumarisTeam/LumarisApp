@@ -79,7 +79,7 @@ void main() {
     expect(find.text('课程块配置'), findsOneWidget);
     expect(find.text('浅色模式颜色池'), findsOneWidget);
     expect(find.text('深色模式颜色池'), findsOneWidget);
-    expect(find.text('Macchiato'), findsNWidgets(2));
+    expect(find.text('Lumaris'), findsNWidgets(2));
     expect(find.text('课表背景壁纸 · 浅色模式'), findsOneWidget);
     expect(find.text('课表背景壁纸 · 深色模式'), findsOneWidget);
     expect(tester.takeException(), isNull);

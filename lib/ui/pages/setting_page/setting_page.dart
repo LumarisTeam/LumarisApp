@@ -12,6 +12,7 @@ import 'package:ios_club_app/core/utils/app_logger.dart';
 import 'package:ios_club_app/core/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ios_club_app/state/developer_mode_store.dart';
 import 'package:ios_club_app/state/settings_store.dart';
 import 'package:ios_club_app/core/utils/request_cache.dart';
 import 'package:ios_club_app/routes/router.dart';
@@ -24,7 +25,6 @@ import 'package:ios_club_app/ui/components/permissions/course_feature_permission
 import 'package:ios_club_app/platform/android/background_service.dart';
 import 'package:ios_club_app/platform/ios/background_service.dart';
 import 'package:ios_club_app/state/app_states.dart';
-import 'package:ios_club_app/state/user_store.dart';
 
 import 'package:ios_club_app/ui/pages/setting_page/show_tomorrow_setting.dart';
 import 'package:ios_club_app/ui/pages/setting_page/remind_setting.dart';
@@ -64,6 +64,9 @@ class _SettingPageState extends ConsumerState<SettingPage> {
     final colors = context.mc.colors;
     final settings = ref.watch(settingsStoreProvider);
     final settingsStore = ref.read(settingsStoreProvider.notifier);
+    final developerModeEnabled = ref.watch(
+      developerModeStoreProvider.select((state) => state.enabled),
+    );
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -135,6 +138,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                     _buildPrivacyPolicyTile(context),
                     _buildUserAgreementTile(context),
                     _buildICPTile(context),
+                    if (developerModeEnabled) _buildDeveloperModeTile(context),
                   ],
                 ),
                 const SizedBox(height: 24),
@@ -380,6 +384,22 @@ class _SettingPageState extends ConsumerState<SettingPage> {
       subtitle: Text(context.l10n.permissionManagementSubtitle),
       showChevron: true,
       onTap: () => AppRouter.push(AppRoutes.permissions),
+    );
+  }
+
+  Widget _buildDeveloperModeTile(BuildContext context) {
+    return McListTile(
+      key: const ValueKey('developer_mode_settings_tile'),
+      borderRadius: BorderRadius.zero,
+      leading: Icon(
+        CupertinoIcons.wrench_fill,
+        size: 20,
+        color: context.mc.colors.purple,
+      ),
+      showChevron: true,
+      title: Text(context.l10n.developerMode),
+      subtitle: Text(context.l10n.developerModeSubtitle),
+      onTap: () => AppRouter.push(AppRoutes.developer),
     );
   }
 

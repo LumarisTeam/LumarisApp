@@ -166,4 +166,7 @@ class PrefsKeys {
 
   /// 协议相关
   static const String AGREEMENT_ACCEPTED = 'agreement_accepted';
+
+  /// 开发者模式（仅当前设备，默认关闭，不随诊断快照导出）
+  static const String DEVELOPER_MODE = 'developer_mode';
 }

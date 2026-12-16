@@ -50,6 +50,7 @@ class UserStore extends Notifier<UserState> {
 
   Future<void> setUserData(UserData userData) async {
     state = state.copyWith(userData: userData, isLogin: true);
+    AuthSessionGuard.notifyIdentityChanged();
     await _clearImportedTimetable();
   }
 

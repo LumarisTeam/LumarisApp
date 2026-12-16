@@ -16,6 +16,8 @@ import 'package:ios_club_app/core/utils/app_logger.dart';
 import 'package:ios_club_app/core/utils/perf_tracer.dart';
 import 'package:ios_club_app/core/utils/platform_utils.dart';
 import 'package:ios_club_app/core/utils/request_cache.dart';
+import 'package:ios_club_app/features/developer/services/developer_export_service.dart';
+import 'package:ios_club_app/features/developer/services/developer_state_observer.dart';
 import 'package:ios_club_app/features/education/services/auth_service.dart';
 import 'package:ios_club_app/features/education/services/edu_http_client.dart';
 import 'package:ios_club_app/features/education/services/edu_http_client_manager.dart';
@@ -61,7 +63,9 @@ void main() async {
     PerfTracer.mark(PerfStages.widgetServiceInitDone);
   }
 
-  final providerContainer = ProviderContainer();
+  final providerContainer = ProviderContainer(
+    observers: [DeveloperStateObserver()],
+  );
   // Keep cross-feature reactions in one app-level mediator, not in stores.
   providerContainer.read(appStateCoordinatorProvider);
   final settingsStore = providerContainer.read(settingsStoreProvider.notifier);
@@ -155,6 +159,7 @@ Future<void> _deferredInit() async {
     AuthService.migrateCredentials(),
     RequestCache().initialize(),
   ]);
+  unawaited(_cleanupDeveloperExports());
 
   if (PlatformUtils.isAndroid) {
     await FlutterDisplayMode.setHighRefreshRate();
@@ -175,6 +180,14 @@ Future<void> _deferredInit() async {
         await TaskExecutor.updateWidget();
       }
     });
+  }
+}
+
+Future<void> _cleanupDeveloperExports() async {
+  try {
+    await DeveloperExportService().cleanupManagedFiles();
+  } catch (_) {
+    // 自有临时目录清理失败不应影响启动流程。
   }
 }
 

@@ -9,6 +9,7 @@ import 'package:ios_club_app/features/education/models/course_model.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'package:ios_club_app/state/app_states.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
+import 'package:ios_club_app/state/schedule_color_themes.dart';
 import 'package:ios_club_app/state/schedule_style_store.dart';
 import 'package:ios_club_app/ui/components/schedule/course_detail_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -64,9 +65,11 @@ void main() {
 
     expect(
       _swatchColor(tester),
-      ScheduleColorResolver.colorFor(
-        course.courseName,
+      ScheduleColorResolver.colorForCourse(
+        course,
         scheduleDefaultLightColorPool,
+        const <String, Color>{},
+        themeId: ScheduleColorThemeCatalog.defaultThemeId,
       ),
     );
     expect(find.byIcon(CupertinoIcons.paintbrush), findsOneWidget);
@@ -91,9 +94,11 @@ void main() {
 
     expect(
       _swatchColor(tester),
-      ScheduleColorResolver.colorFor(
-        course.courseName,
+      ScheduleColorResolver.colorForCourse(
+        course,
         scheduleDefaultDarkColorPool,
+        const <String, Color>{},
+        themeId: ScheduleColorThemeCatalog.defaultThemeId,
       ),
     );
   });

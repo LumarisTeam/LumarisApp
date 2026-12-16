@@ -2504,4 +2504,362 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get scoreAcademicYear => '학년도';
+
+  @override
+  String get developerMode => '개발자 모드';
+
+  @override
+  String get developerModeSubtitle => '로컬 데이터 및 진단 정보 읽기 전용 보기';
+
+  @override
+  String get developerModeEnabled => '개발자 모드가 활성화되었습니다';
+
+  @override
+  String get developerModeDisabled => '개발자 모드가 비활성화되었습니다';
+
+  @override
+  String get developerModeEnableHint => '버전 정보를 길게 눌러 개발자 모드를 활성화하세요';
+
+  @override
+  String developerAvailableSources(int available, int total) {
+    return '$available/$total개 소스 사용 가능';
+  }
+
+  @override
+  String developerFailedSources(int count) {
+    return '$count개 소스 오류';
+  }
+
+  @override
+  String developerLastCollected(String time) {
+    return '최근 수집: $time';
+  }
+
+  @override
+  String get developerNeverCollected => '수집되지 않음';
+
+  @override
+  String get developerRefresh => '새로고침';
+
+  @override
+  String get developerRefreshing => '로컬 데이터를 읽기 전용으로 수집 중…';
+
+  @override
+  String get developerExport => '마스킹된 스냅샷 내보내기';
+
+  @override
+  String developerExportSuccess(String path) {
+    return '$path에 내보냈습니다';
+  }
+
+  @override
+  String developerExportFailed(String message) {
+    return '내보내기 실패: $message';
+  }
+
+  @override
+  String get developerCloseMode => '개발자 모드 끄기';
+
+  @override
+  String get developerCloseConfirmTitle => '개발자 모드를 끌까요?';
+
+  @override
+  String get developerCloseConfirmMessage =>
+      '현재 스냅샷, 임시 평문 및 관리된 내보내기 파일이 삭제됩니다.';
+
+  @override
+  String get developerSearchHint => '이름, 키 또는 마스킹된 값 검색';
+
+  @override
+  String get developerNotCollectedHint => '수집되지 않은 소스는 검색되지 않습니다';
+
+  @override
+  String get developerSearchEmpty => '일치하는 데이터가 없습니다';
+
+  @override
+  String get developerNoSnapshot => '아직 스냅샷이 없습니다. 새로고침하여 읽기 전용으로 수집하세요.';
+
+  @override
+  String get developerSectionOverview => '앱 개요';
+
+  @override
+  String get developerSectionBusiness => '업무 데이터';
+
+  @override
+  String get developerSectionRuntime => '실행 상태';
+
+  @override
+  String get developerSectionStorage => '로컬 저장소';
+
+  @override
+  String get developerSectionSession => '세션 및 자격 증명';
+
+  @override
+  String get developerSectionSystem => '시스템 및 리소스';
+
+  @override
+  String get developerSectionLogs => '로그';
+
+  @override
+  String get developerAllSections => '전체';
+
+  @override
+  String get developerStatusSuccess => '읽기 성공';
+
+  @override
+  String get developerStatusEmpty => '비어 있음';
+
+  @override
+  String get developerStatusNotLoaded => '로드되지 않음';
+
+  @override
+  String get developerStatusNotFound => '없음';
+
+  @override
+  String get developerStatusFailed => '읽기 실패';
+
+  @override
+  String get developerStatusUnsupported => '지원되지 않음';
+
+  @override
+  String developerEntryCount(int count) {
+    return '$count개 항목';
+  }
+
+  @override
+  String get developerTruncated => '잘림';
+
+  @override
+  String developerTruncatedDetail(String size, String count) {
+    return '원본 크기 $size바이트, 원본 개수 $count';
+  }
+
+  @override
+  String get developerDetail => '항목 상세';
+
+  @override
+  String get developerSourceDetail => '소스 상세';
+
+  @override
+  String get developerTreeTab => '트리';
+
+  @override
+  String get developerJsonTab => 'JSON';
+
+  @override
+  String get developerRawTab => '원시값';
+
+  @override
+  String get developerCopyField => '필드 복사';
+
+  @override
+  String get developerCopyEntry => '항목 복사';
+
+  @override
+  String get developerCopied => '마스킹된 내용을 복사했습니다';
+
+  @override
+  String get developerReveal => '임시 보기';
+
+  @override
+  String get developerHide => '숨기기';
+
+  @override
+  String get developerRevealCredential => '자격 증명 보기';
+
+  @override
+  String get developerRevealCredentialConfirmTitle => '자격 증명을 볼까요?';
+
+  @override
+  String get developerRevealCredentialConfirmMessage =>
+      '자격 증명은 임시로만 표시되며 페이지를 떠나거나 백그라운드로 가면 지워집니다.';
+
+  @override
+  String get developerRevealUnavailable => '원본 값을 볼 수 없습니다';
+
+  @override
+  String get developerRevealFailed => '읽기 실패';
+
+  @override
+  String get developerCredentialMetadataOnly =>
+      '설정 상태와 출처만 표시하며 자격 증명 원문은 포함하지 않습니다';
+
+  @override
+  String get developerLocation => '위치';
+
+  @override
+  String get developerReadApi => '읽기 API';
+
+  @override
+  String get developerSensitivity => '민감도';
+
+  @override
+  String get developerSideEffects => '읽기 전용 참고';
+
+  @override
+  String get developerPlatformNotes => '플랫폼 참고';
+
+  @override
+  String get developerUpdatedAt => '업데이트 시간';
+
+  @override
+  String get developerSize => '크기';
+
+  @override
+  String get developerType => '유형';
+
+  @override
+  String get developerKey => '키';
+
+  @override
+  String get developerStatus => '상태';
+
+  @override
+  String get developerError => '오류';
+
+  @override
+  String get developerNoEntries => '표시할 항목이 없습니다';
+
+  @override
+  String get developerSelectEntry => '항목을 선택하여 상세 보기';
+
+  @override
+  String get developerEntriesTitle => '데이터 목록';
+
+  @override
+  String developerShowingCount(int shown, int total) {
+    return '$shown/$total개 표시';
+  }
+
+  @override
+  String get developerLoadMore => '더 불러오기';
+
+  @override
+  String get developerSessionExpired => '身份 컨텍스트가 변경되었습니다. 새로고침하세요';
+
+  @override
+  String get developerRevealRevoked => '임시 보기가 철회되었습니다';
+
+  @override
+  String get developerSensitivityPublic => '공개';
+
+  @override
+  String get developerSensitivityPersonal => '개인';
+
+  @override
+  String get developerSensitivityCredential => '자격 증명';
+
+  @override
+  String get developerEmptyState => '데이터가 없습니다';
+
+  @override
+  String get developerSourceAppInfo => '앱 정보';
+
+  @override
+  String get developerSourceUserProfile => '사용자 프로필';
+
+  @override
+  String get developerSourceCourses => '강좌';
+
+  @override
+  String get developerSourceCoursesLegacy => '이전 강좌 캐시';
+
+  @override
+  String get developerSourceIgnoreCourses => '무시된 강좌';
+
+  @override
+  String get developerSourceCustomCourses => '사용자 지정 강좌';
+
+  @override
+  String get developerSourceGuestCourses => '게스트 강좌';
+
+  @override
+  String get developerSourceWarehouseImport => '시간표 가져오기';
+
+  @override
+  String get developerSourceSemester => '학기';
+
+  @override
+  String get developerSourceTimeInfo => '시간 정보';
+
+  @override
+  String get developerSourceScheduleTime => '시간표 캐시';
+
+  @override
+  String get developerSourceScores => '성적';
+
+  @override
+  String get developerSourceScoresLegacy => '이전 성적 캐시';
+
+  @override
+  String get developerSourceExams => '시험';
+
+  @override
+  String get developerSourceInfo => '공지 정보';
+
+  @override
+  String get developerSourceProgram => '교육 과정';
+
+  @override
+  String get developerSourceBus => '스쿨버스';
+
+  @override
+  String get developerSourceElectricity => '전기요금';
+
+  @override
+  String get developerSourceElectricityPrefs => '전기요금 설정';
+
+  @override
+  String get developerSourcePayment => '식권 기록';
+
+  @override
+  String get developerSourceMap => '캠퍼스 지도';
+
+  @override
+  String get developerSourceStores => 'Riverpod 스토어';
+
+  @override
+  String get developerSourceStaticCaches => '정적 캐시 요약';
+
+  @override
+  String get developerSourceWarehouseRepo => '어댑터 저장소';
+
+  @override
+  String get developerSourcePrefs => '환경설정';
+
+  @override
+  String get developerSourceHiveBoxes => 'Hive Box 메타데이터';
+
+  @override
+  String get developerSourceRequestCache => '요청 캐시';
+
+  @override
+  String get developerSourceAuth => '세션 컨텍스트';
+
+  @override
+  String get developerSourceCredentials => '자격 증명 상태';
+
+  @override
+  String get developerSourceNotifications => '알림 일정';
+
+  @override
+  String get developerSourceWidget => '위젯 스냅샷';
+
+  @override
+  String get developerSourceSchoolConfig => '학교 설정';
+
+  @override
+  String get developerSourceWarehouseFiles => '저장소 파일';
+
+  @override
+  String get developerSourceFiles => '앱 파일';
+
+  @override
+  String get developerSourceErrorLog => '오류 로그';
+
+  @override
+  String get developerCollectedAt => '수집 시간';
+
+  @override
+  String get developerTapToExpand => '탭하여 펼치기';
 }

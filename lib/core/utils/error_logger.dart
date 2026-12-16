@@ -1,8 +1,28 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
+
+/// 已有错误日志的只读预览结果。
+class ErrorLogPreview {
+  const ErrorLogPreview({
+    required this.path,
+    required this.exists,
+    required this.sizeBytes,
+    required this.readBytes,
+    required this.truncated,
+    required this.content,
+  });
+
+  final String path;
+  final bool exists;
+  final int sizeBytes;
+  final int readBytes;
+  final bool truncated;
+  final String? content;
+}
 
 /// 统一的错误日志系统
 ///
@@ -108,6 +128,46 @@ class ErrorLogger {
       }
     }
     return null;
+  }
+
+  /// 只读预览已有日志尾部，不初始化、不截断、不写入日志文件。
+  ///
+  /// 返回内容为尾部最多 [maxBytes] 字节（UTF-8 容错解码），并标注原文件大小与
+  /// 是否发生截断。日志文件不存在时返回 `exists = false`。
+  static Future<ErrorLogPreview> previewLogs({int maxBytes = 32 * 1024}) async {
+    final directory = await getApplicationDocumentsDirectory();
+    final path = _logFile?.path ?? '${directory.path}/$_logFileName';
+    final file = File(path);
+    if (!await file.exists()) {
+      return ErrorLogPreview(
+        path: path,
+        exists: false,
+        sizeBytes: 0,
+        readBytes: 0,
+        truncated: false,
+        content: null,
+      );
+    }
+
+    final size = await file.length();
+    final start = size > maxBytes ? size - maxBytes : 0;
+    final raf = await file.open(mode: FileMode.read);
+    List<int> bytes;
+    try {
+      await raf.setPosition(start);
+      bytes = await raf.read(size - start);
+    } finally {
+      await raf.close();
+    }
+
+    return ErrorLogPreview(
+      path: path,
+      exists: true,
+      sizeBytes: size,
+      readBytes: bytes.length,
+      truncated: start > 0,
+      content: utf8.decode(bytes, allowMalformed: true),
+    );
   }
 
   /// 清空日志

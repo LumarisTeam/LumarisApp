@@ -75,7 +75,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('should_render_frosted_glass_surface_with_top_border', (
+  testWidgets('should_render_frosted_glass_surface_without_top_border', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -94,7 +94,7 @@ void main() {
     expect(find.byType(FrostedGlassBar), findsOneWidget);
     expect(find.byType(BackdropFilter), findsOneWidget);
     final FrostedGlassBar bar = tester.widget(find.byType(FrostedGlassBar));
-    expect(bar.showTopBorder, isTrue);
+    expect(bar.showTopBorder, isFalse);
     expect(bar.showBottomBorder, isFalse);
   });
 }

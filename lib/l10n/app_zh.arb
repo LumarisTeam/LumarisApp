@@ -1680,5 +1680,506 @@
   "scoreFormatCalendar": "学年 · 学期",
   "@scoreFormatCalendar": {"description": "scoreFormatCalendar"},
   "scoreAcademicYear": "学年",
-  "@scoreAcademicYear": {"description": "scoreAcademicYear"}
+  "@scoreAcademicYear": {"description": "scoreAcademicYear"},
+  "developerMode": "开发者模式",
+  "developerModeSubtitle": "只读查看本机已有数据与诊断信息",
+  "developerModeEnabled": "开发者模式已开启",
+  "developerModeDisabled": "开发者模式已关闭",
+  "developerModeEnableHint": "长按版本信息可开启开发者模式",
+  "developerAvailableSources": "{available}/{total} 个来源可用",
+  "@developerAvailableSources": {
+    "description": "Developer mode: developerAvailableSources",
+    "placeholders": {
+      "available": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "developerFailedSources": "{count} 个来源异常",
+  "@developerFailedSources": {
+    "description": "Developer mode: developerFailedSources",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "developerLastCollected": "最近采集：{time}",
+  "@developerLastCollected": {
+    "description": "Developer mode: developerLastCollected",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "developerNeverCollected": "尚未采集",
+  "developerRefresh": "刷新",
+  "developerRefreshing": "正在只读采集本地数据…",
+  "developerExport": "导出脱敏快照",
+  "developerExportSuccess": "已导出到 {path}",
+  "@developerExportSuccess": {
+    "description": "Developer mode: developerExportSuccess",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "developerExportFailed": "导出失败：{message}",
+  "@developerExportFailed": {
+    "description": "Developer mode: developerExportFailed",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "developerCloseMode": "关闭开发者模式",
+  "developerCloseConfirmTitle": "关闭开发者模式？",
+  "developerCloseConfirmMessage": "关闭后将清空当前快照、临时明文与受管理导出文件。",
+  "developerSearchHint": "搜索名称、键名或脱敏值",
+  "developerNotCollectedHint": "未采集来源不参与搜索",
+  "developerSearchEmpty": "没有匹配的数据",
+  "developerNoSnapshot": "尚未采集数据，点击刷新开始只读采集",
+  "developerSectionOverview": "应用概览",
+  "developerSectionBusiness": "业务数据",
+  "developerSectionRuntime": "运行状态",
+  "developerSectionStorage": "本地存储",
+  "developerSectionSession": "会话与凭据",
+  "developerSectionSystem": "系统与资源",
+  "developerSectionLogs": "日志",
+  "developerAllSections": "全部",
+  "developerStatusSuccess": "读取成功",
+  "developerStatusEmpty": "合法空值",
+  "developerStatusNotLoaded": "未加载",
+  "developerStatusNotFound": "不存在",
+  "developerStatusFailed": "读取失败",
+  "developerStatusUnsupported": "平台不支持",
+  "developerEntryCount": "{count} 条",
+  "@developerEntryCount": {
+    "description": "Developer mode: developerEntryCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "developerTruncated": "已截断",
+  "developerTruncatedDetail": "原始大小 {size} 字节，原始数量 {count}",
+  "@developerTruncatedDetail": {
+    "description": "Developer mode: developerTruncatedDetail",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "developerDetail": "数据详情",
+  "developerSourceDetail": "来源详情",
+  "developerTreeTab": "树形",
+  "developerJsonTab": "JSON",
+  "developerRawTab": "原始值",
+  "developerCopyField": "复制字段",
+  "developerCopyEntry": "复制条目",
+  "developerCopied": "已复制脱敏内容",
+  "developerReveal": "临时查看",
+  "developerHide": "隐藏",
+  "developerRevealCredential": "临时查看凭据",
+  "developerRevealCredentialConfirmTitle": "查看凭据？",
+  "developerRevealCredentialConfirmMessage": "凭据原文仅在当前页面临时显示，离开页面或进入后台将立即清除。",
+  "developerRevealUnavailable": "该字段无法查看原文",
+  "developerRevealFailed": "读取失败",
+  "developerCredentialMetadataOnly": "仅显示配置状态与来源，不包含凭据原文",
+  "developerLocation": "位置",
+  "developerReadApi": "读取接口",
+  "developerSensitivity": "敏感级别",
+  "developerSideEffects": "只读说明",
+  "developerPlatformNotes": "平台说明",
+  "developerUpdatedAt": "更新时间",
+  "developerSize": "大小",
+  "developerType": "类型",
+  "developerKey": "键",
+  "developerStatus": "状态",
+  "developerError": "错误",
+  "developerNoEntries": "没有可展示的条目",
+  "developerSelectEntry": "选择条目查看详情",
+  "developerEntriesTitle": "数据列表",
+  "developerShowingCount": "显示 {shown}/{total}",
+  "@developerShowingCount": {
+    "description": "Developer mode: developerShowingCount",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "developerLoadMore": "加载更多",
+  "developerSessionExpired": "身份上下文已变化，请刷新",
+  "developerRevealRevoked": "临时查看已撤销",
+  "developerSensitivityPublic": "公开",
+  "developerSensitivityPersonal": "个人",
+  "developerSensitivityCredential": "凭据",
+  "developerEmptyState": "暂无数据",
+  "developerSourceAppInfo": "应用信息",
+  "developerSourceUserProfile": "用户资料",
+  "developerSourceCourses": "课程记录",
+  "developerSourceCoursesLegacy": "课程旧版缓存",
+  "developerSourceIgnoreCourses": "忽略课程",
+  "developerSourceCustomCourses": "自定义课程",
+  "developerSourceGuestCourses": "游客课程",
+  "developerSourceWarehouseImport": "课表导入数据",
+  "developerSourceSemester": "学期数据",
+  "developerSourceTimeInfo": "作息时间",
+  "developerSourceScheduleTime": "作息缓存",
+  "developerSourceScores": "成绩记录",
+  "developerSourceScoresLegacy": "成绩旧版缓存",
+  "developerSourceExams": "考试安排",
+  "developerSourceInfo": "通知信息",
+  "developerSourceProgram": "培养方案",
+  "developerSourceBus": "校车",
+  "developerSourceElectricity": "电费数据",
+  "developerSourceElectricityPrefs": "电费设置",
+  "developerSourcePayment": "饭卡记录",
+  "developerSourceMap": "校园地图",
+  "developerSourceStores": "Riverpod 状态",
+  "developerSourceStaticCaches": "静态缓存摘要",
+  "developerSourceWarehouseRepo": "适配仓库元数据",
+  "developerSourcePrefs": "偏好设置",
+  "developerSourceHiveBoxes": "Hive Box 元数据",
+  "developerSourceRequestCache": "请求缓存",
+  "developerSourceAuth": "会话上下文",
+  "developerSourceCredentials": "凭据状态",
+  "developerSourceNotifications": "通知排期",
+  "developerSourceWidget": "小组件快照",
+  "developerSourceSchoolConfig": "学校配置",
+  "developerSourceWarehouseFiles": "仓库文件",
+  "developerSourceFiles": "应用文件",
+  "developerSourceErrorLog": "错误日志",
+  "@developerMode": {
+    "description": "Developer mode: developerMode"
+  },
+  "@developerModeSubtitle": {
+    "description": "Developer mode: developerModeSubtitle"
+  },
+  "@developerModeEnabled": {
+    "description": "Developer mode: developerModeEnabled"
+  },
+  "@developerModeDisabled": {
+    "description": "Developer mode: developerModeDisabled"
+  },
+  "@developerModeEnableHint": {
+    "description": "Developer mode: developerModeEnableHint"
+  },
+  "@developerNeverCollected": {
+    "description": "Developer mode: developerNeverCollected"
+  },
+  "@developerRefresh": {
+    "description": "Developer mode: developerRefresh"
+  },
+  "@developerRefreshing": {
+    "description": "Developer mode: developerRefreshing"
+  },
+  "@developerExport": {
+    "description": "Developer mode: developerExport"
+  },
+  "@developerCloseMode": {
+    "description": "Developer mode: developerCloseMode"
+  },
+  "@developerCloseConfirmTitle": {
+    "description": "Developer mode: developerCloseConfirmTitle"
+  },
+  "@developerCloseConfirmMessage": {
+    "description": "Developer mode: developerCloseConfirmMessage"
+  },
+  "@developerSearchHint": {
+    "description": "Developer mode: developerSearchHint"
+  },
+  "@developerNotCollectedHint": {
+    "description": "Developer mode: developerNotCollectedHint"
+  },
+  "@developerSearchEmpty": {
+    "description": "Developer mode: developerSearchEmpty"
+  },
+  "@developerNoSnapshot": {
+    "description": "Developer mode: developerNoSnapshot"
+  },
+  "@developerSectionOverview": {
+    "description": "Developer mode: developerSectionOverview"
+  },
+  "@developerSectionBusiness": {
+    "description": "Developer mode: developerSectionBusiness"
+  },
+  "@developerSectionRuntime": {
+    "description": "Developer mode: developerSectionRuntime"
+  },
+  "@developerSectionStorage": {
+    "description": "Developer mode: developerSectionStorage"
+  },
+  "@developerSectionSession": {
+    "description": "Developer mode: developerSectionSession"
+  },
+  "@developerSectionSystem": {
+    "description": "Developer mode: developerSectionSystem"
+  },
+  "@developerSectionLogs": {
+    "description": "Developer mode: developerSectionLogs"
+  },
+  "@developerAllSections": {
+    "description": "Developer mode: developerAllSections"
+  },
+  "@developerStatusSuccess": {
+    "description": "Developer mode: developerStatusSuccess"
+  },
+  "@developerStatusEmpty": {
+    "description": "Developer mode: developerStatusEmpty"
+  },
+  "@developerStatusNotLoaded": {
+    "description": "Developer mode: developerStatusNotLoaded"
+  },
+  "@developerStatusNotFound": {
+    "description": "Developer mode: developerStatusNotFound"
+  },
+  "@developerStatusFailed": {
+    "description": "Developer mode: developerStatusFailed"
+  },
+  "@developerStatusUnsupported": {
+    "description": "Developer mode: developerStatusUnsupported"
+  },
+  "@developerTruncated": {
+    "description": "Developer mode: developerTruncated"
+  },
+  "@developerDetail": {
+    "description": "Developer mode: developerDetail"
+  },
+  "@developerSourceDetail": {
+    "description": "Developer mode: developerSourceDetail"
+  },
+  "@developerTreeTab": {
+    "description": "Developer mode: developerTreeTab"
+  },
+  "@developerJsonTab": {
+    "description": "Developer mode: developerJsonTab"
+  },
+  "@developerRawTab": {
+    "description": "Developer mode: developerRawTab"
+  },
+  "@developerCopyField": {
+    "description": "Developer mode: developerCopyField"
+  },
+  "@developerCopyEntry": {
+    "description": "Developer mode: developerCopyEntry"
+  },
+  "@developerCopied": {
+    "description": "Developer mode: developerCopied"
+  },
+  "@developerReveal": {
+    "description": "Developer mode: developerReveal"
+  },
+  "@developerHide": {
+    "description": "Developer mode: developerHide"
+  },
+  "@developerRevealCredential": {
+    "description": "Developer mode: developerRevealCredential"
+  },
+  "@developerRevealCredentialConfirmTitle": {
+    "description": "Developer mode: developerRevealCredentialConfirmTitle"
+  },
+  "@developerRevealCredentialConfirmMessage": {
+    "description": "Developer mode: developerRevealCredentialConfirmMessage"
+  },
+  "@developerRevealUnavailable": {
+    "description": "Developer mode: developerRevealUnavailable"
+  },
+  "@developerRevealFailed": {
+    "description": "Developer mode: developerRevealFailed"
+  },
+  "@developerCredentialMetadataOnly": {
+    "description": "Developer mode: developerCredentialMetadataOnly"
+  },
+  "@developerLocation": {
+    "description": "Developer mode: developerLocation"
+  },
+  "@developerReadApi": {
+    "description": "Developer mode: developerReadApi"
+  },
+  "@developerSensitivity": {
+    "description": "Developer mode: developerSensitivity"
+  },
+  "@developerSideEffects": {
+    "description": "Developer mode: developerSideEffects"
+  },
+  "@developerPlatformNotes": {
+    "description": "Developer mode: developerPlatformNotes"
+  },
+  "@developerUpdatedAt": {
+    "description": "Developer mode: developerUpdatedAt"
+  },
+  "@developerSize": {
+    "description": "Developer mode: developerSize"
+  },
+  "@developerType": {
+    "description": "Developer mode: developerType"
+  },
+  "@developerKey": {
+    "description": "Developer mode: developerKey"
+  },
+  "@developerStatus": {
+    "description": "Developer mode: developerStatus"
+  },
+  "@developerError": {
+    "description": "Developer mode: developerError"
+  },
+  "@developerNoEntries": {
+    "description": "Developer mode: developerNoEntries"
+  },
+  "@developerSelectEntry": {
+    "description": "Developer mode: developerSelectEntry"
+  },
+  "@developerEntriesTitle": {
+    "description": "Developer mode: developerEntriesTitle"
+  },
+  "@developerLoadMore": {
+    "description": "Developer mode: developerLoadMore"
+  },
+  "@developerSessionExpired": {
+    "description": "Developer mode: developerSessionExpired"
+  },
+  "@developerRevealRevoked": {
+    "description": "Developer mode: developerRevealRevoked"
+  },
+  "@developerSensitivityPublic": {
+    "description": "Developer mode: developerSensitivityPublic"
+  },
+  "@developerSensitivityPersonal": {
+    "description": "Developer mode: developerSensitivityPersonal"
+  },
+  "@developerSensitivityCredential": {
+    "description": "Developer mode: developerSensitivityCredential"
+  },
+  "@developerEmptyState": {
+    "description": "Developer mode: developerEmptyState"
+  },
+  "@developerSourceAppInfo": {
+    "description": "Developer mode: developerSourceAppInfo"
+  },
+  "@developerSourceUserProfile": {
+    "description": "Developer mode: developerSourceUserProfile"
+  },
+  "@developerSourceCourses": {
+    "description": "Developer mode: developerSourceCourses"
+  },
+  "@developerSourceCoursesLegacy": {
+    "description": "Developer mode: developerSourceCoursesLegacy"
+  },
+  "@developerSourceIgnoreCourses": {
+    "description": "Developer mode: developerSourceIgnoreCourses"
+  },
+  "@developerSourceCustomCourses": {
+    "description": "Developer mode: developerSourceCustomCourses"
+  },
+  "@developerSourceGuestCourses": {
+    "description": "Developer mode: developerSourceGuestCourses"
+  },
+  "@developerSourceWarehouseImport": {
+    "description": "Developer mode: developerSourceWarehouseImport"
+  },
+  "@developerSourceSemester": {
+    "description": "Developer mode: developerSourceSemester"
+  },
+  "@developerSourceTimeInfo": {
+    "description": "Developer mode: developerSourceTimeInfo"
+  },
+  "@developerSourceScheduleTime": {
+    "description": "Developer mode: developerSourceScheduleTime"
+  },
+  "@developerSourceScores": {
+    "description": "Developer mode: developerSourceScores"
+  },
+  "@developerSourceScoresLegacy": {
+    "description": "Developer mode: developerSourceScoresLegacy"
+  },
+  "@developerSourceExams": {
+    "description": "Developer mode: developerSourceExams"
+  },
+  "@developerSourceInfo": {
+    "description": "Developer mode: developerSourceInfo"
+  },
+  "@developerSourceProgram": {
+    "description": "Developer mode: developerSourceProgram"
+  },
+  "@developerSourceBus": {
+    "description": "Developer mode: developerSourceBus"
+  },
+  "@developerSourceElectricity": {
+    "description": "Developer mode: developerSourceElectricity"
+  },
+  "@developerSourceElectricityPrefs": {
+    "description": "Developer mode: developerSourceElectricityPrefs"
+  },
+  "@developerSourcePayment": {
+    "description": "Developer mode: developerSourcePayment"
+  },
+  "@developerSourceMap": {
+    "description": "Developer mode: developerSourceMap"
+  },
+  "@developerSourceStores": {
+    "description": "Developer mode: developerSourceStores"
+  },
+  "@developerSourceStaticCaches": {
+    "description": "Developer mode: developerSourceStaticCaches"
+  },
+  "@developerSourceWarehouseRepo": {
+    "description": "Developer mode: developerSourceWarehouseRepo"
+  },
+  "@developerSourcePrefs": {
+    "description": "Developer mode: developerSourcePrefs"
+  },
+  "@developerSourceHiveBoxes": {
+    "description": "Developer mode: developerSourceHiveBoxes"
+  },
+  "@developerSourceRequestCache": {
+    "description": "Developer mode: developerSourceRequestCache"
+  },
+  "@developerSourceAuth": {
+    "description": "Developer mode: developerSourceAuth"
+  },
+  "@developerSourceCredentials": {
+    "description": "Developer mode: developerSourceCredentials"
+  },
+  "@developerSourceNotifications": {
+    "description": "Developer mode: developerSourceNotifications"
+  },
+  "@developerSourceWidget": {
+    "description": "Developer mode: developerSourceWidget"
+  },
+  "@developerSourceSchoolConfig": {
+    "description": "Developer mode: developerSourceSchoolConfig"
+  },
+  "@developerSourceWarehouseFiles": {
+    "description": "Developer mode: developerSourceWarehouseFiles"
+  },
+  "@developerSourceFiles": {
+    "description": "Developer mode: developerSourceFiles"
+  },
+  "@developerSourceErrorLog": {
+    "description": "Developer mode: developerSourceErrorLog"
+  },
+  "developerCollectedAt": "采集时间",
+  "@developerCollectedAt": {
+    "description": "Developer mode: developerCollectedAt"
+  },
+  "developerTapToExpand": "点击展开",
+  "@developerTapToExpand": {
+    "description": "Developer mode: developerTapToExpand"
+  }
 }

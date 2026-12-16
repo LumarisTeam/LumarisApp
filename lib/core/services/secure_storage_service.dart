@@ -5,13 +5,81 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
 
+/// 只读凭据检查结果，不携带任何迁移或写入动作。
+class SecureStorageInspection {
+  const SecureStorageInspection({
+    required this.key,
+    this.keychainExists = false,
+    this.fallbackExists = false,
+    this.keychainValue,
+    this.fallbackValue,
+    this.contentInspected = false,
+    this.keychainReadFailed = false,
+    this.fallbackReadFailed = false,
+  });
+
+  final String key;
+
+  /// `containsKey` 返回的存在状态（不代表内容非空）。
+  final bool keychainExists;
+  final bool fallbackExists;
+
+  /// 仅在显式单项读取时填充，普通存在性检查不读取原文。
+  final String? keychainValue;
+  final String? fallbackValue;
+  final bool contentInspected;
+  final bool keychainReadFailed;
+  final bool fallbackReadFailed;
+
+  bool get exists =>
+      keychainExists ||
+      fallbackExists ||
+      keychainValue != null ||
+      fallbackValue != null;
+
+  bool? get contentValid =>
+      contentInspected ? (value != null && value!.isNotEmpty) : null;
+
+  String get contentStatus {
+    if (!contentInspected) return exists ? 'unknown' : 'absent';
+    return contentValid! ? 'valid' : 'empty';
+  }
+
+  /// 仅在内容已确认非空时为 true；仅 `containsKey` 检查时内容状态为 unknown。
+  bool get configured => contentValid == true;
+
+  bool get hasError => keychainReadFailed || fallbackReadFailed;
+
+  /// 存储来源（`keychain`、`macos_fallback`）。
+  List<String> get sources => <String>[
+    if (keychainExists || keychainValue != null) 'keychain',
+    if (fallbackExists || fallbackValue != null) 'macos_fallback',
+  ];
+
+  /// 按真实读取优先级取值：钥匙串优先，其次 macOS 回退。
+  String? get value => keychainValue ?? fallbackValue;
+
+  /// 可序列化的存在状态摘要（不含凭据原文）。
+  Map<String, Object?> toMetadata() => <String, Object?>{
+    'configured': configured,
+    'exists': exists,
+    'contentStatus': contentStatus,
+    'sources': sources,
+    'keychainExists': keychainExists,
+    'fallbackExists': fallbackExists,
+    'keychainReadFailed': keychainReadFailed,
+    'fallbackReadFailed': fallbackReadFailed,
+  };
+}
+
 /// 安全存储服务
 ///
 /// 使用 flutter_secure_storage 存储敏感信息（如密码、Token等）
 class SecureStorageService {
   SecureStorageService._();
 
-  static const String _macOsFallbackPrefix = 'secure_storage_fallback.';
+  /// macOS 回退键前缀，供凭据诊断识别旁路数据。
+  static const String macOsFallbackPrefix = 'secure_storage_fallback.';
 
   static final SecureStorageService _instance = SecureStorageService._();
 
@@ -30,7 +98,10 @@ class SecureStorageService {
 
   bool get _shouldUseMacOsFallback => !kIsWeb && Platform.isMacOS;
 
-  String _fallbackKey(String key) => '$_macOsFallbackPrefix$key';
+  String _fallbackKey(String key) => '$macOsFallbackPrefix$key';
+
+  /// 指定凭据在 SharedPreferences 中的 macOS 回退键名。
+  static String fallbackPrefKey(String key) => '$macOsFallbackPrefix$key';
 
   Future<bool> _writeFallback({
     required String key,
@@ -91,7 +162,7 @@ class SecureStorageService {
       final prefs = PrefsService.instance;
       final keys = prefs
           .getKeys()
-          .where((key) => key.startsWith(_macOsFallbackPrefix))
+          .where((key) => key.startsWith(macOsFallbackPrefix))
           .toList();
 
       for (final key in keys) {
@@ -166,6 +237,97 @@ class SecureStorageService {
       }
       return null;
     }
+  }
+
+  /// 只读检查凭据在钥匙串与 macOS 回退存储中的存在状态。
+  ///
+  /// 使用 `containsKey` 仅检查存在性，不读取凭据原文、不迁移回退值、不写入、
+  /// 不删除任何数据。内容是否为空只有在显式 [readReadOnly] 时才会确认。
+  Future<SecureStorageInspection> inspectReadOnly({required String key}) async {
+    var keychainReadFailed = false;
+    var fallbackReadFailed = false;
+    var keychainExists = false;
+    var fallbackExists = false;
+
+    try {
+      keychainExists = await _storage.containsKey(key: key);
+    } catch (e, stackTrace) {
+      keychainReadFailed = true;
+      AppLogger.error(
+        'SecureStorage read-only inspect error',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+
+    try {
+      if (PrefsService.isInitialized) {
+        fallbackExists = PrefsService.instance.containsKey(fallbackPrefKey(key));
+      }
+    } catch (e, stackTrace) {
+      fallbackReadFailed = true;
+      AppLogger.error(
+        'SecureStorage fallback read-only inspect error',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return SecureStorageInspection(
+      key: key,
+      keychainExists: keychainExists,
+      fallbackExists: fallbackExists,
+      keychainReadFailed: keychainReadFailed,
+      fallbackReadFailed: fallbackReadFailed,
+    );
+  }
+
+  /// 只读读取凭据原文（不回退迁移、不写入），供开发者模式单项临时查看。
+  Future<String?> readReadOnly({required String key}) async {
+    var keychainReadFailed = false;
+    var fallbackReadFailed = false;
+    String? keychainValue;
+    String? fallbackValue;
+
+    try {
+      keychainValue = await _storage.read(key: key);
+    } catch (e, stackTrace) {
+      keychainReadFailed = true;
+      AppLogger.error(
+        'SecureStorage read-only error',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+
+    try {
+      if (PrefsService.isInitialized) {
+        final fallbackKey = fallbackPrefKey(key);
+        if (PrefsService.instance.containsKey(fallbackKey)) {
+          fallbackValue = PrefsService.instance.getString(fallbackKey);
+        }
+      }
+    } catch (e, stackTrace) {
+      fallbackReadFailed = true;
+      AppLogger.error(
+        'SecureStorage fallback read-only error',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final inspection = SecureStorageInspection(
+      key: key,
+      keychainExists: keychainValue != null,
+      fallbackExists: fallbackValue != null,
+      keychainValue: keychainValue,
+      fallbackValue: fallbackValue,
+      contentInspected: true,
+      keychainReadFailed: keychainReadFailed,
+      fallbackReadFailed: fallbackReadFailed,
+    );
+    if (inspection.contentValid!) return inspection.value;
+    return null;
   }
 
   /// 删除

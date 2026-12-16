@@ -1,4 +1,5 @@
 import 'package:ios_club_app/features/basic/models/school.dart';
+import 'package:ios_club_app/features/education/services/auth_session_guard.dart';
 import 'edu_http_client.dart';
 
 /// 教务系统 HTTP 客户端管理器
@@ -61,8 +62,13 @@ class EduHttpClientManager {
   ///
   /// 当切换学校时调用此方法更新 API 基础 URL。
   void updateSchoolConfig(School school) {
+    final changed =
+        _school.code != school.code || _school.website != school.website;
     _school = school;
     _client.updateBaseUrl(school.website);
+    if (changed) {
+      AuthSessionGuard.notifyIdentityChanged();
+    }
   }
 
   /// 重新初始化客户端。
