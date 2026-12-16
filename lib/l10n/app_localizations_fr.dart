@@ -1945,6 +1945,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Dans Paramètres → Guangxu MCP, configurez l’adresse du service et le jeton d’accès, puis copiez la configuration dans un client IA compatible MCP. Protégez votre jeton.';
 
   @override
+  String get helpInstructionDeveloperModeDesc =>
+      'Ouvrez Profil → Réglages, appuyez longuement sur les informations de version, puis choisissez le mode développeur dans le menu contextuel. Revenez aux réglages et ouvrez le mode développeur pour consulter les données actuelles, rechercher, copier ou exporter un instantané dont les données sensibles sont masquées. Vous pouvez le désactiver sur cette page.';
+
+  @override
   String get helpNoteUpdate =>
       'Gardez l\'application à jour pour les dernières fonctionnalités';
 

@@ -667,6 +667,7 @@
   "helpInstructionCalendarDesc": "Open schedule settings. If calendar subscription is available, copy the subscription link or open your calendar app to add it. Availability depends on school and platform.",
   "helpInstructionElectricityDesc": "Open Electricity, tap add and paste your dorm electricity details URL. Once linked, view the balance and optionally set an email address and threshold for low-balance alerts.",
   "helpInstructionMcpDesc": "Open Settings → Guangxu MCP to view the service address, configure an access token and copy the configuration into an MCP-compatible AI client. Keep your token secure.",
+  "helpInstructionDeveloperModeDesc": "Open Profile → Settings, long-press the version information, then select Developer Mode from the context menu to enable it. Return to Settings and open Developer Mode to inspect current data, search, copy, or export a redacted snapshot. You can turn it off on the Developer Mode page.",
   "helpNoteUpdate": "Keep the app updated for latest features and fixes",
   "helpNoteData": "If data is wrong or fails to load, check your connection, school and sign-in, then refresh the relevant page. Some services may be unavailable or vary by school.",
   "helpNoteFeedback": "Open Settings → Feedback, describe the issue and enter your contact information; you can attach screenshots. Include steps and error details to help diagnose the problem.",

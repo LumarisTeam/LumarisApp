@@ -1834,6 +1834,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '在「设置」→「光序 MCP」查看服务地址、配置访问令牌，并复制配置到支持 MCP 的 AI 客户端。请妥善保管令牌。';
 
   @override
+  String get helpInstructionDeveloperModeDesc =>
+      '进入「我的」→「设置」，长按版本信息，在弹出的菜单中点击「开发者模式」开启。开启后返回设置，点击「开发者模式」即可查看当前数据、搜索、复制或导出脱敏快照；可在开发者模式页面关闭。';
+
+  @override
   String get helpNoteUpdate => '请保持应用更新以获得最新功能和修复';
 
   @override
@@ -4659,6 +4663,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get helpInstructionMcpDesc =>
       '在「設定」→「光序 MCP」查看服務位址、設定存取權杖，並複製設定至支援 MCP 的 AI 用戶端。請妥善保管權杖。';
+
+  @override
+  String get helpInstructionDeveloperModeDesc =>
+      '進入「我的」→「設定」，長按版本資訊，在彈出選單中點選「開發者模式」開啟。開啟後返回設定，點選「開發者模式」即可檢視目前資料、搜尋、複製或匯出遮蔽敏感資訊的快照；可在開發者模式頁面關閉。';
 
   @override
   String get helpNoteUpdate => '請保持應用程式更新以獲得最新功能和修復';

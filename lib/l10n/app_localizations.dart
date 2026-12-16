@@ -3618,6 +3618,12 @@ abstract class AppLocalizations {
   /// **'在「设置」→「光序 MCP」查看服务地址、配置访问令牌，并复制配置到支持 MCP 的 AI 客户端。请妥善保管令牌。'**
   String get helpInstructionMcpDesc;
 
+  /// 帮助页：通过版本信息长按上下文菜单开启、访问和关闭开发者模式的操作说明
+  ///
+  /// In zh, this message translates to:
+  /// **'进入「我的」→「设置」，长按版本信息，在弹出的菜单中点击「开发者模式」开启。开启后返回设置，点击「开发者模式」即可查看当前数据、搜索、复制或导出脱敏快照；可在开发者模式页面关闭。'**
+  String get helpInstructionDeveloperModeDesc;
+
   ///
   ///
   /// In zh, this message translates to:

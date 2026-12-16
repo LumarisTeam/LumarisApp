@@ -657,6 +657,7 @@
   "helpInstructionCalendarDesc": "In den Stundenplaneinstellungen den Kalender abonnieren, sofern verfügbar: Link kopieren oder Kalender-App öffnen. Die Verfügbarkeit hängt von Hochschule und Plattform ab.",
   "helpInstructionElectricityDesc": "Auf der Stromseite auf Hinzufügen tippen und die URL der Stromdetailseite des Wohnheims einfügen. Danach Guthaben prüfen und optional E-Mail und Schwellenwert für Warnungen festlegen.",
   "helpInstructionMcpDesc": "Unter Einstellungen → Guangxu MCP Serveradresse und Zugriffstoken konfigurieren und die Konfiguration in einen MCP-fähigen KI-Client kopieren. Das Token sicher aufbewahren.",
+  "helpInstructionDeveloperModeDesc": "Öffne Profil → Einstellungen, halte die Versionsinformationen gedrückt und wähle im Kontextmenü den Entwicklermodus aus. Öffne danach den Entwicklermodus in den Einstellungen, um aktuelle Daten anzusehen, zu suchen, zu kopieren oder einen Schnappschuss mit unkenntlich gemachten sensiblen Daten zu exportieren. Auf dieser Seite kannst du den Modus wieder ausschalten.",
   "helpNoteUpdate": "App aktuell halten für neueste Funktionen und Fehlerbehebungen",
   "helpNoteData": "Bei falschen Daten oder Ladefehlern Verbindung, Hochschule und Anmeldung prüfen und die betreffende Seite aktualisieren. Dienste können vorübergehend ausfallen oder je nach Hochschule abweichen.",
   "helpNoteFeedback": "Unter Einstellungen → Feedback Problem und Kontaktangaben eingeben und gegebenenfalls Screenshots anhängen. Schritte und Fehlerbeschreibung erleichtern die Fehlersuche.",

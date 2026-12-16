@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButton;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoButton, CupertinoContextMenuAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -581,31 +582,42 @@ void main() {
   }
 
   group('入口与设置页', () {
-    testWidgets('should_enable_mode_on_version_long_press_and_keep_tap', (
-      tester,
-    ) async {
-      await pumpPage(
-        tester,
-        const Scaffold(body: SingleChildScrollView(child: VersionSetting())),
-      );
-      final tileFinder = find.byType(McListTile).first;
-      final tile = tester.widget<McListTile>(tileFinder);
-      expect(tile.onTap, isNotNull);
-      expect(tile.onLongPress, isNotNull);
-      expect(readDeveloperModeEnabled(), isFalse);
+    testWidgets(
+      'should_enable_mode_when_context_menu_action_selected_and_keep_tap',
+      (tester) async {
+        await pumpPage(
+          tester,
+          const Scaffold(body: SingleChildScrollView(child: VersionSetting())),
+        );
+        final tileFinder = find.byType(McListTile).first;
+        final tile = tester.widget<McListTile>(tileFinder);
+        expect(tile.onTap, isNotNull);
+        expect(tile.onLongPress, isNull);
+        expect(find.byType(McContextMenu), findsOneWidget);
+        expect(readDeveloperModeEnabled(), isFalse);
 
-      await tester.tap(tileFinder);
-      await tester.pump();
-      expect(readDeveloperModeEnabled(), isFalse);
+        await tester.tap(tileFinder);
+        await tester.pump();
+        expect(readDeveloperModeEnabled(), isFalse);
 
-      await tester.longPress(tileFinder);
-      await tester.pump();
-      expect(readDeveloperModeEnabled(), isTrue);
-      expect(container.read(developerModeStoreProvider).enabled, isTrue);
-      expect(find.text('开发者模式已开启'), findsOneWidget);
-      await dismissToasts(tester);
-      expect(tester.takeException(), isNull);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+        final gesture = await tester.startGesture(tester.getCenter(tileFinder));
+        await tester.pump(const Duration(milliseconds: 1200));
+        await tester.pumpAndSettle();
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(readDeveloperModeEnabled(), isFalse);
+        final action = find.widgetWithText(CupertinoContextMenuAction, '开发者模式');
+        expect(action, findsOneWidget);
+        await tester.tap(action);
+        await tester.pumpAndSettle();
+        expect(readDeveloperModeEnabled(), isTrue);
+        expect(container.read(developerModeStoreProvider).enabled, isTrue);
+        expect(find.text('开发者模式已开启'), findsOneWidget);
+        await dismissToasts(tester);
+        expect(tester.takeException(), isNull);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
 
     testWidgets('should_show_developer_tile_only_when_mode_enabled', (
       tester,

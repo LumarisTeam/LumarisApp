@@ -1843,6 +1843,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '「設定」→「光序 MCP」でサービスアドレスとアクセストークンを設定し、対応AIクライアントに設定をコピーします。トークンは安全に管理してください。';
 
   @override
+  String get helpInstructionDeveloperModeDesc =>
+      '「プロフィール」→「設定」を開き、バージョン情報を長押しして、コンテキストメニューから「開発者モード」を選択します。有効にした後、設定に戻って「開発者モード」を開くと、現在のデータの確認、検索、コピー、機密情報をマスクしたスナップショットのエクスポートができます。開発者モードのページで無効にできます。';
+
+  @override
   String get helpNoteUpdate => '最新機能と修正のためアプリを更新してください';
 
   @override

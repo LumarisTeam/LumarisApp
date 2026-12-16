@@ -1916,6 +1916,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open Settings → Guangxu MCP to view the service address, configure an access token and copy the configuration into an MCP-compatible AI client. Keep your token secure.';
 
   @override
+  String get helpInstructionDeveloperModeDesc =>
+      'Open Profile → Settings, long-press the version information, then select Developer Mode from the context menu to enable it. Return to Settings and open Developer Mode to inspect current data, search, copy, or export a redacted snapshot. You can turn it off on the Developer Mode page.';
+
+  @override
   String get helpNoteUpdate =>
       'Keep the app updated for latest features and fixes';
 

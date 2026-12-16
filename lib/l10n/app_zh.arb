@@ -718,6 +718,8 @@
   "@helpInstructionElectricityDesc": {"description": "帮助页操作说明"},
   "helpInstructionMcpDesc": "在「设置」→「光序 MCP」查看服务地址、配置访问令牌，并复制配置到支持 MCP 的 AI 客户端。请妥善保管令牌。",
   "@helpInstructionMcpDesc": {"description": "帮助页操作说明"},
+  "helpInstructionDeveloperModeDesc": "进入「我的」→「设置」，长按版本信息，在弹出的菜单中点击「开发者模式」开启。开启后返回设置，点击「开发者模式」即可查看当前数据、搜索、复制或导出脱敏快照；可在开发者模式页面关闭。",
+  "@helpInstructionDeveloperModeDesc": {"description": "帮助页：通过版本信息长按上下文菜单开启、访问和关闭开发者模式的操作说明"},
   "helpNoteUpdate": "请保持应用更新以获得最新功能和修复",
   "helpNoteData": "数据不准确或加载失败时，先检查网络、学校和登录状态，再在对应页面刷新。部分服务可能暂不可用或因学校而异。",
   "helpNoteFeedback": "在「设置」→「意见反馈」填写问题和联系方式，可附上截图后提交；描述操作步骤和错误现象有助于排查。",

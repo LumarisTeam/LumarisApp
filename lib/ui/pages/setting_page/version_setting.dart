@@ -55,77 +55,89 @@ class _VersionSettingState extends ConsumerState<VersionSetting> {
 
     return Column(
       children: [
-        McListTile(
-          borderRadius: BorderRadius.zero,
-          contentPadding: const EdgeInsets.symmetric(
-            vertical: 12,
-            horizontal: 16,
-          ),
-          leading: isNeedUpdate
-              ? Badge(
-                  backgroundColor: colors.danger,
-                  child: Icon(CupertinoIcons.arrow_down_circle, size: 20),
-                )
-              : Icon(
-                  CupertinoIcons.checkmark_seal_fill,
-                  size: 20,
-                  color: colors.success,
-                ),
-          title: Text(l10n.version),
-          subtitle: Text(
-            buildNumber.isEmpty ? version : '$version.$buildNumber',
-          ),
-          subtitleTextStyle: TextStyle(
-            fontSize: 13,
-            color: colors.secondaryLabel,
-          ),
-          onTap: () async {
-            if (isNeedUpdate) {
-              final result = await showMcConfirmDialog(
-                context: context,
-                title: l10n.confirmUpdateTitle(latestRelease?.name ?? ''),
-                message: l10n.confirmUpdateContent,
-                confirmText: l10n.goToBrowser,
-                cancelText: l10n.dontUpdate,
-              );
-
-              if (result == true) {
-                final release = latestRelease;
-                if (release == null) {
-                  return;
+        McContextMenu(
+          enableHapticFeedback: settings.enableHapticFeedback,
+          actions: [
+            McContextMenuAction(
+              label: l10n.developerMode,
+              icon: CupertinoIcons.chevron_left_slash_chevron_right,
+              onPressed: () async {
+                if (!readDeveloperModeEnabled()) {
+                  await ref.read(developerModeStoreProvider.notifier).enable();
                 }
-                try {
-                  await AppService.updateApp(release);
-                  if (context.mounted) {
-                    McFeedback.showMessage(context, message: l10n.updateOpened);
-                  }
-                } catch (error, stackTrace) {
-                  AppLogger.error(
-                    '打开更新链接失败',
-                    error: error,
-                    stackTrace: stackTrace,
+                if (context.mounted) {
+                  McFeedback.showSuccess(
+                    context,
+                    message: l10n.developerModeEnabled,
                   );
-                  if (context.mounted) {
-                    McFeedback.showMessage(
-                      context,
-                      message: l10n.openUpdateFailed,
+                }
+              },
+            ),
+          ],
+          child: McListTile(
+            borderRadius: BorderRadius.zero,
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 12,
+              horizontal: 16,
+            ),
+            leading: isNeedUpdate
+                ? Badge(
+                    backgroundColor: colors.danger,
+                    child: Icon(CupertinoIcons.arrow_down_circle, size: 20),
+                  )
+                : Icon(
+                    CupertinoIcons.checkmark_seal_fill,
+                    size: 20,
+                    color: colors.success,
+                  ),
+            title: Text(l10n.version),
+            subtitle: Text(
+              buildNumber.isEmpty ? version : '$version.$buildNumber',
+            ),
+            subtitleTextStyle: TextStyle(
+              fontSize: 13,
+              color: colors.secondaryLabel,
+            ),
+            onTap: () async {
+              if (isNeedUpdate) {
+                final result = await showMcConfirmDialog(
+                  context: context,
+                  title: l10n.confirmUpdateTitle(latestRelease?.name ?? ''),
+                  message: l10n.confirmUpdateContent,
+                  confirmText: l10n.goToBrowser,
+                  cancelText: l10n.dontUpdate,
+                );
+
+                if (result == true) {
+                  final release = latestRelease;
+                  if (release == null) {
+                    return;
+                  }
+                  try {
+                    await AppService.updateApp(release);
+                    if (context.mounted) {
+                      McFeedback.showMessage(
+                        context,
+                        message: l10n.updateOpened,
+                      );
+                    }
+                  } catch (error, stackTrace) {
+                    AppLogger.error(
+                      '打开更新链接失败',
+                      error: error,
+                      stackTrace: stackTrace,
                     );
+                    if (context.mounted) {
+                      McFeedback.showMessage(
+                        context,
+                        message: l10n.openUpdateFailed,
+                      );
+                    }
                   }
                 }
               }
-            }
-          },
-          onLongPress: () async {
-            if (!readDeveloperModeEnabled()) {
-              await ref.read(developerModeStoreProvider.notifier).enable();
-            }
-            if (context.mounted) {
-              McFeedback.showSuccess(
-                context,
-                message: l10n.developerModeEnabled,
-              );
-            }
-          },
+            },
+          ),
         ),
         if (CheckUpdateManager.shouldCheckForUpdates())
           McListTile(

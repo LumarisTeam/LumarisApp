@@ -2,16 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
 import 'package:luamris_ui/luamris_ui.dart';
-import 'package:ios_club_app/state/tile_edit_notifier.dart';
-import 'package:ios_club_app/ui/components/tiles/tile_edit_controls.dart';
-import 'package:ios_club_app/ui/components/tiles/editable_tile_wrapper.dart';
 
-import 'package:ios_club_app/features/basic/models/school.dart';
-import 'package:ios_club_app/core/extensions/localization_extensions.dart';
-import 'package:ios_club_app/state/school_store.dart';
-import 'package:ios_club_app/ui/components/tiles/bus_tile.dart';
-import 'package:ios_club_app/ui/components/tiles/electricity_tile.dart';
-import 'package:ios_club_app/ui/components/tiles/payment_tile.dart';
+import '../../../core/extensions/localization_extensions.dart';
+import '../../../features/basic/models/school.dart';
+import '../../../state/school_store.dart';
+import '../../../state/tile_edit_notifier.dart';
+import '../../components/tiles/bus_tile.dart';
+import '../../components/tiles/editable_tile_wrapper.dart';
+import '../../components/tiles/electricity_tile.dart';
+import '../../components/tiles/payment_tile.dart';
+import '../../components/tiles/tile_edit_controls.dart';
 
 class TilesWidget extends ConsumerStatefulWidget {
   const TilesWidget({super.key});
@@ -115,6 +115,31 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
               ),
               itemCount: visibleTiles.length,
               physics: const NeverScrollableScrollPhysics(),
+              dragWidgetBuilderV2: DragWidgetBuilderV2(
+                builder: (index, child, screenshot) {
+                  final String tileId = visibleTiles[index].id;
+                  return EditableTileWrapper(
+                    tileId: tileId,
+                    index: index,
+                    isDragging: true,
+                    child: buildTile(tileId, context),
+                  );
+                },
+              ),
+              placeholderBuilder: (index, dropIndex, child) => DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: context.mc.colors.secondaryLabel.withValues(
+                    alpha: 0.05,
+                  ),
+                  shape: McSmoothCorners.shape(
+                    McRadii.tileBorder,
+                    side: BorderSide(
+                      color: context.mc.colors.separator.withValues(alpha: 0.2),
+                      width: 0.5,
+                    ),
+                  ),
+                ),
+              ),
               onReorder: (oldIndex, newIndex) async {
                 final l10n = context.l10n;
                 final messenger = ScaffoldMessenger.of(context);

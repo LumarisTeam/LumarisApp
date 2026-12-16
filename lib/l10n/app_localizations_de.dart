@@ -1958,6 +1958,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Unter Einstellungen → Guangxu MCP Serveradresse und Zugriffstoken konfigurieren und die Konfiguration in einen MCP-fähigen KI-Client kopieren. Das Token sicher aufbewahren.';
 
   @override
+  String get helpInstructionDeveloperModeDesc =>
+      'Öffne Profil → Einstellungen, halte die Versionsinformationen gedrückt und wähle im Kontextmenü den Entwicklermodus aus. Öffne danach den Entwicklermodus in den Einstellungen, um aktuelle Daten anzusehen, zu suchen, zu kopieren oder einen Schnappschuss mit unkenntlich gemachten sensiblen Daten zu exportieren. Auf dieser Seite kannst du den Modus wieder ausschalten.';
+
+  @override
   String get helpNoteUpdate =>
       'App aktuell halten für neueste Funktionen und Fehlerbehebungen';
 

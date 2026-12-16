@@ -4,19 +4,22 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ios_club_app/state/tile_edit_notifier.dart';
+
+import '../../../state/tile_edit_notifier.dart';
 
 /// Wrapper for tiles that adds edit mode functionality
 class EditableTileWrapper extends ConsumerStatefulWidget {
   final Widget child;
   final String tileId;
   final int index;
+  final bool isDragging;
 
   const EditableTileWrapper({
     super.key,
     required this.child,
     required this.tileId,
     required this.index,
+    this.isDragging = false,
   });
 
   @override
@@ -59,7 +62,7 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
     final controller = ref.read(tileEditControllerProvider.notifier);
     final isEditMode = tileEditState.isEditMode;
     final reduceMotion = McMotion.reduceMotionOf(context);
-    final shouldJiggle = isEditMode && !reduceMotion;
+    final shouldJiggle = isEditMode && !reduceMotion && !widget.isDragging;
 
     if (shouldJiggle) {
       if (!_jiggleController.isAnimating &&
@@ -93,7 +96,7 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
           borderRadius: McRadii.tileBorder,
           child: widget.child,
         ),
-        if (isEditMode) ...[
+        if (isEditMode && !widget.isDragging) ...[
           Positioned.fill(
             child: ReorderableDragStartListener(
               index: widget.index,
@@ -122,6 +125,45 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
         ],
       ],
     );
+
+    if (widget.isDragging) {
+      // Keep the overlay transparent outside the tile's smooth silhouette.
+      // A held tile stays steady and hides edit controls beneath the finger.
+      return IgnorePointer(
+        child: Material(
+          type: MaterialType.transparency,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            child: content,
+            builder: (context, progress, child) => Transform.scale(
+              scale: reduceMotion ? 1 : 1 + 0.035 * progress,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: McSmoothCorners.shape(McRadii.tileBorder),
+                  shadows: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.12 * progress),
+                      blurRadius: 28,
+                      offset: const Offset(0, 12),
+                    ),
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06 * progress),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return RepaintBoundary(
       child: AnimatedBuilder(

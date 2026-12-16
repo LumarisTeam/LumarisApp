@@ -1854,6 +1854,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '설정 → 광서 MCP에서 서비스 주소와 액세스 토큰을 설정하고 MCP 지원 AI 클라이언트에 구성을 복사하세요. 토큰을 안전하게 보관하세요.';
 
   @override
+  String get helpInstructionDeveloperModeDesc =>
+      '프로필 → 설정에서 버전 정보를 길게 누른 후 컨텍스트 메뉴에서 개발자 모드를 선택하여 켜세요. 설정으로 돌아가 개발자 모드를 열면 현재 데이터를 확인하거나 검색, 복사, 민감 정보가 가려진 스냅샷 내보내기를 할 수 있습니다. 개발자 모드 페이지에서 끌 수 있습니다.';
+
+  @override
   String get helpNoteUpdate => '최신 기능과 수정 사항을 위해 앱을 최신 버전으로 유지하세요';
 
   @override
