@@ -20,6 +20,7 @@
   - [5.9 信息 /info](#59-信息-info)
   - [5.10 导航 /schoolnav](#510-导航-schoolnav)
   - [5.11 地图 /map](#511-地图-map)
+  - [5.12 空教室 /classroom](#512-空教室-classroom)
 - [6. 数据格式速查表](#6-数据格式速查表)
 - [7. 错误处理](#7-错误处理)
 - [8. 接入检查清单](#8-接入检查清单)
@@ -975,6 +976,61 @@ YYYY-MM-DD HH:MM~HH:MM  或  YYYY-MM-DD HH:MM-HH:MM
 | GET | `/Map/search?keyword=` | 关键词搜索 |
 | GET | `/Map/categories` | 获取所有分类（`string[]`） |
 | GET | `/Map/campuses` | 获取所有校区（`string[]`） |
+
+---
+
+### 5.12 空教室 /classroom
+
+空教室查询（教务 `room-free`）的数据由后端抓取，App 只负责表单与展示。两个接口都需要通过 `Cookie` 或 `xauat` 请求头携带教务会话；会话失效返回 HTTP 401 + `code: 20001`。
+
+#### `GET /classroom/filters?campusId={id}`
+
+获取筛选表单所需数据：静态校区、教室类型，以及该校区的节次与教学楼。
+
+**响应体 `data` 字段：**
+
+```json
+{
+  "campuses": [{ "id": 1, "name": "默认校区" }, { "id": 2, "name": "雁塔校区" }],
+  "roomTypes": [{ "id": 2, "name": "机房" }, { "id": 28, "name": "设计室" }],
+  "units": [{ "value": "1", "name": "第一节", "time": "08:00-08:50", "dayPart": "MORNING" }],
+  "buildings": [{ "id": 78, "name": "5号公寓" }]
+}
+```
+
+#### `POST /classroom/free-rooms`
+
+按日期查询空闲教室。
+
+**请求体：**
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `campusId` | int | 校区 ID，必须 > 0 |
+| `buildingId` | int | 教学楼 ID，`0` 表示全部 |
+| `roomTypeId` | int | 教室类型 ID，`0` 表示全部 |
+| `date` | string | 查询日期，`yyyy-MM-dd` |
+| `units` | string[] | 节次 `value` 列表，非空且每项为数字 |
+| `minSeats` | int? | 最低容量，`null` 表示不限 |
+
+**响应体 `data` 字段：** 空闲教室数组（字段已展平）：
+
+```json
+[
+  {
+    "id": 1281,
+    "name": "主楼307",
+    "buildingName": "主楼",
+    "campusName": "雁塔校区",
+    "roomTypeName": "设计室",
+    "floor": 3,
+    "seats": 11,
+    "remark": ""
+  }
+]
+```
+
+错误：参数错误 400 `10001`；教务会话失效 401 `20001`；教务限流 429；上游失败 502 `50002`。
 
 ---
 
