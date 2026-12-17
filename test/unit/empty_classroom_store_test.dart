@@ -63,7 +63,7 @@ class _FakeClassroomRepository implements ClassroomRepository {
 
   final Map<int, Duration> delays;
   final Object? queryError;
-  final Object? filterError;
+  Object? filterError;
   final List<ClassroomOption>? campuses;
 
   int filterCalls = 0;
@@ -116,6 +116,48 @@ void main() {
   Future<void> pump([Duration duration = const Duration(milliseconds: 20)]) {
     return Future<void>.delayed(duration);
   }
+
+  test('should_preserve_filter_retry_when_form_changes', () async {
+    final repository = _FakeClassroomRepository(
+      filterError: NetworkException('加载失败', 502),
+    );
+    final container = createContainer(repository);
+    await pump();
+    final notifier = container.read(emptyClassroomStoreProvider.notifier);
+
+    notifier.selectDate(DateTime(2026, 12, 25));
+    notifier.setMinSeats('30');
+    await notifier.query();
+    final state = container.read(emptyClassroomStoreProvider);
+    expect(state.filterError, isTrue);
+    expect(state.errorMessage, 'load_failed');
+    expect(repository.queryCalls, 0);
+
+    repository.filterError = null;
+    await notifier.retryLoadFilters();
+    expect(container.read(emptyClassroomStoreProvider).filterError, isFalse);
+    expect(container.read(emptyClassroomStoreProvider).units, isNotEmpty);
+    await notifier.query();
+    expect(repository.queryCalls, 1);
+  });
+
+  test('should_reset_query_state_when_filters_reload_after_login', () async {
+    final repository = _FakeClassroomRepository(
+      queryError: AuthenticationException('登录失效'),
+    );
+    final container = createContainer(repository);
+    await pump();
+    final notifier = container.read(emptyClassroomStoreProvider.notifier);
+    await notifier.query();
+    expect(container.read(emptyClassroomStoreProvider).authExpired, isTrue);
+
+    await notifier.retryLoadFilters();
+    final state = container.read(emptyClassroomStoreProvider);
+    expect(state.authExpired, isFalse);
+    expect(state.hasQueried, isFalse);
+    expect(state.results, isEmpty);
+    expect(repository.queryCalls, 1);
+  });
 
   test('should_load_filters_and_select_all_periods_on_start', () async {
     final repository = _FakeClassroomRepository();

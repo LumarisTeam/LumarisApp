@@ -119,7 +119,7 @@ class EmptyClassroomNotifier extends AutoDisposeNotifier<EmptyClassroomState> {
   Future<void> retry() => query();
 
   Future<void> query() async {
-    if (state.isQuerying) return;
+    if (state.isQuerying || state.isLoadingFilters || state.filterError) return;
     if (state.selectedUnits.isEmpty) {
       state = state.copyWith(
         errorMessage: 'period_required',
@@ -194,8 +194,12 @@ class EmptyClassroomNotifier extends AutoDisposeNotifier<EmptyClassroomState> {
 
   Future<void> _loadFilters(int campusId) async {
     final int requestId = _filterGuard.beginRequest();
+    _queryGuard.beginRequest();
     state = state.copyWith(
       isLoadingFilters: true,
+      isQuerying: false,
+      hasQueried: false,
+      results: const <FreeRoom>[],
       filterError: false,
       errorMessage: '',
     );
@@ -261,8 +265,8 @@ class EmptyClassroomNotifier extends AutoDisposeNotifier<EmptyClassroomState> {
       results: const <FreeRoom>[],
       hasQueried: false,
       isQuerying: false,
-      filterError: false,
-      errorMessage: '',
+      // 表单变化不能清除筛选加载失败，否则用户会失去重新加载入口。
+      errorMessage: state.filterError ? state.errorMessage : '',
     );
   }
 

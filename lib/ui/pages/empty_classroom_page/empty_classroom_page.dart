@@ -285,7 +285,10 @@ class _FilterCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             child: McButton.primary(
-              onPressed: state.isQuerying
+              onPressed:
+                  state.isQuerying ||
+                      state.isLoadingFilters ||
+                      state.filterError
                   ? null
                   : () {
                       if (state.selectedUnits.isEmpty) {
@@ -345,9 +348,8 @@ class _FilterCard extends StatelessWidget {
             SizedBox(
               height: 200,
               child: MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(platformBrightness: context.mc.colors.brightness),
+                data: MediaQuery.of(context)
+                    .copyWith(platformBrightness: context.mc.colors.brightness),
                 child: CupertinoDatePicker(
                   mode: CupertinoDatePickerMode.date,
                   initialDateTime: picked,
