@@ -241,6 +241,8 @@ class EduHttpClient extends BaseHttpClient {
   static bool _usesEducationAccount(Uri uri) {
     final String path = uri.path.toLowerCase();
     return const [
+      '/classroom/filters',
+      '/classroom/free-rooms',
       '/course',
       '/exam',
       '/info/completion',
