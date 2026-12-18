@@ -24,6 +24,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get toolboxShortTitle => 'Outils';
 
   @override
+  String get reservationBrowserHint =>
+      'Pincez pour zoomer sur la page de réservation. Une nouvelle connexion peut être nécessaire. Touchez la boussole en haut à droite pour ouvrir le navigateur.';
+
+  @override
   String get helpShortcuts =>
       'Choisissez les cartes dans Réglages → Raccourcis. Sur l’accueil, touchez Modifier, maintenez une carte pour la déplacer ou faites glisser son coin inférieur droit pour la redimensionner.';
 

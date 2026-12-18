@@ -24,6 +24,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get toolboxShortTitle => 'ツール';
 
   @override
+  String get reservationBrowserHint =>
+      '予約ページはピンチで拡大できます。初回は再ログインが必要な場合があります。右上のコンパスでブラウザに切り替えます。';
+
+  @override
   String get helpShortcuts =>
       '設定 → ショートカットでカードを選びます。ホームの「編集」をタップし、長押しで並べ替え、右下をドラッグしてサイズを変更できます。';
 

@@ -24,6 +24,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolboxShortTitle => '工具箱';
 
   @override
+  String get reservationBrowserHint => '预约页支持双指缩放，首次使用可能需要重新登录。点右上角指南针可切换到浏览器。';
+
+  @override
   String get helpShortcuts =>
       '在「设置与关于 → 快捷功能」选择首页卡片。点首页的「编辑」，长按卡片排序，拖动右下角调整大小。';
 
@@ -2988,6 +2991,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get toolboxShortTitle => '工具箱';
+
+  @override
+  String get reservationBrowserHint =>
+      '預約頁面支援雙指縮放，首次使用可能需要重新登入。點右上角指南針可切換至瀏覽器。';
 
   @override
   String get helpShortcuts => '在「設定與關於 → 快捷功能」選擇首頁卡片。點首頁的「編輯」，長按排序，拖動右下角調整大小。';

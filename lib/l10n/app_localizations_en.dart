@@ -24,6 +24,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolboxShortTitle => 'Toolbox';
 
   @override
+  String get reservationBrowserHint =>
+      'Pinch to zoom on the booking page. You may need to sign in again. Tap the compass at the top right to switch to your browser.';
+
+  @override
   String get helpShortcuts =>
       'Choose cards in Settings → Shortcuts. Tap Edit on Home, hold a card to reorder it or drag its bottom-right corner to resize.';
 

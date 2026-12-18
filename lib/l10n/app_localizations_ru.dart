@@ -24,6 +24,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get toolboxShortTitle => 'Сервисы';
 
   @override
+  String get reservationBrowserHint =>
+      'Меняйте масштаб страницы бронирования двумя пальцами. Может потребоваться повторный вход. Нажмите на компас вверху справа для перехода в браузер.';
+
+  @override
   String get helpShortcuts =>
       'Выберите карточки в настройках быстрых действий. На главной нажмите «Изменить», удерживайте карточку для перемещения или потяните за правый нижний угол для изменения размера.';
 
