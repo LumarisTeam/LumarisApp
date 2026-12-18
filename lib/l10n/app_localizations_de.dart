@@ -24,6 +24,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolboxShortTitle => 'Tools';
 
   @override
+  String get reservationBrowserHint =>
+      'Mit zwei Fingern zoomen. Eventuell ist eine erneute Anmeldung erforderlich. Über den Kompass oben rechts zum Browser wechseln.';
+
+  @override
   String get helpShortcuts =>
       'Karten unter Einstellungen → Kurzbefehle wählen. Auf der Startseite auf Bearbeiten tippen, zum Verschieben gedrückt halten und zum Skalieren die rechte untere Ecke ziehen.';
 

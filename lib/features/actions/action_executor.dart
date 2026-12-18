@@ -89,6 +89,16 @@ class ActionExecutor {
         final embedded =
             PlatformUtils.isAndroid &&
             ref.read(actionSettingsProvider).inBrowser(action);
+        if (embedded &&
+            action.preferBrowser &&
+            isSeatReservation(action.target)) {
+          if (router.state.uri.path == AppRoutes.reservation) {
+            return ActionResult.active;
+          }
+          if (source == ActionSource.launcher) router.go(AppRoutes.home);
+          await router.push<void>(AppRoutes.reservation, extra: action);
+          return ActionResult.opened;
+        }
         return await launchUrl(
               action.target!,
               mode: embedded

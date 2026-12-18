@@ -139,6 +139,12 @@ abstract class AppLocalizations {
   /// **'工具箱'**
   String get toolboxShortTitle;
 
+  /// 图书馆预约页缩放与浏览器登录说明
+  ///
+  /// In zh, this message translates to:
+  /// **'预约页支持双指缩放，首次使用可能需要重新登录。点右上角指南针可切换到浏览器。'**
+  String get reservationBrowserHint;
+
   /// 首页快捷功能使用说明
   ///
   /// In zh, this message translates to:
