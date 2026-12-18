@@ -14,12 +14,21 @@ import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.RemoteViews
+import com.example.ios_club_app.shortcuts.ActionBridge
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 class MainActivity : FlutterActivity() {
+    override fun getInitialRoute(): String = "/"
+
+    private var actions: ActionBridge? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        actions?.receive(intent)
+    }
 
     companion object {
         private const val TAG = "MainActivity"
@@ -45,16 +54,19 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        actions = ActionBridge(this, flutterEngine)
         WidgetSettingsChannel.register(flutterEngine, this)
     }
 
     override fun onResume() {
         super.onResume()
         // 固定弹窗会把我们压到后台；回到前台后继续用实例数量判定真实结果。
+        actions?.resume()
         PinOutcomeDetector.onHostResumed(this)
     }
 
     override fun onPause() {
+        actions?.pause()
         // 有弹框盖上来时先停掉「超时即失败」的计时，避免用户在弹框里犹豫就被判失败。
         PinOutcomeDetector.onHostPaused(this)
         super.onPause()
@@ -65,6 +77,7 @@ class MainActivity : FlutterActivity() {
         PinOutcomeDetector.cancel()
         // 引擎可能在配置变更 / 缓存场景下复用，但 Activity 销毁后渠道已无法投递事件，
         // 这里主动释放引用，避免回调时对着失效引擎打印错误。
+        actions?.close()
         WidgetSettingsChannel.release()
         super.onDestroy()
     }

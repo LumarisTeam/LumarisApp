@@ -20,9 +20,10 @@ import '../../components/empty_widget.dart';
 /// 支付码有时效，页面打开期间每 50 秒自动重新获取一次；App 退到后台时
 /// 暂停计时，回到前台立即刷新，避免把已失效的码留在屏幕上。
 class PaymentQrPage extends ConsumerStatefulWidget {
-  const PaymentQrPage({super.key, this.fromPaymentTile = false});
+  const PaymentQrPage({super.key, this.fromPaymentTile = false, this.onClose});
 
   final bool fromPaymentTile;
+  final VoidCallback? onClose;
 
   @override
   ConsumerState<PaymentQrPage> createState() => _PaymentQrPageState();
@@ -116,7 +117,11 @@ class _PaymentQrPageState extends ConsumerState<PaymentQrPage>
       }
       if (!mounted) return;
 
-      final studentId = await ref.read(paymentStudentIdReaderProvider)();
+      final (studentId, password) = await (
+        ref.read(paymentStudentIdReaderProvider)(),
+        ref.read(paymentPasswordReaderProvider)(),
+      ).wait;
+      if (!mounted || !_isForeground) return;
       if (studentId == null || studentId.isEmpty) {
         if (!mounted) return;
         setState(() {
@@ -127,7 +132,6 @@ class _PaymentQrPageState extends ConsumerState<PaymentQrPage>
         return;
       }
 
-      final password = await ref.read(paymentPasswordReaderProvider)();
       final paymentQrCode = await ref.read(paymentQrFetcherProvider)(
         studentId,
         password,
@@ -170,6 +174,7 @@ class _PaymentQrPageState extends ConsumerState<PaymentQrPage>
     return Scaffold(
       appBar: PageAppBar(
         title: l10n.paymentQrCode,
+        onBack: widget.onClose,
         actions: [
           IconButton(
             icon: const Icon(CupertinoIcons.arrow_clockwise),

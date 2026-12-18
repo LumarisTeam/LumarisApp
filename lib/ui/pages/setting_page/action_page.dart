@@ -1,10 +1,16 @@
+import 'package:flutter/services.dart';
+
 import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoSwitch;
+    show CupertinoIcons, CupertinoSwitch;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:permission_handler/permission_handler.dart'
+    show openAppSettings;
+
 import '../../../core/extensions/localization_extensions.dart';
 import '../../../core/utils/platform_utils.dart';
+import '../../../features/actions/action_channel.dart';
 import '../../../features/actions/action_executor.dart';
 import '../../../features/actions/action_settings.dart';
 import '../../../features/actions/app_action.dart';
@@ -13,7 +19,29 @@ import '../../../state/tile_edit_notifier.dart';
 import '../../components/page_app_bar.dart';
 import '../../components/settings_group.dart';
 
-enum ActionSection { all, detail }
+enum ActionSection { all, menu, desktop, slots, external, detail }
+
+Future<void> pinAction(BuildContext context, AppAction action) async {
+  final text = context.l10n;
+  final success = await ActionChannel.request(
+    'pin',
+    action.id,
+    action.title(text),
+  );
+  if (!context.mounted) return;
+  if (success) {
+    McFeedback.showSuccess(context, message: text.widgetAddSuccess);
+    return;
+  }
+  final openSettings = await showMcConfirmDialog(
+    context: context,
+    title: text.addToDesktop,
+    message: text.actionPinUnconfirmed,
+    confirmText: text.goToSettings,
+    cancelText: text.cancel,
+  );
+  if (openSettings == true) await openAppSettings();
+}
 
 class ActionPage extends ConsumerWidget {
   const ActionPage({super.key, this.section = ActionSection.all, this.id});
@@ -23,6 +51,11 @@ class ActionPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final android = PlatformUtils.isAndroid;
+    if (!android &&
+        section != ActionSection.all &&
+        section != ActionSection.detail) {
+      return const ActionPage();
+    }
     final text = context.l10n;
     final registry = ref.watch(actionsProvider);
     final settings = ref.watch(actionSettingsProvider);
@@ -30,6 +63,10 @@ class ActionPage extends ConsumerWidget {
     final action = registry[id];
     final titles = {
       ActionSection.all: text.shortcuts,
+      ActionSection.menu: text.actionMenu,
+      ActionSection.desktop: text.addToDesktop,
+      ActionSection.external: text.actionAllow,
+      ActionSection.slots: text.actionSlots,
       ActionSection.detail: action?.title(text) ?? text.actionUnavailable,
     };
     void feedback(String message) {
@@ -125,8 +162,102 @@ class ActionPage extends ConsumerWidget {
       subtitle: subtitle == null ? null : Text(subtitle),
       trailing: CupertinoSwitch(value: value, onChanged: update),
     );
+    Widget menu(AppAction item) {
+      final selected = settings.menu.contains(item.id);
+      return toggle(
+        section == ActionSection.detail ? text.actionMenu : item.title(text),
+        selected,
+        (value) {
+          final ids = settings.menu.toList();
+          if (value && ids.length >= 4) {
+            feedback(text.actionLimit);
+            return;
+          }
+          if (value) {
+            ids.add(item.id);
+          } else {
+            ids.remove(item.id);
+          }
+          save(settings.changed('menu', ids));
+        },
+      );
+    }
+
+    Widget permission(AppAction item) {
+      final login =
+          item.access == ActionAccess.sensitive && settings.account == null;
+      return toggle(
+        section == ActionSection.detail ? text.actionAllow : item.title(text),
+        settings.granted(item),
+        !settings.external || login
+            ? null
+            : (value) => save(settings.authorize(item, value)),
+        subtitle: login ? text.loginRequired : null,
+      );
+    }
+
+    Future<void> bind(int index, String choice) async {
+      final current = ref.read(actionSettingsProvider);
+      final saved = await save(
+        current.changed('slots', current.slots.toList()..[index] = choice),
+      );
+      if (saved && choice.isNotEmpty) {
+        await ActionChannel.request(
+          'tile',
+          '$index',
+          registry[choice]?.title(text) ?? text.shortcuts,
+        );
+      }
+    }
+
+    Future<void> choose(int? index) async {
+      final choice = await showMcBottomSheet<String>(
+        context: context,
+        builder: (sheet) => SafeArea(
+          child: ListView(
+            children: [
+              if (index == null)
+                for (final (slot, bound) in settings.slots.indexed)
+                  McListTile(
+                    title: Text(
+                      '${slot + 1} · ${registry[bound]?.title(text) ?? text.actionEmpty}',
+                    ),
+                    onTap: () => Navigator.pop(sheet, '$slot'),
+                  )
+              else ...[
+                McListTile(
+                  title: Text(text.actionEmpty),
+                  onTap: () => Navigator.pop(sheet, ''),
+                ),
+                for (final item in registry.values)
+                  McListTile(
+                    leading: settings.iconWidget(item),
+                    title: Text(item.title(text)),
+                    onTap: () => Navigator.pop(sheet, item.id),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      );
+      if (choice != null && context.mounted) {
+        await bind(index ?? int.parse(choice), index == null ? id! : choice);
+      }
+    }
+
     final children = <Widget>[
       if (section == ActionSection.all) ...[
+        if (android) ...[
+          SettingsGroup(
+            children: [
+              entry(ActionSection.menu, CupertinoIcons.square_grid_2x2),
+              entry(ActionSection.desktop, CupertinoIcons.plus_square),
+              entry(ActionSection.slots, CupertinoIcons.slider_horizontal_3),
+              entry(ActionSection.external, CupertinoIcons.link),
+            ],
+          ),
+          const SizedBox(height: 24),
+        ],
         SettingsSectionTitle(title: text.actionAll),
         const SizedBox(height: 12),
         SettingsGroup(
@@ -136,6 +267,65 @@ class ActionPage extends ConsumerWidget {
           ],
         ),
       ],
+      if (section == ActionSection.desktop)
+        SettingsGroup(
+          children: [
+            for (final item in registry.values)
+              McListTile(
+                leading: settings.iconWidget(item),
+                title: Text(item.title(text)),
+                trailing: Icon(
+                  CupertinoIcons.plus_circle,
+                  color: context.mc.colors.primary,
+                ),
+                onTap: () => pinAction(context, item),
+              ),
+          ],
+        ),
+      if (section == ActionSection.menu)
+        SettingsGroup(
+          children: [
+            for (final missing in settings.menu.where(
+              (key) => !registry.containsKey(key),
+            ))
+              toggle(
+                text.actionUnavailable,
+                true,
+                (_) => save(
+                  settings.changed(
+                    'menu',
+                    settings.menu.toList()..remove(missing),
+                  ),
+                ),
+              ),
+            for (final item in registry.values) menu(item),
+          ],
+        ),
+      if (section == ActionSection.slots)
+        SettingsGroup(
+          children: [
+            for (final (index, bound) in settings.slots.indexed)
+              McListTile(
+                title: Text(
+                  '${index + 1} · ${registry[bound]?.title(text) ?? (bound.isEmpty ? text.actionEmpty : text.actionUnavailable)}',
+                ),
+                showChevron: true,
+                onTap: () => choose(index),
+              ),
+          ],
+        ),
+      if (section == ActionSection.external)
+        SettingsGroup(
+          children: [
+            toggle(
+              text.actionAllow,
+              settings.external,
+              (value) => save(settings.changed('external', value)),
+            ),
+            for (final item in registry.values)
+              if (item.access != ActionAccess.internal) permission(item),
+          ],
+        ),
       if (section == ActionSection.detail && action != null)
         SettingsGroup(
           children: [
@@ -169,6 +359,52 @@ class ActionPage extends ConsumerWidget {
                       }
                     },
             ),
+            if (android) ...[
+              menu(action),
+              McListTile(
+                title: Text(text.addToDesktop),
+                showChevron: true,
+                onTap: () => pinAction(context, action),
+              ),
+              McListTile(
+                title: Text(text.actionSlots),
+                showChevron: true,
+                onTap: () => choose(null),
+              ),
+              if (action.access != ActionAccess.internal) ...[
+                permission(action),
+                McListTile(
+                  title: Text(text.actionIntentCopy),
+                  subtitle: Text(
+                    action.intentAction,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: TextDirection.ltr,
+                  ),
+                  trailing: const Icon(CupertinoIcons.doc_on_doc),
+                  onTap: () async {
+                    await Clipboard.setData(
+                      ClipboardData(text: action.intentAction),
+                    );
+                    feedback(text.copiedSuccess);
+                  },
+                ),
+                McListTile(
+                  title: Text(text.copyTooltip),
+                  subtitle: Text(
+                    action.link,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: TextDirection.ltr,
+                  ),
+                  trailing: const Icon(CupertinoIcons.doc_on_doc),
+                  onTap: () async {
+                    await Clipboard.setData(ClipboardData(text: action.link));
+                    feedback(text.linkCopiedToClipboard);
+                  },
+                ),
+              ],
+            ],
           ],
         ),
     ];

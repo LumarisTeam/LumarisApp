@@ -28,6 +28,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose cards in Settings → Shortcuts. Tap Edit on Home, hold a card to reorder it or drag its bottom-right corner to resize.';
 
   @override
+  String get helpAndroidShortcuts =>
+      'Hold a card to pin it to the home screen. Manage app shortcuts, Quick Settings tiles and external access in Shortcuts.';
+
+  @override
   String get actionIcon => 'Shortcut icon';
 
   @override
@@ -41,10 +45,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'Uses this site’s browser session. You may need to sign in the first time.';
 
   @override
+  String get actionIntentCopy => 'Copy Android Intent action';
+
+  @override
+  String get actionPinUnconfirmed =>
+      'Shortcut not confirmed. If no system prompt appeared, allow home screen shortcuts in app settings and check that your launcher supports them.';
+
+  @override
+  String get actionMenu => 'App shortcuts';
+
+  @override
+  String get actionSlots => 'Quick Settings tiles';
+
+  @override
+  String get actionAllow => 'Allow external apps';
+
+  @override
   String get actionAll => 'All actions';
 
   @override
   String get actionUnavailable => 'Action unavailable or not authorized';
+
+  @override
+  String get actionEmpty => 'Not assigned';
+
+  @override
+  String get actionLimit => 'Choose up to 4 shortcuts';
 
   @override
   String get appName => 'Lumaris';

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/utils/app_logger.dart';
@@ -105,7 +106,27 @@ class ActionExecutor {
       final route = tileQr
           ? '${AppRoutes.paymentQrCode}?from=tile'
           : action.route!;
-      await router.push<void>(route);
+      if (source != ActionSource.home &&
+          (router.state.uri.path == route ||
+              (id == 'payment.qrcode' &&
+                  router.state.uri.path == AppRoutes.quickPayment))) {
+        return ActionResult.active;
+      }
+      final fromDetailToBranch =
+          source != ActionSource.home &&
+          router.routerDelegate.currentConfiguration.matches.lastOrNull
+              is! ShellRouteMatch &&
+          router.configuration.findMatch(Uri.parse(route)).matches.lastOrNull
+              is ShellRouteMatch;
+      if (source == ActionSource.launcher || fromDetailToBranch) {
+        router.go(AppRoutes.home);
+      }
+      await router.push<void>(
+        route,
+        extra: source != ActionSource.home && id == 'payment.qrcode'
+            ? source
+            : null,
+      );
       return ActionResult.opened;
     } catch (error, stack) {
       AppLogger.error('快捷功能执行失败', error: error, stackTrace: stack);

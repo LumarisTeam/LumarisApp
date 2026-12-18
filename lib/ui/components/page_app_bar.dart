@@ -8,6 +8,7 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     this.title,
     this.titleWidget,
+    this.onBack,
     this.actions,
     this.bottom,
     this.translucent = true,
@@ -16,6 +17,7 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   final String? title;
   final Widget? titleWidget;
+  final VoidCallback? onBack;
   final List<Widget>? actions;
   final PreferredSizeWidget? bottom;
   final bool translucent;
@@ -41,10 +43,10 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: actions,
       bottom: bottom,
       automaticallyImplyLeading: false,
-      leading: canPop
+      leading: canPop || onBack != null
           ? IconButton(
               icon: const Icon(CupertinoIcons.chevron_back),
-              onPressed: () => navigator.maybePop(),
+              onPressed: onBack ?? () => navigator.maybePop(),
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             )
           : null,

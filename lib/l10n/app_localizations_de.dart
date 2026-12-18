@@ -28,6 +28,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Karten unter Einstellungen → Kurzbefehle wählen. Auf der Startseite auf Bearbeiten tippen, zum Verschieben gedrückt halten und zum Skalieren die rechte untere Ecke ziehen.';
 
   @override
+  String get helpAndroidShortcuts =>
+      'Karte zum Anheften gedrückt halten. App-Menü, Schnelleinstellungen und externe Zugriffe unter Kurzbefehle verwalten.';
+
+  @override
   String get actionIcon => 'Verknüpfungssymbol';
 
   @override
@@ -41,10 +45,32 @@ class AppLocalizationsDe extends AppLocalizations {
       'Verwendet die Browsersitzung der Website. Eine erste Anmeldung kann erforderlich sein.';
 
   @override
+  String get actionIntentCopy => 'Android-Intent-Aktion kopieren';
+
+  @override
+  String get actionPinUnconfirmed =>
+      'Verknüpfung nicht bestätigt. Falls keine Abfrage erscheint, erlaube Verknüpfungen in den App-Einstellungen und prüfe den Launcher.';
+
+  @override
+  String get actionMenu => 'App-Verknüpfungen';
+
+  @override
+  String get actionSlots => 'Schnelleinstellungen';
+
+  @override
+  String get actionAllow => 'Externe Apps zulassen';
+
+  @override
   String get actionAll => 'Alle Aktionen';
 
   @override
   String get actionUnavailable => 'Aktion nicht verfügbar oder nicht erlaubt';
+
+  @override
+  String get actionEmpty => 'Nicht belegt';
+
+  @override
+  String get actionLimit => 'Bis zu 4 Verknüpfungen auswählen';
 
   @override
   String get appName => 'Lumaris';

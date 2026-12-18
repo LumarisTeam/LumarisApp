@@ -1,9 +1,15 @@
 import 'package:flutter/services.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show
+        CupertinoActionSheet,
+        CupertinoActionSheetAction,
+        showCupertinoModalPopup;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 
 import '../../../core/extensions/localization_extensions.dart';
+import '../../../core/utils/platform_utils.dart';
 import '../../../features/actions/action_executor.dart';
 import '../../../features/actions/action_settings.dart';
 import '../../../features/actions/app_action.dart';
@@ -15,6 +21,7 @@ import '../../components/tiles/editable_tile_wrapper.dart';
 import '../../components/tiles/electricity_tile.dart';
 import '../../components/tiles/payment_tile.dart';
 import '../../components/tiles/tile_edit_controls.dart';
+import '../setting_page/action_page.dart';
 
 class TilesWidget extends ConsumerStatefulWidget {
   const TilesWidget({super.key});
@@ -69,9 +76,40 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
   }
 
   Future<void> _showActions(AppAction action) async {
-    await AppRouter.push(
-      '${AppRoutes.actions}?section=detail&id=${action.id}',
+    final text = context.l10n;
+    final brightness = context.mc.colors.brightness;
+    final desktop = await showCupertinoModalPopup<bool>(
+      context: context,
+      builder: (popup) => MediaQuery(
+        data: MediaQuery.of(popup).copyWith(platformBrightness: brightness),
+        child: CupertinoActionSheet(
+          title: Text(action.title(text)),
+          actions: [
+            if (PlatformUtils.isAndroid)
+              CupertinoActionSheetAction(
+                onPressed: () => Navigator.pop(popup, true),
+                child: Text(text.addToDesktop),
+              ),
+            CupertinoActionSheetAction(
+              onPressed: () => Navigator.pop(popup, false),
+              child: Text(text.shortcuts),
+            ),
+          ],
+          cancelButton: CupertinoActionSheetAction(
+            onPressed: () => Navigator.pop(popup),
+            child: Text(text.cancel),
+          ),
+        ),
+      ),
     );
+    if (!mounted || desktop == null) return;
+    if (desktop) {
+      await pinAction(context, action);
+    } else {
+      await AppRouter.push(
+        '${AppRoutes.actions}?section=detail&id=${action.id}',
+      );
+    }
   }
 
   @override

@@ -39,10 +39,16 @@ import 'package:ios_club_app/core/services/app_locale_service.dart';
 import 'package:ios_club_app/state/schedule_layout_defaults.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
 
+import 'features/actions/action_channel.dart';
+import 'features/actions/action_host.dart';
+
 void main() async {
   PerfTracer.reset();
   PerfTracer.mark(PerfStages.appStart);
   WidgetsFlutterBinding.ensureInitialized();
+  final initialPayment = PlatformUtils.isAndroid
+      ? ActionChannel.initialPayment()
+      : null;
 
   AppLogger.info('光序 启动中...');
 
@@ -142,7 +148,10 @@ void main() async {
 
   // 先渲染 UI，再执行非关键初始化
   PerfTracer.mark(PerfStages.runAppCalled);
-  initApp(providerContainer);
+  final initialRequest = initialPayment == null
+      ? null
+      : ActionHost.startPayment(providerContainer, await initialPayment);
+  initApp(providerContainer, initialRequest);
 
   // 延后到首帧渲染之后：凭证迁移、请求缓存、后台服务等
   WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -191,19 +200,23 @@ Future<void> _cleanupDeveloperExports() async {
   }
 }
 
-void initApp(ProviderContainer container) {
+void initApp(ProviderContainer container, [String? initialRequest]) {
   runApp(
     UncontrolledProviderScope(
       container: container,
-      child: const _AppLauncher(),
+      child: _AppLauncher(initialRequest),
     ),
   );
 }
 
 class _AppLauncher extends ConsumerWidget {
-  const _AppLauncher();
+  const _AppLauncher(this.initialRequest);
+  final String? initialRequest;
 
   Widget _buildAppShell(Widget child) {
+    if (PlatformUtils.isAndroid) {
+      return ActionHost(initialRequest: initialRequest, child: child);
+    }
     if (PlatformUtils.isWindows || PlatformUtils.isMacOS) {
       return WindowPage(child: child);
     }
