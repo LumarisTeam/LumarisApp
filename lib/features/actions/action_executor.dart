@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/utils/app_logger.dart';
-import '../../core/utils/platform_utils.dart';
 import '../../routes/router.dart';
 import '../../state/payment_store.dart';
 import '../../state/school_store.dart';
@@ -87,7 +86,7 @@ class ActionExecutor {
       }
       if (action.target != null) {
         final embedded =
-            PlatformUtils.isAndroid &&
+            supportsEmbeddedBrowser(action) &&
             ref.read(actionSettingsProvider).inBrowser(action);
         if (embedded &&
             action.preferBrowser &&

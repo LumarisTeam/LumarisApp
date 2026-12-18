@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/prefs_service.dart';
 import '../../core/utils/app_logger.dart';
+import '../../core/utils/platform_utils.dart';
 import '../../state/prefs_keys.dart';
 import '../../state/school_store.dart';
 import '../../state/user_store.dart';
@@ -24,6 +25,13 @@ bool isSeatReservation(Uri? uri) =>
     uri.userInfo.isEmpty &&
     uri.host == 'libspace.xauat.edu.cn' &&
     uri.port == 443;
+
+bool supportsEmbeddedBrowser(AppAction action) =>
+    action.target != null &&
+    (PlatformUtils.isAndroid ||
+        (PlatformUtils.isIOS &&
+            action.preferBrowser &&
+            isSeatReservation(action.target)));
 
 const _campusShortTitles = {
   '本科生教务系统': '本教务',

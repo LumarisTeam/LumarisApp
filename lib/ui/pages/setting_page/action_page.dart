@@ -1,10 +1,8 @@
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoSwitch;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../core/extensions/localization_extensions.dart';
-import '../../../core/utils/platform_utils.dart';
 import '../../../features/actions/action_executor.dart';
 import '../../../features/actions/action_settings.dart';
 import '../../../features/actions/app_action.dart';
@@ -23,7 +21,6 @@ class ActionPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final android = PlatformUtils.isAndroid;
     final text = context.l10n;
     final registry = ref.watch(actionsProvider);
     final settings = ref.watch(actionSettingsProvider);
@@ -146,7 +143,7 @@ class ActionPage extends ConsumerWidget {
               showChevron: true,
               onTap: () => chooseIcon(action),
             ),
-            if (android && action.target != null)
+            if (supportsEmbeddedBrowser(action))
               toggle(
                 text.actionBrowser,
                 settings.inBrowser(action),

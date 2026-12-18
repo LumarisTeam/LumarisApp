@@ -25,7 +25,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get reservationBrowserHint =>
-      '예약 페이지에서 두 손가락으로 확대할 수 있습니다. 처음에는 다시 로그인해야 할 수 있습니다. 오른쪽 위 나침반을 눌러 브라우저로 전환하세요.';
+      '예약 페이지에서 두 손가락으로 확대할 수 있습니다. 다시 로그인해야 할 수 있습니다. 오른쪽 위 나침반을 눌러 브라우저로 전환하세요.';
 
   @override
   String get helpShortcuts =>

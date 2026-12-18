@@ -9,7 +9,7 @@
   "@seatShortTitle": {"description":"首页紧凑卡片上的图书馆座位预约简称"},
   "toolboxShortTitle": "工具箱",
   "@toolboxShortTitle": {"description":"首页紧凑卡片上的校园工具箱简称"},
-  "reservationBrowserHint": "预约页支持双指缩放，首次使用可能需要重新登录。点右上角指南针可切换到浏览器。",
+  "reservationBrowserHint": "预约页支持双指缩放，可能需要重新登录。点右上角指南针可切换到浏览器。",
   "@reservationBrowserHint": {"description":"图书馆预约页缩放与浏览器登录说明"},
   "helpShortcuts": "在「设置与关于 → 快捷功能」选择首页卡片。点首页的「编辑」，长按卡片排序，拖动右下角调整大小。",
   "@helpShortcuts": {"description":"首页快捷功能使用说明"},
