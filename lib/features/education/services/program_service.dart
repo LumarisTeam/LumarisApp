@@ -1,60 +1,67 @@
-import 'package:flutter/foundation.dart';
-import 'package:ios_club_app/core/utils/app_logger.dart';
-import 'package:ios_club_app/features/education/models/plan_course.dart';
-
-import 'auth_service.dart';
+import '../../../core/services/network_exception.dart';
 import '../apis/program_api.dart';
+import '../models/edu_api_codes.dart';
+import '../models/plan_course.dart';
+import 'education_write_guard.dart';
 
 class ProgramService {
+  // 这里仅需要当前学号。实际认证和 401/403 续期交给 EduHttpClient，
+  // 避免本地刷新时间过期时，在读取有效方案或发出请求之前就失败。
+  static EducationSessionContext _session() {
+    final session = EducationWriteGuard.capture();
+    if (session.studentId.isEmpty || session.studentId == '/student/login') {
+      throw AuthenticationException('请先登录教务系统');
+    }
+    return session;
+  }
+
   static Future<List<PlanCourse>> getProgram({
     bool forceRefresh = false,
   }) async {
-    final cookieData = await AuthService.getUserData();
-    if (cookieData == null) {
-      return [];
+    final session = _session();
+    final courses = await ProgramApi.getProgram(
+      session.studentId,
+      forceRefresh: forceRefresh,
+    );
+    if (!EducationWriteGuard.isCurrent(session)) {
+      throw AuthenticationException('登录状态已变更');
     }
-
-    try {
-      final result = await ProgramApi.getProgram(
-        cookieData.studentId,
-        forceRefresh: forceRefresh,
-      );
-      if (kDebugMode) {
-        AppLogger.debug('找到了培养方案：${result.length}');
-      }
-      return result;
-    } catch (e, stackTrace) {
-      AppLogger.error('获取培养方案失败', error: e, stackTrace: stackTrace);
-    }
-
-    return [];
+    return courses;
   }
 
   static Future<List<PlanCourseList>> getPrograms({
     bool forceRefresh = false,
   }) async {
-    final cookieData = await AuthService.getUserData();
-    if (cookieData == null) {
-      return [];
-    }
-
+    final session = _session();
+    final groups = <String, List<PlanCourse>>{};
     try {
       final result = await ProgramApi.getProgramDic(
-        cookieData.studentId,
+        session.studentId,
         forceRefresh: forceRefresh,
       );
-      if (kDebugMode) {
-        AppLogger.debug('找到了培养方案：${result.length}');
+      for (final entry in result.entries) {
+        if (entry.value.isNotEmpty) groups[entry.key] = entry.value;
       }
-      return result.entries
-          .map<PlanCourseList>(
-            (entry) => PlanCourseList.fromMap(entry.key, entry.value),
-          )
-          .toList();
-    } catch (e, stackTrace) {
-      AppLogger.error('获取培养方案字典失败', error: e, stackTrace: stackTrace);
+    } on NetworkException catch (error) {
+      if (error.statusCode != 404 && error.apiCode != EduApiCodes.notFound) {
+        rethrow;
+      }
     }
-
-    return [];
+    if (!EducationWriteGuard.isCurrent(session)) {
+      throw AuthenticationException('登录状态已变更');
+    }
+    if (groups.isEmpty) {
+      final courses = await getProgram(forceRefresh: forceRefresh);
+      if (!EducationWriteGuard.isCurrent(session)) {
+        throw AuthenticationException('登录状态已变更');
+      }
+      for (final course in courses) {
+        (groups[course.termStr.trim()] ??= []).add(course);
+      }
+    }
+    return [
+      for (final group in groups.entries)
+        PlanCourseList(term: group.key, courses: group.value),
+    ];
   }
 }
