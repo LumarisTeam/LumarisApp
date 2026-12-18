@@ -18,46 +18,21 @@ class ProgramPage extends ConsumerStatefulWidget {
 }
 
 class _ProgramPageState extends ConsumerState<ProgramPage>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   TabController? _tabController;
-  late final PageController _pageController;
-  int _tabLength = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _pageController = PageController();
-  }
 
   @override
   void dispose() {
     _tabController?.dispose();
-    _pageController.dispose();
     super.dispose();
   }
 
   void _ensureTabController(int length) {
-    if (length == 0 || _tabLength == length) {
-      return;
-    }
+    if (_tabController?.length == length) return;
     _tabController?.dispose();
-    _tabLength = length;
-    _tabController = TabController(length: length, vsync: this);
-    _tabController!.addListener(() {
-      if (_tabController != null && !_tabController!.indexIsChanging) {
-        _pageController.animateToPage(
-          _tabController!.index,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.ease,
-        );
-      }
-    });
-  }
-
-  void _onPageChanged(int index) {
-    if (_tabController != null && _tabController!.index != index) {
-      _tabController!.animateTo(index);
-    }
+    _tabController = length == 0
+        ? null
+        : TabController(length: length, vsync: this);
   }
 
   @override
@@ -102,14 +77,10 @@ class _ProgramPageState extends ConsumerState<ProgramPage>
                   controller: _tabController,
                   isScrollable: true,
                   tabAlignment: TabAlignment.center,
-                  tabs: programState.programs.asMap().entries.map((entry) {
-                    final program = entry.value;
-                    final term = program.term == '特殊分组'
-                        ? controller.semesterNames.length - 1
-                        : int.parse(program.term) - 1;
-
-                    return Tab(child: Text(controller.semesterNames[term]));
-                  }).toList(),
+                  tabs: [
+                    for (final program in programState.programs)
+                      Tab(child: Text(controller.semesterTitle(program.term))),
+                  ],
                 ),
         ),
       ),
@@ -178,13 +149,9 @@ class _ProgramPageState extends ConsumerState<ProgramPage>
             );
           }
 
-          return PageView.builder(
-            controller: _pageController,
-            itemCount: programState.programs.length,
-            onPageChanged: _onPageChanged,
-            itemBuilder: (context, index) {
-              final program = programState.programs[index];
-
+          return TabBarView(
+            controller: _tabController,
+            children: programState.programs.map((program) {
               final mediaPadding = MediaQuery.paddingOf(context);
               return ListView.builder(
                 padding: EdgeInsets.fromLTRB(
@@ -300,7 +267,7 @@ class _ProgramPageState extends ConsumerState<ProgramPage>
                   );
                 },
               );
-            },
+            }).toList(),
           );
         },
       ),

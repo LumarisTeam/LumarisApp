@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,8 +9,10 @@ import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/core/utils/request_cache.dart';
 import 'package:ios_club_app/features/education/models/bus_model.dart';
 import 'package:ios_club_app/features/education/models/plan_course.dart';
+import 'package:ios_club_app/features/education/models/user_data.dart';
 import 'package:ios_club_app/state/bus_page_notifier.dart';
 import 'package:ios_club_app/state/program_page_notifier.dart';
+import 'package:ios_club_app/state/user_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -52,6 +55,29 @@ void main() {
   });
 
   group('manual refresh retention', () {
+    test(
+      'should_discard_old_plan_when_account_changes_during_loading',
+      () async {
+        final pending = Completer<List<PlanCourseList>>();
+        final container = createContainer([
+          programAutoLoadProvider.overrideWithValue(false),
+          programsFetcherProvider.overrideWithValue(
+            ({bool forceRefresh = false}) => pending.future,
+          ),
+        ]);
+        final user = container.read(userStoreProvider.notifier);
+        await user.setUserData(UserData(studentId: 'first', cookie: ''));
+        final request = container
+            .read(programControllerProvider.notifier)
+            .loadPrograms();
+        await user.setUserData(UserData(studentId: 'second', cookie: ''));
+        expect(container.read(programControllerProvider).programs, isEmpty);
+        pending.complete([PlanCourseList(term: '1')]);
+        await request;
+        expect(container.read(programControllerProvider).programs, isEmpty);
+      },
+    );
+
     test(
       'ProgramPageNotifier should retain old data when refresh fails',
       () async {
