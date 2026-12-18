@@ -136,20 +136,40 @@ final schoolLinksProvider = FutureProvider<List<CategoryModel>>((ref) async {
   if (account == null) return cachedSchoolLinks(school);
   var active = true;
   ref.onDispose(() => active = false);
-  try {
-    final links = await LinkApi.getLinks(propagateError: true);
-    if (active) {
-      await PrefsService.instance.setString(
+  return refreshSchoolLinks(
+    school,
+    () => LinkApi.getLinks(propagateError: true),
+    (links) async {
+      if (!active) return;
+      if (!await PrefsService.instance.setString(
         PrefsKeys.actionTools(school),
         jsonEncode(links),
-      );
-    }
-    return links;
+      )) {
+        AppLogger.warning('校园工具缓存写入失败');
+      }
+    },
+  );
+});
+
+Future<List<CategoryModel>> refreshSchoolLinks(
+  String school,
+  Future<List<CategoryModel>> Function() fetch,
+  Future<void> Function(List<CategoryModel>) save,
+) async {
+  final List<CategoryModel> links;
+  try {
+    links = await fetch();
   } catch (error) {
     AppLogger.warning('校园工具刷新失败: $error');
     return cachedSchoolLinks(school);
   }
-});
+  try {
+    await save(links);
+  } catch (error) {
+    AppLogger.warning('校园工具缓存写入失败: $error');
+  }
+  return links;
+}
 
 List<CategoryModel> cachedSchoolLinks(String school) {
   try {

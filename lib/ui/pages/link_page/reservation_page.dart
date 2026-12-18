@@ -7,6 +7,9 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../../../core/extensions/localization_extensions.dart';
 import '../../../features/actions/app_action.dart';
 import '../../../features/actions/school_actions.dart';
+import '../../../features/education/services/auth_session_guard.dart';
+import '../../../features/education/services/education_write_guard.dart';
+import '../../../features/education/services/reservation_session.dart';
 import '../../components/page_app_bar.dart';
 
 class ReservationPage extends StatefulWidget {
@@ -20,17 +23,23 @@ class ReservationPage extends StatefulWidget {
 
 class _ReservationPageState extends State<ReservationPage> {
   late final WebViewController _controller;
+  late final EducationSessionContext _session;
   bool _failed = false;
 
   @override
   void initState() {
     super.initState();
+    _session = EducationWriteGuard.capture();
+    AuthSessionGuard.revision.addListener(_checkSession);
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..enableZoom(true)
       ..setNavigationDelegate(
         NavigationDelegate(
           onNavigationRequest: (request) {
+            if (!mounted || !EducationWriteGuard.isCurrent(_session)) {
+              return NavigationDecision.prevent;
+            }
             final uri = Uri.tryParse(request.url);
             if (uri == null ||
                 uri.scheme != 'https' ||
@@ -63,10 +72,27 @@ class _ReservationPageState extends State<ReservationPage> {
     _load();
   }
 
+  void _checkSession() {
+    if (!EducationWriteGuard.isCurrent(_session)) {
+      setState(() => _failed = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    AuthSessionGuard.revision.removeListener(_checkSession);
+    super.dispose();
+  }
+
   Future<void> _load() async {
     if (!isSeatReservation(widget.action.target)) return;
-    setState(() => _failed = false);
     try {
+      await ReservationSession.prepare(
+        _session,
+        () => ReservationSession.clearStorage(_controller),
+      );
+      if (!mounted || !EducationWriteGuard.isCurrent(_session)) return;
+      if (_failed) setState(() => _failed = false);
       await _controller.loadRequest(widget.action.target!);
     } catch (_) {
       if (mounted) setState(() => _failed = true);

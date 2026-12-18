@@ -8,6 +8,8 @@ import 'package:ios_club_app/features/education/services/education_write_guard.d
 import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 
+import 'reservation_session.dart';
+
 class EducationCacheService {
   /// 登录态相关 key：仅在 [clearSession] 为 true 时删除。
   static const List<String> _sessionPrefsKeys = [
@@ -64,6 +66,10 @@ class EducationCacheService {
           : _eduDataPrefsKeys;
 
       // 每一步独立容错：某一步失败不能阻止后续缓存被清理。
+      if (clearSession) {
+        await _runStep('清理预约 WebView', ReservationSession.logout);
+      }
+
       await _runStep('清理 SharedPreferences', () async {
         final prefs = PrefsService.instance;
         for (final key in prefsKeys) {
