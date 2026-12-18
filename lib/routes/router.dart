@@ -39,6 +39,7 @@ import '../ui/pages/schedule_list_page/warehouse_import_page.dart';
 import '../ui/pages/schedule_list_page/warehouse_import_webview_page.dart';
 import '../ui/pages/school_bus_page/school_bus_page.dart';
 import '../ui/pages/score_page/score_page.dart';
+import '../ui/pages/setting_page/action_page.dart';
 import '../ui/pages/setting_page/setting_page.dart';
 
 class AppRoutes {
@@ -69,6 +70,7 @@ class AppRoutes {
   static const feedback = '/Profile/About/Feedback';
   static const mcp = '/Profile/About/Mcp';
   static const permissions = '/Profile/About/Permissions';
+  static const actions = '/Profile/About/Actions';
   static const developer = '/Profile/About/Developer';
   static String developerSourcePath(String sourceId) =>
       '$developer/Source/${Uri.encodeComponent(sourceId)}';
@@ -197,6 +199,17 @@ class AppRouter {
                     'About',
                     (context, state) => const SettingPage(),
                     routes: [
+                      _detailRoute(
+                        'Actions',
+                        (context, state) => ActionPage(
+                          section:
+                              ActionSection.values.asNameMap()[state
+                                  .uri
+                                  .queryParameters['section']] ??
+                              ActionSection.all,
+                          id: state.uri.queryParameters['id'],
+                        ),
+                      ),
                       _detailRoute(
                         'License',
                         (context, state) => const LicensePage(),

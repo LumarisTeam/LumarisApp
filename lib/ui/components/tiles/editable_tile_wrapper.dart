@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart' show EagerGestureRecognizer;
+
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../features/actions/app_action.dart';
 import '../../../state/tile_edit_notifier.dart';
 
 /// Wrapper for tiles that adds edit mode functionality
@@ -13,6 +16,10 @@ class EditableTileWrapper extends ConsumerStatefulWidget {
   final String tileId;
   final int index;
   final bool isDragging;
+  final AppAction? action;
+  final ValueChanged<Offset>? onResize;
+  final VoidCallback? onResizeEnd;
+  final VoidCallback? onResizeCancel;
 
   const EditableTileWrapper({
     super.key,
@@ -20,6 +27,10 @@ class EditableTileWrapper extends ConsumerStatefulWidget {
     required this.tileId,
     required this.index,
     this.isDragging = false,
+    this.action,
+    this.onResize,
+    this.onResizeEnd,
+    this.onResizeCancel,
   });
 
   @override
@@ -32,6 +43,30 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
   late AnimationController _jiggleController;
   late Animation<double> _jiggleAnimation;
   Timer? _jiggleDelayTimer;
+
+  int? _resizePointer;
+  Offset _resizeStart = Offset.zero;
+
+  void _beginResize(PointerDownEvent event) {
+    if (_resizePointer != null) return;
+    _resizePointer = event.pointer;
+    _resizeStart = event.position;
+  }
+
+  void _moveResize(PointerMoveEvent event) {
+    if (event.pointer != _resizePointer) return;
+    widget.onResize?.call(event.position - _resizeStart);
+  }
+
+  void _endResize(PointerEvent event) {
+    if (event.pointer != _resizePointer) return;
+    _resizePointer = null;
+    if (event is PointerCancelEvent) {
+      widget.onResizeCancel?.call();
+    } else {
+      widget.onResizeEnd?.call();
+    }
+  }
 
   @override
   void initState() {
@@ -90,6 +125,7 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
 
     final colors = context.mc.colors;
     final content = Stack(
+      fit: StackFit.passthrough,
       clipBehavior: Clip.none,
       children: [
         McSmoothCorners.clip(
@@ -98,8 +134,7 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
         ),
         if (isEditMode && !widget.isDragging) ...[
           Positioned.fill(
-            child: ReorderableDragStartListener(
-              index: widget.index,
+            child: AbsorbPointer(
               child: Container(
                 color: Colors.transparent,
                 alignment: Alignment.topRight,
@@ -121,7 +156,49 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
               ),
             ),
           ),
-          Positioned(top: 8, left: 8, child: _buildHideButton(controller)),
+          Positioned(top: 0, left: 0, child: _buildHideButton(controller)),
+          if (widget.action case final action?)
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: RawGestureDetector(
+                key: ValueKey('resize:${action.id}'),
+                behavior: HitTestBehavior.opaque,
+                gestures: {
+                  EagerGestureRecognizer:
+                      GestureRecognizerFactoryWithHandlers<
+                        EagerGestureRecognizer
+                      >(EagerGestureRecognizer.new, (recognizer) {}),
+                },
+                child: Listener(
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: _beginResize,
+                  onPointerMove: _moveResize,
+                  onPointerUp: _endResize,
+                  onPointerCancel: _endResize,
+                  child: SizedBox.square(
+                    dimension: 44,
+                    child: Align(
+                      alignment: const Alignment(1.4, 1.4),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: colors.primary,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: Icon(
+                            CupertinoIcons.resize,
+                            color: colors.onAccent,
+                            size: 14,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ],
     );

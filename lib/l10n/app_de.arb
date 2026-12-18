@@ -1,4 +1,16 @@
 {
+  "warehouseShortTitle": "Adapter",
+  "styleShortTitle": "Stil",
+  "licenseShortTitle": "Lizenzen",
+  "seatShortTitle": "Plätze",
+  "toolboxShortTitle": "Tools",
+  "helpShortcuts": "Karten unter Einstellungen → Kurzbefehle wählen. Auf der Startseite auf Bearbeiten tippen, zum Verschieben gedrückt halten und zum Skalieren die rechte untere Ecke ziehen.",
+  "actionIcon": "Verknüpfungssymbol",
+  "actionEmojiHint": "Ein Emoji eingeben",
+  "actionBrowser": "Im integrierten Browser öffnen",
+  "actionBrowserHint": "Verwendet die Browsersitzung der Website. Eine erste Anmeldung kann erforderlich sein.",
+  "actionAll": "Alle Aktionen",
+  "actionUnavailable": "Aktion nicht verfügbar oder nicht erlaubt",
   "@@locale": "de",
 
   "appName": "Lumaris",

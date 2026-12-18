@@ -1,4 +1,16 @@
 {
+  "warehouseShortTitle": "倉庫匯入",
+  "styleShortTitle": "個人化",
+  "licenseShortTitle": "授權條款",
+  "seatShortTitle": "預座",
+  "toolboxShortTitle": "工具箱",
+  "helpShortcuts": "在「設定與關於 → 快捷功能」選擇首頁卡片。點首頁的「編輯」，長按排序，拖動右下角調整大小。",
+  "actionIcon": "捷徑圖示",
+  "actionEmojiHint": "請輸入一個 Emoji",
+  "actionBrowser": "使用應用程式內瀏覽器開啟",
+  "actionBrowserHint": "沿用瀏覽器中該網站的登入狀態。首次使用可能需要登入。",
+  "actionAll": "全部功能",
+  "actionUnavailable": "此功能無法使用或未授權",
   "@@locale": "zh_Hant",
 
   "appName": "光序",

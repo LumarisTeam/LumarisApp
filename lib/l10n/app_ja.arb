@@ -1,4 +1,16 @@
 {
+  "warehouseShortTitle": "取込元",
+  "styleShortTitle": "スタイル",
+  "licenseShortTitle": "ライセンス",
+  "seatShortTitle": "席予約",
+  "toolboxShortTitle": "ツール",
+  "helpShortcuts": "設定 → ショートカットでカードを選びます。ホームの「編集」をタップし、長押しで並べ替え、右下をドラッグしてサイズを変更できます。",
+  "actionIcon": "ショートカットアイコン",
+  "actionEmojiHint": "絵文字を1つ入力してください",
+  "actionBrowser": "アプリ内ブラウザで開く",
+  "actionBrowserHint": "ブラウザのサイトへのログイン状態を使用します。初回はログインが必要な場合があります。",
+  "actionAll": "すべての操作",
+  "actionUnavailable": "利用できないか許可されていません",
   "@@locale": "ja",
 
   "appName": "Lumaris",

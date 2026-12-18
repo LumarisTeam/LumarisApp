@@ -9,6 +9,44 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get warehouseShortTitle => 'Адаптеры';
+
+  @override
+  String get styleShortTitle => 'Стиль';
+
+  @override
+  String get licenseShortTitle => 'Лицензии';
+
+  @override
+  String get seatShortTitle => 'Места';
+
+  @override
+  String get toolboxShortTitle => 'Сервисы';
+
+  @override
+  String get helpShortcuts =>
+      'Выберите карточки в настройках быстрых действий. На главной нажмите «Изменить», удерживайте карточку для перемещения или потяните за правый нижний угол для изменения размера.';
+
+  @override
+  String get actionIcon => 'Значок ярлыка';
+
+  @override
+  String get actionEmojiHint => 'Введите один эмодзи';
+
+  @override
+  String get actionBrowser => 'Открывать во встроенном браузере';
+
+  @override
+  String get actionBrowserHint =>
+      'Используется сеанс сайта в браузере. При первом запуске может потребоваться вход.';
+
+  @override
+  String get actionAll => 'Все действия';
+
+  @override
+  String get actionUnavailable => 'Действие недоступно или запрещено';
+
+  @override
   String get appName => 'Lumaris';
 
   @override

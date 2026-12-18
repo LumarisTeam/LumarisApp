@@ -2,26 +2,12 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ios_club_app/features/basic/models/school.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
-import 'package:ios_club_app/state/school_store.dart';
 import 'package:ios_club_app/state/tile_edit_notifier.dart';
 import 'package:ios_club_app/ui/components/empty_widget.dart';
-import 'package:ios_club_app/l10n/app_localizations.dart';
 
-/// Maps tile identifiers to their localized display names.
-String _tileDisplayName(String tileId, AppLocalizations l10n) {
-  switch (tileId) {
-    case '电费':
-      return l10n.electricity;
-    case '校车':
-      return l10n.schoolBus;
-    case '饭卡':
-      return l10n.payment;
-    default:
-      return tileId;
-  }
-}
+import '../../../features/actions/action_executor.dart';
+import '../../../features/actions/action_settings.dart';
 
 /// Controls for entering and exiting tile edit mode
 class TileEditControls extends ConsumerWidget {
@@ -157,84 +143,46 @@ class AvailableTilesList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tileEditState = ref.watch(tileEditControllerProvider);
     final controller = ref.read(tileEditControllerProvider.notifier);
-    final school = ref.watch(schoolStoreProvider).school;
-    final allTiles = tileEditState.config.configurations;
-    final hiddenTiles = allTiles
-        .where((t) => !t.isVisible && _isTileSupported(t.id, school))
+    if (!tileEditState.isEditMode) return const SizedBox.shrink();
+    final hidden = ref
+        .watch(actionsProvider)
+        .values
+        .where((action) => !controller.isTileVisible(action.tileId))
         .toList();
-    final colors = context.mc.colors;
-
-    if (hiddenTiles.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
+    if (hidden.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 8.0, bottom: 8.0, top: 16.0),
-            child: Text(
-              context.l10n.moreFunctions,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.5,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: McCard.elevated(
+        padding: EdgeInsets.zero,
+        child: McListTile(
+          leading: Icon(CupertinoIcons.add, color: context.mc.colors.success),
+          title: Text(context.l10n.moreFunctions),
+          onTap: () async {
+            final id = await showMcBottomSheet<String>(
+              context: context,
+              builder: (sheet) => SafeArea(
+                child: ListView(
+                  children: [
+                    for (final action in hidden)
+                      McListTile(
+                        leading: ref
+                            .read(actionSettingsProvider)
+                            .iconWidget(action),
+                        title: Text(action.title(context.l10n)),
+                        onTap: () => Navigator.pop(sheet, action.tileId),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ),
-          McCard.elevated(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: hiddenTiles.map((tile) {
-                final tileId = tile.id;
-                return McListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 8,
-                      horizontal: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.success,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      CupertinoIcons.add,
-                      color: colors.onAccent,
-                      size: 16,
-                    ),
-                  ),
-                  title: Text(
-                    _tileDisplayName(tileId, context.l10n),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  onTap: () => controller.toggleVisibility(tileId),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16.0,
-                    vertical: 4.0,
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-        ],
+            );
+            if (id != null &&
+                context.mounted &&
+                !controller.isTileVisible(id)) {
+              await controller.toggleVisibility(id);
+            }
+          },
+        ),
       ),
     );
   }
-}
-
-bool _isTileSupported(String tileId, School? school) {
-  if (school == null) return true;
-  final feature = switch (tileId) {
-    '电费' => Feature.electricity,
-    '校车' => Feature.busSchedule,
-    '饭卡' => Feature.payment,
-    _ => null,
-  };
-  if (feature == null) return true;
-  return school.supports(feature);
 }

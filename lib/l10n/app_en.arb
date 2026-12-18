@@ -1,4 +1,16 @@
 {
+  "warehouseShortTitle": "Adapters",
+  "styleShortTitle": "Style",
+  "licenseShortTitle": "Licenses",
+  "seatShortTitle": "Seats",
+  "toolboxShortTitle": "Toolbox",
+  "helpShortcuts": "Choose cards in Settings → Shortcuts. Tap Edit on Home, hold a card to reorder it or drag its bottom-right corner to resize.",
+  "actionIcon": "Shortcut icon",
+  "actionEmojiHint": "Enter one emoji",
+  "actionBrowser": "Open in the in-app browser",
+  "actionBrowserHint": "Uses this site’s browser session. You may need to sign in the first time.",
+  "actionAll": "All actions",
+  "actionUnavailable": "Action unavailable or not authorized",
   "@@locale": "en",
 
   "appName": "Lumaris",
