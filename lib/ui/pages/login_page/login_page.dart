@@ -105,7 +105,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         return;
       }
 
-      if (mounted && PlatformUtils.isAndroid) {
+      if (mounted && PlatformUtils.isMobile) {
         TextInput.finishAutofillContext();
       }
 
@@ -220,7 +220,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final page = _buildPage(context);
-    if (!PlatformUtils.isAndroid) return page;
+    if (!PlatformUtils.isMobile) return page;
     return AutofillGroup(
       onDisposeAction: AutofillContextAction.cancel,
       child: page,
@@ -333,7 +333,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   placeholder: l10n.studentId,
                   prefix: const Icon(CupertinoIcons.person),
                   textInputAction: TextInputAction.next,
-                  autofillHints: PlatformUtils.isAndroid
+                  autofillHints: PlatformUtils.isMobile
                       ? const [AutofillHints.username]
                       : null,
                 ),
@@ -342,7 +342,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   placeholder: l10n.password,
                   prefix: const Icon(CupertinoIcons.lock),
                   textInputAction: TextInputAction.done,
-                  autofillHints: PlatformUtils.isAndroid
+                  autofillHints: PlatformUtils.isMobile
                       ? const [AutofillHints.password]
                       : null,
                 ),
