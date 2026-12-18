@@ -122,7 +122,7 @@ class AppRouter {
                 routes: [
                   _detailRoute('Login', (context, state) => const LoginPage()),
                   _detailRoute('Link', (context, state) => const LinkPage()),
-                  if (PlatformUtils.isAndroid)
+                  if (PlatformUtils.isMobile)
                     _detailRoute('Reservation', (context, state) {
                       final action = state.extra;
                       if (action is! AppAction) return const LinkPage();

@@ -4,7 +4,7 @@
   "licenseShortTitle": "ライセンス",
   "seatShortTitle": "席予約",
   "toolboxShortTitle": "ツール",
-  "reservationBrowserHint": "予約ページはピンチで拡大できます。初回は再ログインが必要な場合があります。右上のコンパスでブラウザに切り替えます。",
+  "reservationBrowserHint": "予約ページはピンチで拡大できます。再ログインが必要な場合があります。右上のコンパスでブラウザに切り替えます。",
   "helpShortcuts": "設定 → ショートカットでカードを選びます。ホームの「編集」をタップし、長押しで並べ替え、右下をドラッグしてサイズを変更できます。",
   "actionIcon": "ショートカットアイコン",
   "actionEmojiHint": "絵文字を1つ入力してください",

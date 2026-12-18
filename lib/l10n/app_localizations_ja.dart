@@ -25,7 +25,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reservationBrowserHint =>
-      '予約ページはピンチで拡大できます。初回は再ログインが必要な場合があります。右上のコンパスでブラウザに切り替えます。';
+      '予約ページはピンチで拡大できます。再ログインが必要な場合があります。右上のコンパスでブラウザに切り替えます。';
 
   @override
   String get helpShortcuts =>
