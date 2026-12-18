@@ -17,6 +17,7 @@ class EditableTileWrapper extends ConsumerStatefulWidget {
   final int index;
   final bool isDragging;
   final AppAction? action;
+  final VoidCallback? onResizeStart;
   final ValueChanged<Offset>? onResize;
   final VoidCallback? onResizeEnd;
   final VoidCallback? onResizeCancel;
@@ -28,6 +29,7 @@ class EditableTileWrapper extends ConsumerStatefulWidget {
     required this.index,
     this.isDragging = false,
     this.action,
+    this.onResizeStart,
     this.onResize,
     this.onResizeEnd,
     this.onResizeCancel,
@@ -51,6 +53,7 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
     if (_resizePointer != null) return;
     _resizePointer = event.pointer;
     _resizeStart = event.position;
+    widget.onResizeStart?.call();
   }
 
   void _moveResize(PointerMoveEvent event) {

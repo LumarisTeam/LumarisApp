@@ -58,6 +58,14 @@ class CampusServiceTile extends StatelessWidget {
                 builder: (context, constraints) {
                   if (constraints.maxHeight < 120 ||
                       constraints.maxWidth > constraints.maxHeight * 1.65) {
+                    if (constraints.maxWidth < 100) {
+                      return Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _badge(32),
+                        ),
+                      );
+                    }
                     final diameter = (constraints.maxHeight * .54).clamp(
                       28.0,
                       46.0,

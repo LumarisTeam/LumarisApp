@@ -104,6 +104,69 @@ void main() {
     return container;
   }
 
+  for (final cancel in [false, true]) {
+    testWidgets(
+      'should_pause_timeout_when_resizing_and_resume_after_${cancel ? "cancel" : "release"}',
+      (tester) async {
+        final container = await showGrid(tester, {'bus': ActionSize.row});
+        final controller = container.read(tileEditControllerProvider.notifier);
+        controller.toggleEditMode();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pump(const Duration(seconds: 29));
+        final gesture = await tester.startGesture(
+          tester.getCenter(find.byKey(const ValueKey('resize:bus'))),
+        );
+        await gesture.moveBy(const Offset(-94, 0));
+        await tester.pump(const Duration(seconds: 35));
+        expect(container.read(tileEditControllerProvider).isEditMode, isTrue);
+        if (cancel) {
+          await gesture.cancel();
+        } else {
+          await gesture.up();
+        }
+        await tester.pump();
+        final bus = builtInActions.firstWhere((action) => action.id == 'bus');
+        expect(
+          container.read(actionSettingsProvider).size(bus),
+          cancel ? ActionSize.row : ActionSize.small,
+        );
+        await tester.pump(const Duration(seconds: 29));
+        expect(container.read(tileEditControllerProvider).isEditMode, isTrue);
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump();
+        expect(container.read(tileEditControllerProvider).isEditMode, isFalse);
+      },
+    );
+  }
+
+  testWidgets('should_fit_data_card_when_width_is_narrow_during_resize', (
+    tester,
+  ) async {
+    for (final width in [60.0, 80.0, 100.0, 136.0]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: width,
+                height: 60,
+                child: CampusServiceTile(
+                  title: '余额',
+                  icon: Icons.credit_card,
+                  accentColor: Colors.blue,
+                  content: '20.00',
+                  onTap: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('should_keep_medium_card_height_when_entering_edit_mode', (
     tester,
   ) async {

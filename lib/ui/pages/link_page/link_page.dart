@@ -140,11 +140,12 @@ class ScoreBuilder extends ConsumerWidget {
         const {'http', 'https'}.contains(uri.scheme)) {
       final school = ref.read(schoolStoreProvider).school?.code ?? '';
       final id = schoolActionId(school, link.key);
-      if (ref.read(actionsProvider)[id]?.target != uri) return false;
-      final result = await ref
-          .read(actionExecutorProvider)
-          .run(id, ActionSource.home);
-      return result == ActionResult.browser || result == ActionResult.opened;
+      if (ref.read(actionsProvider)[id]?.target == uri) {
+        final result = await ref
+            .read(actionExecutorProvider)
+            .run(id, ActionSource.home);
+        return result == ActionResult.browser || result == ActionResult.opened;
+      }
     }
     try {
       return await canLaunchUrl(uri) &&

@@ -49,6 +49,7 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
   }
 
   Future<void> _finishResize(AppAction action, {bool cancel = false}) async {
+    _tileEditController.endResize();
     if (_resizing != action.id) return;
     final target = _preview;
     setState(() {
@@ -70,9 +71,7 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
   }
 
   Future<void> _showActions(AppAction action) async {
-    await AppRouter.push(
-      '${AppRoutes.actions}?section=detail&id=${action.id}',
-    );
+    await AppRouter.push('${AppRoutes.actions}?section=detail&id=${action.id}');
   }
 
   @override
@@ -252,6 +251,8 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
                                             tileId: action.tileId,
                                             index: index,
                                             action: action,
+                                            onResizeStart:
+                                                _tileEditController.beginResize,
                                             onResize: (delta) => _resize(
                                               action,
                                               delta,
