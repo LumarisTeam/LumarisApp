@@ -1,4 +1,16 @@
 {
+  "warehouseShortTitle": "Dépôt",
+  "styleShortTitle": "Style",
+  "licenseShortTitle": "Licences",
+  "seatShortTitle": "Places",
+  "toolboxShortTitle": "Outils",
+  "helpShortcuts": "Choisissez les cartes dans Réglages → Raccourcis. Sur l’accueil, touchez Modifier, maintenez une carte pour la déplacer ou faites glisser son coin inférieur droit pour la redimensionner.",
+  "actionIcon": "Icône du raccourci",
+  "actionEmojiHint": "Saisissez un emoji",
+  "actionBrowser": "Ouvrir dans le navigateur intégré",
+  "actionBrowserHint": "Utilise la session du navigateur. Une première connexion peut être nécessaire.",
+  "actionAll": "Toutes les actions",
+  "actionUnavailable": "Action indisponible ou non autorisée",
   "@@locale": "fr",
 
   "appName": "Lumaris",

@@ -15,6 +15,7 @@ import 'package:ios_club_app/features/education/apis/course_api.dart';
 import 'package:ios_club_app/features/education/apis/electricity_api.dart';
 import 'package:ios_club_app/features/education/apis/exam_api.dart';
 import 'package:ios_club_app/features/education/apis/info_api.dart';
+import 'package:ios_club_app/features/education/apis/link_api.dart';
 import 'package:ios_club_app/features/education/apis/login_api.dart';
 import 'package:ios_club_app/features/education/apis/payment_api.dart';
 import 'package:ios_club_app/features/education/models/login_mode.dart';
@@ -71,6 +72,31 @@ void main() {
   });
 
   group('education API success paths', () {
+    test(
+      'should_distinguish_missing_data_when_refreshing_school_links',
+      () async {
+        final response = <String, dynamic>{'code': 0, 'data': null};
+        EduHttpClientManager.instance.dio.interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) => handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: response,
+              ),
+            ),
+          ),
+        );
+        expect(await LinkApi.getLinks(), isEmpty);
+        await expectLater(
+          LinkApi.getLinks(propagateError: true),
+          throwsFormatException,
+        );
+        response['data'] = [];
+        expect(await LinkApi.getLinks(propagateError: true), isEmpty);
+      },
+    );
+
     test(
       'AppApi.getAppInfo should parse dynamic nested map releases',
       () async {

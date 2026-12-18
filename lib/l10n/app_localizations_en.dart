@@ -9,6 +9,44 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get warehouseShortTitle => 'Adapters';
+
+  @override
+  String get styleShortTitle => 'Style';
+
+  @override
+  String get licenseShortTitle => 'Licenses';
+
+  @override
+  String get seatShortTitle => 'Seats';
+
+  @override
+  String get toolboxShortTitle => 'Toolbox';
+
+  @override
+  String get helpShortcuts =>
+      'Choose cards in Settings → Shortcuts. Tap Edit on Home, hold a card to reorder it or drag its bottom-right corner to resize.';
+
+  @override
+  String get actionIcon => 'Shortcut icon';
+
+  @override
+  String get actionEmojiHint => 'Enter one emoji';
+
+  @override
+  String get actionBrowser => 'Open in the in-app browser';
+
+  @override
+  String get actionBrowserHint =>
+      'Uses this site’s browser session. You may need to sign in the first time.';
+
+  @override
+  String get actionAll => 'All actions';
+
+  @override
+  String get actionUnavailable => 'Action unavailable or not authorized';
+
+  @override
   String get appName => 'Lumaris';
 
   @override

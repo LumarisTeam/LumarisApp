@@ -9,6 +9,43 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get warehouseShortTitle => '仓库导入';
+
+  @override
+  String get styleShortTitle => '个性化';
+
+  @override
+  String get licenseShortTitle => '许可证';
+
+  @override
+  String get seatShortTitle => '预座';
+
+  @override
+  String get toolboxShortTitle => '工具箱';
+
+  @override
+  String get helpShortcuts =>
+      '在「设置与关于 → 快捷功能」选择首页卡片。点首页的「编辑」，长按卡片排序，拖动右下角调整大小。';
+
+  @override
+  String get actionIcon => '快捷图标';
+
+  @override
+  String get actionEmojiHint => '请输入一个 Emoji';
+
+  @override
+  String get actionBrowser => '使用应用内浏览器打开';
+
+  @override
+  String get actionBrowserHint => '复用浏览器中该网站的登录状态。首次使用可能需要登录。';
+
+  @override
+  String get actionAll => '全部功能';
+
+  @override
+  String get actionUnavailable => '该功能不可用或未授权';
+
+  @override
   String get appName => '光序';
 
   @override
@@ -2936,6 +2973,42 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get warehouseShortTitle => '倉庫匯入';
+
+  @override
+  String get styleShortTitle => '個人化';
+
+  @override
+  String get licenseShortTitle => '授權條款';
+
+  @override
+  String get seatShortTitle => '預座';
+
+  @override
+  String get toolboxShortTitle => '工具箱';
+
+  @override
+  String get helpShortcuts => '在「設定與關於 → 快捷功能」選擇首頁卡片。點首頁的「編輯」，長按排序，拖動右下角調整大小。';
+
+  @override
+  String get actionIcon => '捷徑圖示';
+
+  @override
+  String get actionEmojiHint => '請輸入一個 Emoji';
+
+  @override
+  String get actionBrowser => '使用應用程式內瀏覽器開啟';
+
+  @override
+  String get actionBrowserHint => '沿用瀏覽器中該網站的登入狀態。首次使用可能需要登入。';
+
+  @override
+  String get actionAll => '全部功能';
+
+  @override
+  String get actionUnavailable => '此功能無法使用或未授權';
 
   @override
   String get appName => '光序';

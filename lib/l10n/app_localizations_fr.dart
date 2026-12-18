@@ -9,6 +9,44 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get warehouseShortTitle => 'Dépôt';
+
+  @override
+  String get styleShortTitle => 'Style';
+
+  @override
+  String get licenseShortTitle => 'Licences';
+
+  @override
+  String get seatShortTitle => 'Places';
+
+  @override
+  String get toolboxShortTitle => 'Outils';
+
+  @override
+  String get helpShortcuts =>
+      'Choisissez les cartes dans Réglages → Raccourcis. Sur l’accueil, touchez Modifier, maintenez une carte pour la déplacer ou faites glisser son coin inférieur droit pour la redimensionner.';
+
+  @override
+  String get actionIcon => 'Icône du raccourci';
+
+  @override
+  String get actionEmojiHint => 'Saisissez un emoji';
+
+  @override
+  String get actionBrowser => 'Ouvrir dans le navigateur intégré';
+
+  @override
+  String get actionBrowserHint =>
+      'Utilise la session du navigateur. Une première connexion peut être nécessaire.';
+
+  @override
+  String get actionAll => 'Toutes les actions';
+
+  @override
+  String get actionUnavailable => 'Action indisponible ou non autorisée';
+
+  @override
   String get appName => 'Lumaris';
 
   @override

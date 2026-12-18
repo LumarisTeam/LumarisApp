@@ -9,6 +9,43 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get warehouseShortTitle => '取込元';
+
+  @override
+  String get styleShortTitle => 'スタイル';
+
+  @override
+  String get licenseShortTitle => 'ライセンス';
+
+  @override
+  String get seatShortTitle => '席予約';
+
+  @override
+  String get toolboxShortTitle => 'ツール';
+
+  @override
+  String get helpShortcuts =>
+      '設定 → ショートカットでカードを選びます。ホームの「編集」をタップし、長押しで並べ替え、右下をドラッグしてサイズを変更できます。';
+
+  @override
+  String get actionIcon => 'ショートカットアイコン';
+
+  @override
+  String get actionEmojiHint => '絵文字を1つ入力してください';
+
+  @override
+  String get actionBrowser => 'アプリ内ブラウザで開く';
+
+  @override
+  String get actionBrowserHint => 'ブラウザのサイトへのログイン状態を使用します。初回はログインが必要な場合があります。';
+
+  @override
+  String get actionAll => 'すべての操作';
+
+  @override
+  String get actionUnavailable => '利用できないか許可されていません';
+
+  @override
   String get appName => 'Lumaris';
 
   @override

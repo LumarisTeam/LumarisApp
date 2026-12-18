@@ -9,7 +9,9 @@ import '../../../state/bus_tile_store.dart';
 import 'campus_service_tile.dart';
 
 class BusTile extends ConsumerWidget {
-  const BusTile({super.key});
+  const BusTile({super.key, this.customIcon});
+
+  final Widget? customIcon;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,6 +23,7 @@ class BusTile extends ConsumerWidget {
     return CampusServiceTile(
       title: l10n.schoolBus,
       icon: CupertinoIcons.bus,
+      customIcon: customIcon,
       accentColor: colors.success,
       content: bus.isLoading
           ? l10n.busLoading

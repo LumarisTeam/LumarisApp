@@ -109,6 +109,78 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
+  /// 课表适配仓库导入简称
+  ///
+  /// In zh, this message translates to:
+  /// **'仓库导入'**
+  String get warehouseShortTitle;
+
+  /// 课表个性化配置简称
+  ///
+  /// In zh, this message translates to:
+  /// **'个性化'**
+  String get styleShortTitle;
+
+  /// 开源许可证简称
+  ///
+  /// In zh, this message translates to:
+  /// **'许可证'**
+  String get licenseShortTitle;
+
+  /// 首页紧凑卡片上的图书馆座位预约简称
+  ///
+  /// In zh, this message translates to:
+  /// **'预座'**
+  String get seatShortTitle;
+
+  /// 首页紧凑卡片上的校园工具箱简称
+  ///
+  /// In zh, this message translates to:
+  /// **'工具箱'**
+  String get toolboxShortTitle;
+
+  /// 首页快捷功能使用说明
+  ///
+  /// In zh, this message translates to:
+  /// **'在「设置与关于 → 快捷功能」选择首页卡片。点首页的「编辑」，长按卡片排序，拖动右下角调整大小。'**
+  String get helpShortcuts;
+
+  /// 快捷图标
+  ///
+  /// In zh, this message translates to:
+  /// **'快捷图标'**
+  String get actionIcon;
+
+  /// 请输入一个 Emoji
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入一个 Emoji'**
+  String get actionEmojiHint;
+
+  /// 使用应用内浏览器打开
+  ///
+  /// In zh, this message translates to:
+  /// **'使用应用内浏览器打开'**
+  String get actionBrowser;
+
+  /// 复用浏览器中该网站的登录状态。首次使用可能需要登录。
+  ///
+  /// In zh, this message translates to:
+  /// **'复用浏览器中该网站的登录状态。首次使用可能需要登录。'**
+  String get actionBrowserHint;
+
+  /// 全部功能
+  ///
+  /// In zh, this message translates to:
+  /// **'全部功能'**
+  String get actionAll;
+
+  /// 该功能不可用或未授权
+  ///
+  /// In zh, this message translates to:
+  /// **'该功能不可用或未授权'**
+  String get actionUnavailable;
+
   ///
   ///
   /// In zh, this message translates to:

@@ -5,8 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/extensions/localization_extensions.dart';
-import '../../../features/education/apis/link_api.dart';
+import '../../../core/utils/platform_utils.dart';
+import '../../../features/actions/action_executor.dart';
+import '../../../features/actions/app_action.dart';
+import '../../../features/actions/school_actions.dart';
 import '../../../features/education/models/link_model.dart';
+import '../../../state/school_store.dart';
 import '../../../state/user_store.dart';
 import '../../components/loading_state_view.dart';
 import '../../components/page_app_bar.dart';
@@ -19,18 +23,8 @@ class LinkPage extends ConsumerStatefulWidget {
 }
 
 class _LinkPageState extends ConsumerState<LinkPage> {
-  late Future<List<CategoryModel>> _linksFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _linksFuture = LinkApi.getLinks();
-  }
-
   void _refreshLinks() {
-    setState(() {
-      _linksFuture = LinkApi.getLinks();
-    });
+    ref.invalidate(schoolLinksProvider);
   }
 
   @override
@@ -57,7 +51,7 @@ class _LinkPageState extends ConsumerState<LinkPage> {
               subtitle: l10n.guestModeSubtitle,
             )
           : FutureBuilder<List<CategoryModel>>(
-              future: _linksFuture,
+              future: ref.watch(schoolLinksProvider.future),
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return LoadingStateView(
@@ -134,22 +128,34 @@ class _LinkMessage extends StatelessWidget {
   }
 }
 
-class ScoreBuilder extends StatelessWidget {
+class ScoreBuilder extends ConsumerWidget {
   final CategoryModel categoryList;
 
   const ScoreBuilder({super.key, required this.categoryList});
 
-  Future<void> _launchURL(String url) async {
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
-      throw 'Could not launch $url';
+  Future<bool> _launchURL(LinkModel link, WidgetRef ref) async {
+    final uri = Uri.tryParse(link.url);
+    if (uri == null || !uri.hasScheme) return false;
+    if (PlatformUtils.isAndroid &&
+        const {'http', 'https'}.contains(uri.scheme)) {
+      final school = ref.read(schoolStoreProvider).school?.code ?? '';
+      final id = schoolActionId(school, link.key);
+      if (ref.read(actionsProvider)[id]?.target != uri) return false;
+      final result = await ref
+          .read(actionExecutorProvider)
+          .run(id, ActionSource.home);
+      return result == ActionResult.browser || result == ActionResult.opened;
+    }
+    try {
+      return await canLaunchUrl(uri) &&
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      return false;
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.mc.colors;
 
     return Column(
@@ -172,7 +178,17 @@ class ScoreBuilder extends StatelessWidget {
             dividerIndent: McSpacing.lg,
             children: [
               for (final link in categoryList.links)
-                _LinkItem(link: link, onTap: () => _launchURL(link.url)),
+                _LinkItem(
+                  link: link,
+                  onTap: () async {
+                    if (!await _launchURL(link, ref) && context.mounted) {
+                      McFeedback.showMessage(
+                        context,
+                        message: context.l10n.loadFailed,
+                      );
+                    }
+                  },
+                ),
             ],
           ),
       ],

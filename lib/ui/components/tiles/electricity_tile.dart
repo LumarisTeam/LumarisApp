@@ -9,7 +9,9 @@ import '../../../state/electricity_store.dart';
 import 'campus_service_tile.dart';
 
 class ElectricityTile extends ConsumerWidget {
-  const ElectricityTile({super.key});
+  const ElectricityTile({super.key, this.customIcon});
+
+  final Widget? customIcon;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,8 +22,9 @@ class ElectricityTile extends ConsumerWidget {
     final bool isLow = hasData && electricity.electricity <= 10;
 
     return CampusServiceTile(
-      title: hasData ? l10n.electricityBalance : l10n.electricity,
+      title: l10n.electricity,
       icon: CupertinoIcons.bolt_fill,
+      customIcon: customIcon,
       accentColor: isLow
           ? colors.danger
           : hasData

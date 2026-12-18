@@ -1,11 +1,14 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:reorderable_grid_view/reorderable_grid_view.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 
 import '../../../core/extensions/localization_extensions.dart';
-import '../../../features/basic/models/school.dart';
-import '../../../state/school_store.dart';
+import '../../../features/actions/action_executor.dart';
+import '../../../features/actions/action_settings.dart';
+import '../../../features/actions/app_action.dart';
+import '../../../routes/router.dart';
+import '../../../state/schedule_store.dart';
 import '../../../state/tile_edit_notifier.dart';
 import '../../components/tiles/bus_tile.dart';
 import '../../components/tiles/editable_tile_wrapper.dart';
@@ -23,6 +26,53 @@ class TilesWidget extends ConsumerStatefulWidget {
 class _TilesWidgetState extends ConsumerState<TilesWidget>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   late final TileEditNotifier _tileEditController;
+  String? _resizing;
+  ActionSize? _preview;
+
+  void _resize(AppAction action, Offset delta, double width) {
+    final initial = ref.read(actionSettingsProvider).size(action);
+    final columns = _columns(width);
+    final step = (width + _gap(width)) / columns;
+    final target = nearestActionSize(
+      action.sizes,
+      initial,
+      delta / step,
+      columns,
+    );
+    if (_preview != null && target != _preview) HapticFeedback.selectionClick();
+    if (target == _preview && _resizing == action.id) return;
+    setState(() {
+      _resizing = action.id;
+      _preview = target;
+    });
+  }
+
+  Future<void> _finishResize([AppAction? action]) async {
+    if (_resizing == null) return;
+    final target = _preview;
+    setState(() {
+      _preview = null;
+      _resizing = null;
+    });
+    if (action == null || target == null) return;
+    final current = ref.read(actionSettingsProvider);
+    if (target == current.size(action)) return;
+    try {
+      await ref
+          .read(actionSettingsProvider.notifier)
+          .save(current.changed('size:${action.id}', target.name));
+    } catch (_) {
+      if (mounted) {
+        McFeedback.showMessage(context, message: context.l10n.saveFailedRetry);
+      }
+    }
+  }
+
+  Future<void> _showActions(AppAction action) async {
+    await AppRouter.push(
+      '${AppRoutes.actions}?section=detail&id=${action.id}',
+    );
+  }
 
   @override
   bool get wantKeepAlive => true;
@@ -60,210 +110,373 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
   @override
   Widget build(BuildContext context) {
     super.build(context); // Required for AutomaticKeepAliveClientMixin
-    final isTablet = MediaQuery.of(context).size.width >= 600;
-    final tileEditState = ref.watch(tileEditControllerProvider);
-    final controller = ref.read(tileEditControllerProvider.notifier);
-    final school = ref.watch(schoolStoreProvider).school;
-    final visibleTiles = tileEditState.config
-        .getVisibleTiles()
-        .where((t) => _isTileSupported(t.id, school))
+    final edit = ref.watch(tileEditControllerProvider);
+    ref.listen(tileEditControllerProvider.select((state) => state.isEditMode), (
+      _,
+      editing,
+    ) {
+      if (!editing) {
+        _resizing = null;
+        _preview = null;
+      }
+    });
+    final settings = ref.watch(actionSettingsProvider);
+    final registry = {
+      for (final action in ref.watch(actionsProvider).values)
+        action.tileId: action,
+    };
+    final all = edit.config.getVisibleTiles();
+    final visible = all
+        .map((tile) => registry[tile.id])
+        .whereType<AppAction>()
         .toList();
-    final isEditMode = tileEditState.isEditMode;
-
+    final sizes = [
+      for (final action in visible)
+        if (edit.isEditMode && action.id == _resizing)
+          _preview!
+        else
+          settings.size(action),
+    ];
     return Column(
       children: [
-        // Edit controls (replaces old title)
         const TileEditControls(),
-
-        // Show available tiles list in edit mode
-        if (isEditMode) const AvailableTilesList(),
-
-        // Tiles grid or empty state
-        if (visibleTiles.isEmpty)
+        if (edit.isEditMode) const AvailableTilesList(),
+        if (visible.isEmpty)
           const EmptyTilesMessage()
-        else if (isEditMode)
-          _buildReorderableGrid(visibleTiles, controller, isTablet)
         else
-          _buildNormalGrid(visibleTiles, isTablet),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final gaps = <(Rect, int)>[];
+                final rects = packActions(
+                  sizes,
+                  constraints.maxWidth,
+                  gaps: edit.isEditMode ? gaps : null,
+                );
+                return SizedBox(
+                  width: constraints.maxWidth,
+                  height: rects
+                      .map((rect) => rect.bottom)
+                      .reduce(
+                        (first, second) => first > second ? first : second,
+                      ),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      for (final (gap, before) in gaps)
+                        Positioned.fromRect(
+                          rect: gap,
+                          child: DragTarget<String>(
+                            onAcceptWithDetails: (details) {
+                              final from = all.indexWhere(
+                                (tile) => tile.id == details.data,
+                              );
+                              if (from < 0) return;
+                              final insertion = before == visible.length
+                                  ? all.length
+                                  : all.indexWhere(
+                                      (tile) =>
+                                          tile.id == visible[before].tileId,
+                                    );
+                              final to = from < insertion
+                                  ? insertion - 1
+                                  : insertion;
+                              if (from != to) {
+                                _tileEditController.reorderTile(
+                                  details.data,
+                                  from,
+                                  to,
+                                );
+                              }
+                            },
+                            builder: (context, candidates, rejected) =>
+                                DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: context.mc.colors.primary.withValues(
+                                      alpha: candidates.isEmpty ? 0 : .12,
+                                    ),
+                                    borderRadius: McRadii.tileBorder,
+                                  ),
+                                ),
+                          ),
+                        ),
+                      for (final (index, action) in visible.indexed)
+                        AnimatedPositioned.fromRect(
+                          duration: McMotion.reduceMotionOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 155),
+                          curve: Curves.easeOutCubic,
+                          key: ValueKey(action.id),
+                          rect: rects[index],
+                          child: edit.isEditMode
+                              ? DragTarget<String>(
+                                  onWillAcceptWithDetails: (details) =>
+                                      details.data != action.tileId,
+                                  onAcceptWithDetails: (details) {
+                                    final from = all.indexWhere(
+                                      (tile) => tile.id == details.data,
+                                    );
+                                    final to = all.indexWhere(
+                                      (tile) => tile.id == action.tileId,
+                                    );
+                                    if (from >= 0 && to >= 0) {
+                                      _tileEditController.reorderTile(
+                                        details.data,
+                                        from,
+                                        to,
+                                      );
+                                    }
+                                  },
+                                  builder: (context, candidates, rejected) =>
+                                      Opacity(
+                                        opacity: candidates.isEmpty ? 1 : 0.6,
+                                        child: LongPressDraggable<String>(
+                                          data: action.tileId,
+                                          feedback: SizedBox.fromSize(
+                                            size: rects[index].size,
+                                            child: EditableTileWrapper(
+                                              tileId: action.tileId,
+                                              index: index,
+                                              isDragging: true,
+                                              child: _ActionCard(
+                                                action,
+                                                sizes[index],
+                                              ),
+                                            ),
+                                          ),
+                                          childWhenDragging:
+                                              const SizedBox.shrink(),
+                                          child: EditableTileWrapper(
+                                            tileId: action.tileId,
+                                            index: index,
+                                            action: action,
+                                            onResize: (delta) => _resize(
+                                              action,
+                                              delta,
+                                              constraints.maxWidth,
+                                            ),
+                                            onResizeEnd: () =>
+                                                _finishResize(action),
+                                            onResizeCancel: _finishResize,
+                                            child: _ActionCard(
+                                              action,
+                                              sizes[index],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                )
+                              : McAnimatedCard(
+                                  delay: Duration(
+                                    milliseconds: 80 * index.clamp(0, 5),
+                                  ),
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onLongPress: () => _showActions(action),
+                                    child: _ActionCard(action, sizes[index]),
+                                  ),
+                                ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
       ],
     );
   }
+}
 
-  /// Build reorderable grid for full Flutter platforms
-  Widget _buildReorderableGrid(
-    List visibleTiles,
-    TileEditNotifier controller,
-    bool isTablet,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final crossAxisCount = isTablet ? 3 : 2;
-          return SizedBox(
-            height: _gridHeight(
-              itemCount: visibleTiles.length,
-              crossAxisCount: crossAxisCount,
-              width: constraints.maxWidth,
-            ),
-            child: ReorderableGridView.builder(
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: crossAxisCount,
-                mainAxisSpacing: 16.0,
-                crossAxisSpacing: 16.0,
-                childAspectRatio: 1.0,
+int _columns(double width) => width >= 568
+    ? 6
+    : width < 260
+    ? 2
+    : 4;
+double _gap(double width) => width < 260 ? 8.0 : 16.0;
+
+ActionSize nearestActionSize(
+  List<ActionSize> sizes,
+  ActionSize initial,
+  Offset delta,
+  int columns,
+) {
+  final target =
+      Offset(
+        initial.columns.clamp(1, columns).toDouble(),
+        initial.rows.toDouble(),
+      ) +
+      delta;
+  double distance(ActionSize size) =>
+      (target -
+              Offset(
+                size.columns.clamp(1, columns).toDouble(),
+                size.rows.toDouble(),
+              ))
+          .distanceSquared;
+  var best = initial;
+  for (final size in sizes) {
+    if (distance(size) < distance(best)) best = size;
+  }
+  return best;
+}
+
+List<Rect> packActions(
+  List<ActionSize> sizes,
+  double width, {
+  List<(Rect, int)>? gaps,
+}) {
+  final columns = _columns(width);
+  final gap = _gap(width);
+  final step = (width + gap) / columns;
+  final used = <int>{};
+  final result = <Rect>[];
+  int cursor = 0;
+  void skipCell() {
+    if (gaps != null && !used.contains(cursor)) {
+      final cell = Rect.fromLTWH(
+        cursor % columns * step,
+        cursor ~/ columns * step,
+        step,
+        step,
+      );
+      gaps.add((cell, result.length));
+    }
+    cursor++;
+  }
+
+  for (final size in sizes) {
+    final span = size.columns.clamp(1, columns);
+    while (cursor % columns + span > columns ||
+        List.generate(span, (offset) => cursor + offset).any(used.contains)) {
+      skipCell();
+    }
+    result.add(
+      Rect.fromLTWH(
+        cursor % columns * step,
+        cursor ~/ columns * step,
+        span * step - gap,
+        size.rows * step - gap,
+      ),
+    );
+    for (int row = 0; row < size.rows; row++) {
+      for (int offset = 0; offset < span; offset++) {
+        used.add(cursor + row * columns + offset);
+      }
+    }
+    cursor += span;
+  }
+  if (gaps != null && used.isNotEmpty) {
+    final end =
+        (used.reduce((first, second) => first > second ? first : second) ~/
+                columns +
+            1) *
+        columns;
+    while (cursor < end) {
+      skipCell();
+    }
+  }
+  return result;
+}
+
+class _ActionCard extends ConsumerWidget {
+  const _ActionCard(this.action, this.size);
+  final AppAction action;
+  final ActionSize size;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(actionSettingsProvider);
+    if (size != ActionSize.small) {
+      final customIcon = settings.iconChoice(action) == null
+          ? null
+          : settings.iconWidget(action, size: 28);
+      switch (action.id) {
+        case 'payment':
+          return PaymentTile(customIcon: customIcon);
+        case 'electricity':
+          return ElectricityTile(customIcon: customIcon);
+        case 'bus':
+          return BusTile(customIcon: customIcon);
+      }
+    }
+    final text = context.l10n;
+    String title = action.title(text);
+    final shortTitle = action.shortTitle?.call(text);
+    final labelWidth = size == ActionSize.row ? 102.0 : size.columns * 62.0;
+    const labelStyle = TextStyle(fontSize: 14, fontWeight: FontWeight.w500);
+    if (shortTitle != null &&
+        shortTitle.characters.length < title.characters.length) {
+      if ((size == ActionSize.small || size == ActionSize.square) &&
+          title.characters.length > 4) {
+        title = shortTitle;
+      } else {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: title,
+            style: DefaultTextStyle.of(context).style.merge(labelStyle),
+          ),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: size.rows,
+        )..layout(maxWidth: labelWidth);
+        if (painter.didExceedMaxLines) title = shortTitle;
+        painter.dispose();
+      }
+    }
+    if (size == ActionSize.wide && action.id == 'schedule') {
+      ref.watch(scheduleStoreProvider);
+      final courses = ref
+          .read(scheduleStoreProvider.notifier)
+          .getHomeCourses(showTomorrow: false)
+          .courses;
+      title =
+          '${text.todayScheduleLabel} · ${courses.isEmpty ? text.noCourseToday : courses.map((course) => course.courseName).join(' · ')}';
+    }
+    return McCard.elevated(
+      radius: McRadii.tile,
+      padding: const EdgeInsets.all(6),
+      onPressed: () async {
+        final result = await ref
+            .read(actionExecutorProvider)
+            .run(action.id, ActionSource.home);
+        if (context.mounted &&
+            result != ActionResult.opened &&
+            result != ActionResult.browser &&
+            result != ActionResult.cancelled) {
+          McFeedback.showMessage(context, message: text.loadFailed);
+        }
+      },
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Flex(
+            direction: size == ActionSize.row ? Axis.horizontal : Axis.vertical,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              settings.iconWidget(
+                action,
+                color: context.mc.colors.primary,
+                size: size == ActionSize.small ? 27 : 30,
               ),
-              itemCount: visibleTiles.length,
-              physics: const NeverScrollableScrollPhysics(),
-              dragWidgetBuilderV2: DragWidgetBuilderV2(
-                builder: (index, child, screenshot) {
-                  final String tileId = visibleTiles[index].id;
-                  return EditableTileWrapper(
-                    tileId: tileId,
-                    index: index,
-                    isDragging: true,
-                    child: buildTile(tileId, context),
-                  );
-                },
-              ),
-              placeholderBuilder: (index, dropIndex, child) => DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: context.mc.colors.secondaryLabel.withValues(
-                    alpha: 0.05,
-                  ),
-                  shape: McSmoothCorners.shape(
-                    McRadii.tileBorder,
-                    side: BorderSide(
-                      color: context.mc.colors.separator.withValues(alpha: 0.2),
-                      width: 0.5,
-                    ),
-                  ),
+              SizedBox(height: 5, width: size == ActionSize.row ? 8 : 0),
+              SizedBox(
+                width: labelWidth,
+                child: Text(
+                  title,
+                  semanticsLabel: shortTitle == title
+                      ? action.title(text)
+                      : null,
+                  textAlign: TextAlign.center,
+                  maxLines: size.rows,
+                  overflow: TextOverflow.ellipsis,
+                  style: labelStyle,
                 ),
               ),
-              onReorder: (oldIndex, newIndex) async {
-                final l10n = context.l10n;
-                final messenger = ScaffoldMessenger.of(context);
-                try {
-                  await controller.reorderTile(
-                    visibleTiles[oldIndex].id,
-                    oldIndex,
-                    newIndex,
-                  );
-                } catch (_) {
-                  if (mounted) {
-                    messenger.showSnackBar(
-                      SnackBar(
-                        content: Text(l10n.reorderFailed),
-                        duration: const Duration(seconds: 2),
-                      ),
-                    );
-                  }
-                }
-              },
-              itemBuilder: (context, index) {
-                final tile = visibleTiles[index];
-                return EditableTileWrapper(
-                  key: ValueKey(tile.id),
-                  tileId: tile.id,
-                  index: index,
-                  child: buildTile(tile.id, context),
-                );
-              },
-            ),
-          );
-        },
+            ],
+          ),
+        ),
       ),
     );
   }
-
-  double _gridHeight({
-    required int itemCount,
-    required int crossAxisCount,
-    required double width,
-  }) {
-    const spacing = 16.0;
-    final rows = (itemCount / crossAxisCount).ceil();
-    if (rows == 0) {
-      return 0;
-    }
-    final itemWidth = (width - spacing * (crossAxisCount - 1)) / crossAxisCount;
-    return rows * itemWidth + spacing * (rows - 1);
-  }
-
-  /// Build normal grid (non-edit mode)
-  Widget _buildNormalGrid(List visibleTiles, bool isTablet) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final crossAxisCount = isTablet ? 3 : 2;
-          return SizedBox(
-            height: _gridHeight(
-              itemCount: visibleTiles.length,
-              crossAxisCount: crossAxisCount,
-              width: constraints.maxWidth,
-            ),
-            child: GridView.builder(
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: crossAxisCount,
-                mainAxisSpacing: 16.0,
-                crossAxisSpacing: 16.0,
-                childAspectRatio: 1.0,
-              ),
-              itemCount: visibleTiles.length,
-              physics: const NeverScrollableScrollPhysics(),
-              itemBuilder: (context, index) {
-                final tile = visibleTiles[index];
-                return McAnimatedCard(
-                  key: ValueKey(tile.id),
-                  delay: Duration(milliseconds: 100 * index),
-                  child: buildTile(tile.id, context),
-                );
-              },
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-Widget buildTile(String tile, BuildContext context) {
-  Widget? content;
-
-  if (tile == '电费') {
-    content = const ElectricityTile();
-  }
-
-  if (tile == '校车') {
-    content = const BusTile();
-  }
-
-  if (tile == '饭卡') {
-    content = const PaymentTile();
-  }
-
-  content ??= Container();
-
-  return content;
-}
-
-Feature? _tileFeature(String tileId) {
-  switch (tileId) {
-    case '电费':
-      return Feature.electricity;
-    case '校车':
-      return Feature.busSchedule;
-    case '饭卡':
-      return Feature.payment;
-    default:
-      return null;
-  }
-}
-
-bool _isTileSupported(String tileId, School? school) {
-  if (school == null) return true;
-  final feature = _tileFeature(tileId);
-  if (feature == null) return true;
-  return school.supports(feature);
 }

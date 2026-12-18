@@ -98,7 +98,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    // 电费磁贴与饭卡磁贴都显示「当前余额」，用金额区分两者。
+    expect(find.text('电费'), findsOneWidget);
+    expect(find.text('饭卡余额'), findsOneWidget);
     expect(find.text('¥23.50'), findsOneWidget);
     expect(find.text('¥20.00'), findsOneWidget);
     expect(find.text('校车'), findsOneWidget);
