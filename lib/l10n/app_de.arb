@@ -756,6 +756,8 @@
   "mcpErrorNetwork": "Zeitüberschreitung oder Netzwerk nicht verfügbar",
   "mcpErrorServer": "Server vorübergehend nicht verfügbar. Bitte später erneut versuchen.",
   "mcpErrorProtocol": "Unerwartetes Antwortformat; MCP-Dienst konnte nicht verarbeitet werden",
+  "hideFromRecents": "In der App-Übersicht ausblenden",
+  "hideFromRecentsHint": "Verhindert versehentliches Wegwischen. Über den Startbildschirm erneut öffnen. Android kann die App im Hintergrund weiterhin beenden.",
   "permissionManagement": "Berechtigungen",
   "permissionManagementSubtitle": "Benachrichtigungen, Standort und weitere Systemberechtigungen verwalten",
   "permissionSectionTitle": "Systemberechtigungen",

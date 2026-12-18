@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:flutter/services.dart';
@@ -55,6 +56,32 @@ void main() {
 
   tearDown(() {
     messenger.setMockMethodCallHandler(_permissionChannel, null);
+  });
+
+  testWidgets('should_update_recents_without_counting_it_as_permission', (
+    tester,
+  ) async {
+    const channel = MethodChannel('lumaris/recents');
+    var hidden = false;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'hidden') return hidden;
+      expect(call.method, 'setHidden');
+      hidden = call.arguments as bool;
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(_buildApp(const PermissionPage()));
+    await tester.pumpAndSettle();
+    expect(find.text('Hide from Recents'), findsOneWidget);
+    final toggle = find.byType(CupertinoSwitch);
+    await tester.ensureVisible(toggle);
+    for (final expected in [true, false]) {
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(hidden, expected);
+      expect(tester.widget<CupertinoSwitch>(toggle).value, expected);
+      expect(find.text('0/4 granted'), findsOneWidget);
+    }
   });
 
   testWidgets('should_show_platform_hint_when_permissions_are_not_managed', (

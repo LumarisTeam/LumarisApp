@@ -2132,6 +2132,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mcpErrorProtocol => '応答形式が不正です。MCP サービスを解析できませんでした';
 
   @override
+  String get hideFromRecents => '履歴から非表示にする';
+
+  @override
+  String get hideFromRecentsHint =>
+      '誤ってスワイプするのを防ぎます。ホーム画面から再度開けます。システムがバックグラウンド動作を停止する場合があります。';
+
+  @override
   String get permissionManagement => '権限管理';
 
   @override

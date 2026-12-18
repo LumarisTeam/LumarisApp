@@ -1,5 +1,6 @@
 package com.example.ios_club_app
 
+import android.app.ActivityManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -16,6 +17,7 @@ import android.widget.FrameLayout
 import android.widget.RemoteViews
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
@@ -43,13 +45,44 @@ class MainActivity : FlutterActivity() {
         private const val PREVIEW_MAX_PIXELS = 100_000L
     }
 
+    private val taskSettings by lazy { getSharedPreferences("task-settings", MODE_PRIVATE) }
+    private var taskChannel: MethodChannel? = null
+
+    private fun excludeFromRecents(hidden: Boolean): Boolean {
+        val manager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+        val task = manager.appTasks.firstOrNull {
+            val info = it.taskInfo
+            if (Build.VERSION.SDK_INT >= 29) info.taskId == taskId else info.id == taskId
+        } ?: return false
+        task.setExcludeFromRecents(hidden)
+        return true
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         WidgetSettingsChannel.register(flutterEngine, this)
+        taskChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lumaris/recents").apply {
+            setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "hidden" -> result.success(taskSettings.getBoolean("hidden", false))
+                    "setHidden" -> {
+                        val hidden = call.arguments as Boolean
+                        val applied = runCatching { excludeFromRecents(hidden) }.getOrDefault(false)
+                        if (applied) taskSettings.edit().putBoolean("hidden", hidden).apply()
+                        result.success(applied)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
     }
 
     override fun onResume() {
         super.onResume()
+        if (taskSettings.getBoolean("hidden", false)) {
+            runCatching { excludeFromRecents(true) }
+                .onFailure { Log.w(TAG, "Cannot restore recent task visibility", it) }
+        }
         // 固定弹窗会把我们压到后台；回到前台后继续用实例数量判定真实结果。
         PinOutcomeDetector.onHostResumed(this)
     }
@@ -66,6 +99,7 @@ class MainActivity : FlutterActivity() {
         // 引擎可能在配置变更 / 缓存场景下复用，但 Activity 销毁后渠道已无法投递事件，
         // 这里主动释放引用，避免回调时对着失效引擎打印错误。
         WidgetSettingsChannel.release()
+        taskChannel?.setMethodCallHandler(null)
         super.onDestroy()
     }
 

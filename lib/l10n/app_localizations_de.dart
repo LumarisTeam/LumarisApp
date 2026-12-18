@@ -2261,6 +2261,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Unerwartetes Antwortformat; MCP-Dienst konnte nicht verarbeitet werden';
 
   @override
+  String get hideFromRecents => 'In der App-Übersicht ausblenden';
+
+  @override
+  String get hideFromRecentsHint =>
+      'Verhindert versehentliches Wegwischen. Über den Startbildschirm erneut öffnen. Android kann die App im Hintergrund weiterhin beenden.';
+
+  @override
   String get permissionManagement => 'Berechtigungen';
 
   @override

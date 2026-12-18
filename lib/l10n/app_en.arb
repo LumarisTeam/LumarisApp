@@ -759,6 +759,8 @@
   "mcpErrorNetwork": "Connection timed out or network unavailable",
   "mcpErrorServer": "Server temporarily unavailable. Please try again later.",
   "mcpErrorProtocol": "Unexpected response format; could not parse the MCP service",
+  "hideFromRecents": "Hide from Recents",
+  "hideFromRecentsHint": "Avoid swiping Lumaris away. Reopen it from the home screen. Android may still stop background activity.",
   "permissionManagement": "Permission Management",
   "permissionManagementSubtitle": "Manage notification, location, and other system permissions",
   "permissionSectionTitle": "System Permissions",

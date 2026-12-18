@@ -2214,6 +2214,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unexpected response format; could not parse the MCP service';
 
   @override
+  String get hideFromRecents => 'Hide from Recents';
+
+  @override
+  String get hideFromRecentsHint =>
+      'Avoid swiping Lumaris away. Reopen it from the home screen. Android may still stop background activity.';
+
+  @override
   String get permissionManagement => 'Permission Management';
 
   @override

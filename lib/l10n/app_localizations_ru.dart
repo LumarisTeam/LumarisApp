@@ -2223,6 +2223,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Неверный формат ответа; не удалось разобрать службу MCP';
 
   @override
+  String get hideFromRecents => 'Скрыть из недавних';
+
+  @override
+  String get hideFromRecentsHint =>
+      'Защищает от случайного смахивания. Открывайте с главного экрана. Android всё ещё может остановить работу в фоне.';
+
+  @override
   String get permissionManagement => 'Управление разрешениями';
 
   @override
