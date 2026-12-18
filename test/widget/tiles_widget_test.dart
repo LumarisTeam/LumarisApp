@@ -205,6 +205,48 @@ void main() {
     },
   );
 
+  for (final cancel in [false, true]) {
+    testWidgets(
+      'should_keep_bus_resize_when_payment_pointer_${cancel ? 'cancels' : 'lifts'}_first',
+      (tester) async {
+        final container = await showGrid(tester, {
+          'payment': ActionSize.square,
+          'bus': ActionSize.row,
+        });
+        await tester.tap(find.text('编辑'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+
+        Future<TestGesture> hold(String id) => tester.startGesture(
+          tester.getCenter(find.byKey(ValueKey('resize:$id'))),
+        );
+        ActionSize savedSize(String id) => container
+            .read(actionSettingsProvider)
+            .size(builtInActions.firstWhere((action) => action.id == id));
+
+        final payment = await hold('payment');
+        final bus = await hold('bus');
+        await bus.moveBy(const Offset(-94, 0));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        if (cancel) {
+          await payment.moveBy(const Offset(-94, -94));
+          await payment.cancel();
+        } else {
+          await payment.up();
+        }
+        await tester.pump();
+        expect(savedSize('payment'), ActionSize.square);
+        expect(savedSize('bus'), ActionSize.row);
+
+        await bus.up();
+        await tester.pump();
+        expect(savedSize('payment'), ActionSize.square);
+        expect(savedSize('bus'), ActionSize.small);
+      },
+    );
+  }
+
   testWidgets('should_save_supported_size_when_dragging_a_tile_handle', (
     tester,
   ) async {
