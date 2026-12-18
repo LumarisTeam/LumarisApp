@@ -2999,13 +2999,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emptyClassroomBuilding => 'Bâtiment';
 
   @override
-  String get emptyClassroomAllBuildings => 'Tous les bâtiments';
-
-  @override
   String get emptyClassroomDate => 'Date';
-
-  @override
-  String get emptyClassroomSelectDate => 'Choisir une date';
 
   @override
   String get emptyClassroomPeriod => 'Créneau';
@@ -3026,19 +3020,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emptyClassroomPeriodAll => 'Journée';
 
   @override
-  String get emptyClassroomRoomType => 'Type de salle';
+  String get emptyClassroomMoreFilters => 'Plus de filtres';
 
   @override
-  String get emptyClassroomAllRoomTypes => 'Tous les types';
+  String get emptyClassroomRoomType => 'Type de salle';
 
   @override
   String get emptyClassroomMinSeats => 'Capacité minimale';
 
   @override
-  String get emptyClassroomMinSeatsHint => 'Indifférent';
+  String get emptyClassroomAny => 'Sans restriction';
 
   @override
-  String get emptyClassroomQuery => 'Rechercher des salles libres';
+  String get emptyClassroomQuery => 'Rechercher';
 
   @override
   String get emptyClassroomQuerying => 'Recherche…';
@@ -3050,28 +3044,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String emptyClassroomBuildingCount(String building, int count) {
-    return '$building · $count';
+    return '$building $count';
   }
 
   @override
   String emptyClassroomRoomSubtitle(int floor, String type, int seats) {
-    return '${floor}e étage · $type · $seats places';
+    return '${floor}e étage $type $seats places';
   }
 
   @override
   String get emptyClassroomNoResult => 'Aucune salle ne correspond';
-
-  @override
-  String get emptyClassroomNoResultHint =>
-      'Essayez une autre date, un autre bâtiment ou un autre créneau';
-
-  @override
-  String get emptyClassroomInitialHint =>
-      'Choisissez des filtres puis appuyez sur « Rechercher des salles libres »';
-
-  @override
-  String get emptyClassroomInitialHintDescription =>
-      'Les résultats sont récupérés en direct depuis le système académique';
 
   @override
   String get emptyClassroomSelectPeriodFirst =>

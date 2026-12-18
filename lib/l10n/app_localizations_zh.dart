@@ -2843,13 +2843,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get emptyClassroomBuilding => '教学楼';
 
   @override
-  String get emptyClassroomAllBuildings => '全部教学楼';
-
-  @override
   String get emptyClassroomDate => '日期';
-
-  @override
-  String get emptyClassroomSelectDate => '选择日期';
 
   @override
   String get emptyClassroomPeriod => '节次';
@@ -2870,49 +2864,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get emptyClassroomPeriodAll => '全天';
 
   @override
-  String get emptyClassroomRoomType => '教室类型';
+  String get emptyClassroomMoreFilters => '更多筛选';
 
   @override
-  String get emptyClassroomAllRoomTypes => '全部类型';
+  String get emptyClassroomRoomType => '教室类型';
 
   @override
   String get emptyClassroomMinSeats => '最低容量';
 
   @override
-  String get emptyClassroomMinSeatsHint => '不限';
+  String get emptyClassroomAny => '不限';
 
   @override
-  String get emptyClassroomQuery => '查询空教室';
+  String get emptyClassroomQuery => '查询';
 
   @override
   String get emptyClassroomQuerying => '正在查询…';
 
   @override
   String emptyClassroomResultCount(int count) {
-    return '共 $count 间教室';
+    return '共 $count 间';
   }
 
   @override
   String emptyClassroomBuildingCount(String building, int count) {
-    return '$building · $count 间';
+    return '$building $count 间';
   }
 
   @override
   String emptyClassroomRoomSubtitle(int floor, String type, int seats) {
-    return '$floor 层 · $type · $seats 座';
+    return '$floor 层 $type $seats 座';
   }
 
   @override
   String get emptyClassroomNoResult => '没有符合条件的教室';
-
-  @override
-  String get emptyClassroomNoResultHint => '换一个日期、教学楼或节次再试试';
-
-  @override
-  String get emptyClassroomInitialHint => '选择条件后点击「查询空教室」';
-
-  @override
-  String get emptyClassroomInitialHintDescription => '结果会实时从教务系统获取';
 
   @override
   String get emptyClassroomSelectPeriodFirst => '请至少选择一个节次';
@@ -5773,13 +5758,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get emptyClassroomBuilding => '教學樓';
 
   @override
-  String get emptyClassroomAllBuildings => '全部教學樓';
-
-  @override
   String get emptyClassroomDate => '日期';
-
-  @override
-  String get emptyClassroomSelectDate => '選擇日期';
 
   @override
   String get emptyClassroomPeriod => '節次';
@@ -5800,49 +5779,40 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get emptyClassroomPeriodAll => '全天';
 
   @override
-  String get emptyClassroomRoomType => '教室類型';
+  String get emptyClassroomMoreFilters => '更多篩選';
 
   @override
-  String get emptyClassroomAllRoomTypes => '全部類型';
+  String get emptyClassroomRoomType => '教室類型';
 
   @override
   String get emptyClassroomMinSeats => '最低容量';
 
   @override
-  String get emptyClassroomMinSeatsHint => '不限';
+  String get emptyClassroomAny => '不限';
 
   @override
-  String get emptyClassroomQuery => '查詢空教室';
+  String get emptyClassroomQuery => '查詢';
 
   @override
   String get emptyClassroomQuerying => '正在查詢…';
 
   @override
   String emptyClassroomResultCount(int count) {
-    return '共 $count 間教室';
+    return '共 $count 間';
   }
 
   @override
   String emptyClassroomBuildingCount(String building, int count) {
-    return '$building · $count 間';
+    return '$building $count 間';
   }
 
   @override
   String emptyClassroomRoomSubtitle(int floor, String type, int seats) {
-    return '$floor 層 · $type · $seats 座';
+    return '$floor 層 $type $seats 座';
   }
 
   @override
   String get emptyClassroomNoResult => '沒有符合條件的教室';
-
-  @override
-  String get emptyClassroomNoResultHint => '換一個日期、教學樓或節次再試試';
-
-  @override
-  String get emptyClassroomInitialHint => '選擇條件後點擊「查詢空教室」';
-
-  @override
-  String get emptyClassroomInitialHintDescription => '結果會即時從教務系統取得';
 
   @override
   String get emptyClassroomSelectPeriodFirst => '請至少選擇一個節次';
