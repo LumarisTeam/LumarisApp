@@ -214,7 +214,7 @@ class _AppLauncher extends ConsumerWidget {
   final String? initialRequest;
 
   Widget _buildAppShell(Widget child) {
-    if (PlatformUtils.isAndroid) {
+    if (PlatformUtils.isAndroid || PlatformUtils.isIOS) {
       return ActionHost(initialRequest: initialRequest, child: child);
     }
     if (PlatformUtils.isWindows || PlatformUtils.isMacOS) {

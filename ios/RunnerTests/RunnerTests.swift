@@ -26,3 +26,29 @@ final class ReservationViewTests: XCTestCase {
     }
   }
 }
+
+final class ShortcutTests: XCTestCase {
+  func testOnlyCanonicalActionLinksAreAccepted() throws {
+    for id in ["payment.qrcode", "bus", "tool.a_9-X"] {
+      XCTAssertEqual(ShortcutCatalog.actionID(try XCTUnwrap(URL(string: "lumaris://action/\(id)"))), id)
+    }
+    for url in ["https://action/bus", "lumaris://action/", "lumaris://other/bus",
+                "lumaris://action/bus?source=launcher", "lumaris://action/a/b",
+                "lumaris://action/%2F", "lumaris://action/" + String(repeating: "a", count: 513)] {
+      XCTAssertNil(ShortcutCatalog.actionID(try XCTUnwrap(URL(string: url))))
+    }
+  }
+
+  @MainActor
+  func testColdAndWarmRequestsAreDeliveredOnce() {
+    let inbox = ShortcutInbox()
+    inbox.open("bus")
+    var received = [ShortcutInbox.Request]()
+    let cold = inbox.connect { received.append($0) }
+    XCTAssertEqual(cold?["id"], "bus")
+    XCTAssertEqual(cold?["source"], "external")
+    inbox.open("schedule")
+    XCTAssertEqual(received.map { $0["id"] }, ["schedule"])
+    XCTAssertNil(inbox.connect { _ in })
+  }
+}

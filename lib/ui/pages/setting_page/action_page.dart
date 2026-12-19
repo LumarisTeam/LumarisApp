@@ -52,7 +52,9 @@ class ActionPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final android = PlatformUtils.isAndroid;
+    final ios = PlatformUtils.isIOS;
     if (!android &&
+        !(ios && section == ActionSection.external) &&
         section != ActionSection.all &&
         section != ActionSection.detail) {
       return const ActionPage();
@@ -248,12 +250,14 @@ class ActionPage extends ConsumerWidget {
 
     final children = <Widget>[
       if (section == ActionSection.all) ...[
-        if (android) ...[
+        if (android || ios) ...[
           SettingsGroup(
             children: [
-              entry(ActionSection.menu, CupertinoIcons.square_grid_2x2),
-              entry(ActionSection.desktop, CupertinoIcons.plus_square),
-              entry(ActionSection.slots, CupertinoIcons.slider_horizontal_3),
+              if (android) ...[
+                entry(ActionSection.menu, CupertinoIcons.square_grid_2x2),
+                entry(ActionSection.desktop, CupertinoIcons.plus_square),
+                entry(ActionSection.slots, CupertinoIcons.slider_horizontal_3),
+              ],
               entry(ActionSection.external, CupertinoIcons.link),
             ],
           ),
@@ -375,8 +379,10 @@ class ActionPage extends ConsumerWidget {
                 showChevron: true,
                 onTap: () => choose(null),
               ),
-              if (action.access != ActionAccess.internal) ...[
-                permission(action),
+            ],
+            if ((android || ios) && action.access != ActionAccess.internal) ...[
+              permission(action),
+              if (android) ...[
                 McListTile(
                   title: Text(text.actionIntentCopy),
                   subtitle: Text(
@@ -402,21 +408,21 @@ class ActionPage extends ConsumerWidget {
                     feedback(text.copiedSuccess);
                   },
                 ),
-                McListTile(
-                  title: Text(text.copyTooltip),
-                  subtitle: Text(
-                    action.link,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: TextDirection.ltr,
-                  ),
-                  trailing: const Icon(CupertinoIcons.doc_on_doc),
-                  onTap: () async {
-                    await Clipboard.setData(ClipboardData(text: action.link));
-                    feedback(text.linkCopiedToClipboard);
-                  },
-                ),
               ],
+              McListTile(
+                title: Text(text.copyTooltip),
+                subtitle: Text(
+                  action.link,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textDirection: TextDirection.ltr,
+                ),
+                trailing: const Icon(CupertinoIcons.doc_on_doc),
+                onTap: () async {
+                  await Clipboard.setData(ClipboardData(text: action.link));
+                  feedback(text.linkCopiedToClipboard);
+                },
+              ),
             ],
           ],
         ),

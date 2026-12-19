@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -231,7 +232,12 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('应用长按菜单'), findsNothing);
         expect(find.text('控制中心磁贴'), findsNothing);
-        expect(find.text('允许外部应用调用'), findsNothing);
+        final ios = defaultTargetPlatform == TargetPlatform.iOS;
+        expect(find.text('允许外部应用调用'), ios ? findsOneWidget : findsNothing);
+        expect(find.text('复制 Android Intent 动作'), findsNothing);
+        if (ios && section == ActionSection.detail) {
+          expect(find.text('lumaris://action/payment'), findsOneWidget);
+        }
       }
 
       await display(ActionSection.slots);

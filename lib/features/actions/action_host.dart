@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/extensions/localization_extensions.dart';
 import '../../core/utils/app_logger.dart';
+import '../../core/utils/platform_utils.dart';
 import '../../routes/router.dart';
 import '../../state/user_store.dart';
 import 'action_channel.dart';
@@ -108,6 +109,7 @@ class _ActionHostState extends ConsumerState<ActionHost>
       );
       return;
     }
+    if (PlatformUtils.isIOS) return;
     if (result == ActionResult.cancelled) {
       if (_returnOwner != null) return;
     } else if (_returnOwner != owner) {

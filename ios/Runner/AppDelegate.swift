@@ -19,6 +19,7 @@ import workmanager_apple
   private static let unsupportedResult = "unsupported"
 
   /// 持有通道对象，避免 method call handler 随通道提前释放。
+  private var shortcutBridge: ShortcutBridge?
   private var widgetSettingsChannel: FlutterMethodChannel?
 
   override func application(
@@ -50,6 +51,9 @@ import workmanager_apple
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     registerWidgetSettingsChannel(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LumarisActions") {
+      shortcutBridge = ShortcutBridge(messenger: registrar.messenger())
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ReservationView") {
       registrar.register(
         ReservationViewFactory(messenger: registrar.messenger()), withId: "ios_club_app/reservation")

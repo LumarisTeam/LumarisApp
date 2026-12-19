@@ -122,6 +122,19 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('should_stay_in_app_when_closing_an_ios_shortcut', (
+    tester,
+  ) async {
+    await mount(tester);
+    await open(tester, 'bus', ActionSource.external);
+    expect(router.state.uri.path, AppRoutes.schoolBus);
+    router.pop();
+    await tester.pumpAndSettle();
+    await resume(tester);
+    expect(backgrounds, 0);
+    expect(router.state.uri.path, AppRoutes.home);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   for (final source in ActionSource.values) {
     testWidgets('should_handle_browser_return_once_when_from_${source.name}', (
       tester,
