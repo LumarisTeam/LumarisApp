@@ -4248,6 +4248,12 @@ abstract class AppLocalizations {
   /// **'在最近任务中隐藏'**
   String get hideFromRecents;
 
+  /// 恢复隐藏最近任务卡片失败时的重试提示
+  ///
+  /// In zh, this message translates to:
+  /// **'本次未能隐藏最近任务卡片，轻点重试。'**
+  String get hideFromRecentsFailed;
+
   /// 隐藏最近任务卡片的作用和限制
   ///
   /// In zh, this message translates to:

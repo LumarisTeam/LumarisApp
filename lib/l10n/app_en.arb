@@ -773,6 +773,7 @@
   "mcpErrorServer": "Server temporarily unavailable. Please try again later.",
   "mcpErrorProtocol": "Unexpected response format; could not parse the MCP service",
   "hideFromRecents": "Hide from Recents",
+  "hideFromRecentsFailed": "Could not hide Lumaris from Recents. Tap to retry.",
   "hideFromRecentsHint": "Avoid swiping Lumaris away. Reopen it from the home screen. Android may still stop background activity.",
   "permissionManagement": "Permission Management",
   "permissionManagementSubtitle": "Manage notification, location, and other system permissions",

@@ -26,6 +26,7 @@ class _PermissionPageState extends State<PermissionPage>
   final Map<Permission, PermissionStatus> _statuses = {};
   static const _recents = MethodChannel('lumaris/recents');
   bool? _hidden;
+  bool _restoreFailed = false;
   bool _saving = false;
 
   bool _loading = true;
@@ -48,8 +49,12 @@ class _PermissionPageState extends State<PermissionPage>
 
   Future<void> _loadRecents() async {
     try {
-      final hidden = await _recents.invokeMethod<bool>('hidden');
-      if (mounted) setState(() => _hidden = hidden);
+      final status = await _recents.invokeMapMethod<String, bool>('status');
+      if (!mounted || status == null) return;
+      setState(() {
+        _hidden = status['hidden'];
+        _restoreFailed = status['restoreFailed'] == true;
+      });
     } on MissingPluginException {
       return;
     } on PlatformException catch (error) {
@@ -61,7 +66,11 @@ class _PermissionPageState extends State<PermissionPage>
     setState(() => _saving = true);
     try {
       if (await _recents.invokeMethod<bool>('setHidden', value) == true) {
-        if (mounted) setState(() => _hidden = value);
+        if (!mounted) return;
+        setState(() {
+          _hidden = value;
+          _restoreFailed = false;
+        });
         return;
       }
     } on PlatformException catch (error) {
@@ -85,6 +94,7 @@ class _PermissionPageState extends State<PermissionPage>
     // 从系统设置返回时重新读取，保证授权结果及时同步。
     if (state == AppLifecycleState.resumed) {
       _refreshStatuses();
+      if (_isAndroid) _loadRecents();
     }
   }
 
@@ -353,7 +363,12 @@ class _PermissionPageState extends State<PermissionPage>
                 colors.indigo,
               ),
               title: Text(context.l10n.hideFromRecents),
-              subtitle: Text(context.l10n.hideFromRecentsHint),
+              subtitle: Text(
+                _restoreFailed
+                    ? context.l10n.hideFromRecentsFailed
+                    : context.l10n.hideFromRecentsHint,
+              ),
+              onTap: _restoreFailed && !_saving ? () => _setHidden(true) : null,
               trailing: CupertinoSwitch(
                 value: _hidden!,
                 onChanged: _saving ? null : _setHidden,

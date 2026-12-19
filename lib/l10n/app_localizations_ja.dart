@@ -2176,6 +2176,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hideFromRecents => '履歴から非表示にする';
 
   @override
+  String get hideFromRecentsFailed => '履歴から非表示にできませんでした。タップして再試行してください。';
+
+  @override
   String get hideFromRecentsHint =>
       '誤ってスワイプするのを防ぎます。ホーム画面から再度開けます。システムがバックグラウンド動作を停止する場合があります。';
 
