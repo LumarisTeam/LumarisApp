@@ -3,6 +3,7 @@ import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/extensions/localization_extensions.dart';
+import '../../../core/utils/platform_utils.dart';
 import '../../components/page_app_bar.dart';
 
 class HelperPage extends StatefulWidget {
@@ -199,7 +200,11 @@ class _HelperPageState extends State<HelperPage> with TickerProviderStateMixin {
                 _buildFeatureItem(
                   icon: CupertinoIcons.square_grid_2x2,
                   title: context.l10n.shortcuts,
-                  description: context.l10n.helpShortcuts,
+                  description: [
+                    context.l10n.helpShortcuts,
+                    if (PlatformUtils.isAndroid)
+                      context.l10n.helpAndroidShortcuts,
+                  ].join('\n'),
                   color: colors.purple,
                   isTablet: isTablet,
                 ),

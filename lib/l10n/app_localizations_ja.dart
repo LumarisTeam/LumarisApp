@@ -32,6 +32,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '設定 → ショートカットでカードを選びます。ホームの「編集」をタップし、長押しで並べ替え、右下をドラッグしてサイズを変更できます。';
 
   @override
+  String get helpAndroidShortcuts =>
+      'カードを長押ししてホーム画面に追加できます。長押しメニュー、クイック設定タイル、外部アクセスはショートカットで管理します。';
+
+  @override
   String get actionIcon => 'ショートカットアイコン';
 
   @override
@@ -44,10 +48,32 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionBrowserHint => 'ブラウザのサイトへのログイン状態を使用します。初回はログインが必要な場合があります。';
 
   @override
+  String get actionIntentCopy => 'Android Intent アクションをコピー';
+
+  @override
+  String get actionPinUnconfirmed =>
+      '追加を確認できません。確認画面が表示されない場合は、アプリの設定でショートカットの作成を許可し、ホームアプリの対応状況をご確認ください。';
+
+  @override
+  String get actionMenu => '長押しメニュー';
+
+  @override
+  String get actionSlots => 'クイック設定タイル';
+
+  @override
+  String get actionAllow => '外部アプリからの呼び出しを許可';
+
+  @override
   String get actionAll => 'すべての操作';
 
   @override
   String get actionUnavailable => '利用できないか許可されていません';
+
+  @override
+  String get actionEmpty => '未設定';
+
+  @override
+  String get actionLimit => '最大 4 件選択できます';
 
   @override
   String get appName => 'Lumaris';

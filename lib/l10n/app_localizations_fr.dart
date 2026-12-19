@@ -32,6 +32,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez les cartes dans Réglages → Raccourcis. Sur l’accueil, touchez Modifier, maintenez une carte pour la déplacer ou faites glisser son coin inférieur droit pour la redimensionner.';
 
   @override
+  String get helpAndroidShortcuts =>
+      'Maintenez une carte pour l’épingler. Gérez le menu de l’app, les réglages rapides et l’accès externe dans Raccourcis.';
+
+  @override
   String get actionIcon => 'Icône du raccourci';
 
   @override
@@ -45,10 +49,32 @@ class AppLocalizationsFr extends AppLocalizations {
       'Utilise la session du navigateur. Une première connexion peut être nécessaire.';
 
   @override
+  String get actionIntentCopy => 'Copier l’action Intent Android';
+
+  @override
+  String get actionPinUnconfirmed =>
+      'Ajout non confirmé. Sans invite, autorisez les raccourcis dans les paramètres et vérifiez la compatibilité du lanceur.';
+
+  @override
+  String get actionMenu => 'Raccourcis de l’application';
+
+  @override
+  String get actionSlots => 'Réglages rapides';
+
+  @override
+  String get actionAllow => 'Autoriser les applications externes';
+
+  @override
   String get actionAll => 'Toutes les actions';
 
   @override
   String get actionUnavailable => 'Action indisponible ou non autorisée';
+
+  @override
+  String get actionEmpty => 'Non attribué';
+
+  @override
+  String get actionLimit => 'Sélectionnez jusqu’à 4 raccourcis';
 
   @override
   String get appName => 'Lumaris';

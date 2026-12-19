@@ -32,6 +32,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '설정 → 바로가기에서 카드를 선택하세요. 홈에서 편집을 누르고 카드를 길게 눌러 정렬하거나 오른쪽 아래를 드래그해 크기를 조절하세요.';
 
   @override
+  String get helpAndroidShortcuts =>
+      '카드를 길게 눌러 홈 화면에 추가하세요. 앱 메뉴, 빠른 설정 타일과 외부 접근은 바로가기에서 관리하세요.';
+
+  @override
   String get actionIcon => '바로가기 아이콘';
 
   @override
@@ -45,10 +49,32 @@ class AppLocalizationsKo extends AppLocalizations {
       '브라우저의 사이트 로그인 상태를 사용합니다. 처음에는 로그인이 필요할 수 있습니다.';
 
   @override
+  String get actionIntentCopy => 'Android Intent 작업 복사';
+
+  @override
+  String get actionPinUnconfirmed =>
+      '추가가 확인되지 않았습니다. 안내가 나타나지 않으면 앱 설정에서 바로가기 생성을 허용하고 런처 지원 여부를 확인하세요.';
+
+  @override
+  String get actionMenu => '앱 바로가기';
+
+  @override
+  String get actionSlots => '빠른 설정 타일';
+
+  @override
+  String get actionAllow => '외부 앱 허용';
+
+  @override
   String get actionAll => '모든 작업';
 
   @override
   String get actionUnavailable => '사용할 수 없거나 허용되지 않은 작업';
+
+  @override
+  String get actionEmpty => '미설정';
+
+  @override
+  String get actionLimit => '최대 4개 선택';
 
   @override
   String get appName => 'Lumaris';

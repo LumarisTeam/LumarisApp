@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/utils/app_logger.dart';
@@ -43,7 +44,11 @@ class ActionExecutor {
   final Ref ref;
   bool _loggingIn = false;
 
-  Future<ActionResult> run(String id, ActionSource source) async {
+  Future<ActionResult> run(
+    String id,
+    ActionSource source, {
+    void Function()? onNavigated,
+  }) async {
     if (_loggingIn) return ActionResult.active;
     try {
       final router = ref.read(appRouterProvider);
@@ -51,9 +56,11 @@ class ActionExecutor {
       if (external && !ref.read(actionSettingsProvider).external) {
         return ActionResult.denied;
       }
-      if (id.startsWith('tool.') &&
-          !ref.read(actionsProvider).containsKey(id)) {
+      // 注册表在刷新期间可用缓存展示工具，执行时要等本次目录确认地址。
+      final schoolTool = id.startsWith('tool.');
+      if (schoolTool) {
         await ref.read(schoolLinksProvider.future);
+        if (_loggingIn) return ActionResult.active;
       }
       final requested = ref.read(actionsProvider)[id];
       if (requested == null) return ActionResult.unavailable;
@@ -72,6 +79,7 @@ class ActionExecutor {
           if (await router.push<bool>(AppRoutes.login) != true) {
             return ActionResult.cancelled;
           }
+          if (schoolTool) await ref.read(schoolLinksProvider.future);
         } finally {
           _loggingIn = false;
         }
@@ -95,17 +103,23 @@ class ActionExecutor {
             return ActionResult.active;
           }
           if (source == ActionSource.launcher) router.go(AppRoutes.home);
-          await router.push<void>(AppRoutes.reservation, extra: action);
+          final closed = router.push<void>(
+            AppRoutes.reservation,
+            extra: action,
+          );
+          onNavigated?.call();
+          await closed;
           return ActionResult.opened;
         }
-        return await launchUrl(
-              action.target!,
-              mode: embedded
-                  ? LaunchMode.inAppBrowserView
-                  : LaunchMode.externalApplication,
-            )
-            ? (embedded ? ActionResult.browser : ActionResult.opened)
-            : ActionResult.failed;
+        final launched = await launchUrl(
+          action.target!,
+          mode: embedded
+              ? LaunchMode.inAppBrowserView
+              : LaunchMode.externalApplication,
+        );
+        if (!launched) return ActionResult.failed;
+        onNavigated?.call();
+        return embedded ? ActionResult.browser : ActionResult.opened;
       }
       final tileQr =
           source == ActionSource.home &&
@@ -114,7 +128,29 @@ class ActionExecutor {
       final route = tileQr
           ? '${AppRoutes.paymentQrCode}?from=tile'
           : action.route!;
-      await router.push<void>(route);
+      if (source != ActionSource.home &&
+          (router.state.uri.path == route ||
+              (id == 'payment.qrcode' &&
+                  router.state.uri.path == AppRoutes.quickPayment))) {
+        return ActionResult.active;
+      }
+      final fromDetailToBranch =
+          source != ActionSource.home &&
+          router.routerDelegate.currentConfiguration.matches.lastOrNull
+              is! ShellRouteMatch &&
+          router.configuration.findMatch(Uri.parse(route)).matches.lastOrNull
+              is ShellRouteMatch;
+      if (source == ActionSource.launcher || fromDetailToBranch) {
+        router.go(AppRoutes.home);
+      }
+      final closed = router.push<void>(
+        route,
+        extra: source != ActionSource.home && id == 'payment.qrcode'
+            ? source
+            : null,
+      );
+      onNavigated?.call();
+      await closed;
       return ActionResult.opened;
     } catch (error, stack) {
       AppLogger.error('快捷功能执行失败', error: error, stackTrace: stack);

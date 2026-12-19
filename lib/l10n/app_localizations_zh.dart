@@ -31,6 +31,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '在「设置与关于 → 快捷功能」选择首页卡片。点首页的「编辑」，长按卡片排序，拖动右下角调整大小。';
 
   @override
+  String get helpAndroidShortcuts =>
+      '长按首页卡片可添加到桌面。应用长按菜单、控制中心磁贴和外部调用权限可在快捷功能中分别设置。';
+
+  @override
   String get actionIcon => '快捷图标';
 
   @override
@@ -43,10 +47,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionBrowserHint => '复用浏览器中该网站的登录状态。首次使用可能需要登录。';
 
   @override
+  String get actionIntentCopy => '复制 Android Intent 动作';
+
+  @override
+  String get actionPinUnconfirmed =>
+      '未收到桌面添加确认。若没有出现系统弹窗，请在应用权限中允许「创建桌面快捷方式」，并确认当前桌面支持此功能。';
+
+  @override
+  String get actionMenu => '应用长按菜单';
+
+  @override
+  String get actionSlots => '控制中心磁贴';
+
+  @override
+  String get actionAllow => '允许外部应用调用';
+
+  @override
   String get actionAll => '全部功能';
 
   @override
   String get actionUnavailable => '该功能不可用或未授权';
+
+  @override
+  String get actionEmpty => '未配置';
+
+  @override
+  String get actionLimit => '长按菜单最多可选 4 项';
 
   @override
   String get appName => '光序';
@@ -2996,6 +3022,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get helpShortcuts => '在「設定與關於 → 快捷功能」選擇首頁卡片。點首頁的「編輯」，長按排序，拖動右下角調整大小。';
 
   @override
+  String get helpAndroidShortcuts =>
+      '長按卡片可加到桌面。應用程式長按選單、控制中心磁貼和外部呼叫權限可在快捷功能中設定。';
+
+  @override
   String get actionIcon => '捷徑圖示';
 
   @override
@@ -3008,10 +3038,32 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get actionBrowserHint => '沿用瀏覽器中該網站的登入狀態。首次使用可能需要登入。';
 
   @override
+  String get actionIntentCopy => '複製 Android Intent 動作';
+
+  @override
+  String get actionPinUnconfirmed =>
+      '未收到桌面新增確認。若沒有出現系統提示，請在應用程式權限中允許建立桌面捷徑，並確認桌面支援此功能。';
+
+  @override
+  String get actionMenu => '應用程式長按選單';
+
+  @override
+  String get actionSlots => '控制中心磁貼';
+
+  @override
+  String get actionAllow => '允許外部應用程式呼叫';
+
+  @override
   String get actionAll => '全部功能';
 
   @override
   String get actionUnavailable => '此功能無法使用或未授權';
+
+  @override
+  String get actionEmpty => '未設定';
+
+  @override
+  String get actionLimit => '長按選單最多可選 4 項';
 
   @override
   String get appName => '光序';

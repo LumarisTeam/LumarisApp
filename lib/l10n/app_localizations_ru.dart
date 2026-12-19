@@ -32,6 +32,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выберите карточки в настройках быстрых действий. На главной нажмите «Изменить», удерживайте карточку для перемещения или потяните за правый нижний угол для изменения размера.';
 
   @override
+  String get helpAndroidShortcuts =>
+      'Удерживайте карточку, чтобы закрепить её. Меню приложения, плитки быстрых настроек и внешний доступ настраиваются в быстрых действиях.';
+
+  @override
   String get actionIcon => 'Значок ярлыка';
 
   @override
@@ -45,10 +49,32 @@ class AppLocalizationsRu extends AppLocalizations {
       'Используется сеанс сайта в браузере. При первом запуске может потребоваться вход.';
 
   @override
+  String get actionIntentCopy => 'Скопировать действие Intent Android';
+
+  @override
+  String get actionPinUnconfirmed =>
+      'Добавление не подтверждено. Если запроса нет, разрешите создание ярлыков в настройках и проверьте поддержку лаунчера.';
+
+  @override
+  String get actionMenu => 'Ярлыки приложения';
+
+  @override
+  String get actionSlots => 'Быстрые настройки';
+
+  @override
+  String get actionAllow => 'Разрешить внешним приложениям';
+
+  @override
   String get actionAll => 'Все действия';
 
   @override
   String get actionUnavailable => 'Действие недоступно или запрещено';
+
+  @override
+  String get actionEmpty => 'Не назначено';
+
+  @override
+  String get actionLimit => 'Выберите до 4 ярлыков';
 
   @override
   String get appName => 'Lumaris';

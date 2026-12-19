@@ -151,6 +151,12 @@ abstract class AppLocalizations {
   /// **'在「设置与关于 → 快捷功能」选择首页卡片。点首页的「编辑」，长按卡片排序，拖动右下角调整大小。'**
   String get helpShortcuts;
 
+  /// Android 快捷入口说明
+  ///
+  /// In zh, this message translates to:
+  /// **'长按首页卡片可添加到桌面。应用长按菜单、控制中心磁贴和外部调用权限可在快捷功能中分别设置。'**
+  String get helpAndroidShortcuts;
+
   /// 快捷图标
   ///
   /// In zh, this message translates to:
@@ -175,6 +181,36 @@ abstract class AppLocalizations {
   /// **'复用浏览器中该网站的登录状态。首次使用可能需要登录。'**
   String get actionBrowserHint;
 
+  /// 复制 Android Intent 动作
+  ///
+  /// In zh, this message translates to:
+  /// **'复制 Android Intent 动作'**
+  String get actionIntentCopy;
+
+  /// 桌面快捷方式未收到系统确认时的权限指引
+  ///
+  /// In zh, this message translates to:
+  /// **'未收到桌面添加确认。若没有出现系统弹窗，请在应用权限中允许「创建桌面快捷方式」，并确认当前桌面支持此功能。'**
+  String get actionPinUnconfirmed;
+
+  /// 应用长按菜单
+  ///
+  /// In zh, this message translates to:
+  /// **'应用长按菜单'**
+  String get actionMenu;
+
+  /// 控制中心磁贴
+  ///
+  /// In zh, this message translates to:
+  /// **'控制中心磁贴'**
+  String get actionSlots;
+
+  /// 允许外部应用调用
+  ///
+  /// In zh, this message translates to:
+  /// **'允许外部应用调用'**
+  String get actionAllow;
+
   /// 全部功能
   ///
   /// In zh, this message translates to:
@@ -186,6 +222,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'该功能不可用或未授权'**
   String get actionUnavailable;
+
+  /// 未配置
+  ///
+  /// In zh, this message translates to:
+  /// **'未配置'**
+  String get actionEmpty;
+
+  /// 长按菜单最多可选 4 项
+  ///
+  /// In zh, this message translates to:
+  /// **'长按菜单最多可选 4 项'**
+  String get actionLimit;
 
   ///
   ///

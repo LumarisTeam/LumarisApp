@@ -6,6 +6,7 @@ import 'package:ios_club_app/main_app.dart';
 import 'package:ios_club_app/state/developer_mode_store.dart';
 import 'package:ios_club_app/ui/pages/campus_map_page/campus_map_page.dart';
 
+import '../features/actions/action_channel.dart';
 import '../core/utils/platform_utils.dart';
 import '../features/actions/app_action.dart';
 import '../ui/pages/under_maintenance_screen/under_maintenance_screen.dart';
@@ -64,6 +65,7 @@ class AppRoutes {
   static const electricity = '/Electricity';
   static const payment = '/Payment';
   static const paymentQrCode = '/Payment/QrCode';
+  static const quickPayment = '/QuickPayment';
   static const helper = '/Profile/Helper';
   static const license = '/Profile/About/License';
   static const agreement = '/Profile/About/Agreement';
@@ -110,6 +112,31 @@ class AppRouter {
       return null;
     },
     routes: [
+      if (PlatformUtils.isAndroid)
+        GoRoute(
+          path: AppRoutes.quickPayment,
+          redirect: (context, state) =>
+              state.extra is ActionSource ? null : AppRoutes.home,
+          pageBuilder: (context, state) {
+            Future<void> close() async {
+              if (state.extra != ActionSource.launcher) {
+                await ActionChannel.background();
+              }
+              if (context.mounted) router.go(AppRoutes.home);
+            }
+
+            return NoTransitionPage<void>(
+              key: state.pageKey,
+              child: PopScope<void>(
+                canPop: false,
+                onPopInvokedWithResult: (popped, result) {
+                  if (!popped) close();
+                },
+                child: PaymentQrPage(onClose: close),
+              ),
+            );
+          },
+        ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             MainApp(navigationShell: navigationShell),
@@ -363,11 +390,18 @@ class AppRouter {
     return GoRoute(
       path: path,
       parentNavigatorKey: _detailNavigatorKey,
-      pageBuilder: (context, state) => McGoPage<void>(
-        key: state.pageKey,
-        name: state.name ?? path,
-        child: builder(context, state),
-      ),
+      pageBuilder: (context, state) =>
+          state.extra is ActionSource &&
+              state.uri.path == AppRoutes.paymentQrCode
+          ? NoTransitionPage<void>(
+              key: state.pageKey,
+              child: builder(context, state),
+            )
+          : McGoPage<void>(
+              key: state.pageKey,
+              name: state.name ?? path,
+              child: builder(context, state),
+            ),
       routes: routes,
     );
   }
