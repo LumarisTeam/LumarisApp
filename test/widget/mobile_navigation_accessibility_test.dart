@@ -96,5 +96,13 @@ void main() {
     final FrostedGlassBar bar = tester.widget(find.byType(FrostedGlassBar));
     expect(bar.showTopBorder, isFalse);
     expect(bar.showBottomBorder, isFalse);
+    expect(
+      DefaultTextStyle.of(tester.element(find.text('首页'))).style.color,
+      const Color(0xFF007AFF),
+    );
+    expect(
+      DefaultTextStyle.of(tester.element(find.text('我的'))).style.color,
+      const Color(0xFF666666),
+    );
   });
 }

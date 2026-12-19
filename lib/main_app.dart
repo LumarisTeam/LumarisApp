@@ -245,10 +245,19 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
   List<NavigationDestination> _buildPrimaryNavigationDestinations(
     BuildContext context,
   ) {
-    return _buildDestinations(context).take(4).map((destination) {
+    return _buildDestinations(context).take(4).indexed.map((entry) {
+      final (int index, SidebarDestination destination) = entry;
       return NavigationDestination(
-        icon: Icon(destination.icon),
-        selectedIcon: Icon(destination.selectedIcon),
+        icon: Icon(switch (index) {
+          1 => CupertinoIcons.book,
+          3 => CupertinoIcons.person,
+          _ => destination.icon,
+        }),
+        selectedIcon: Icon(switch (index) {
+          1 => CupertinoIcons.book_fill,
+          3 => CupertinoIcons.person_fill,
+          _ => destination.selectedIcon,
+        }),
         label: destination.label,
       );
     }).toList();
@@ -297,7 +306,7 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
         child: routedChild,
       );
     } else {
-      // 手机 - 使用底部毛玻璃导航栏（仅在四个主页面显示），内容延伸至底栏后方
+      // 手机 - 在四个主页面显示毛玻璃底部导航栏，内容延伸至底栏后方。
       shell = Scaffold(
         extendBody: showBottomNav,
         body: routedChild,

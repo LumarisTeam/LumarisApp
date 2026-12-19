@@ -23,13 +23,13 @@ class BottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final colors = context.mc.colors;
-
-    // 定义颜色
-    final selectedColor = selectedItemColor ?? colorScheme.primary;
-    final unselectedColor = unselectedItemColor ?? colors.secondaryLabel;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color selectedColor =
+        selectedItemColor ??
+        (isDark ? const Color(0xFF0A84FF) : const Color(0xFF007AFF));
+    final Color unselectedColor =
+        unselectedItemColor ??
+        (isDark ? context.mc.colors.secondaryLabel : const Color(0xFF666666));
 
     return FrostedGlassBar(
       backgroundColor: backgroundColor,
@@ -44,12 +44,7 @@ class BottomNavigation extends StatelessWidget {
             (index) => _NavigationItem(
               destination: destinations[index],
               isSelected: selectedIndex == index,
-              onTap: () {
-                // if (settingsStore.enableHapticFeedback) {
-                //   Feedback.forLongPress(context);
-                // }
-                onDestinationSelected(index);
-              },
+              onTap: () => onDestinationSelected(index),
               selectedColor: selectedColor,
               unselectedColor: unselectedColor,
             ),
@@ -131,26 +126,26 @@ class _NavigationItemState extends State<_NavigationItem>
                   : Transform.scale(scale: 1 - 0.03 * press, child: child);
             },
             child: Container(
-              constraints: const BoxConstraints(minHeight: 50),
-              padding: const EdgeInsets.symmetric(vertical: 6),
+              constraints: const BoxConstraints(minHeight: 64),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconTheme(
-                    data: IconThemeData(color: itemColor, size: 24),
+                    data: IconThemeData(color: itemColor, size: 26),
                     child: widget.isSelected
                         ? widget.destination.selectedIcon ??
                               widget.destination.icon
                         : widget.destination.icon,
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 6),
                   DefaultTextStyle(
                     style: TextStyle(
-                      fontSize: 12,
-                      height: 1,
+                      fontSize: 11,
+                      height: 1.1,
                       color: itemColor,
-                      letterSpacing: 0.2,
+                      fontWeight: FontWeight.w400,
                     ),
                     child: Text(
                       widget.destination.label,
