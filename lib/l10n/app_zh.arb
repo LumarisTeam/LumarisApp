@@ -25,6 +25,8 @@
   "@actionBrowserHint": {"description":"复用浏览器中该网站的登录状态。首次使用可能需要登录。"},
   "actionIntentCopy": "复制 Android Intent 动作",
   "@actionIntentCopy": {"description":"复制 Android Intent 动作"},
+  "actionIntentIdCopy": "复制字符串 Extra（id）",
+  "@actionIntentIdCopy": {"description":"复制 Android Intent 的字符串 Extra id 的值"},
   "@actionPinUnconfirmed": {"description":"桌面快捷方式未收到系统确认时的权限指引"},
   "actionPinUnconfirmed": "未收到桌面添加确认。若没有出现系统弹窗，请在应用权限中允许「创建桌面快捷方式」，并确认当前桌面支持此功能。",
   "actionMenu": "应用长按菜单",

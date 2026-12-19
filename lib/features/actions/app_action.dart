@@ -51,7 +51,7 @@ class AppAction {
   final int weight;
   final ActionSize? initialSize;
   final String Function(AppLocalizations)? shortTitle;
-  String get intentAction => 'com.example.ios_club_app.action.OPEN.$id';
+  static const String intentAction = 'com.example.ios_club_app.action.OPEN';
   final Feature? feature;
   final String? legacyId;
   final bool login;

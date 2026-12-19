@@ -12,6 +12,7 @@
   "actionBrowser": "Ouvrir dans le navigateur intégré",
   "actionBrowserHint": "Utilise la session du navigateur. Une première connexion peut être nécessaire.",
   "actionIntentCopy": "Copier l’action Intent Android",
+  "actionIntentIdCopy": "Copier la chaîne Extra (id)",
   "actionPinUnconfirmed": "Ajout non confirmé. Sans invite, autorisez les raccourcis dans les paramètres et vérifiez la compatibilité du lanceur.",
   "actionMenu": "Raccourcis de l’application",
   "actionSlots": "Réglages rapides",

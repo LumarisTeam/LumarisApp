@@ -28,7 +28,7 @@ import java.util.UUID
 
 internal fun Context.actionPrefs() = getSharedPreferences("app-actions", Context.MODE_PRIVATE)
 
-private const val OPEN = "com.example.ios_club_app.action.OPEN."
+private const val OPEN = "com.example.ios_club_app.action.OPEN"
 private val actionId = Regex("[A-Za-z0-9_.-]{1,512}")
 
 private fun Context.actionBitmap(id: String): Bitmap {
@@ -54,7 +54,7 @@ private fun Context.actionBitmap(id: String): Bitmap {
 private fun Bitmap.asIcon(): Icon = if (Build.VERSION.SDK_INT >= 26) Icon.createWithAdaptiveBitmap(this) else Icon.createWithBitmap(this)
 
 internal fun Context.actionIntent(id: String, source: String): Intent {
-    val intent = Intent(this, MainActivity::class.java).setAction(OPEN + id)
+    val intent = Intent(this, MainActivity::class.java).setAction(OPEN).putExtra("id", id)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     if (source != "external") {
         val key = "$source:$id"
@@ -107,20 +107,30 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
                         if (Build.VERSION.SDK_INT >= 25) {
                             val entries = menu.entries.take(manager.maxShortcutCountPerActivity)
                             val current = manager.dynamicShortcuts.sortedBy { it.rank }
-                            val revision = entries.joinToString { "${it.key}:${icons[it.key]}" }
+                            val revision = entries.joinToString(prefix = OPEN) { "${it.key}:${icons[it.key]}" }
                             if (prefs.getString("menuGlyphs", null) != revision || current.map { it.id to it.shortLabel.toString() } != entries.map { it.key to it.value }) {
                                 if (manager.setDynamicShortcuts(entries.mapIndexed { index, item ->
                                     shortcut(item.key, item.value).setRank(index).build()
                                 })) prefs.edit().putString("menuGlyphs", revision).apply()
                             }
-                            val updates = manager.pinnedShortcuts.mapNotNull { pinned ->
-                                val id = pinned.id.removePrefix("external.")
-                                val title = titles[id] ?: return@mapNotNull null
-                                if (id !in changed && pinned.shortLabel.toString() == title) return@mapNotNull null
-                                ShortcutInfo.Builder(host, pinned.id).setShortLabel(title).setLongLabel(title)
-                                    .setIcon(host.actionBitmap(id).asIcon()).build()
-                            }
-                            if (updates.isNotEmpty()) manager.updateShortcuts(updates)
+                            syncPinnedIcons(
+                                manager.pinnedShortcuts.associate { it.id to it.shortLabel.toString() },
+                                titles, icons,
+                                syncedGlyph = { prefs.getString("pinnedGlyph.$it", null) },
+                                update = { changes ->
+                                    manager.updateShortcuts(changes.map { item ->
+                                        ShortcutInfo.Builder(host, item.pinnedId)
+                                            .setShortLabel(item.title).setLongLabel(item.title)
+                                            .setIcon(host.actionBitmap(item.actionId).asIcon())
+                                            .build()
+                                    })
+                                },
+                                save = { changes ->
+                                    val synced = prefs.edit()
+                                    changes.forEach { synced.putString("pinnedGlyph.${it.pinnedId}", it.glyph) }
+                                    synced.apply()
+                                }
+                            )
                         }
                         result.success(true)
                     }
@@ -184,8 +194,8 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
         val operation = intent.action ?: return
         val id = when {
             operation == Intent.ACTION_VIEW && intent.dataString.orEmpty().startsWith("lumaris://action/") -> intent.dataString!!.removePrefix("lumaris://action/")
-            operation.startsWith(OPEN) && intent.data == null -> operation.removePrefix(OPEN)
-            operation == OPEN.dropLast(1) && intent.data == null -> intent.getStringExtra("id") ?: return
+            operation.startsWith("$OPEN.") && intent.data == null -> operation.removePrefix("$OPEN.")
+            operation == OPEN && intent.data == null -> intent.getStringExtra("id") ?: return
             else -> return
         }
         if (!actionId.matches(id)) return

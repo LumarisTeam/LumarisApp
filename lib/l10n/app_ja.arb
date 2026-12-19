@@ -12,6 +12,7 @@
   "actionBrowser": "アプリ内ブラウザで開く",
   "actionBrowserHint": "ブラウザのサイトへのログイン状態を使用します。初回はログインが必要な場合があります。",
   "actionIntentCopy": "Android Intent アクションをコピー",
+  "actionIntentIdCopy": "文字列 Extra（id）をコピー",
   "actionPinUnconfirmed": "追加を確認できません。確認画面が表示されない場合は、アプリの設定でショートカットの作成を許可し、ホームアプリの対応状況をご確認ください。",
   "actionMenu": "長押しメニュー",
   "actionSlots": "クイック設定タイル",

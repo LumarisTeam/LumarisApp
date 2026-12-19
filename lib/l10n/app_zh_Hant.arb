@@ -12,6 +12,7 @@
   "actionBrowser": "使用應用程式內瀏覽器開啟",
   "actionBrowserHint": "沿用瀏覽器中該網站的登入狀態。首次使用可能需要登入。",
   "actionIntentCopy": "複製 Android Intent 動作",
+  "actionIntentIdCopy": "複製字串 Extra（id）",
   "actionPinUnconfirmed": "未收到桌面新增確認。若沒有出現系統提示，請在應用程式權限中允許建立桌面捷徑，並確認桌面支援此功能。",
   "actionMenu": "應用程式長按選單",
   "actionSlots": "控制中心磁貼",

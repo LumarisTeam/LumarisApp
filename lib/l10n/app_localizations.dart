@@ -187,6 +187,12 @@ abstract class AppLocalizations {
   /// **'复制 Android Intent 动作'**
   String get actionIntentCopy;
 
+  /// 复制 Android Intent 的字符串 Extra id 的值
+  ///
+  /// In zh, this message translates to:
+  /// **'复制字符串 Extra（id）'**
+  String get actionIntentIdCopy;
+
   /// 桌面快捷方式未收到系统确认时的权限指引
   ///
   /// In zh, this message translates to:

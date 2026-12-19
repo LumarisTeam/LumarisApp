@@ -30,10 +30,9 @@
 
 ## Android 调用协议
 
-如果第三方工具导入动态快捷方式时丢失 URI，可以从「设置 → 快捷功能 → 全部功能 → 目标动作」复制 Android Intent 动作。指定组件 `com.example.ios_club_app/.MainActivity`，Action 填 `com.example.ios_club_app.action.OPEN.payment`，Data 留空。旧的导入项需要重新导入。支持字符串 Extra 的工具还可以用固定 Action 和 `id`。以上方式都要通过同一授权检查。
+在「设置 → 快捷功能 → 全部功能 → 目标动作」分别复制 Android Intent 动作和字符串 Extra 的值。以饭卡为例，指定组件 `com.example.ios_club_app/.MainActivity`，Action 填 `com.example.ios_club_app.action.OPEN`，Data 留空，添加字符串 Extra，键为 `id`，值为 `payment`。不支持 Extra 的工具可用 VIEW 打开 `lumaris://action/payment`。旧的带后缀动作请重新配置或导入。以上方式都要通过同一授权检查。
 
 ```sh
-adb shell am start -W -n com.example.ios_club_app/.MainActivity -a com.example.ios_club_app.action.OPEN.payment
 adb shell am start -W -p com.example.ios_club_app -a com.example.ios_club_app.action.OPEN --es id payment
 ```
 

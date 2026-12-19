@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +19,16 @@ void main() {
   final actions = {for (final action in builtInActions) action.id: action};
   final payment = actions['payment']!;
   final qr = actions['payment.qrcode']!;
+
+  test('should_offer_a_registered_action_when_copying_android_intents', () {
+    final manifest = File(
+      'android/app/src/main/AndroidManifest.xml',
+    ).readAsStringSync();
+    expect(
+      manifest,
+      contains('<action android:name="${AppAction.intentAction}"'),
+    );
+  });
 
   test('should_keep_full_campus_names_when_registering_short_titles', () {
     const names = {

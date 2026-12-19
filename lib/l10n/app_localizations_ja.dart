@@ -51,6 +51,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionIntentCopy => 'Android Intent アクションをコピー';
 
   @override
+  String get actionIntentIdCopy => '文字列 Extra（id）をコピー';
+
+  @override
   String get actionPinUnconfirmed =>
       '追加を確認できません。確認画面が表示されない場合は、アプリの設定でショートカットの作成を許可し、ホームアプリの対応状況をご確認ください。';
 

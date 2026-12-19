@@ -52,6 +52,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionIntentCopy => 'Copy Android Intent action';
 
   @override
+  String get actionIntentIdCopy => 'Copy string extra (id)';
+
+  @override
   String get actionPinUnconfirmed =>
       'Shortcut not confirmed. If no system prompt appeared, allow home screen shortcuts in app settings and check that your launcher supports them.';
 

@@ -52,6 +52,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionIntentCopy => 'Copier l’action Intent Android';
 
   @override
+  String get actionIntentIdCopy => 'Copier la chaîne Extra (id)';
+
+  @override
   String get actionPinUnconfirmed =>
       'Ajout non confirmé. Sans invite, autorisez les raccourcis dans les paramètres et vérifiez la compatibilité du lanceur.';
 

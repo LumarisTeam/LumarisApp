@@ -12,6 +12,7 @@
   "actionBrowser": "Open in the in-app browser",
   "actionBrowserHint": "Uses this site’s browser session. You may need to sign in the first time.",
   "actionIntentCopy": "Copy Android Intent action",
+  "actionIntentIdCopy": "Copy string extra (id)",
   "actionPinUnconfirmed": "Shortcut not confirmed. If no system prompt appeared, allow home screen shortcuts in app settings and check that your launcher supports them.",
   "actionMenu": "App shortcuts",
   "actionSlots": "Quick Settings tiles",

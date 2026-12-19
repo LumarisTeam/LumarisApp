@@ -50,6 +50,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionIntentCopy => '复制 Android Intent 动作';
 
   @override
+  String get actionIntentIdCopy => '复制字符串 Extra（id）';
+
+  @override
   String get actionPinUnconfirmed =>
       '未收到桌面添加确认。若没有出现系统弹窗，请在应用权限中允许「创建桌面快捷方式」，并确认当前桌面支持此功能。';
 
@@ -3039,6 +3042,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get actionIntentCopy => '複製 Android Intent 動作';
+
+  @override
+  String get actionIntentIdCopy => '複製字串 Extra（id）';
 
   @override
   String get actionPinUnconfirmed =>

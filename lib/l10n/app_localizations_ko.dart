@@ -52,6 +52,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionIntentCopy => 'Android Intent 작업 복사';
 
   @override
+  String get actionIntentIdCopy => '문자열 Extra(id) 복사';
+
+  @override
   String get actionPinUnconfirmed =>
       '추가가 확인되지 않았습니다. 안내가 나타나지 않으면 앱 설정에서 바로가기 생성을 허용하고 런처 지원 여부를 확인하세요.';
 

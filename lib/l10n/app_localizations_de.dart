@@ -52,6 +52,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get actionIntentCopy => 'Android-Intent-Aktion kopieren';
 
   @override
+  String get actionIntentIdCopy => 'String-Extra kopieren (id)';
+
+  @override
   String get actionPinUnconfirmed =>
       'Verknüpfung nicht bestätigt. Falls keine Abfrage erscheint, erlaube Verknüpfungen in den App-Einstellungen und prüfe den Launcher.';
 

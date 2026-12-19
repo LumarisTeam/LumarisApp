@@ -380,7 +380,7 @@ class ActionPage extends ConsumerWidget {
                 McListTile(
                   title: Text(text.actionIntentCopy),
                   subtitle: Text(
-                    action.intentAction,
+                    AppAction.intentAction,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textDirection: TextDirection.ltr,
@@ -388,8 +388,17 @@ class ActionPage extends ConsumerWidget {
                   trailing: const Icon(CupertinoIcons.doc_on_doc),
                   onTap: () async {
                     await Clipboard.setData(
-                      ClipboardData(text: action.intentAction),
+                      const ClipboardData(text: AppAction.intentAction),
                     );
+                    feedback(text.copiedSuccess);
+                  },
+                ),
+                McListTile(
+                  title: Text(text.actionIntentIdCopy),
+                  subtitle: Text(action.id, textDirection: TextDirection.ltr),
+                  trailing: const Icon(CupertinoIcons.doc_on_doc),
+                  onTap: () async {
+                    await Clipboard.setData(ClipboardData(text: action.id));
                     feedback(text.copiedSuccess);
                   },
                 ),

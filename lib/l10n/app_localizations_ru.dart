@@ -52,6 +52,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionIntentCopy => 'Скопировать действие Intent Android';
 
   @override
+  String get actionIntentIdCopy => 'Скопировать строковый параметр Extra (id)';
+
+  @override
   String get actionPinUnconfirmed =>
       'Добавление не подтверждено. Если запроса нет, разрешите создание ярлыков в настройках и проверьте поддержку лаунчера.';
 
