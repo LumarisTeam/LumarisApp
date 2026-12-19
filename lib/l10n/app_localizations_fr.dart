@@ -2290,6 +2290,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Format de réponse inattendu ; impossible d\'analyser le service MCP';
 
   @override
+  String get hideFromRecents => 'Masquer dans les apps récentes';
+
+  @override
+  String get hideFromRecentsFailed =>
+      'Impossible de masquer Lumaris dans les applications récentes. Touchez pour réessayer.';
+
+  @override
+  String get hideFromRecentsHint =>
+      'Évitez de fermer Lumaris par erreur. Rouvrez l’app depuis l’accueil. Android peut toujours arrêter l’activité en arrière-plan.';
+
+  @override
   String get permissionManagement => 'Gestion des autorisations';
 
   @override

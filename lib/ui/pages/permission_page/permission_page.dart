@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +24,10 @@ class PermissionPage extends StatefulWidget {
 class _PermissionPageState extends State<PermissionPage>
     with WidgetsBindingObserver {
   final Map<Permission, PermissionStatus> _statuses = {};
+  static const _recents = MethodChannel('lumaris/recents');
+  bool? _hidden;
+  bool _restoreFailed = false;
+  bool _saving = false;
 
   bool _loading = true;
   bool _refreshing = false;
@@ -38,6 +44,43 @@ class _PermissionPageState extends State<PermissionPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _refreshStatuses(showLoading: true);
+    if (_isAndroid) _loadRecents();
+  }
+
+  Future<void> _loadRecents() async {
+    try {
+      final status = await _recents.invokeMapMethod<String, bool>('status');
+      if (!mounted || status == null) return;
+      setState(() {
+        _hidden = status['hidden'];
+        _restoreFailed = status['restoreFailed'] == true;
+      });
+    } on MissingPluginException {
+      return;
+    } on PlatformException catch (error) {
+      AppLogger.warning('读取最近任务设置失败: $error');
+    }
+  }
+
+  Future<void> _setHidden(bool value) async {
+    setState(() => _saving = true);
+    try {
+      if (await _recents.invokeMethod<bool>('setHidden', value) == true) {
+        if (!mounted) return;
+        setState(() {
+          _hidden = value;
+          _restoreFailed = false;
+        });
+        return;
+      }
+    } on PlatformException catch (error) {
+      AppLogger.warning('更新最近任务设置失败: $error');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+    if (mounted) {
+      McFeedback.showMessage(context, message: context.l10n.saveFailedRetry);
+    }
   }
 
   @override
@@ -51,6 +94,7 @@ class _PermissionPageState extends State<PermissionPage>
     // 从系统设置返回时重新读取，保证授权结果及时同步。
     if (state == AppLifecycleState.resumed) {
       _refreshStatuses();
+      if (_isAndroid) _loadRecents();
     }
   }
 
@@ -311,25 +355,47 @@ class _PermissionPageState extends State<PermissionPage>
               ),
             _buildPermissionTile(context, specs[index]),
           ],
+          if (_isAndroid && _hidden != null) ...[
+            Divider(height: 0.5, indent: 64, color: colors.separator),
+            McListTile(
+              leading: _permissionIcon(
+                CupertinoIcons.eye_slash_fill,
+                colors.indigo,
+              ),
+              title: Text(context.l10n.hideFromRecents),
+              subtitle: Text(
+                _restoreFailed
+                    ? context.l10n.hideFromRecentsFailed
+                    : context.l10n.hideFromRecentsHint,
+              ),
+              onTap: _restoreFailed && !_saving ? () => _setHidden(true) : null,
+              trailing: CupertinoSwitch(
+                value: _hidden!,
+                onChanged: _saving ? null : _setHidden,
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
+
+  Widget _permissionIcon(IconData icon, Color tint) => Container(
+    width: 36,
+    height: 36,
+    decoration: BoxDecoration(
+      color: tint.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Icon(icon, size: 18, color: tint),
+  );
 
   Widget _buildPermissionTile(BuildContext context, _PermissionSpec spec) {
     final status = _statuses[spec.permission];
     final requesting = _requestingPermission == spec.permission;
 
     return McListTile(
-      leading: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: spec.tint.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(spec.icon, size: 18, color: spec.tint),
-      ),
+      leading: _permissionIcon(spec.icon, spec.tint),
       title: Text(spec.title),
       subtitle: Text(spec.description),
       trailing: requesting

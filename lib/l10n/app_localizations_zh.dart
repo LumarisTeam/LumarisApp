@@ -2160,6 +2160,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpErrorProtocol => '响应格式异常，无法解析 MCP 服务';
 
   @override
+  String get hideFromRecents => '在最近任务中隐藏';
+
+  @override
+  String get hideFromRecentsFailed => '本次未能隐藏最近任务卡片，轻点重试。';
+
+  @override
+  String get hideFromRecentsHint => '隐藏光序卡片，避免误划。仍可从桌面打开，系统仍可能停止后台运行。';
+
+  @override
   String get permissionManagement => '权限管理';
 
   @override
@@ -5112,6 +5121,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get mcpErrorProtocol => '回應格式異常，無法解析 MCP 服務';
+
+  @override
+  String get hideFromRecents => '在最近使用的應用程式中隱藏';
+
+  @override
+  String get hideFromRecentsFailed => '本次未能隱藏最近任務卡片，輕點重試。';
+
+  @override
+  String get hideFromRecentsHint => '隱藏光序卡片，避免誤滑。仍可從桌面開啟，系統仍可能停止背景執行。';
 
   @override
   String get permissionManagement => '權限管理';
