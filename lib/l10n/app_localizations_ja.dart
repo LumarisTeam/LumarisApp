@@ -67,6 +67,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionAllow => '外部アプリからの呼び出しを許可';
 
   @override
+  String get iosShortcutGuide =>
+      '外部からの呼び出しを許可し、使いたい機能を有効にしてから、ショートカット、コントロールセンター、ロック画面で「光序」を検索してください。ホーム画面のウィジェットを長押しして機能を選べます。';
+
+  @override
   String get actionAll => 'すべての操作';
 
   @override

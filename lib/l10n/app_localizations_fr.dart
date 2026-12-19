@@ -68,6 +68,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionAllow => 'Autoriser les applications externes';
 
   @override
+  String get iosShortcutGuide =>
+      'Autorisez les actions souhaitées, puis recherchez 光序 dans Raccourcis, le centre de contrôle ou sur l’écran verrouillé. Maintenez le doigt sur le widget de l’écran d’accueil pour choisir ses actions.';
+
+  @override
   String get actionAll => 'Toutes les actions';
 
   @override

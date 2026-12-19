@@ -17,6 +17,7 @@
   "actionMenu": "應用程式長按選單",
   "actionSlots": "控制中心磁貼",
   "actionAllow": "允許外部應用程式呼叫",
+  "iosShortcutGuide": "開啟外部呼叫並授權所需功能後，在捷徑、控制中心或鎖定畫面搜尋「光序」。加入主畫面小工具後，長按編輯即可選擇功能。",
   "actionAll": "全部功能",
   "actionUnavailable": "此功能無法使用或未授權",
   "actionEmpty": "未設定",

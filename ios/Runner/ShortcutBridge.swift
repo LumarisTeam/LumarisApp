@@ -18,12 +18,17 @@ struct LumarisShortcuts: AppShortcutsProvider {
 @MainActor
 final class ShortcutBridge {
   static let menuPrefix = "lumaris.menu."
-  static func menuItems(order: [String], titles: [String: String]) -> [UIApplicationShortcutItem] {
+  static func menuItems(order: [String], titles: [String: String], icons: [String: String] = [:])
+    -> [UIApplicationShortcutItem]
+  {
     order.filter { titles[$0] != nil }.prefix(4).compactMap { id in
       guard let title = titles[id] else { return nil }
+      let icon = icons[id] ?? id
       return UIApplicationShortcutItem(
-        type: menuPrefix + id, localizedTitle: title, localizedSubtitle: nil,
-        icon: UIApplicationShortcutIcon(systemImageName: ShortcutCatalog.symbol(for: id)))
+        type: menuPrefix + id, localizedTitle: icon.count == 1 ? "\(icon) \(title)" : title,
+        localizedSubtitle: nil,
+        icon: icon.count == 1
+          ? nil : UIApplicationShortcutIcon(systemImageName: ShortcutCatalog.symbol(for: icon)))
     }
   }
 
@@ -41,19 +46,28 @@ final class ShortcutBridge {
         result(pending)
       case "sync":
         guard let data = call.arguments as? [String: Any],
-              let choices = data["choices"] as? [String: String],
-              let defaults = UserDefaults(suiteName: ShortcutCatalog.group) else {
-          return result(FlutterError(code: "sync", message: "Missing shortcut catalog", details: nil))
+          let choices = data["choices"] as? [String: String],
+          let defaults = UserDefaults(suiteName: ShortcutCatalog.group)
+        else {
+          return result(
+            FlutterError(code: "sync", message: "Missing shortcut catalog", details: nil))
         }
-        if let menu = data["menu"] as? [String: String], let order = data["menuOrder"] as? [String] {
-          UIApplication.shared.shortcutItems = Self.menuItems(order: order, titles: menu)
+        let icons = data["icons"] as? [String: String] ?? [:]
+        if let menu = data["menu"] as? [String: String], let order = data["menuOrder"] as? [String]
+        {
+          UIApplication.shared.shortcutItems = Self.menuItems(
+            order: order, titles: menu, icons: icons)
         }
-        if choices != ShortcutCatalog.choices {
+        let visibleIcons = icons.filter { choices[$0.key] != nil }
+        let changed = choices != ShortcutCatalog.choices
+        if changed || visibleIcons != ShortcutCatalog.icons {
+          defaults.set(visibleIcons, forKey: ShortcutCatalog.iconKey)
           defaults.set(choices, forKey: ShortcutCatalog.key)
+          WidgetCenter.shared.reloadTimelines(ofKind: ShortcutCatalog.widgetKind)
           if #available(iOS 18, *) {
             ControlCenter.shared.reloadControls(ofKind: ShortcutCatalog.controlKind)
           }
-          if #available(iOS 16, *) { LumarisShortcuts.updateAppShortcutParameters() }
+          if #available(iOS 16, *), changed { LumarisShortcuts.updateAppShortcutParameters() }
         }
         result(true)
       default:
@@ -64,8 +78,10 @@ final class ShortcutBridge {
 }
 
 final class LumarisSceneDelegate: FlutterSceneDelegate {
-  override func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
-                      options connectionOptions: UIScene.ConnectionOptions) {
+  override func scene(
+    _ scene: UIScene, willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
     super.scene(scene, willConnectTo: session, options: connectionOptions)
     if let item = connectionOptions.shortcutItem {
       _ = handle(item)
@@ -74,9 +90,11 @@ final class LumarisSceneDelegate: FlutterSceneDelegate {
     }
   }
 
-  override func windowScene(_ windowScene: UIWindowScene,
-                            performActionFor shortcutItem: UIApplicationShortcutItem,
-                            completionHandler: @escaping (Bool) -> Void) {
+  override func windowScene(
+    _ windowScene: UIWindowScene,
+    performActionFor shortcutItem: UIApplicationShortcutItem,
+    completionHandler: @escaping (Bool) -> Void
+  ) {
     completionHandler(handle(shortcutItem))
   }
 
@@ -93,7 +111,9 @@ final class LumarisSceneDelegate: FlutterSceneDelegate {
   }
 
   private func handle(_ contexts: Set<UIOpenURLContext>) -> Bool {
-    guard let id = contexts.compactMap({ ShortcutCatalog.actionID($0.url) }).first else { return false }
+    guard let id = contexts.compactMap({ ShortcutCatalog.actionID($0.url) }).first else {
+      return false
+    }
     ShortcutInbox.shared.open(id)
     return true
   }

@@ -17,6 +17,7 @@
   "actionMenu": "Raccourcis de l’application",
   "actionSlots": "Réglages rapides",
   "actionAllow": "Autoriser les applications externes",
+  "iosShortcutGuide": "Autorisez les actions souhaitées, puis recherchez 光序 dans Raccourcis, le centre de contrôle ou sur l’écran verrouillé. Maintenez le doigt sur le widget de l’écran d’accueil pour choisir ses actions.",
   "actionAll": "Toutes les actions",
   "actionUnavailable": "Action indisponible ou non autorisée",
   "actionEmpty": "Non attribué",

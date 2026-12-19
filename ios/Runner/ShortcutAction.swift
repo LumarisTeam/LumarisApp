@@ -2,6 +2,11 @@ import AppIntents
 import Foundation
 
 enum ShortcutCatalog {
+  static let widgetKind = "com.example.iosClubApp.action.widget"
+  static let iconKey = "lumaris.action.icons"
+  static var icons: [String: String] {
+    UserDefaults(suiteName: group)?.dictionary(forKey: iconKey) as? [String: String] ?? [:]
+  }
   static let controlKind = "com.example.iosClubApp.action.control"
   static func symbol(for id: String) -> String {
     switch id {
@@ -42,10 +47,11 @@ enum ShortcutCatalog {
     guard url.absoluteString.hasPrefix(prefix) else { return nil }
     let id = String(url.absoluteString.dropFirst(prefix.count))
     guard (1...512).contains(id.utf8.count), id != ".", id != "..",
-          id.utf8.allSatisfy({ byte in
-            (65...90).contains(byte) || (97...122).contains(byte) ||
-              (48...57).contains(byte) || [45, 46, 95].contains(byte)
-          }) else { return nil }
+      id.utf8.allSatisfy({ byte in
+        (65...90).contains(byte) || (97...122).contains(byte) || (48...57).contains(byte)
+          || [45, 46, 95].contains(byte)
+      })
+    else { return nil }
     return id
   }
 }

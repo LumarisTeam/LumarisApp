@@ -12,6 +12,7 @@ import SwiftUI
 struct TodayCoursesWidgetBundle: WidgetBundle {
     var body: some Widget {
         ScheduleWidget()
+        ShortcutWidget()
         TodayCoursesWidgetControl()
         TodayCoursesWidgetLiveActivity()
     }

@@ -66,6 +66,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionAllow => '允许外部应用调用';
 
   @override
+  String get iosShortcutGuide =>
+      '开启外部调用并授权所需功能后，在快捷指令、控制中心或锁定屏幕中搜索“光序”。添加桌面小组件后，长按编辑可选择功能。';
+
+  @override
   String get actionAll => '全部功能';
 
   @override
@@ -3058,6 +3062,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get actionAllow => '允許外部應用程式呼叫';
+
+  @override
+  String get iosShortcutGuide =>
+      '開啟外部呼叫並授權所需功能後，在捷徑、控制中心或鎖定畫面搜尋「光序」。加入主畫面小工具後，長按編輯即可選擇功能。';
 
   @override
   String get actionAll => '全部功能';

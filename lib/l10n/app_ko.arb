@@ -17,6 +17,7 @@
   "actionMenu": "앱 바로가기",
   "actionSlots": "빠른 설정 타일",
   "actionAllow": "외부 앱 허용",
+  "iosShortcutGuide": "원하는 기능의 외부 호출을 허용한 뒤 단축어, 제어 센터 또는 잠금 화면에서 光序를 검색하세요. 홈 화면 위젯을 길게 눌러 기능을 선택할 수 있습니다.",
   "actionAll": "모든 작업",
   "actionUnavailable": "사용할 수 없거나 허용되지 않은 작업",
   "actionEmpty": "미설정",

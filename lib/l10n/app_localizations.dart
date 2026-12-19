@@ -217,6 +217,12 @@ abstract class AppLocalizations {
   /// **'允许外部应用调用'**
   String get actionAllow;
 
+  /// iOS 系统快捷入口添加说明
+  ///
+  /// In zh, this message translates to:
+  /// **'开启外部调用并授权所需功能后，在快捷指令、控制中心或锁定屏幕中搜索“光序”。添加桌面小组件后，长按编辑可选择功能。'**
+  String get iosShortcutGuide;
+
   /// 全部功能
   ///
   /// In zh, this message translates to:

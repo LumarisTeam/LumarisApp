@@ -53,12 +53,12 @@ class ActionPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final android = PlatformUtils.isAndroid;
     final ios = PlatformUtils.isIOS;
-    if (!android &&
-        !(ios &&
-            (section == ActionSection.external ||
-                section == ActionSection.menu)) &&
-        section != ActionSection.all &&
-        section != ActionSection.detail) {
+    final supported = switch (section) {
+      ActionSection.all || ActionSection.detail => true,
+      ActionSection.external || ActionSection.menu => android || ios,
+      ActionSection.desktop || ActionSection.slots => android,
+    };
+    if (!supported) {
       return const ActionPage();
     }
     final text = context.l10n;
@@ -263,6 +263,14 @@ class ActionPage extends ConsumerWidget {
               entry(ActionSection.external, CupertinoIcons.link),
             ],
           ),
+          if (ios)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+              child: Text(
+                text.iosShortcutGuide,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
           const SizedBox(height: 24),
         ],
         SettingsSectionTitle(title: text.actionAll),

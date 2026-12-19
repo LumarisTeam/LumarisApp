@@ -68,6 +68,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get actionAllow => 'Externe Apps zulassen';
 
   @override
+  String get iosShortcutGuide =>
+      'Erlaube externen Zugriff auf die gewünschten Aktionen. Suche in Kurzbefehle, im Kontrollzentrum oder auf dem Sperrbildschirm nach 光序. Halte das Widget auf dem Home-Bildschirm gedrückt, um Aktionen zu wählen.';
+
+  @override
   String get actionAll => 'Alle Aktionen';
 
   @override

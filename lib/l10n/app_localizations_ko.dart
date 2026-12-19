@@ -68,6 +68,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionAllow => '외부 앱 허용';
 
   @override
+  String get iosShortcutGuide =>
+      '원하는 기능의 외부 호출을 허용한 뒤 단축어, 제어 센터 또는 잠금 화면에서 光序를 검색하세요. 홈 화면 위젯을 길게 눌러 기능을 선택할 수 있습니다.';
+
+  @override
   String get actionAll => '모든 작업';
 
   @override

@@ -68,6 +68,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionAllow => 'Allow external apps';
 
   @override
+  String get iosShortcutGuide =>
+      'Allow external access for the actions you want, then search for 光序 in Shortcuts, Control Center or Lock Screen controls. Touch and hold a Home Screen widget to edit its actions.';
+
+  @override
   String get actionAll => 'All actions';
 
   @override

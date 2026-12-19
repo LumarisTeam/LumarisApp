@@ -35,6 +35,8 @@
   "@actionSlots": {"description": "控制中心磁贴"},
   "actionAllow": "允许外部应用调用",
   "@actionAllow": {"description": "允许外部应用调用"},
+  "iosShortcutGuide": "开启外部调用并授权所需功能后，在快捷指令、控制中心或锁定屏幕中搜索“光序”。添加桌面小组件后，长按编辑可选择功能。",
+  "@iosShortcutGuide": {"description":"iOS 系统快捷入口添加说明"},
   "actionAll": "全部功能",
   "@actionAll": {"description": "全部功能"},
   "actionUnavailable": "该功能不可用或未授权",

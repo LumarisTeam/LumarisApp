@@ -17,6 +17,7 @@
   "actionMenu": "App-Verknüpfungen",
   "actionSlots": "Schnelleinstellungen",
   "actionAllow": "Externe Apps zulassen",
+  "iosShortcutGuide": "Erlaube externen Zugriff auf die gewünschten Aktionen. Suche in Kurzbefehle, im Kontrollzentrum oder auf dem Sperrbildschirm nach 光序. Halte das Widget auf dem Home-Bildschirm gedrückt, um Aktionen zu wählen.",
   "actionAll": "Alle Aktionen",
   "actionUnavailable": "Aktion nicht verfügbar oder nicht erlaubt",
   "actionEmpty": "Nicht belegt",

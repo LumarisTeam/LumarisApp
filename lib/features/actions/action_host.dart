@@ -152,7 +152,9 @@ class _ActionHostState extends ConsumerState<ActionHost>
         await channel.invokeMethod('sync', {
           'icons': {
             for (final action in actions.values)
-              action.id: settings.glyph(action),
+              action.id: PlatformUtils.isIOS
+                  ? settings.iconChoice(action) ?? action.emoji ?? action.id
+                  : settings.glyph(action),
           },
           'titles': {
             for (final action in actions.values) action.id: action.title(text),

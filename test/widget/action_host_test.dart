@@ -9,6 +9,7 @@ import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/features/actions/action_channel.dart';
 import 'package:ios_club_app/features/actions/action_executor.dart';
 import 'package:ios_club_app/features/actions/action_host.dart';
+import 'package:ios_club_app/features/actions/action_settings.dart';
 import 'package:ios_club_app/features/actions/app_action.dart';
 import 'package:ios_club_app/features/education/models/user_data.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
@@ -31,6 +32,7 @@ void main() {
   late ProviderContainer container;
   late int backgrounds;
   late int launches;
+  late Map<dynamic, dynamic> synced;
 
   Future<void> mount(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -40,6 +42,7 @@ void main() {
     launches = 0;
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'sync') synced = call.arguments as Map;
       if (call.method == 'background') {
         backgrounds++;
         return true;
@@ -133,6 +136,27 @@ void main() {
     await resume(tester);
     expect(backgrounds, 0);
     expect(router.state.uri.path, AppRoutes.home);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('should_update_ios_catalog_when_icons_or_access_change', (
+    tester,
+  ) async {
+    await mount(tester);
+    expect(synced['menuOrder'], ['payment.qrcode', 'schedule', 'bus', 'map']);
+    expect(synced['choices'], contains('bus'));
+    expect(synced['choices'], isNot(contains('payment.qrcode')));
+    final store = container.read(actionSettingsProvider.notifier);
+    await store.save(
+      container.read(actionSettingsProvider).changed('icon:bus', '🚍'),
+    );
+    await tester.pumpAndSettle();
+    expect(synced['icons']['bus'], '🚍');
+    await store.save(
+      container.read(actionSettingsProvider).changed('external', false),
+    );
+    await tester.pumpAndSettle();
+    expect(synced['choices'], isEmpty);
+    expect(synced['menu'], contains('bus'));
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   for (final source in ActionSource.values) {

@@ -68,6 +68,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionAllow => 'Разрешить внешним приложениям';
 
   @override
+  String get iosShortcutGuide =>
+      'Разрешите внешний доступ к нужным действиям и найдите 光序 в приложении «Команды», Пункте управления или на экране блокировки. Удерживайте виджет на экране «Домой», чтобы выбрать действия.';
+
+  @override
   String get actionAll => 'Все действия';
 
   @override
