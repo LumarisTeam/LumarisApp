@@ -11,6 +11,7 @@ class CampusServiceTile extends StatelessWidget {
     super.key,
     required this.title,
     required this.icon,
+    this.customIcon,
     required this.accentColor,
     required this.content,
     required this.onTap,
@@ -21,6 +22,7 @@ class CampusServiceTile extends StatelessWidget {
 
   final String title;
   final IconData icon;
+  final Widget? customIcon;
   final Color accentColor;
   final String content;
   final VoidCallback onTap;
@@ -42,15 +44,83 @@ class CampusServiceTile extends StatelessWidget {
         onPressed: onTap,
         child: isLoading
             ? Center(
-                child: LoadingStateView(
-                  title: content,
-                  subtitle: '',
-                  compact: true,
-                  padding: const EdgeInsets.all(16),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: LoadingStateView(
+                    title: content,
+                    subtitle: '',
+                    compact: true,
+                    padding: const EdgeInsets.all(12),
+                  ),
                 ),
               )
             : LayoutBuilder(
                 builder: (context, constraints) {
+                  if (constraints.maxHeight < 120 ||
+                      constraints.maxWidth > constraints.maxHeight * 1.65) {
+                    if (constraints.maxWidth < 100) {
+                      return Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _badge(32),
+                        ),
+                      );
+                    }
+                    final diameter = (constraints.maxHeight * .54).clamp(
+                      28.0,
+                      46.0,
+                    );
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        children: [
+                          _badge(diameter),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: SizedBox(
+                                width: math.max(
+                                  1,
+                                  constraints.maxWidth - diameter - 34,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: colors.secondaryLabel,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
+                                      child: Text(
+                                        content,
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                          fontSize: isMetric ? 20 : 15,
+                                          fontWeight: FontWeight.w600,
+                                          color: contentColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
                   return SingleChildScrollView(
                     padding: const EdgeInsets.all(16),
                     child: ConstrainedBox(
@@ -64,15 +134,7 @@ class CampusServiceTile extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: accentColor.withValues(alpha: 0.12),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(icon, size: 24, color: accentColor),
-                          ),
+                          _badge(44),
                           Padding(
                             padding: EdgeInsets.zero,
                             child: Column(
@@ -110,4 +172,22 @@ class CampusServiceTile extends StatelessWidget {
       ),
     );
   }
+
+  Widget _badge(double diameter) => Container(
+    width: diameter,
+    height: diameter,
+    decoration: BoxDecoration(
+      color: accentColor.withValues(alpha: 0.12),
+      shape: BoxShape.circle,
+    ),
+    child: customIcon == null
+        ? Icon(icon, size: diameter * .6, color: accentColor)
+        : Padding(
+            padding: EdgeInsets.all(diameter * .2),
+            child: IconTheme.merge(
+              data: IconThemeData(color: accentColor),
+              child: FittedBox(child: customIcon),
+            ),
+          ),
+  );
 }

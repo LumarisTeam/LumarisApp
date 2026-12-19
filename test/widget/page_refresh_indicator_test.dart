@@ -94,6 +94,89 @@ void main() {
     expect(find.byType(RefreshIndicator), findsNothing);
   });
 
+  testWidgets('should_render_named_and_extra_terms_when_program_tabs_change', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        programAutoLoadProvider.overrideWithValue(false),
+        programsFetcherProvider.overrideWithValue(
+          ({bool forceRefresh = false}) async => [
+            PlanCourseList(
+              term: '2025-2026-1',
+              courses: [PlanCourse(name: '高等数学')],
+            ),
+            if (forceRefresh) ...[
+              PlanCourseList(term: '2'),
+              PlanCourseList(term: '11'),
+              PlanCourseList(term: ''),
+            ],
+          ],
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final controller = container.read(programControllerProvider.notifier);
+    await controller.loadPrograms();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: _wrapWithApp(const ProgramPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('高等数学'), findsOneWidget);
+    await controller.refreshPrograms();
+    await tester.pumpAndSettle();
+    for (final label in ['2025-2026-1', '大一下', '11', '特殊分组']) {
+      expect(find.text(label), findsOneWidget);
+    }
+  });
+
+  testWidgets('should_keep_program_tab_and_courses_in_sync_after_refresh', (
+    tester,
+  ) async {
+    final pending = Completer<List<PlanCourseList>>();
+    final programs = [
+      PlanCourseList(
+        term: '1',
+        courses: [PlanCourse(name: '高等数学')],
+      ),
+      PlanCourseList(
+        term: '2',
+        courses: [PlanCourse(name: '线性代数')],
+      ),
+    ];
+    final container = ProviderContainer(
+      overrides: [
+        programAutoLoadProvider.overrideWithValue(false),
+        programsFetcherProvider.overrideWithValue(
+          ({bool forceRefresh = false}) async =>
+              forceRefresh ? pending.future : programs,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final controller = container.read(programControllerProvider.notifier);
+    await controller.loadPrograms();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: _wrapWithApp(const ProgramPage()),
+      ),
+    );
+    await tester.tap(find.text('大一下'));
+    await tester.pumpAndSettle();
+    expect(find.text('线性代数'), findsOneWidget);
+    final refresh = controller.refreshPrograms();
+    await tester.pump();
+    pending.complete(programs);
+    await refresh;
+    await tester.pumpAndSettle();
+    expect(tester.widget<TabBar>(find.byType(TabBar)).controller!.index, 1);
+    expect(find.text('线性代数'), findsOneWidget);
+  });
+
   testWidgets('PaymentPage should expose pull to refresh', (tester) async {
     await tester.pumpWidget(
       ProviderScope(

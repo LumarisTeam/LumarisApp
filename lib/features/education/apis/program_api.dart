@@ -14,7 +14,7 @@ class ProgramApi {
     try {
       final rawResponse = await EduHttpClientManager.instance.get(
         '/Program',
-        queryParameters: {'id': studentId, 'name': name},
+        queryParameters: {'id': studentId, 'name': ?name},
         bypassCache: forceRefresh,
       );
       final apiResponse = ApiResponse<List<PlanCourse>>.parsed(

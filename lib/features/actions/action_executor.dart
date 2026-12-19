@@ -1,0 +1,124 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/utils/app_logger.dart';
+import '../../routes/router.dart';
+import '../../state/payment_store.dart';
+import '../../state/school_store.dart';
+import '../../state/user_store.dart';
+import 'action_settings.dart';
+import 'app_action.dart';
+import 'school_actions.dart';
+
+final actionsProvider = Provider<Map<String, AppAction>>((ref) {
+  final school = ref.watch(schoolStoreProvider).school;
+  final code = school?.code ?? '';
+  final links =
+      ref.watch(schoolLinksProvider).asData?.value ?? cachedSchoolLinks(code);
+  final actions =
+      [
+        ...builtInActions.where((item) => item.supported(school)),
+        ...schoolActions(code, links),
+      ].indexed.toList()..sort((first, second) {
+        final order = second.$2.weight.compareTo(first.$2.weight);
+        return order == 0 ? first.$1.compareTo(second.$1) : order;
+      });
+  return {for (final (_, action) in actions) action.id: action};
+});
+
+enum ActionResult {
+  opened,
+  cancelled,
+  denied,
+  unavailable,
+  failed,
+  active,
+  browser,
+}
+
+final actionExecutorProvider = Provider(ActionExecutor.new);
+
+class ActionExecutor {
+  ActionExecutor(this.ref);
+  final Ref ref;
+  bool _loggingIn = false;
+
+  Future<ActionResult> run(String id, ActionSource source) async {
+    if (_loggingIn) return ActionResult.active;
+    try {
+      final router = ref.read(appRouterProvider);
+      final external = source == ActionSource.external;
+      if (external && !ref.read(actionSettingsProvider).external) {
+        return ActionResult.denied;
+      }
+      if (id.startsWith('tool.') &&
+          !ref.read(actionsProvider).containsKey(id)) {
+        await ref.read(schoolLinksProvider.future);
+      }
+      final requested = ref.read(actionsProvider)[id];
+      if (requested == null) return ActionResult.unavailable;
+      final settings = ref.read(actionSettingsProvider);
+      final verifyAfterLogin =
+          requested.access == ActionAccess.sensitive &&
+          settings.account == null;
+      if (external &&
+          (!settings.external ||
+              (!verifyAfterLogin && !settings.granted(requested)))) {
+        return ActionResult.denied;
+      }
+      if (requested.login && !ref.read(userStoreProvider).isLogin) {
+        _loggingIn = true;
+        try {
+          if (await router.push<bool>(AppRoutes.login) != true) {
+            return ActionResult.cancelled;
+          }
+        } finally {
+          _loggingIn = false;
+        }
+      }
+      final action = ref.read(actionsProvider)[id];
+      if (action == null ||
+          (action.login && !ref.read(userStoreProvider).isLogin)) {
+        return ActionResult.unavailable;
+      }
+      if (external && !ref.read(actionSettingsProvider).allows(action)) {
+        return ActionResult.denied;
+      }
+      if (action.target != null) {
+        final embedded =
+            supportsEmbeddedBrowser(action) &&
+            ref.read(actionSettingsProvider).inBrowser(action);
+        if (embedded &&
+            action.preferBrowser &&
+            isSeatReservation(action.target)) {
+          if (router.state.uri.path == AppRoutes.reservation) {
+            return ActionResult.active;
+          }
+          if (source == ActionSource.launcher) router.go(AppRoutes.home);
+          await router.push<void>(AppRoutes.reservation, extra: action);
+          return ActionResult.opened;
+        }
+        return await launchUrl(
+              action.target!,
+              mode: embedded
+                  ? LaunchMode.inAppBrowserView
+                  : LaunchMode.externalApplication,
+            )
+            ? (embedded ? ActionResult.browser : ActionResult.opened)
+            : ActionResult.failed;
+      }
+      final tileQr =
+          source == ActionSource.home &&
+          id == 'payment' &&
+          ref.read(paymentStoreProvider).openQrCodeFromTile;
+      final route = tileQr
+          ? '${AppRoutes.paymentQrCode}?from=tile'
+          : action.route!;
+      await router.push<void>(route);
+      return ActionResult.opened;
+    } catch (error, stack) {
+      AppLogger.error('快捷功能执行失败', error: error, stackTrace: stack);
+      return ActionResult.failed;
+    }
+  }
+}

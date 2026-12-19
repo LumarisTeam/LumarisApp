@@ -9,6 +9,48 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get warehouseShortTitle => 'Dépôt';
+
+  @override
+  String get styleShortTitle => 'Style';
+
+  @override
+  String get licenseShortTitle => 'Licences';
+
+  @override
+  String get seatShortTitle => 'Places';
+
+  @override
+  String get toolboxShortTitle => 'Outils';
+
+  @override
+  String get reservationBrowserHint =>
+      'Pincez pour zoomer sur la page de réservation. Une nouvelle connexion peut être nécessaire. Touchez la boussole en haut à droite pour ouvrir le navigateur.';
+
+  @override
+  String get helpShortcuts =>
+      'Choisissez les cartes dans Réglages → Raccourcis. Sur l’accueil, touchez Modifier, maintenez une carte pour la déplacer ou faites glisser son coin inférieur droit pour la redimensionner.';
+
+  @override
+  String get actionIcon => 'Icône du raccourci';
+
+  @override
+  String get actionEmojiHint => 'Saisissez un emoji';
+
+  @override
+  String get actionBrowser => 'Ouvrir dans le navigateur intégré';
+
+  @override
+  String get actionBrowserHint =>
+      'Utilise la session du navigateur. Une première connexion peut être nécessaire.';
+
+  @override
+  String get actionAll => 'Toutes les actions';
+
+  @override
+  String get actionUnavailable => 'Action indisponible ou non autorisée';
+
+  @override
   String get appName => 'Lumaris';
 
   @override
@@ -3006,13 +3048,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emptyClassroomBuilding => 'Bâtiment';
 
   @override
-  String get emptyClassroomAllBuildings => 'Tous les bâtiments';
-
-  @override
   String get emptyClassroomDate => 'Date';
-
-  @override
-  String get emptyClassroomSelectDate => 'Choisir une date';
 
   @override
   String get emptyClassroomPeriod => 'Créneau';
@@ -3033,19 +3069,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emptyClassroomPeriodAll => 'Journée';
 
   @override
-  String get emptyClassroomRoomType => 'Type de salle';
+  String get emptyClassroomMoreFilters => 'Plus de filtres';
 
   @override
-  String get emptyClassroomAllRoomTypes => 'Tous les types';
+  String get emptyClassroomRoomType => 'Type de salle';
 
   @override
   String get emptyClassroomMinSeats => 'Capacité minimale';
 
   @override
-  String get emptyClassroomMinSeatsHint => 'Indifférent';
+  String get emptyClassroomAny => 'Sans restriction';
 
   @override
-  String get emptyClassroomQuery => 'Rechercher des salles libres';
+  String get emptyClassroomQuery => 'Rechercher';
 
   @override
   String get emptyClassroomQuerying => 'Recherche…';
@@ -3057,28 +3093,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String emptyClassroomBuildingCount(String building, int count) {
-    return '$building · $count';
+    return '$building $count';
   }
 
   @override
   String emptyClassroomRoomSubtitle(int floor, String type, int seats) {
-    return '${floor}e étage · $type · $seats places';
+    return '${floor}e étage $type $seats places';
   }
 
   @override
   String get emptyClassroomNoResult => 'Aucune salle ne correspond';
-
-  @override
-  String get emptyClassroomNoResultHint =>
-      'Essayez une autre date, un autre bâtiment ou un autre créneau';
-
-  @override
-  String get emptyClassroomInitialHint =>
-      'Choisissez des filtres puis appuyez sur « Rechercher des salles libres »';
-
-  @override
-  String get emptyClassroomInitialHintDescription =>
-      'Les résultats sont récupérés en direct depuis le système académique';
 
   @override
   String get emptyClassroomSelectPeriodFirst =>

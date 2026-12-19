@@ -7,6 +7,7 @@ import 'package:ios_club_app/state/developer_mode_store.dart';
 import 'package:ios_club_app/ui/pages/campus_map_page/campus_map_page.dart';
 
 import '../core/utils/platform_utils.dart';
+import '../features/actions/app_action.dart';
 import '../ui/pages/under_maintenance_screen/under_maintenance_screen.dart';
 import '../ui/pages/agreement_page/agreement_page.dart';
 import '../ui/pages/author_page/author_page.dart';
@@ -21,6 +22,7 @@ import '../ui/pages/helper_page/helper_page.dart';
 import '../ui/pages/home_page/home_page.dart';
 import '../ui/pages/license_page/license_page.dart';
 import '../ui/pages/link_page/link_page.dart';
+import '../ui/pages/link_page/reservation_page.dart';
 import '../ui/pages/login_page/login_page.dart';
 import '../ui/pages/mcp_page/mcp_page.dart';
 import '../ui/pages/payment_page/payment_page.dart';
@@ -39,6 +41,7 @@ import '../ui/pages/schedule_list_page/warehouse_import_page.dart';
 import '../ui/pages/schedule_list_page/warehouse_import_webview_page.dart';
 import '../ui/pages/school_bus_page/school_bus_page.dart';
 import '../ui/pages/score_page/score_page.dart';
+import '../ui/pages/setting_page/action_page.dart';
 import '../ui/pages/setting_page/setting_page.dart';
 
 class AppRoutes {
@@ -50,6 +53,7 @@ class AppRoutes {
   static const profile = '/Profile';
   static const login = '/Login';
   static const link = '/Link';
+  static const reservation = '/Reservation';
   static const about = '/Profile/About';
   static const scheduleSetting = '/Schedule/ScheduleSetting';
   static const schedulePersonalization = '/Schedule/Personalization';
@@ -69,6 +73,7 @@ class AppRoutes {
   static const feedback = '/Profile/About/Feedback';
   static const mcp = '/Profile/About/Mcp';
   static const permissions = '/Profile/About/Permissions';
+  static const actions = '/Profile/About/Actions';
   static const developer = '/Profile/About/Developer';
   static String developerSourcePath(String sourceId) =>
       '$developer/Source/${Uri.encodeComponent(sourceId)}';
@@ -117,6 +122,12 @@ class AppRouter {
                 routes: [
                   _detailRoute('Login', (context, state) => const LoginPage()),
                   _detailRoute('Link', (context, state) => const LinkPage()),
+                  if (PlatformUtils.isMobile)
+                    _detailRoute('Reservation', (context, state) {
+                      final action = state.extra;
+                      if (action is! AppAction) return const LinkPage();
+                      return ReservationPage(action: action);
+                    }),
                 ],
               ),
             ],
@@ -197,6 +208,17 @@ class AppRouter {
                     'About',
                     (context, state) => const SettingPage(),
                     routes: [
+                      _detailRoute(
+                        'Actions',
+                        (context, state) => ActionPage(
+                          section:
+                              ActionSection.values.asNameMap()[state
+                                  .uri
+                                  .queryParameters['section']] ??
+                              ActionSection.all,
+                          id: state.uri.queryParameters['id'],
+                        ),
+                      ),
                       _detailRoute(
                         'License',
                         (context, state) => const LicensePage(),

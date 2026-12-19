@@ -135,6 +135,7 @@ class AuthorPage extends StatelessWidget {
       {'name': 'To-fly-high', 'role': 'Developer'},
       {'name': 'Alpharc', 'role': 'Developer'},
       {'name': '白熊', 'role': 'Developer'},
+      {'name': 'ZionPu', 'role': 'Developer'},
     ];
 
     return McCard.elevated(
@@ -243,7 +244,7 @@ class AuthorPage extends StatelessWidget {
         'title': l10n.githubRepository,
         'icon': CupertinoIcons.doc_text_fill,
         'color': colors.secondaryLabel,
-        'url': 'https://github.com/iOS-Club-XAUAT/ios_club_app',
+        'url': 'https://github.com/LumarisTeam/LumarisApp',
       },
       {
         'title': l10n.joinUs,

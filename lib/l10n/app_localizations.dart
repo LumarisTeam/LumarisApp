@@ -109,6 +109,84 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
+  /// 课表适配仓库导入简称
+  ///
+  /// In zh, this message translates to:
+  /// **'仓库导入'**
+  String get warehouseShortTitle;
+
+  /// 课表个性化配置简称
+  ///
+  /// In zh, this message translates to:
+  /// **'个性化'**
+  String get styleShortTitle;
+
+  /// 开源许可证简称
+  ///
+  /// In zh, this message translates to:
+  /// **'许可证'**
+  String get licenseShortTitle;
+
+  /// 首页紧凑卡片上的图书馆座位预约简称
+  ///
+  /// In zh, this message translates to:
+  /// **'预座'**
+  String get seatShortTitle;
+
+  /// 首页紧凑卡片上的校园工具箱简称
+  ///
+  /// In zh, this message translates to:
+  /// **'工具箱'**
+  String get toolboxShortTitle;
+
+  /// 图书馆预约页缩放与浏览器登录说明
+  ///
+  /// In zh, this message translates to:
+  /// **'预约页支持双指缩放，可能需要重新登录。点右上角指南针可切换到浏览器。'**
+  String get reservationBrowserHint;
+
+  /// 首页快捷功能使用说明
+  ///
+  /// In zh, this message translates to:
+  /// **'在「设置与关于 → 快捷功能」选择首页卡片。点首页的「编辑」，长按卡片排序，拖动右下角调整大小。'**
+  String get helpShortcuts;
+
+  /// 快捷图标
+  ///
+  /// In zh, this message translates to:
+  /// **'快捷图标'**
+  String get actionIcon;
+
+  /// 请输入一个 Emoji
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入一个 Emoji'**
+  String get actionEmojiHint;
+
+  /// 使用应用内浏览器打开
+  ///
+  /// In zh, this message translates to:
+  /// **'使用应用内浏览器打开'**
+  String get actionBrowser;
+
+  /// 复用浏览器中该网站的登录状态。首次使用可能需要登录。
+  ///
+  /// In zh, this message translates to:
+  /// **'复用浏览器中该网站的登录状态。首次使用可能需要登录。'**
+  String get actionBrowserHint;
+
+  /// 全部功能
+  ///
+  /// In zh, this message translates to:
+  /// **'全部功能'**
+  String get actionAll;
+
+  /// 该功能不可用或未授权
+  ///
+  /// In zh, this message translates to:
+  /// **'该功能不可用或未授权'**
+  String get actionUnavailable;
+
   ///
   ///
   /// In zh, this message translates to:
@@ -5562,23 +5640,11 @@ abstract class AppLocalizations {
   /// **'教学楼'**
   String get emptyClassroomBuilding;
 
-  /// 空教室查询：不限制教学楼
-  ///
-  /// In zh, this message translates to:
-  /// **'全部教学楼'**
-  String get emptyClassroomAllBuildings;
-
   /// 空教室查询：日期筛选
   ///
   /// In zh, this message translates to:
   /// **'日期'**
   String get emptyClassroomDate;
-
-  /// 空教室查询：打开日历选择日期
-  ///
-  /// In zh, this message translates to:
-  /// **'选择日期'**
-  String get emptyClassroomSelectDate;
 
   /// 空教室查询：节次筛选
   ///
@@ -5616,17 +5682,17 @@ abstract class AppLocalizations {
   /// **'全天'**
   String get emptyClassroomPeriodAll;
 
+  /// 展开容量和类型筛选
+  ///
+  /// In zh, this message translates to:
+  /// **'更多筛选'**
+  String get emptyClassroomMoreFilters;
+
   /// 空教室查询：教室类型筛选
   ///
   /// In zh, this message translates to:
   /// **'教室类型'**
   String get emptyClassroomRoomType;
-
-  /// 空教室查询：不限制教室类型
-  ///
-  /// In zh, this message translates to:
-  /// **'全部类型'**
-  String get emptyClassroomAllRoomTypes;
 
   /// 空教室查询：最低容量筛选
   ///
@@ -5634,16 +5700,16 @@ abstract class AppLocalizations {
   /// **'最低容量'**
   String get emptyClassroomMinSeats;
 
-  /// 空教室查询：容量输入框占位符
+  /// 空教室查询：教学楼、容量或类型不限
   ///
   /// In zh, this message translates to:
   /// **'不限'**
-  String get emptyClassroomMinSeatsHint;
+  String get emptyClassroomAny;
 
   /// 空教室查询：查询按钮
   ///
   /// In zh, this message translates to:
-  /// **'查询空教室'**
+  /// **'查询'**
   String get emptyClassroomQuery;
 
   /// 空教室查询：查询中
@@ -5655,19 +5721,19 @@ abstract class AppLocalizations {
   /// 空教室查询：结果总数
   ///
   /// In zh, this message translates to:
-  /// **'共 {count} 间教室'**
+  /// **'共 {count} 间'**
   String emptyClassroomResultCount(int count);
 
   /// 空教室查询：按教学楼分组的小标题
   ///
   /// In zh, this message translates to:
-  /// **'{building} · {count} 间'**
+  /// **'{building} {count} 间'**
   String emptyClassroomBuildingCount(String building, int count);
 
   /// 空教室查询：教室行副标题
   ///
   /// In zh, this message translates to:
-  /// **'{floor} 层 · {type} · {seats} 座'**
+  /// **'{floor} 层 {type} {seats} 座'**
   String emptyClassroomRoomSubtitle(int floor, String type, int seats);
 
   /// 空教室查询：无结果
@@ -5675,24 +5741,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'没有符合条件的教室'**
   String get emptyClassroomNoResult;
-
-  /// 空教室查询：无结果提示
-  ///
-  /// In zh, this message translates to:
-  /// **'换一个日期、教学楼或节次再试试'**
-  String get emptyClassroomNoResultHint;
-
-  /// 空教室查询：初始提示
-  ///
-  /// In zh, this message translates to:
-  /// **'选择条件后点击「查询空教室」'**
-  String get emptyClassroomInitialHint;
-
-  /// 空教室查询：初始提示副文案
-  ///
-  /// In zh, this message translates to:
-  /// **'结果会实时从教务系统获取'**
-  String get emptyClassroomInitialHintDescription;
 
   /// 空教室查询：未选节次
   ///

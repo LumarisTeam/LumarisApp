@@ -1,5 +1,9 @@
 /// SharedPreferences 键统一管理
 class PrefsKeys {
+  static const String appActions = 'appActions.v1';
+  static const String reservationOwner = 'reservation.webViewOwner';
+  static String actionTools(String school) => 'actions.tools.$school';
+
   static const String scoreCalendarLabels = 'score_calendar_labels';
 
   /// 用户相关

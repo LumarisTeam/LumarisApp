@@ -105,6 +105,13 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                         feature: CourseFeaturePermission.reminder,
                       ),
                     const HomePageSetting(),
+                    McListTile(
+                      borderRadius: BorderRadius.zero,
+                      leading: Icon(CupertinoIcons.square_grid_2x2, size: 20, color: context.mc.colors.primary),
+                      title: Text(context.l10n.shortcuts),
+                      showChevron: true,
+                      onTap: () => AppRouter.push(AppRoutes.actions),
+                    ),
                     if (PlatformUtils.isMobile) _buildPermissionTile(context),
                     if (PlatformUtils.isDesktop && !PlatformUtils.isMacOS)
                       const FontFamilySetting(),

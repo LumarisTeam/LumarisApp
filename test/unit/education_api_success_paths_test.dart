@@ -15,11 +15,14 @@ import 'package:ios_club_app/features/education/apis/course_api.dart';
 import 'package:ios_club_app/features/education/apis/electricity_api.dart';
 import 'package:ios_club_app/features/education/apis/exam_api.dart';
 import 'package:ios_club_app/features/education/apis/info_api.dart';
+import 'package:ios_club_app/features/education/apis/link_api.dart';
 import 'package:ios_club_app/features/education/apis/login_api.dart';
 import 'package:ios_club_app/features/education/apis/payment_api.dart';
 import 'package:ios_club_app/features/education/models/login_mode.dart';
 import 'package:ios_club_app/features/education/models/payment_qr_code.dart';
 import 'package:ios_club_app/features/education/apis/program_api.dart';
+import 'package:ios_club_app/features/education/services/program_service.dart';
+import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/core/utils/error_message_resolver.dart';
 import 'package:ios_club_app/core/utils/request_cache.dart';
 import 'package:ios_club_app/l10n/app_localizations_zh.dart';
@@ -71,6 +74,144 @@ void main() {
   });
 
   group('education API success paths', () {
+    group('ProgramService', () {
+      setUp(() async {
+        await PrefsService.instance.setString(
+          PrefsKeys.USER_DATA,
+          jsonEncode({'studentId': 'demo', 'cookie': 'mock'}),
+        );
+        await PrefsService.instance.setInt(
+          PrefsKeys.LAST_FETCH_TIME,
+          DateTime.now().millisecondsSinceEpoch,
+        );
+      });
+
+      test(
+        'should_use_current_student_when_local_refresh_timestamp_expires',
+        () async {
+          await PrefsService.instance.setInt(PrefsKeys.LAST_FETCH_TIME, 0);
+          EduHttpClientManager.instance.dio.interceptors.add(
+            InterceptorsWrapper(
+              onRequest: (options, handler) {
+                expect(options.path, '/Program/GetDic');
+                expect(options.queryParameters, {'id': 'demo'});
+                handler.resolve(
+                  Response(
+                    requestOptions: options,
+                    statusCode: 200,
+                    data: {
+                      'code': 0,
+                      'data': {
+                        '1': [
+                          {'name': '高等数学'},
+                        ],
+                      },
+                    },
+                  ),
+                );
+              },
+            ),
+          );
+          final programs = await ProgramService.getPrograms();
+          expect(programs.single.courses.single.name, '高等数学');
+          await PrefsService.instance.remove(PrefsKeys.USER_DATA);
+          await expectLater(
+            ProgramService.getPrograms(),
+            throwsA(isA<AuthenticationException>()),
+          );
+        },
+      );
+
+      test(
+        'should_group_flat_courses_when_semester_dictionary_is_empty',
+        () async {
+          final paths = <String>[];
+          EduHttpClientManager.instance.dio.interceptors.add(
+            InterceptorsWrapper(
+              onRequest: (options, handler) {
+                paths.add(options.path);
+                expect(options.queryParameters, {'id': 'demo'});
+                expect(options.extra[CacheInterceptor.bypassCacheKey], isTrue);
+                final data = options.path == '/Program/GetDic'
+                    ? {'1': []}
+                    : [
+                        {'Name': '高等数学', 'TermStr': '2025-2026-1'},
+                        {'name': '线性代数', 'termStr': '2025-2026-1'},
+                        {'name': '选修课'},
+                      ];
+                handler.resolve(
+                  Response(
+                    requestOptions: options,
+                    statusCode: 200,
+                    data: {'code': 0, 'data': data},
+                  ),
+                );
+              },
+            ),
+          );
+          final programs = await ProgramService.getPrograms(forceRefresh: true);
+          expect(paths, ['/Program/GetDic', '/Program']);
+          expect(programs.first.term, '2025-2026-1');
+          expect(programs.first.courses.map((course) => course.name), [
+            '高等数学',
+            '线性代数',
+          ]);
+          expect(programs.last.courses.single.name, '选修课');
+        },
+      );
+
+      test(
+        'should_not_mask_or_retry_permission_errors_as_empty_programs',
+        () async {
+          final paths = <String>[];
+          EduHttpClientManager.instance.dio.interceptors.add(
+            InterceptorsWrapper(
+              onRequest: (options, handler) {
+                paths.add(options.path);
+                handler.resolve(
+                  Response(
+                    requestOptions: options,
+                    statusCode: 200,
+                    data: {'code': 20001, 'data': null},
+                  ),
+                );
+              },
+            ),
+          );
+          await expectLater(
+            ProgramService.getPrograms(),
+            throwsA(isA<NetworkException>()),
+          );
+          expect(paths, ['/Program/GetDic']);
+        },
+      );
+    });
+
+    test(
+      'should_distinguish_missing_data_when_refreshing_school_links',
+      () async {
+        final response = <String, dynamic>{'code': 0, 'data': null};
+        EduHttpClientManager.instance.dio.interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) => handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: response,
+              ),
+            ),
+          ),
+        );
+        expect(await LinkApi.getLinks(), isEmpty);
+        await expectLater(
+          LinkApi.getLinks(propagateError: true),
+          throwsFormatException,
+        );
+        response['data'] = [];
+        expect(await LinkApi.getLinks(propagateError: true), isEmpty);
+      },
+    );
+
     test(
       'AppApi.getAppInfo should parse dynamic nested map releases',
       () async {

@@ -6,7 +6,9 @@ import 'package:ios_club_app/core/utils/app_logger.dart';
 import '../services/edu_http_client_manager.dart';
 
 class LinkApi {
-  static Future<List<CategoryModel>> getLinks() async {
+  static Future<List<CategoryModel>> getLinks({
+    bool propagateError = false,
+  }) async {
     try {
       final rawResponse = await EduHttpClientManager.instance.get('/SchoolNav');
       final apiResponse = ApiResponse<List<CategoryModel>>.parsed(
@@ -20,7 +22,11 @@ class LinkApi {
                 .toList()
               ..sort((a, b) => a.index.compareTo(b.index)),
       );
-      return apiResponse.data ?? [];
+      final categories = apiResponse.data;
+      if (categories == null && propagateError) {
+        throw const FormatException('Missing SchoolNav data');
+      }
+      return categories ?? [];
     } catch (e, stackTrace) {
       if (kDebugMode) {
         AppLogger.error(
@@ -29,6 +35,7 @@ class LinkApi {
           stackTrace: stackTrace,
         );
       }
+      if (propagateError) rethrow;
       return [];
     }
   }
