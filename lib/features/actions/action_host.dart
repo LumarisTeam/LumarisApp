@@ -168,6 +168,7 @@ class _ActionHostState extends ConsumerState<ActionHost>
             for (final action in actions.values)
               if (settings.allows(action)) action.id: action.title(text),
           },
+          if (PlatformUtils.isIOS) 'menuOrder': settings.menu,
           'menu': {
             for (final id in settings.menu)
               if (actions.containsKey(id)) id: actions[id]!.title(text),

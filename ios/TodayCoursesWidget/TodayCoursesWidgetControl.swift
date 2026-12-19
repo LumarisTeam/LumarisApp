@@ -1,77 +1,23 @@
-//
-//  TodayCoursesWidgetControl.swift
-//  TodayCoursesWidget
-//
-//  Created by 李嘉俊 on 2025/10/22.
-//
-
 import AppIntents
 import SwiftUI
 import WidgetKit
 
+struct LumarisControlConfiguration: ControlConfigurationIntent {
+  static var title: LocalizedStringResource = "光序快捷功能"
+  @Parameter(title: "功能") var action: ShortcutAction
+}
+
 struct TodayCoursesWidgetControl: ControlWidget {
-    static let kind: String = "com.example.iosClubApp.TodayCoursesWidget"
-
-    var body: some ControlWidgetConfiguration {
-        AppIntentControlConfiguration(
-            kind: Self.kind,
-            provider: Provider()
-        ) { value in
-            ControlWidgetToggle(
-                "Start Timer",
-                isOn: value.isRunning,
-                action: StartTimerIntent(value.name)
-            ) { isRunning in
-                Label(isRunning ? "On" : "Off", systemImage: "timer")
-            }
-        }
-        .displayName("Timer")
-        .description("A an example control that runs a timer.")
+  var body: some ControlWidgetConfiguration {
+    AppIntentControlConfiguration(
+      kind: ShortcutCatalog.controlKind, intent: LumarisControlConfiguration.self
+    ) { configuration in
+      let action = configuration.action
+      ControlWidgetButton(action: OpenLumarisAction(target: action)) {
+        Label(action.name, systemImage: ShortcutCatalog.symbol(for: action.id))
+      }
     }
-}
-
-extension TodayCoursesWidgetControl {
-    struct Value {
-        var isRunning: Bool
-        var name: String
-    }
-
-    struct Provider: AppIntentControlValueProvider {
-        func previewValue(configuration: TimerConfiguration) -> Value {
-            TodayCoursesWidgetControl.Value(isRunning: false, name: configuration.timerName)
-        }
-
-        func currentValue(configuration: TimerConfiguration) async throws -> Value {
-            let isRunning = true // Check if the timer is running
-            return TodayCoursesWidgetControl.Value(isRunning: isRunning, name: configuration.timerName)
-        }
-    }
-}
-
-struct TimerConfiguration: ControlConfigurationIntent {
-    static let title: LocalizedStringResource = "Timer Name Configuration"
-
-    @Parameter(title: "Timer Name", default: "Timer")
-    var timerName: String
-}
-
-struct StartTimerIntent: SetValueIntent {
-    static let title: LocalizedStringResource = "Start a timer"
-
-    @Parameter(title: "Timer Name")
-    var name: String
-
-    @Parameter(title: "Timer is running")
-    var value: Bool
-
-    init() {}
-
-    init(_ name: String) {
-        self.name = name
-    }
-
-    func perform() async throws -> some IntentResult {
-        // Start the timer…
-        return .result()
-    }
+    .displayName("光序快捷功能")
+    .description("选择一个已授权的功能，从控制中心或锁定屏幕打开。")
+  }
 }

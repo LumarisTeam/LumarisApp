@@ -14,6 +14,7 @@
 		AB73D2AF1ED2DC5600515810 /* ReservationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB73D2AE1ED2DC5600515810 /* ReservationView.swift */; };
 		CC73D2B11ED2DC5600515810 /* ShortcutBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC73D2A11ED2DC5600515810 /* ShortcutBridge.swift */; };
 		CC73D2B01ED2DC5600515810 /* ShortcutAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC73D2A01ED2DC5600515810 /* ShortcutAction.swift */; };
+		CC73D2C01ED2DC5600515810 /* ShortcutAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC73D2A01ED2DC5600515810 /* ShortcutAction.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
@@ -430,6 +431,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CC73D2C01ED2DC5600515810 /* ShortcutAction.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

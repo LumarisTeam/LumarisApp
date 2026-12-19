@@ -52,3 +52,14 @@ final class ShortcutTests: XCTestCase {
     XCTAssertNil(inbox.connect { _ in })
   }
 }
+
+final class ShortcutMenuTests: XCTestCase {
+  @MainActor
+  func testMenuPreservesOrderAndSkipsUnavailableActions() {
+    let items = ShortcutBridge.menuItems(
+      order: ["missing", "bus", "map", "payment", "schedule", "tools"],
+      titles: ["map": "地图", "bus": "校车", "payment": "饭卡", "schedule": "课表", "tools": "工具"])
+    XCTAssertEqual(items.map(\.localizedTitle), ["校车", "地图", "饭卡", "课表"])
+    XCTAssertEqual(items.first?.type, "lumaris.menu.bus")
+  }
+}

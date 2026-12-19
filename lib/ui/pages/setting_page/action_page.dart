@@ -54,7 +54,9 @@ class ActionPage extends ConsumerWidget {
     final android = PlatformUtils.isAndroid;
     final ios = PlatformUtils.isIOS;
     if (!android &&
-        !(ios && section == ActionSection.external) &&
+        !(ios &&
+            (section == ActionSection.external ||
+                section == ActionSection.menu)) &&
         section != ActionSection.all &&
         section != ActionSection.detail) {
       return const ActionPage();
@@ -253,8 +255,8 @@ class ActionPage extends ConsumerWidget {
         if (android || ios) ...[
           SettingsGroup(
             children: [
+              entry(ActionSection.menu, CupertinoIcons.square_grid_2x2),
               if (android) ...[
-                entry(ActionSection.menu, CupertinoIcons.square_grid_2x2),
                 entry(ActionSection.desktop, CupertinoIcons.plus_square),
                 entry(ActionSection.slots, CupertinoIcons.slider_horizontal_3),
               ],
@@ -367,8 +369,8 @@ class ActionPage extends ConsumerWidget {
                       }
                     },
             ),
+            if (android || ios) menu(action),
             if (android) ...[
-              menu(action),
               McListTile(
                 title: Text(text.addToDesktop),
                 showChevron: true,

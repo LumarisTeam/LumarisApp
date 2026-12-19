@@ -2,6 +2,35 @@ import AppIntents
 import Foundation
 
 enum ShortcutCatalog {
+  static let controlKind = "com.example.iosClubApp.action.control"
+  static func symbol(for id: String) -> String {
+    switch id {
+    case "payment": return "creditcard"
+    case "payment.qrcode": return "qrcode"
+    case "bus": return "bus"
+    case "electricity": return "bolt"
+    case "map": return "map"
+    case "tools": return "briefcase"
+    case "schedule": return "calendar"
+    case "score": return "chart.bar"
+    case "program": return "book"
+    case "schedule.custom": return "pencil"
+    case "schedule.import": return "arrow.down.doc"
+    case "schedule.warehouse": return "archivebox"
+    case "schedule.settings", "settings": return "gear"
+    case "schedule.style": return "paintbrush"
+    case "profile": return "person"
+    case "help": return "questionmark.circle"
+    case "feedback": return "bubble.left"
+    case "permissions": return "lock"
+    case "privacy": return "shield"
+    case "agreement": return "doc.text"
+    case "license": return "doc"
+    case "author": return "person.2"
+    default: return "link"
+    }
+  }
+
   static let group = "group.com.example.iosClubApp.widget"
   static let key = "lumaris.action.choices"
   static var choices: [String: String] {
@@ -72,6 +101,9 @@ struct OpenLumarisAction: OpenIntent {
   static var authenticationPolicy: IntentAuthenticationPolicy { .requiresAuthentication }
   @Parameter(title: "功能") var target: ShortcutAction
   static var parameterSummary: some ParameterSummary { Summary("打开 \(\.$target)") }
+
+  init() {}
+  init(target: ShortcutAction) { self.target = target }
 
   @MainActor
   func perform() async throws -> some IntentResult {

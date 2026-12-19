@@ -230,9 +230,9 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('应用长按菜单'), findsNothing);
-        expect(find.text('控制中心磁贴'), findsNothing);
         final ios = defaultTargetPlatform == TargetPlatform.iOS;
+        expect(find.text('应用长按菜单'), ios ? findsOneWidget : findsNothing);
+        expect(find.text('控制中心磁贴'), findsNothing);
         expect(find.text('允许外部应用调用'), ios ? findsOneWidget : findsNothing);
         expect(find.text('复制 Android Intent 动作'), findsNothing);
         if (ios && section == ActionSection.detail) {
