@@ -4,6 +4,9 @@ import 'package:ios_club_app/features/education/services/program_service.dart';
 import 'package:ios_club_app/state/app_states.dart';
 import 'package:ios_club_app/core/utils/stale_request_guard.dart';
 
+import 'school_store.dart';
+import 'user_store.dart';
+
 typedef ProgramsFetcher =
     Future<List<PlanCourseList>> Function({bool forceRefresh});
 
@@ -37,8 +40,18 @@ class ProgramPageNotifier extends Notifier<ProgramState> {
 
   @override
   ProgramState build() {
+    ref.watch(
+      userStoreProvider.select(
+        (user) => user.isLogin ? user.userData?.studentId : null,
+      ),
+    );
+    ref.watch(schoolStoreProvider.select((state) => state.school?.code));
+    ref.onDispose(_loadGuard.beginRequest);
     if (ref.read(programAutoLoadProvider)) {
-      Future<void>.microtask(loadPrograms);
+      final request = _loadGuard.beginRequest();
+      Future<void>.microtask(() {
+        if (_loadGuard.isCurrent(request)) return loadPrograms();
+      });
     }
     return const ProgramState();
   }
@@ -47,6 +60,15 @@ class ProgramPageNotifier extends Notifier<ProgramState> {
   bool get isLoading => state.isLoading;
   bool get isError => state.isError;
   String get errorMessage => state.errorMessage;
+
+  String semesterTitle(String term) {
+    final value = term.trim();
+    final number = int.tryParse(value);
+    if (number != null && number > 0 && number < semesterNames.length) {
+      return semesterNames[number - 1];
+    }
+    return value.isEmpty ? semesterNames.last : value;
+  }
 
   Future<void> loadPrograms({bool forceRefresh = false}) async {
     final requestId = _loadGuard.beginRequest();
@@ -87,6 +109,7 @@ class ProgramPageNotifier extends Notifier<ProgramState> {
   }
 
   void clean() {
-    state = state.copyWith(programs: const []);
+    _loadGuard.beginRequest();
+    state = const ProgramState(isLoading: false);
   }
 }

@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/utils/app_logger.dart';
-import '../../core/utils/platform_utils.dart';
 import '../../routes/router.dart';
 import '../../state/payment_store.dart';
 import '../../state/school_store.dart';
@@ -88,8 +87,18 @@ class ActionExecutor {
       }
       if (action.target != null) {
         final embedded =
-            PlatformUtils.isAndroid &&
+            supportsEmbeddedBrowser(action) &&
             ref.read(actionSettingsProvider).inBrowser(action);
+        if (embedded &&
+            action.preferBrowser &&
+            isSeatReservation(action.target)) {
+          if (router.state.uri.path == AppRoutes.reservation) {
+            return ActionResult.active;
+          }
+          if (source == ActionSource.launcher) router.go(AppRoutes.home);
+          await router.push<void>(AppRoutes.reservation, extra: action);
+          return ActionResult.opened;
+        }
         return await launchUrl(
               action.target!,
               mode: embedded

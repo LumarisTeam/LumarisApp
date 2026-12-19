@@ -98,6 +98,17 @@ class PaymentStore extends Notifier<PaymentState> {
   @override
   PaymentState build() {
     ref.onDispose(() => _disposed = true);
+    ref.listen(
+      tileEditControllerProvider.select(
+        (edit) => edit.config.configurations.any(
+          (tile) => tile.id == '饭卡' && tile.isVisible,
+        ),
+      ),
+      (_, visible) {
+        _tileVisibilityRevision++;
+        state = state.copyWith(isShowTile: visible);
+      },
+    );
     if (ref.read(tileStoreAutoLoadProvider)) {
       Future<void>.microtask(loadData);
     }

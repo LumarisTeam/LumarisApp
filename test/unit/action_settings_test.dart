@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -150,6 +151,32 @@ void main() {
     ]) {
       expect(settings.inBrowser(tool(url)), isFalse, reason: url);
     }
+  });
+
+  test('should_offer_only_campus_seat_booking_in_app_when_on_ios', () {
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    AppAction tool(String school, String url) => schoolActions(school, [
+      CategoryModel(
+        key: 'library',
+        name: '图书馆',
+        icon: '',
+        index: 0,
+        links: [LinkModel(key: 'tool', name: '入口', url: url, index: 0)],
+      ),
+    ]).single;
+    const url = 'https://libspace.xauat.edu.cn/h5/';
+    final seat = tool('XAUAT', url);
+    final edu = tool('XAUAT', 'https://swjw.xauat.edu.cn/');
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    expect(supportsEmbeddedBrowser(seat), isTrue);
+    expect(settings.browser(seat, false).inBrowser(seat), isFalse);
+    expect(supportsEmbeddedBrowser(tool('OTHER', url)), isFalse);
+    expect(supportsEmbeddedBrowser(edu), isFalse);
+    expect(supportsEmbeddedBrowser(payment), isFalse);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    expect(supportsEmbeddedBrowser(edu), isTrue);
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    expect(supportsEmbeddedBrowser(seat), isFalse);
   });
 
   test('should_isolate_browser_preferences_when_tool_targets_change', () {

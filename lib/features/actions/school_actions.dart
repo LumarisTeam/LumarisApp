@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/prefs_service.dart';
 import '../../core/utils/app_logger.dart';
+import '../../core/utils/platform_utils.dart';
 import '../../state/prefs_keys.dart';
 import '../../state/school_store.dart';
 import '../../state/user_store.dart';
@@ -24,6 +25,13 @@ bool isSeatReservation(Uri? uri) =>
     uri.userInfo.isEmpty &&
     uri.host == 'libspace.xauat.edu.cn' &&
     uri.port == 443;
+
+bool supportsEmbeddedBrowser(AppAction action) =>
+    action.target != null &&
+    (PlatformUtils.isAndroid ||
+        (PlatformUtils.isIOS &&
+            action.preferBrowser &&
+            isSeatReservation(action.target)));
 
 const _campusShortTitles = {
   '本科生教务系统': '本教务',
@@ -136,20 +144,40 @@ final schoolLinksProvider = FutureProvider<List<CategoryModel>>((ref) async {
   if (account == null) return cachedSchoolLinks(school);
   var active = true;
   ref.onDispose(() => active = false);
-  try {
-    final links = await LinkApi.getLinks(propagateError: true);
-    if (active) {
-      await PrefsService.instance.setString(
+  return refreshSchoolLinks(
+    school,
+    () => LinkApi.getLinks(propagateError: true),
+    (links) async {
+      if (!active) return;
+      if (!await PrefsService.instance.setString(
         PrefsKeys.actionTools(school),
         jsonEncode(links),
-      );
-    }
-    return links;
+      )) {
+        AppLogger.warning('校园工具缓存写入失败');
+      }
+    },
+  );
+});
+
+Future<List<CategoryModel>> refreshSchoolLinks(
+  String school,
+  Future<List<CategoryModel>> Function() fetch,
+  Future<void> Function(List<CategoryModel>) save,
+) async {
+  final List<CategoryModel> links;
+  try {
+    links = await fetch();
   } catch (error) {
     AppLogger.warning('校园工具刷新失败: $error');
     return cachedSchoolLinks(school);
   }
-});
+  try {
+    await save(links);
+  } catch (error) {
+    AppLogger.warning('校园工具缓存写入失败: $error');
+  }
+  return links;
+}
 
 List<CategoryModel> cachedSchoolLinks(String school) {
   try {

@@ -136,15 +136,19 @@ class ScoreBuilder extends ConsumerWidget {
   Future<bool> _launchURL(LinkModel link, WidgetRef ref) async {
     final uri = Uri.tryParse(link.url);
     if (uri == null || !uri.hasScheme) return false;
-    if (PlatformUtils.isAndroid &&
+    if (PlatformUtils.isMobile &&
         const {'http', 'https'}.contains(uri.scheme)) {
       final school = ref.read(schoolStoreProvider).school?.code ?? '';
       final id = schoolActionId(school, link.key);
-      if (ref.read(actionsProvider)[id]?.target != uri) return false;
-      final result = await ref
-          .read(actionExecutorProvider)
-          .run(id, ActionSource.home);
-      return result == ActionResult.browser || result == ActionResult.opened;
+      final action = ref.read(actionsProvider)[id];
+      if (action != null &&
+          action.target == uri &&
+          supportsEmbeddedBrowser(action)) {
+        final result = await ref
+            .read(actionExecutorProvider)
+            .run(id, ActionSource.home);
+        return result == ActionResult.browser || result == ActionResult.opened;
+      }
     }
     try {
       return await canLaunchUrl(uri) &&

@@ -17,7 +17,6 @@ import '../../../state/app_states.dart';
 import '../../../state/empty_classroom_store.dart';
 import '../../../state/school_store.dart';
 import '../../../state/user_store.dart';
-import '../../components/loading_state_view.dart';
 import '../../components/mc_date_strip.dart';
 import '../../components/page_app_bar.dart';
 
@@ -61,31 +60,40 @@ class EmptyClassroomPage extends ConsumerWidget {
       );
     }
 
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: PageAppBar(title: l10n.emptyClassroomTitle),
+      body: const EmptyClassroomContent(),
+    );
+  }
+}
+
+class EmptyClassroomContent extends ConsumerWidget {
+  const EmptyClassroomContent({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(emptyClassroomStoreProvider);
     final notifier = ref.read(emptyClassroomStoreProvider.notifier);
-
-    return Scaffold(
-      backgroundColor: context.mc.groupedBackground,
-      appBar: PageAppBar(title: l10n.emptyClassroomTitle),
-      body: SafeArea(
-        top: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-          children: [
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _FilterCard(state: state, notifier: notifier),
-                    const SizedBox(height: 16),
-                    _ResultsSection(state: state, notifier: notifier),
-                  ],
-                ),
-              ),
-            ),
-          ],
+    final insets = MediaQuery.paddingOf(context);
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        insets.left + 16,
+        insets.top + 8,
+        insets.right + 16,
+        insets.bottom + 32,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _FilterCard(state: state, notifier: notifier),
+              const SizedBox(height: 16),
+              _ResultsSection(state: state, notifier: notifier),
+            ],
+          ),
         ),
       ),
     );
@@ -151,12 +159,12 @@ class _FilterCard extends StatelessWidget {
         '';
 
     final List<McPopoverMenuItem<int>> buildingItems = [
-      McPopoverMenuItem<int>(value: 0, label: l10n.emptyClassroomAllBuildings),
+      McPopoverMenuItem<int>(value: 0, label: l10n.emptyClassroomAny),
       for (final building in state.buildings)
         McPopoverMenuItem<int>(value: building.id, label: building.name),
     ];
     final String buildingName = state.selectedBuildingId == 0
-        ? l10n.emptyClassroomAllBuildings
+        ? l10n.emptyClassroomAny
         : state.buildings
                   .where((building) => building.id == state.selectedBuildingId)
                   .map((building) => building.name)
@@ -164,12 +172,12 @@ class _FilterCard extends StatelessWidget {
               '';
 
     final List<McPopoverMenuItem<int>> roomTypeItems = [
-      McPopoverMenuItem<int>(value: 0, label: l10n.emptyClassroomAllRoomTypes),
+      McPopoverMenuItem<int>(value: 0, label: l10n.emptyClassroomAny),
       for (final type in state.roomTypes)
         McPopoverMenuItem<int>(value: type.id, label: type.name),
     ];
     final String roomTypeName = state.selectedRoomTypeId == 0
-        ? l10n.emptyClassroomAllRoomTypes
+        ? l10n.emptyClassroomAny
         : state.roomTypes
                   .where((type) => type.id == state.selectedRoomTypeId)
                   .map((type) => type.name)
@@ -179,109 +187,98 @@ class _FilterCard extends StatelessWidget {
     return McCard.grouped(
       child: Column(
         children: [
-          _FormFieldBlock(
+          _MenuField(
             label: l10n.emptyClassroomCampus,
-            child: _MenuField(
-              value: campusName,
-              selectedValue: state.campusId,
-              items: campusItems,
-              enabled: !state.isLoadingFilters && state.campuses.isNotEmpty,
-              loading: state.isLoadingFilters,
-              onSelected: notifier.selectCampus,
-            ),
+            value: campusName,
+            selectedValue: state.campusId,
+            items: campusItems,
+            enabled: !state.isLoadingFilters && campusItems.isNotEmpty,
+            loading: state.isLoadingFilters,
+            onSelected: notifier.selectCampus,
           ),
-          _divider(context),
-          _FormFieldBlock(
+          const _Separator(),
+          _MenuField(
             label: l10n.emptyClassroomBuilding,
-            child: _MenuField(
-              value: buildingName,
-              selectedValue: state.selectedBuildingId,
-              items: buildingItems,
-              enabled: !state.isLoadingFilters && state.buildings.isNotEmpty,
-              loading: state.isLoadingFilters,
-              onSelected: notifier.selectBuilding,
+            value: buildingName,
+            selectedValue: state.selectedBuildingId,
+            items: buildingItems,
+            enabled: !state.isLoadingFilters && state.buildings.isNotEmpty,
+            onSelected: notifier.selectBuilding,
+          ),
+          const _Separator(),
+          McButton.ghost(
+            padding: EdgeInsets.zero,
+            onPressed: () => _pickDate(context, selected),
+            child: _FieldRow(
+              label: l10n.emptyClassroomDate,
+              value: selectedLabel,
+              icon: CupertinoIcons.calendar,
             ),
           ),
-          _divider(context),
-          _FormFieldBlock(
-            label: l10n.emptyClassroomDate,
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(
-                    selectedLabel,
-                    style: context.mc.textMuted,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                IconButton(
-                  icon: Icon(
-                    CupertinoIcons.calendar,
-                    size: 20,
-                    color: colors.primary,
-                  ),
-                  tooltip: l10n.emptyClassroomSelectDate,
-                  onPressed: () => _pickDate(context, selected),
-                ),
-              ],
-            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
             child: McDateStrip(
               dates: dates,
               selectedDate: selected,
               onSelected: (index) => notifier.selectDate(dates[index]),
             ),
           ),
-          _divider(context),
-          _FormFieldBlock(
+          const _Separator(),
+          _Disclosure(
             label: l10n.emptyClassroomPeriod,
+            value: _periodLabel(context),
+            preview: _QuickPeriods(state: state, notifier: notifier),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final unit in state.units)
+                    _UnitChip(
+                      unit: unit,
+                      selected: state.selectedUnits.contains(unit.value),
+                      onTap: () => notifier.toggleUnit(unit.value),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const _Separator(),
+          _Disclosure(
+            label: l10n.emptyClassroomMoreFilters,
+            value: [
+              if (state.minSeats.isNotEmpty) '≥ ${state.minSeats}',
+              if (state.selectedRoomTypeId != 0) roomTypeName,
+            ].join(' '),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _QuickPeriods(state: state, notifier: notifier),
-                const SizedBox(height: 8),
-                if (state.isLoadingFilters)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Center(child: CupertinoActivityIndicator()),
-                  )
-                else
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
                     children: [
-                      for (final unit in state.units)
-                        _UnitChip(
-                          unit: unit,
-                          selected: state.selectedUnits.contains(unit.value),
-                          onTap: () => notifier.toggleUnit(unit.value),
+                      Expanded(child: Text(l10n.emptyClassroomMinSeats)),
+                      Expanded(
+                        child: _MinSeatsField(
+                          value: state.minSeats,
+                          onChanged: notifier.setMinSeats,
                         ),
+                      ),
                     ],
                   ),
+                ),
+                _MenuField(
+                  label: l10n.emptyClassroomRoomType,
+                  value: roomTypeName,
+                  selectedValue: state.selectedRoomTypeId,
+                  items: roomTypeItems,
+                  enabled:
+                      !state.isLoadingFilters && state.roomTypes.isNotEmpty,
+                  onSelected: notifier.selectRoomType,
+                ),
               ],
             ),
           ),
-          _divider(context),
-          _FormFieldBlock(
-            label: l10n.emptyClassroomMinSeats,
-            child: _MinSeatsField(
-              value: state.minSeats,
-              onChanged: notifier.setMinSeats,
-            ),
-          ),
-          _divider(context),
-          _FormFieldBlock(
-            label: l10n.emptyClassroomRoomType,
-            child: _MenuField(
-              value: roomTypeName,
-              selectedValue: state.selectedRoomTypeId,
-              items: roomTypeItems,
-              enabled: !state.isLoadingFilters && state.roomTypes.isNotEmpty,
-              loading: state.isLoadingFilters,
-              onSelected: notifier.selectRoomType,
-            ),
-          ),
-          _divider(context),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             child: McButton.primary(
@@ -320,12 +317,25 @@ class _FilterCard extends StatelessWidget {
     );
   }
 
-  Widget _divider(BuildContext context) {
-    return Divider(
-      height: 1,
-      thickness: 1,
-      color: context.mc.colors.separator.withValues(alpha: 0.5),
-    );
+  String _periodLabel(BuildContext context) {
+    final l10n = context.l10n;
+    final selected = state.units
+        .where((unit) => state.selectedUnits.contains(unit.value))
+        .toList();
+    if (selected.isEmpty) return '—';
+    if (selected.length == state.units.length) {
+      return l10n.emptyClassroomPeriodAll;
+    }
+    final part = selected.first.dayPart;
+    if (selected.every((unit) => unit.dayPart == part) &&
+        state.units.where((unit) => unit.dayPart == part).length ==
+            selected.length) {
+      final label = _dayParts(context)[part];
+      if (label != null) return label;
+    }
+    return selected
+        .map((unit) => unit.number > 0 ? unit.value : unit.name)
+        .join(' ');
   }
 
   Future<void> _pickDate(BuildContext context, DateTime selected) async {
@@ -348,8 +358,9 @@ class _FilterCard extends StatelessWidget {
             SizedBox(
               height: 200,
               child: MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(platformBrightness: context.mc.colors.brightness),
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(platformBrightness: context.mc.colors.brightness),
                 child: CupertinoDatePicker(
                   mode: CupertinoDatePickerMode.date,
                   initialDateTime: picked,
@@ -389,40 +400,122 @@ class _FilterCard extends StatelessWidget {
   }
 }
 
-class _FormFieldBlock extends StatelessWidget {
-  const _FormFieldBlock({
+class _Separator extends StatelessWidget {
+  const _Separator();
+  @override
+  Widget build(BuildContext context) => Divider(
+    height: 1,
+    thickness: 0,
+    indent: 16,
+    endIndent: 16,
+    color: context.mc.foreground.withValues(
+      alpha: MediaQuery.highContrastOf(context) ? 0.32 : 0.11,
+    ),
+  );
+}
+
+class _FieldRow extends StatelessWidget {
+  const _FieldRow({
     required this.label,
-    required this.child,
-    this.trailing,
+    required this.value,
+    required this.icon,
+    this.loading = false,
   });
-
   final String label;
-  final Widget child;
-  final Widget? trailing;
-
+  final String value;
+  final IconData icon;
+  final bool loading;
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(label, style: context.mc.textMuted)),
-              ?trailing,
-            ],
+          Expanded(
+            flex: value.isEmpty ? 1 : 2,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: context.mc.foreground,
+              ),
+            ),
           ),
-          const SizedBox(height: 6),
-          child,
+          if (value.isNotEmpty)
+            Expanded(
+              flex: 3,
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: context.mc.secondaryLabel,
+                ),
+              ),
+            ),
+          const SizedBox(width: 8),
+          if (loading)
+            const CupertinoActivityIndicator(radius: 8)
+          else
+            Icon(icon, size: 16, color: context.mc.colors.primary),
         ],
       ),
     );
   }
 }
 
+class _Disclosure extends StatefulWidget {
+  const _Disclosure({
+    required this.label,
+    required this.value,
+    required this.child,
+    this.preview,
+  });
+  final String label;
+  final String value;
+  final Widget child;
+  final Widget? preview;
+  @override
+  State<_Disclosure> createState() => _DisclosureState();
+}
+
+class _DisclosureState extends State<_Disclosure> {
+  bool expanded = false;
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Semantics(
+        expanded: expanded,
+        child: McButton.ghost(
+          padding: EdgeInsets.zero,
+          onPressed: () => setState(() => expanded = !expanded),
+          child: _FieldRow(
+            label: widget.label,
+            value: widget.value,
+            icon: expanded
+                ? CupertinoIcons.chevron_up
+                : CupertinoIcons.chevron_down,
+          ),
+        ),
+      ),
+      ?widget.preview,
+      AnimatedSize(
+        alignment: Alignment.topCenter,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : McMotion.standard,
+        curve: Curves.easeOut,
+        child: expanded ? widget.child : const SizedBox(width: double.infinity),
+      ),
+    ],
+  );
+}
+
 class _MenuField extends StatelessWidget {
   const _MenuField({
+    required this.label,
     required this.value,
     required this.selectedValue,
     required this.items,
@@ -432,6 +525,7 @@ class _MenuField extends StatelessWidget {
   });
 
   final String value;
+  final String label;
   final int selectedValue;
   final List<McPopoverMenuItem<int>> items;
   final ValueChanged<int> onSelected;
@@ -440,7 +534,6 @@ class _MenuField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.mc.colors;
     return McPopoverMenu<int>(
       items: items,
       selectedValue: selectedValue,
@@ -448,42 +541,22 @@ class _MenuField extends StatelessWidget {
       matchTriggerWidth: true,
       offset: const Offset(0, 6),
       onSelected: onSelected,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: ShapeDecoration(
-          color: colors.surfaceRaised,
-          shape: McSmoothCorners.shape(
-            McRadii.controlBorder,
-            side: BorderSide(color: colors.borderStrong),
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                value,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: enabled ? colors.foreground : colors.tertiaryLabel,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            if (loading)
-              const CupertinoActivityIndicator(radius: 8)
-            else
-              Icon(
-                CupertinoIcons.chevron_down,
-                size: 16,
-                color: colors.secondaryLabel,
-              ),
-          ],
-        ),
+      child: _FieldRow(
+        label: label,
+        value: value,
+        icon: CupertinoIcons.chevron_down,
+        loading: loading,
       ),
     );
   }
 }
+
+Map<String, String> _dayParts(BuildContext context) => {
+  'MORNING': context.l10n.emptyClassroomPeriodMorning,
+  'NOON': context.l10n.emptyClassroomPeriodNoon,
+  'AFTERNOON': context.l10n.emptyClassroomPeriodAfternoon,
+  'EVENING': context.l10n.emptyClassroomPeriodEvening,
+};
 
 class _QuickPeriods extends StatelessWidget {
   const _QuickPeriods({required this.state, required this.notifier});
@@ -494,30 +567,20 @@ class _QuickPeriods extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final List<ClassroomUnit> morning = _unitsOf('MORNING');
-    final List<ClassroomUnit> noon = _unitsOf('NOON');
-    final List<ClassroomUnit> afternoon = _unitsOf('AFTERNOON');
-    final List<ClassroomUnit> evening = _unitsOf('EVENING');
-    final List<ClassroomUnit> all = state.units;
-
     return Wrap(
       spacing: 2,
       children: [
-        if (morning.isNotEmpty)
-          _quick(context, l10n.emptyClassroomPeriodMorning, morning),
-        if (noon.isNotEmpty)
-          _quick(context, l10n.emptyClassroomPeriodNoon, noon),
-        if (afternoon.isNotEmpty)
-          _quick(context, l10n.emptyClassroomPeriodAfternoon, afternoon),
-        if (evening.isNotEmpty)
-          _quick(context, l10n.emptyClassroomPeriodEvening, evening),
-        if (all.isNotEmpty) _quick(context, l10n.emptyClassroomPeriodAll, all),
+        for (final entry in _dayParts(context).entries)
+          if (state.units.any((unit) => unit.dayPart == entry.key))
+            _quick(
+              context,
+              entry.value,
+              state.units.where((unit) => unit.dayPart == entry.key).toList(),
+            ),
+        if (state.units.isNotEmpty)
+          _quick(context, l10n.emptyClassroomPeriodAll, state.units),
       ],
     );
-  }
-
-  List<ClassroomUnit> _unitsOf(String dayPart) {
-    return state.units.where((unit) => unit.dayPart == dayPart).toList();
   }
 
   Widget _quick(BuildContext context, String label, List<ClassroomUnit> units) {
@@ -560,14 +623,16 @@ class _UnitChip extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: McMotion.standard,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : McMotion.standard,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: ShapeDecoration(
             color: selected ? colors.primarySoft : colors.surfaceRaised,
             shape: McSmoothCorners.shape(
               McRadii.controlBorder,
               side: BorderSide(
-                color: selected ? colors.primary : colors.borderStrong,
+                color: selected ? colors.primary : Colors.transparent,
               ),
             ),
           ),
@@ -629,7 +694,7 @@ class _MinSeatsFieldState extends State<_MinSeatsField> {
   Widget build(BuildContext context) {
     return McField.text(
       controller: _controller,
-      placeholder: context.l10n.emptyClassroomMinSeatsHint,
+      placeholder: context.l10n.emptyClassroomAny,
       keyboardType: TextInputType.number,
       onChanged: widget.onChanged,
     );
@@ -646,16 +711,7 @@ class _ResultsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    if (state.isQuerying) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: LoadingStateView(
-          title: l10n.emptyClassroomQuerying,
-          compact: true,
-          showCard: true,
-        ),
-      );
-    }
+    if (state.isQuerying) return const SizedBox.shrink();
 
     if (state.authExpired) {
       return McEmpty.retry(
@@ -690,16 +746,7 @@ class _ResultsSection extends StatelessWidget {
       );
     }
 
-    if (!state.hasQueried) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: McEmpty.placeholder(
-          icon: CupertinoIcons.rectangle_grid_2x2,
-          title: l10n.emptyClassroomInitialHint,
-          description: l10n.emptyClassroomInitialHintDescription,
-        ),
-      );
-    }
+    if (!state.hasQueried) return const SizedBox.shrink();
 
     if (state.results.isEmpty) {
       return Padding(
@@ -707,104 +754,153 @@ class _ResultsSection extends StatelessWidget {
         child: McEmpty.placeholder(
           icon: CupertinoIcons.search,
           title: l10n.emptyClassroomNoResult,
-          description: l10n.emptyClassroomNoResultHint,
+          description: '',
         ),
       );
     }
 
-    final Map<String, List<FreeRoom>> grouped = <String, List<FreeRoom>>{};
-    for (final room in state.results) {
-      final String key = room.buildingName.isEmpty ? '—' : room.buildingName;
-      grouped.putIfAbsent(key, () => <FreeRoom>[]).add(room);
-    }
-    for (final rooms in grouped.values) {
-      rooms.sort((a, b) => a.name.compareTo(b.name));
-    }
-    final List<String> buildings = grouped.keys.toList()..sort();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: Text(
-            l10n.emptyClassroomResultCount(state.results.length),
-            style: context.mc.textMuted,
-          ),
-        ),
-        for (final building in buildings) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 10, 4, 6),
-            child: Text(
-              l10n.emptyClassroomBuildingCount(
-                building,
-                grouped[building]!.length,
-              ),
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: context.mc.foreground,
-              ),
-            ),
-          ),
-          McCard.grouped(
-            child: Column(
-              children: [
-                for (final (index, room) in grouped[building]!.indexed) ...[
-                  if (index > 0)
-                    Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: context.mc.colors.separator.withValues(alpha: 0.5),
-                    ),
-                  _RoomTile(room: room),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-        ],
-      ],
+    return _BuildingResults(
+      key: ObjectKey(state.results),
+      rooms: state.results,
     );
   }
 }
 
-class _RoomTile extends StatelessWidget {
-  const _RoomTile({required this.room});
+class _BuildingResults extends StatefulWidget {
+  const _BuildingResults({super.key, required this.rooms});
+  final List<FreeRoom> rooms;
+  @override
+  State<_BuildingResults> createState() => _BuildingResultsState();
+}
 
-  final FreeRoom room;
+class _BuildingResultsState extends State<_BuildingResults> {
+  static const int pageSize = 5;
+  final Map<String, List<FreeRoom>> grouped = {};
+  late final List<String> buildings;
+  String? expanded;
+  int page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final room in widget.rooms) {
+      final key = room.buildingName.isEmpty ? '—' : room.buildingName;
+      grouped.putIfAbsent(key, () => []).add(room);
+    }
+    for (final rooms in grouped.values) {
+      rooms.sort((a, b) => a.name.compareTo(b.name));
+    }
+    buildings = grouped.keys.toList()..sort();
+    expanded = buildings.first;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = context.mc.colors;
-    return McListTile(
-      leading: Container(
-        width: 40,
-        height: 40,
-        alignment: Alignment.center,
-        decoration: ShapeDecoration(
-          color: colors.primarySoft,
-          shape: McSmoothCorners.shape(McRadii.controlBorder),
-        ),
-        child: Text(
-          room.floor > 0 ? '${room.floor}F' : '—',
-          style: TextStyle(
-            color: colors.primary,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (buildings.length > 1)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            child: Text(
+              l10n.emptyClassroomResultCount(widget.rooms.length),
+              style: context.mc.textMuted,
+            ),
+          ),
+        McCard.grouped(
+          child: Column(
+            children: [
+              for (final building in buildings) ...[
+                if (building != buildings.first) const _Separator(),
+                Semantics(
+                  expanded: expanded == building,
+                  child: McButton.ghost(
+                    padding: EdgeInsets.zero,
+                    onPressed: () => setState(() {
+                      expanded = expanded == building ? null : building;
+                      page = 0;
+                    }),
+                    child: _FieldRow(
+                      label: l10n.emptyClassroomBuildingCount(
+                        building,
+                        grouped[building]!.length,
+                      ),
+                      value: '',
+                      icon: expanded == building
+                          ? CupertinoIcons.chevron_up
+                          : CupertinoIcons.chevron_down,
+                    ),
+                  ),
+                ),
+                if (expanded == building) _rooms(context, grouped[building]!),
+              ],
+            ],
           ),
         ),
-      ),
-      title: Text(room.name),
-      subtitle: Text(
-        l10n.emptyClassroomRoomSubtitle(
-          room.floor,
-          room.roomTypeName,
-          room.seats,
-        ),
-      ),
-      showChevron: false,
+      ],
+    );
+  }
+
+  Widget _rooms(BuildContext context, List<FreeRoom> rooms) {
+    final pages = (rooms.length / pageSize).ceil();
+    final labels = MaterialLocalizations.of(context);
+    return Column(
+      children: [
+        if (pages > 1)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                tooltip: labels.previousPageTooltip,
+                onPressed: page > 0 ? () => setState(() => page--) : null,
+                icon: const Icon(CupertinoIcons.chevron_left, size: 18),
+              ),
+              Text('${page + 1} / $pages', style: context.mc.textMuted),
+              IconButton(
+                tooltip: labels.nextPageTooltip,
+                onPressed: page + 1 < pages
+                    ? () => setState(() => page++)
+                    : null,
+                icon: const Icon(CupertinoIcons.chevron_right, size: 18),
+              ),
+            ],
+          ),
+        for (final room in rooms.skip(page * pageSize).take(pageSize)) ...[
+          const _Separator(),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    room.name,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: context.mc.colors.primary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    context.l10n.emptyClassroomRoomSubtitle(
+                      room.floor,
+                      room.roomTypeName,
+                      room.seats,
+                    ),
+                    textAlign: TextAlign.end,
+                    style: context.mc.textMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

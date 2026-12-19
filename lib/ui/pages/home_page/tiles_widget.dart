@@ -37,6 +37,7 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
   ActionSize? _preview;
 
   void _resize(AppAction action, Offset delta, double width) {
+    if (_resizing != null && _resizing != action.id) return;
     final initial = ref.read(actionSettingsProvider).size(action);
     final columns = _columns(width);
     final step = (width + _gap(width)) / columns;
@@ -46,22 +47,23 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
       delta / step,
       columns,
     );
-    if (_preview != null && target != _preview) HapticFeedback.selectionClick();
-    if (target == _preview && _resizing == action.id) return;
+    if (target == _preview) return;
+    if (_preview != null) HapticFeedback.selectionClick();
     setState(() {
       _resizing = action.id;
       _preview = target;
     });
   }
 
-  Future<void> _finishResize([AppAction? action]) async {
-    if (_resizing == null) return;
+  Future<void> _finishResize(AppAction action, {bool cancel = false}) async {
+    _tileEditController.endResize();
+    if (_resizing != action.id) return;
     final target = _preview;
     setState(() {
       _preview = null;
       _resizing = null;
     });
-    if (action == null || target == null) return;
+    if (cancel || target == null) return;
     final current = ref.read(actionSettingsProvider);
     if (target == current.size(action)) return;
     try {
@@ -289,6 +291,8 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
                                             tileId: action.tileId,
                                             index: index,
                                             action: action,
+                                            onResizeStart:
+                                                _tileEditController.beginResize,
                                             onResize: (delta) => _resize(
                                               action,
                                               delta,
@@ -296,7 +300,10 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
                                             ),
                                             onResizeEnd: () =>
                                                 _finishResize(action),
-                                            onResizeCancel: _finishResize,
+                                            onResizeCancel: () => _finishResize(
+                                              action,
+                                              cancel: true,
+                                            ),
                                             child: _ActionCard(
                                               action,
                                               sizes[index],

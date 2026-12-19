@@ -24,6 +24,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get toolboxShortTitle => 'Сервисы';
 
   @override
+  String get reservationBrowserHint =>
+      'Меняйте масштаб страницы бронирования двумя пальцами. Может потребоваться повторный вход. Нажмите на компас вверху справа для перехода в браузер.';
+
+  @override
   String get helpShortcuts =>
       'Выберите карточки в настройках быстрых действий. На главной нажмите «Изменить», удерживайте карточку для перемещения или потяните за правый нижний угол для изменения размера.';
 
@@ -3037,13 +3041,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get emptyClassroomBuilding => 'Корпус';
 
   @override
-  String get emptyClassroomAllBuildings => 'Все корпуса';
-
-  @override
   String get emptyClassroomDate => 'Дата';
-
-  @override
-  String get emptyClassroomSelectDate => 'Выбрать дату';
 
   @override
   String get emptyClassroomPeriod => 'Пара';
@@ -3064,19 +3062,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get emptyClassroomPeriodAll => 'Весь день';
 
   @override
-  String get emptyClassroomRoomType => 'Тип аудитории';
+  String get emptyClassroomMoreFilters => 'Ещё фильтры';
 
   @override
-  String get emptyClassroomAllRoomTypes => 'Все типы';
+  String get emptyClassroomRoomType => 'Тип аудитории';
 
   @override
   String get emptyClassroomMinSeats => 'Минимальная вместимость';
 
   @override
-  String get emptyClassroomMinSeatsHint => 'Любая';
+  String get emptyClassroomAny => 'Без ограничений';
 
   @override
-  String get emptyClassroomQuery => 'Найти свободные аудитории';
+  String get emptyClassroomQuery => 'Найти';
 
   @override
   String get emptyClassroomQuerying => 'Поиск…';
@@ -3088,28 +3086,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String emptyClassroomBuildingCount(String building, int count) {
-    return '$building · $count';
+    return '$building $count';
   }
 
   @override
   String emptyClassroomRoomSubtitle(int floor, String type, int seats) {
-    return '$floor этаж · $type · $seats мест';
+    return '$floor этаж $type $seats мест';
   }
 
   @override
   String get emptyClassroomNoResult => 'Нет подходящих аудиторий';
-
-  @override
-  String get emptyClassroomNoResultHint =>
-      'Попробуйте другую дату, корпус или пару';
-
-  @override
-  String get emptyClassroomInitialHint =>
-      'Выберите условия и нажмите «Найти свободные аудитории»';
-
-  @override
-  String get emptyClassroomInitialHintDescription =>
-      'Результаты загружаются из учебной системы в реальном времени';
 
   @override
   String get emptyClassroomSelectPeriodFirst => 'Выберите хотя бы одну пару';

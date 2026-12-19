@@ -24,6 +24,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolboxShortTitle => 'Tools';
 
   @override
+  String get reservationBrowserHint =>
+      'Mit zwei Fingern zoomen. Eventuell ist eine erneute Anmeldung erforderlich. Über den Kompass oben rechts zum Browser wechseln.';
+
+  @override
   String get helpShortcuts =>
       'Karten unter Einstellungen → Kurzbefehle wählen. Auf der Startseite auf Bearbeiten tippen, zum Verschieben gedrückt halten und zum Skalieren die rechte untere Ecke ziehen.';
 
@@ -3074,13 +3078,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get emptyClassroomBuilding => 'Gebäude';
 
   @override
-  String get emptyClassroomAllBuildings => 'Alle Gebäude';
-
-  @override
   String get emptyClassroomDate => 'Datum';
-
-  @override
-  String get emptyClassroomSelectDate => 'Datum auswählen';
 
   @override
   String get emptyClassroomPeriod => 'Unterrichtsstunde';
@@ -3101,19 +3099,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get emptyClassroomPeriodAll => 'Ganzer Tag';
 
   @override
-  String get emptyClassroomRoomType => 'Raumtyp';
+  String get emptyClassroomMoreFilters => 'Weitere Filter';
 
   @override
-  String get emptyClassroomAllRoomTypes => 'Alle Typen';
+  String get emptyClassroomRoomType => 'Raumtyp';
 
   @override
   String get emptyClassroomMinSeats => 'Mindestkapazität';
 
   @override
-  String get emptyClassroomMinSeatsHint => 'Beliebig';
+  String get emptyClassroomAny => 'Beliebig';
 
   @override
-  String get emptyClassroomQuery => 'Freie Klassenzimmer suchen';
+  String get emptyClassroomQuery => 'Suchen';
 
   @override
   String get emptyClassroomQuerying => 'Suche…';
@@ -3125,28 +3123,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String emptyClassroomBuildingCount(String building, int count) {
-    return '$building · $count';
+    return '$building $count';
   }
 
   @override
   String emptyClassroomRoomSubtitle(int floor, String type, int seats) {
-    return '$floor. Etage · $type · $seats Plätze';
+    return '$floor. Etage $type $seats Plätze';
   }
 
   @override
   String get emptyClassroomNoResult => 'Keine passenden Klassenzimmer';
-
-  @override
-  String get emptyClassroomNoResultHint =>
-      'Versuchen Sie ein anderes Datum, Gebäude oder eine andere Stunde';
-
-  @override
-  String get emptyClassroomInitialHint =>
-      'Filter auswählen und dann „Freie Klassenzimmer suchen“ tippen';
-
-  @override
-  String get emptyClassroomInitialHintDescription =>
-      'Die Ergebnisse werden live aus dem Hochschulsystem geladen';
 
   @override
   String get emptyClassroomSelectPeriodFirst =>

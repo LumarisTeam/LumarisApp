@@ -139,6 +139,12 @@ abstract class AppLocalizations {
   /// **'工具箱'**
   String get toolboxShortTitle;
 
+  /// 图书馆预约页缩放与浏览器登录说明
+  ///
+  /// In zh, this message translates to:
+  /// **'预约页支持双指缩放，可能需要重新登录。点右上角指南针可切换到浏览器。'**
+  String get reservationBrowserHint;
+
   /// 首页快捷功能使用说明
   ///
   /// In zh, this message translates to:
@@ -5670,23 +5676,11 @@ abstract class AppLocalizations {
   /// **'教学楼'**
   String get emptyClassroomBuilding;
 
-  /// 空教室查询：不限制教学楼
-  ///
-  /// In zh, this message translates to:
-  /// **'全部教学楼'**
-  String get emptyClassroomAllBuildings;
-
   /// 空教室查询：日期筛选
   ///
   /// In zh, this message translates to:
   /// **'日期'**
   String get emptyClassroomDate;
-
-  /// 空教室查询：打开日历选择日期
-  ///
-  /// In zh, this message translates to:
-  /// **'选择日期'**
-  String get emptyClassroomSelectDate;
 
   /// 空教室查询：节次筛选
   ///
@@ -5724,17 +5718,17 @@ abstract class AppLocalizations {
   /// **'全天'**
   String get emptyClassroomPeriodAll;
 
+  /// 展开容量和类型筛选
+  ///
+  /// In zh, this message translates to:
+  /// **'更多筛选'**
+  String get emptyClassroomMoreFilters;
+
   /// 空教室查询：教室类型筛选
   ///
   /// In zh, this message translates to:
   /// **'教室类型'**
   String get emptyClassroomRoomType;
-
-  /// 空教室查询：不限制教室类型
-  ///
-  /// In zh, this message translates to:
-  /// **'全部类型'**
-  String get emptyClassroomAllRoomTypes;
 
   /// 空教室查询：最低容量筛选
   ///
@@ -5742,16 +5736,16 @@ abstract class AppLocalizations {
   /// **'最低容量'**
   String get emptyClassroomMinSeats;
 
-  /// 空教室查询：容量输入框占位符
+  /// 空教室查询：教学楼、容量或类型不限
   ///
   /// In zh, this message translates to:
   /// **'不限'**
-  String get emptyClassroomMinSeatsHint;
+  String get emptyClassroomAny;
 
   /// 空教室查询：查询按钮
   ///
   /// In zh, this message translates to:
-  /// **'查询空教室'**
+  /// **'查询'**
   String get emptyClassroomQuery;
 
   /// 空教室查询：查询中
@@ -5763,19 +5757,19 @@ abstract class AppLocalizations {
   /// 空教室查询：结果总数
   ///
   /// In zh, this message translates to:
-  /// **'共 {count} 间教室'**
+  /// **'共 {count} 间'**
   String emptyClassroomResultCount(int count);
 
   /// 空教室查询：按教学楼分组的小标题
   ///
   /// In zh, this message translates to:
-  /// **'{building} · {count} 间'**
+  /// **'{building} {count} 间'**
   String emptyClassroomBuildingCount(String building, int count);
 
   /// 空教室查询：教室行副标题
   ///
   /// In zh, this message translates to:
-  /// **'{floor} 层 · {type} · {seats} 座'**
+  /// **'{floor} 层 {type} {seats} 座'**
   String emptyClassroomRoomSubtitle(int floor, String type, int seats);
 
   /// 空教室查询：无结果
@@ -5783,24 +5777,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'没有符合条件的教室'**
   String get emptyClassroomNoResult;
-
-  /// 空教室查询：无结果提示
-  ///
-  /// In zh, this message translates to:
-  /// **'换一个日期、教学楼或节次再试试'**
-  String get emptyClassroomNoResultHint;
-
-  /// 空教室查询：初始提示
-  ///
-  /// In zh, this message translates to:
-  /// **'选择条件后点击「查询空教室」'**
-  String get emptyClassroomInitialHint;
-
-  /// 空教室查询：初始提示副文案
-  ///
-  /// In zh, this message translates to:
-  /// **'结果会实时从教务系统获取'**
-  String get emptyClassroomInitialHintDescription;
 
   /// 空教室查询：未选节次
   ///

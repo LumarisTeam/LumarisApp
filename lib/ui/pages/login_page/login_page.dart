@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart' show TextInput;
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:flutter/gestures.dart';
@@ -28,6 +30,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:ios_club_app/core/services/secure_storage_service.dart';
 
 import '../../../core/utils/error_message_resolver.dart';
+import '../../../core/utils/platform_utils.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -100,6 +103,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       // 检查登录结果
       if (!eduLoginSuccess) {
         return;
+      }
+
+      if (mounted && PlatformUtils.isMobile) {
+        TextInput.finishAutofillContext();
       }
 
       // 保存登录信息
@@ -212,6 +219,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final page = _buildPage(context);
+    if (!PlatformUtils.isMobile) return page;
+    return AutofillGroup(
+      onDisposeAction: AutofillContextAction.cancel,
+      child: page,
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.mc.colors;
     // 输入框本身设为透明（见 _buildCupertinoLikeTextField），分组背景由容器绘制，
@@ -317,12 +333,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   placeholder: l10n.studentId,
                   prefix: const Icon(CupertinoIcons.person),
                   textInputAction: TextInputAction.next,
+                  autofillHints: PlatformUtils.isMobile
+                      ? const [AutofillHints.username]
+                      : null,
                 ),
                 McField.password(
                   controller: _passwordController,
                   placeholder: l10n.password,
                   prefix: const Icon(CupertinoIcons.lock),
                   textInputAction: TextInputAction.done,
+                  autofillHints: PlatformUtils.isMobile
+                      ? const [AutofillHints.password]
+                      : null,
                 ),
               ],
             ),

@@ -40,6 +40,7 @@ final tileEditControllerProvider =
 class TileEditNotifier extends Notifier<TileEditState> {
   Timer? _inactivityTimer;
   bool _disposed = false;
+  int _resizeGestures = 0;
   static const Duration _inactivityDuration = Duration(seconds: 30);
 
   TileConfigurationReader get _readConfigurations =>
@@ -239,10 +240,21 @@ class TileEditNotifier extends Notifier<TileEditState> {
     await _saveConfigurations(state.config);
   }
 
+  void beginResize() {
+    if (!state.isEditMode) return;
+    _resizeGestures++;
+    _cancelInactivityTimer();
+  }
+
+  void endResize() {
+    if (_resizeGestures > 0) _resizeGestures--;
+    _resetInactivityTimer();
+  }
+
   void _resetInactivityTimer() {
     _cancelInactivityTimer();
 
-    if (state.isEditMode) {
+    if (state.isEditMode && _resizeGestures == 0) {
       _inactivityTimer = Timer(_inactivityDuration, () {
         if (state.isEditMode) {
           toggleEditMode();
@@ -260,6 +272,7 @@ class TileEditNotifier extends Notifier<TileEditState> {
     if (state.isEditMode) {
       await _saveConfiguration();
       if (_disposed) return;
+      _resizeGestures = 0;
       state = state.copyWith(isEditMode: false);
       _cancelInactivityTimer();
       await _applyDefaults(ref.read(actionsProvider));

@@ -12,6 +12,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ios_club_app/core/models/tile_configuration.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
+import 'package:ios_club_app/features/actions/action_executor.dart';
+import 'package:ios_club_app/features/actions/app_action.dart';
 import 'package:ios_club_app/features/education/models/payment_model.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'package:ios_club_app/state/app_states.dart';
@@ -22,6 +24,7 @@ import 'package:ios_club_app/state/settings_store.dart';
 import 'package:ios_club_app/state/tile_edit_notifier.dart';
 import 'package:ios_club_app/state/tile_store_providers.dart';
 import 'package:ios_club_app/ui/pages/payment_page/payment_page.dart';
+import 'package:ios_club_app/ui/pages/setting_page/action_page.dart';
 import 'package:ios_club_app/ui/pages/setting_page/home_page_setting.dart';
 
 class _PaymentStore extends PaymentStore {
@@ -204,6 +207,46 @@ void main() {
     await tester.tap(find.text('取消'));
     await tester.pumpAndSettle();
     expect(container.read(settingsStoreProvider).pageIndex, 2);
+  });
+
+  testWidgets('should_sync_payment_switch_when_home_action_is_toggled', (
+    tester,
+  ) async {
+    _configurePhone(tester);
+    final container = ProviderContainer(
+      overrides: [
+        schoolStoreProvider.overrideWith(_SchoolStore.new),
+        actionsProvider.overrideWithValue({
+          for (final action in builtInActions) action.id: action,
+        }),
+        paymentStudentIdReaderProvider.overrideWithValue(() async => 'student'),
+        paymentPasswordReaderProvider.overrideWithValue(() async => null),
+        paymentDataFetcherProvider.overrideWithValue(
+          (_, _) async => const PaymentData([], 20),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final store = container.read(paymentStoreProvider.notifier);
+    const settings = ActionPage(section: ActionSection.detail, id: 'payment');
+    for (final visible in [false, true]) {
+      await tester.pumpWidget(_app(container, settings));
+      await tester.pumpAndSettle();
+      expect(store.isShowTile, !visible);
+      await tester.tap(
+        find.descendant(
+          of: find.widgetWithText(McListTile, '添加到首页'),
+          matching: find.byType(CupertinoSwitch),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(_app(container, const PaymentPage()));
+      await tester.pumpAndSettle();
+      final tileSwitch = find.byType(CupertinoSwitch).first;
+      expect(tester.widget<CupertinoSwitch>(tileSwitch).value, visible);
+      expect(find.text('进入磁贴直接展示支付码'), visible ? findsOneWidget : findsNothing);
+      expect(store.isShowTile, visible);
+    }
   });
 
   testWidgets('should_show_qr_shortcut_setting_when_payment_tile_is_enabled', (

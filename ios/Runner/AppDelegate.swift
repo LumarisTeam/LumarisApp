@@ -50,6 +50,10 @@ import workmanager_apple
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     registerWidgetSettingsChannel(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ReservationView") {
+      registrar.register(
+        ReservationViewFactory(messenger: registrar.messenger()), withId: "ios_club_app/reservation")
+    }
   }
 
   /// 在隐式引擎初始化完成后注册 method channel。

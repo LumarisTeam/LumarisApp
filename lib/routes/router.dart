@@ -23,6 +23,7 @@ import '../ui/pages/helper_page/helper_page.dart';
 import '../ui/pages/home_page/home_page.dart';
 import '../ui/pages/license_page/license_page.dart';
 import '../ui/pages/link_page/link_page.dart';
+import '../ui/pages/link_page/reservation_page.dart';
 import '../ui/pages/login_page/login_page.dart';
 import '../ui/pages/mcp_page/mcp_page.dart';
 import '../ui/pages/payment_page/payment_page.dart';
@@ -53,6 +54,7 @@ class AppRoutes {
   static const profile = '/Profile';
   static const login = '/Login';
   static const link = '/Link';
+  static const reservation = '/Reservation';
   static const about = '/Profile/About';
   static const scheduleSetting = '/Schedule/ScheduleSetting';
   static const schedulePersonalization = '/Schedule/Personalization';
@@ -147,6 +149,12 @@ class AppRouter {
                 routes: [
                   _detailRoute('Login', (context, state) => const LoginPage()),
                   _detailRoute('Link', (context, state) => const LinkPage()),
+                  if (PlatformUtils.isMobile)
+                    _detailRoute('Reservation', (context, state) {
+                      final action = state.extra;
+                      if (action is! AppAction) return const LinkPage();
+                      return ReservationPage(action: action);
+                    }),
                 ],
               ),
             ],
