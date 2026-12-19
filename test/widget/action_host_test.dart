@@ -1,0 +1,145 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:ios_club_app/core/services/prefs_service.dart';
+import 'package:ios_club_app/features/actions/action_channel.dart';
+import 'package:ios_club_app/features/actions/action_executor.dart';
+import 'package:ios_club_app/features/actions/action_host.dart';
+import 'package:ios_club_app/features/actions/app_action.dart';
+import 'package:ios_club_app/features/education/models/user_data.dart';
+import 'package:ios_club_app/l10n/app_localizations.dart';
+import 'package:ios_club_app/routes/router.dart';
+import 'package:ios_club_app/state/app_states.dart';
+import 'package:ios_club_app/state/user_store.dart';
+
+class _SignedIn extends UserStore {
+  @override
+  UserState build() => UserState(
+    isLogin: true,
+    userData: UserData(studentId: 'demo', cookie: ''),
+  );
+}
+
+void main() {
+  const channel = ActionChannel.channel;
+  const launcher = MethodChannel('plugins.flutter.io/url_launcher');
+  late GoRouter router;
+  late ProviderContainer container;
+  late int backgrounds;
+  late int launches;
+
+  Future<void> mount(WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await PrefsService.init();
+    await PrefsService.instance.clear();
+    backgrounds = 0;
+    launches = 0;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'background') {
+        backgrounds++;
+        return true;
+      }
+      return null;
+    });
+    messenger.setMockMethodCallHandler(launcher, (call) async {
+      launches++;
+      return (call.arguments as Map)['url'] == 'https://example.org/web';
+    });
+    router = GoRouter(
+      routes: [
+        for (final path in [
+          AppRoutes.home,
+          AppRoutes.schoolBus,
+          AppRoutes.payment,
+        ])
+          GoRoute(
+            path: path,
+            builder: (_, _) => Scaffold(body: Text(path)),
+          ),
+      ],
+    );
+    container = ProviderContainer(
+      overrides: [
+        appRouterProvider.overrideWithValue(router),
+        userStoreProvider.overrideWith(_SignedIn.new),
+        actionsProvider.overrideWithValue({
+          for (final action in builtInActions) action.id: action,
+          for (final id in ['web', 'failed'])
+            id: AppAction(
+              id,
+              (_) => id,
+              Icons.link,
+              null,
+              target: Uri.parse('https://example.org/$id'),
+              preferBrowser: true,
+            ),
+        }),
+      ],
+    );
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(channel, null);
+      messenger.setMockMethodCallHandler(launcher, null);
+      router.dispose();
+      container.dispose();
+    });
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+          builder: (_, child) => ActionHost(child: child!),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> open(WidgetTester tester, String id, ActionSource source) async {
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      channel.name,
+      channel.codec.encodeMethodCall(
+        MethodCall('open', {'id': id, 'source': source.name}),
+      ),
+      (_) {},
+    );
+    await tester.pumpAndSettle();
+  }
+
+  for (final id in ['payment.qrcode', 'unknown', 'failed', 'bus']) {
+    testWidgets('should_keep_bus_return_when_next_request_is_$id', (
+      tester,
+    ) async {
+      await mount(tester);
+      await open(tester, 'bus', ActionSource.control);
+      await open(tester, id, ActionSource.external);
+      expect(find.text(AppRoutes.schoolBus), findsOneWidget);
+      expect(launches, id == 'failed' ? 1 : 0);
+      expect(backgrounds, 0);
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(backgrounds, 1);
+    });
+  }
+
+  testWidgets('should_replace_bus_return_when_launcher_opens_payment', (
+    tester,
+  ) async {
+    await mount(tester);
+    await open(tester, 'bus', ActionSource.control);
+    await open(tester, 'payment', ActionSource.launcher);
+    expect(find.text(AppRoutes.payment), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(backgrounds, 0);
+  });
+}

@@ -51,7 +51,7 @@ class ActionHost extends ConsumerStatefulWidget {
 
 class _ActionHostState extends ConsumerState<ActionHost> {
   static const channel = ActionChannel.channel;
-  int _sequence = 0;
+  Object? _returnOwner;
   String? _dispatching;
   @override
   void initState() {
@@ -77,17 +77,28 @@ class _ActionHostState extends ConsumerState<ActionHost> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _dispatching = null);
     WidgetsBinding.instance.scheduleFrame();
     final source = ActionHost._source(request['source']);
-    final sequence = ++_sequence;
-    final result = await ref.read(actionExecutorProvider).run(id, source);
+    final owner = Object();
+    final result = await ref
+        .read(actionExecutorProvider)
+        .run(
+          id,
+          source,
+          // 只有实际打开目标的请求才能接管返回行为。
+          onNavigated: () => _returnOwner = owner,
+        );
     if (!mounted) return;
-    if (result == ActionResult.active || result == ActionResult.browser) {
-      if (sequence == _sequence) _sequence--;
-      return;
+    if (result == ActionResult.active) return;
+    if (_returnOwner == owner ||
+        (result == ActionResult.cancelled && _returnOwner == null)) {
+      _returnOwner = null;
+      if (result == ActionResult.opened || result == ActionResult.cancelled) {
+        if (source == ActionSource.external || source == ActionSource.control) {
+          await ActionChannel.background();
+        }
+        return;
+      }
     }
-    if (sequence == _sequence &&
-        (source == ActionSource.external || source == ActionSource.control) &&
-        (result == ActionResult.opened || result == ActionResult.cancelled)) {
-      await ActionChannel.background();
+    if (result == ActionResult.browser) {
       return;
     }
     if (result != ActionResult.opened && result != ActionResult.cancelled) {

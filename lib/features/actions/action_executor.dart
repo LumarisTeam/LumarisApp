@@ -44,7 +44,11 @@ class ActionExecutor {
   final Ref ref;
   bool _loggingIn = false;
 
-  Future<ActionResult> run(String id, ActionSource source) async {
+  Future<ActionResult> run(
+    String id,
+    ActionSource source, {
+    void Function()? onNavigated,
+  }) async {
     if (_loggingIn) return ActionResult.active;
     try {
       final router = ref.read(appRouterProvider);
@@ -99,17 +103,23 @@ class ActionExecutor {
             return ActionResult.active;
           }
           if (source == ActionSource.launcher) router.go(AppRoutes.home);
-          await router.push<void>(AppRoutes.reservation, extra: action);
+          final closed = router.push<void>(
+            AppRoutes.reservation,
+            extra: action,
+          );
+          onNavigated?.call();
+          await closed;
           return ActionResult.opened;
         }
-        return await launchUrl(
-              action.target!,
-              mode: embedded
-                  ? LaunchMode.inAppBrowserView
-                  : LaunchMode.externalApplication,
-            )
-            ? (embedded ? ActionResult.browser : ActionResult.opened)
-            : ActionResult.failed;
+        final launched = await launchUrl(
+          action.target!,
+          mode: embedded
+              ? LaunchMode.inAppBrowserView
+              : LaunchMode.externalApplication,
+        );
+        if (!launched) return ActionResult.failed;
+        onNavigated?.call();
+        return embedded ? ActionResult.browser : ActionResult.opened;
       }
       final tileQr =
           source == ActionSource.home &&
@@ -133,12 +143,14 @@ class ActionExecutor {
       if (source == ActionSource.launcher || fromDetailToBranch) {
         router.go(AppRoutes.home);
       }
-      await router.push<void>(
+      final closed = router.push<void>(
         route,
         extra: source != ActionSource.home && id == 'payment.qrcode'
             ? source
             : null,
       );
+      onNavigated?.call();
+      await closed;
       return ActionResult.opened;
     } catch (error, stack) {
       AppLogger.error('快捷功能执行失败', error: error, stackTrace: stack);
