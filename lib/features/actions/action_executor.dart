@@ -52,9 +52,11 @@ class ActionExecutor {
       if (external && !ref.read(actionSettingsProvider).external) {
         return ActionResult.denied;
       }
-      if (id.startsWith('tool.') &&
-          !ref.read(actionsProvider).containsKey(id)) {
+      // 注册表在刷新期间可用缓存展示工具，执行时要等本次目录确认地址。
+      final schoolTool = id.startsWith('tool.');
+      if (schoolTool) {
         await ref.read(schoolLinksProvider.future);
+        if (_loggingIn) return ActionResult.active;
       }
       final requested = ref.read(actionsProvider)[id];
       if (requested == null) return ActionResult.unavailable;
@@ -73,6 +75,7 @@ class ActionExecutor {
           if (await router.push<bool>(AppRoutes.login) != true) {
             return ActionResult.cancelled;
           }
+          if (schoolTool) await ref.read(schoolLinksProvider.future);
         } finally {
           _loggingIn = false;
         }

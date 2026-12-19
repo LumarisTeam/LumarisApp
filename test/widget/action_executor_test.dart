@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,10 +11,13 @@ import 'package:ios_club_app/features/actions/action_executor.dart';
 import 'package:ios_club_app/features/actions/action_host.dart';
 import 'package:ios_club_app/features/actions/action_settings.dart';
 import 'package:ios_club_app/features/actions/app_action.dart';
+import 'package:ios_club_app/features/actions/school_actions.dart';
+import 'package:ios_club_app/features/education/models/link_model.dart';
 import 'package:ios_club_app/features/education/models/user_data.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'package:ios_club_app/routes/router.dart';
 import 'package:ios_club_app/state/app_states.dart';
+import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/state/user_store.dart';
 import 'package:ios_club_app/ui/pages/setting_page/action_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,6 +34,97 @@ class _User extends UserStore {
 }
 
 void main() {
+  for (final afterLogin in [false, true]) {
+    testWidgets(
+      'should_wait_for_tool_refresh_when_${afterLogin ? 'login_completes' : 'cache_matches'}',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        await PrefsService.init();
+        const link = LinkModel(
+          key: 'library',
+          name: 'Library',
+          url: 'https://example.org/old',
+          index: 0,
+        );
+        const category = CategoryModel(
+          key: 'tools',
+          name: 'Tools',
+          icon: '',
+          index: 0,
+          links: [link],
+        );
+        await PrefsService.instance.setString(
+          PrefsKeys.actionTools('XAUAT'),
+          jsonEncode([category]),
+        );
+        final refreshed = Completer<List<CategoryModel>>();
+        final user = _User();
+        final router = GoRouter(
+          routes: [
+            for (final path in [AppRoutes.home, AppRoutes.login])
+              GoRoute(path: path, builder: (_, _) => Text(path)),
+          ],
+        );
+        final container = ProviderContainer(
+          overrides: [
+            appRouterProvider.overrideWithValue(router),
+            userStoreProvider.overrideWith(() => user),
+            schoolLinksProvider.overrideWith((ref) async {
+              if (!ref.watch(userStoreProvider).isLogin) return [category];
+              return refreshed.future;
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
+        addTearDown(router.dispose);
+        container.read(userStoreProvider);
+        if (!afterLogin) user.login('demo');
+        await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+        final id = schoolActionId('XAUAT', link.key);
+        final cached = container.read(actionsProvider)[id]!;
+        await container
+            .read(actionSettingsProvider.notifier)
+            .save(
+              container.read(actionSettingsProvider).authorize(cached, true),
+            );
+        const launcher = MethodChannel('plugins.flutter.io/url_launcher');
+        final messenger = tester.binding.defaultBinaryMessenger;
+        final calls = <MethodCall>[];
+        messenger.setMockMethodCallHandler(launcher, (call) async {
+          calls.add(call);
+          return true;
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(launcher, null));
+        final result = container
+            .read(actionExecutorProvider)
+            .run(id, ActionSource.external);
+        await tester.pumpAndSettle();
+        if (afterLogin) {
+          expect(find.text(AppRoutes.login), findsOneWidget);
+          user.login('demo');
+          router.pop(true);
+          await tester.pumpAndSettle();
+        }
+        expect(calls, isEmpty);
+        refreshed.complete(
+          afterLogin
+              ? []
+              : [
+                  category.copyWith(
+                    links: [link.copyWith(url: 'https://example.org/new')],
+                  ),
+                ],
+        );
+        await tester.pumpAndSettle();
+        expect(
+          await result,
+          afterLogin ? ActionResult.unavailable : ActionResult.denied,
+        );
+        expect(calls, isEmpty);
+      },
+    );
+  }
+
   testWidgets(
     'should_open_a_branch_from_a_detail_without_duplicating_the_shell',
     (tester) async {
