@@ -1,3 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoContextMenuAction;
+import 'package:flutter/foundation.dart';
+import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,6 +105,46 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 450));
     return container;
+  }
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets(
+      'should_show_context_actions_when_home_tile_is_held_on_${platform.name}',
+      (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final container = await showGrid(tester, {'map': ActionSize.small});
+
+        final gesture = await tester.startGesture(
+          tester.getCenter(find.text('校园地图')),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        final actions = tester
+            .widgetList<CupertinoContextMenuAction>(
+              find.byType(CupertinoContextMenuAction),
+            )
+            .map((action) => (action.child as Text).data)
+            .toList();
+        expect(actions, contains('快捷功能'));
+        expect(actions.contains('添加到桌面'), platform == TargetPlatform.android);
+        expect(tester.takeException(), isNull);
+
+        await tester.tapAt(const Offset(5, 5));
+        await tester.pumpAndSettle();
+        expect(find.byType(CupertinoContextMenuAction), findsNothing);
+
+        container.read(tileEditControllerProvider.notifier).toggleEditMode();
+        await tester.pump();
+        expect(find.byType(McContextMenu), findsNothing);
+        expect(find.byType(LongPressDraggable<String>), findsOneWidget);
+        debugDefaultTargetPlatformOverride = null;
+      },
+    );
   }
 
   for (final cancel in [false, true]) {
