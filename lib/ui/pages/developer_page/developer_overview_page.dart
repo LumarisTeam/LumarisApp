@@ -1,17 +1,18 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ios_club_app/core/extensions/localization_extensions.dart';
-import 'package:ios_club_app/features/developer/models/developer_models.dart';
-import 'package:ios_club_app/features/developer/services/developer_diagnostics_controller.dart';
-import 'package:ios_club_app/features/developer/services/developer_search_service.dart';
-import 'package:ios_club_app/l10n/app_localizations.dart';
-import 'package:ios_club_app/routes/router.dart';
-import 'package:ios_club_app/state/developer_mode_store.dart';
-import 'package:ios_club_app/ui/components/page_app_bar.dart';
-import 'package:ios_club_app/ui/components/settings_group.dart';
-import 'package:ios_club_app/ui/pages/developer_page/developer_common.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../core/extensions/localization_extensions.dart';
+import '../../../features/developer/models/developer_models.dart';
+import '../../../features/developer/services/developer_diagnostics_controller.dart';
+import '../../../features/developer/services/developer_search_service.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../routes/router.dart';
+import '../../../state/developer_mode_store.dart';
+import '../../components/page_app_bar.dart';
+import '../../components/settings_group.dart';
+import 'developer_common.dart';
 
 class DeveloperOverviewPage extends ConsumerStatefulWidget {
   const DeveloperOverviewPage({super.key});
@@ -127,257 +128,346 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
         .length;
     final failedCount = results.where((source) => source.hasFailure).length;
 
-    final filteredDescriptors = _selectedSection == null
-        ? descriptors
-        : descriptors
-              .where((item) => item.section == _selectedSection)
-              .toList(growable: false);
+    final groups = <DeveloperSection, List<DeveloperSourceDescriptor>>{};
+    for (final descriptor in descriptors) {
+      if (_selectedSection == null || descriptor.section == _selectedSection) {
+        (groups[descriptor.section] ??= []).add(descriptor);
+      }
+    }
     final hits = _query.trim().isEmpty
         ? const <DeveloperSearchHit>[]
         : ref
               .read(developerSearchServiceProvider)
               .search(snapshot, query: _query, section: _selectedSection);
 
-    final mediaPadding = MediaQuery.paddingOf(context);
-
     return Scaffold(
-      appBar: PageAppBar(title: l10n.developerMode),
+      backgroundColor: colors.groupedBackground,
+      appBar: PageAppBar(
+        title: l10n.developerMode,
+        actions: [
+          CupertinoButton(
+            key: const ValueKey('developer_refresh_button'),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            onPressed: state.isCollecting ? null : _refresh,
+            child: state.isCollecting
+                ? const CupertinoActivityIndicator()
+                : Icon(
+                    CupertinoIcons.refresh,
+                    semanticLabel: l10n.developerRefresh,
+                    color: colors.primary,
+                  ),
+          ),
+        ],
+      ),
       body: SafeArea(
         top: false,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isTablet = constraints.maxWidth > 600;
-            final horizontalPadding = isTablet ? 32.0 : 16.0;
-            return SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                horizontalPadding,
-                McSpacing.md,
-                horizontalPadding,
-                McSpacing.xxl + mediaPadding.bottom,
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 900),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      McCard.elevated(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  CupertinoIcons.wrench_fill,
-                                  size: 20,
-                                  color: colors.primary,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    l10n.developerModeSubtitle,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: colors.secondaryLabel,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              l10n.developerAvailableSources(
-                                availableCount,
-                                descriptors.length,
-                              ),
-                              key: const ValueKey(
-                                'developer_available_sources',
-                              ),
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: colors.foreground,
-                              ),
-                            ),
-                            if (failedCount > 0) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.developerFailedSources(failedCount),
-                                key: const ValueKey('developer_failed_sources'),
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: colors.danger,
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 4),
-                            Text(
-                              snapshot == null
-                                  ? l10n.developerNeverCollected
-                                  : l10n.developerLastCollected(
-                                      formatDeveloperTimestamp(
-                                        snapshot.collectedAt,
-                                      ),
-                                    ),
-                              key: const ValueKey('developer_collected_time'),
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: colors.secondaryLabel,
-                              ),
-                            ),
-                            if (state.isCollecting) ...[
-                              const SizedBox(height: 8),
-                              const LinearProgressIndicator(minHeight: 2),
-                              const SizedBox(height: 6),
-                              Text(
-                                l10n.developerRefreshing,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colors.secondaryLabel,
-                                ),
-                              ),
-                            ],
-                            if (state.errorMessage != null) ...[
-                              const SizedBox(height: 8),
-                              Text(
-                                '${l10n.developerError}: ${state.errorMessage}',
-                                key: const ValueKey('developer_error_message'),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colors.danger,
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 12),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                McButton.primary(
-                                  key: const ValueKey(
-                                    'developer_refresh_button',
-                                  ),
-                                  size: McButtonSize.medium,
-                                  onPressed: state.isCollecting
-                                      ? null
-                                      : _refresh,
-                                  child: Text(l10n.developerRefresh),
-                                ),
-                                McButton.secondary(
-                                  key: const ValueKey(
-                                    'developer_export_button',
-                                  ),
-                                  size: McButtonSize.medium,
-                                  onPressed:
-                                      snapshot == null || state.isCollecting
-                                      ? null
-                                      : _export,
-                                  child: Text(l10n.developerExport),
-                                ),
-                                McButton.danger(
-                                  key: const ValueKey('developer_close_button'),
-                                  size: McButtonSize.medium,
-                                  onPressed: _closeMode,
-                                  child: Text(l10n.developerCloseMode),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      TextField(
-                        key: const ValueKey('developer_search_field'),
-                        controller: _searchController,
-                        onChanged: (value) => setState(() {
-                          _query = value;
-                          _searchVisibleCount = _searchPageSize;
-                        }),
-                        decoration: InputDecoration(
-                          prefixIcon: const Icon(
-                            CupertinoIcons.search,
-                            size: 18,
-                          ),
-                          hintText: l10n.developerSearchHint,
-                          isDense: true,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildSummary(
+                    context,
+                    state,
+                    availableCount,
+                    descriptors.length,
+                    failedCount,
+                  ),
+                  const SizedBox(height: 20),
+                  CupertinoSearchTextField(
+                    key: const ValueKey('developer_search_field'),
+                    controller: _searchController,
+                    placeholder: l10n.developerSearchHint,
+                    onChanged: (value) => setState(() {
+                      _query = value;
+                      _searchVisibleCount = _searchPageSize;
+                    }),
+                  ),
+                  if (results.length < descriptors.length)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6, left: 8),
+                      child: Text(
                         l10n.developerNotCollectedHint,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: colors.secondaryLabel,
+                        style: McTextStyles.footnote(context),
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _filter(context, null),
+                        for (final section in DeveloperSection.values)
+                          _filter(context, section),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (_query.trim().isNotEmpty)
+                    ..._buildSearchResults(
+                      context,
+                      snapshot: snapshot,
+                      hits: hits,
+                      l10n: l10n,
+                    )
+                  else ...[
+                    if (groups.isEmpty)
+                      McEmpty.placeholder(
+                        icon: CupertinoIcons.tray,
+                        title: l10n.developerNoEntries,
+                        description: l10n.developerEmptyState,
+                      ),
+                    for (final section in DeveloperSection.values)
+                      if (groups[section] case final sources?)
+                        _sourceGroup(context, section, sources, snapshot),
+                    McCard.flat(
+                      padding: EdgeInsets.zero,
+                      child: CupertinoButton(
+                        key: const ValueKey('developer_close_button'),
+                        onPressed: _closeMode,
+                        child: Text(
+                          l10n.developerCloseMode,
+                          style: TextStyle(color: colors.danger),
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      if (_query.trim().isNotEmpty)
-                        ..._buildSearchResults(
-                          context,
-                          snapshot: snapshot,
-                          hits: hits,
-                          l10n: l10n,
-                        )
-                      else ...[
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            McButton.secondary(
-                              key: const ValueKey('developer_section_all'),
-                              size: McButtonSize.small,
-                              onPressed: _selectedSection == null
-                                  ? null
-                                  : () => setState(() {
-                                      _selectedSection = null;
-                                      _searchVisibleCount = _searchPageSize;
-                                    }),
-                              child: Text(l10n.developerAllSections),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSummary(
+    BuildContext context,
+    DeveloperDiagnosticsState state,
+    int available,
+    int total,
+    int failed,
+  ) {
+    final colors = context.mc.colors;
+    final l10n = context.l10n;
+    final snapshot = state.snapshot;
+    final caption = TextStyle(
+      fontSize: 13,
+      height: 1.4,
+      color: colors.secondaryLabel,
+    );
+    return McCard.flat(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: colors.primary,
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: Icon(
+                        CupertinoIcons.waveform_path_ecg,
+                        color: colors.primaryForeground,
+                        size: 30,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.developerAvailableSources(available, total),
+                            key: const ValueKey('developer_available_sources'),
+                            style: TextStyle(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.4,
+                              color: colors.foreground,
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        SettingsGroup(
-                          children: [
-                            for (final section in DeveloperSection.values)
-                              _buildSectionTile(
-                                context,
-                                section: section,
-                                descriptors: descriptors,
-                                results: results,
-                                l10n: l10n,
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 20),
-                        SettingsSectionTitle(title: l10n.developerEntriesTitle),
-                        const SizedBox(height: 8),
-                        if (filteredDescriptors.isEmpty)
-                          McEmpty.placeholder(
-                            icon: CupertinoIcons.tray,
-                            title: l10n.developerNoEntries,
-                            description: l10n.developerEmptyState,
-                          )
-                        else
-                          SettingsGroup(
-                            children: [
-                              for (final descriptor in filteredDescriptors)
-                                _buildSourceTile(
-                                  context,
-                                  descriptor: descriptor,
-                                  result: snapshot?.sourceById(descriptor.id),
-                                  l10n: l10n,
-                                ),
-                            ],
                           ),
-                      ],
-                    ],
+                          const SizedBox(height: 3),
+                          Text(l10n.developerModeSubtitle, style: caption),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  state.isCollecting
+                      ? l10n.developerRefreshing
+                      : snapshot == null
+                      ? l10n.developerNeverCollected
+                      : l10n.developerLastCollected(
+                          formatDeveloperTimestamp(snapshot.collectedAt),
+                        ),
+                  key: const ValueKey('developer_collected_time'),
+                  style: caption,
+                ),
+                if (failed > 0)
+                  Text(
+                    l10n.developerFailedSources(failed),
+                    key: const ValueKey('developer_failed_sources'),
+                    style: caption.copyWith(
+                      color: colors.danger,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                if (state.errorMessage != null)
+                  Text(
+                    '${l10n.developerError}: ${state.errorMessage}',
+                    key: const ValueKey('developer_error_message'),
+                    style: caption.copyWith(color: colors.danger),
+                  ),
+              ],
+            ),
+          ),
+          Divider(
+            height: 1,
+            thickness: 0.5,
+            indent: 16,
+            color: colors.separator,
+          ),
+          CupertinoButton(
+            key: const ValueKey('developer_export_button'),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            onPressed: snapshot == null || state.isCollecting ? null : _export,
+            child: Row(
+              children: [
+                const Icon(CupertinoIcons.share, size: 20),
+                const SizedBox(width: 10),
+                Expanded(child: Text(l10n.developerExport)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _filter(BuildContext context, DeveloperSection? section) {
+    final colors = context.mc.colors;
+    final selected = section == _selectedSection;
+    final l10n = context.l10n;
+    return Semantics(
+      selected: selected,
+      child: CupertinoButton(
+        key: ValueKey('developer_section_${section?.name ?? "all"}'),
+        padding: const EdgeInsetsDirectional.only(end: 6),
+        onPressed: () => setState(() {
+          _selectedSection = selected ? null : section;
+          _searchVisibleCount = _searchPageSize;
+        }),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
+            color: selected ? colors.primary : colors.card,
+            borderRadius: BorderRadius.circular(100),
+          ),
+          child: Text(
+            section == null
+                ? l10n.developerAllSections
+                : developerSectionTitle(l10n, section),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: selected ? colors.primaryForeground : colors.foreground,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sourceGroup(
+    BuildContext context,
+    DeveloperSection section,
+    List<DeveloperSourceDescriptor> sources,
+    DeveloperSnapshot? snapshot,
+  ) {
+    final l10n = context.l10n;
+    final colors = context.mc.colors;
+    final results = sources
+        .map((source) => snapshot?.sourceById(source.id))
+        .nonNulls;
+    final available = results
+        .where((result) => result.status.isAvailable)
+        .length;
+    final failed = results.where((result) => result.hasFailure).length;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Icon(
+                  developerSectionIcon(section),
+                  size: 19,
+                  color: colors.primary,
+                ),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      developerSectionTitle(l10n, section),
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: colors.foreground,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
-        ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    [
+                      l10n.developerAvailableSources(available, sources.length),
+                      if (failed > 0) l10n.developerFailedSources(failed),
+                    ].join(' · '),
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: failed > 0 ? colors.danger : colors.secondaryLabel,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SettingsGroup(
+            dividerIndent: 48,
+            children: [
+              for (final source in sources)
+                _buildSourceTile(
+                  context,
+                  descriptor: source,
+                  result: snapshot?.sourceById(source.id),
+                  l10n: l10n,
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -411,10 +501,7 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
       Text(
         l10n.developerShowingCount(visibleHits.length, hits.length),
         key: const ValueKey('developer_search_showing_count'),
-        style: TextStyle(
-          fontSize: 12,
-          color: context.mc.colors.secondaryLabel,
-        ),
+        style: TextStyle(fontSize: 12, color: context.mc.colors.secondaryLabel),
       ),
       const SizedBox(height: 8),
       SettingsGroup(
@@ -451,9 +538,8 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
           child: McButton.secondary(
             key: const ValueKey('developer_search_load_more_button'),
             size: McButtonSize.medium,
-            onPressed: () => setState(
-              () => _searchVisibleCount += _searchPageSize,
-            ),
+            onPressed: () =>
+                setState(() => _searchVisibleCount += _searchPageSize),
             child: Text(l10n.developerLoadMore),
           ),
         ),
@@ -468,48 +554,6 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
       DeveloperReadStatus.failed => colors.danger,
       _ => colors.secondaryLabel,
     };
-  }
-
-  Widget _buildSectionTile(
-    BuildContext context, {
-    required DeveloperSection section,
-    required List<DeveloperSourceDescriptor> descriptors,
-    required List<DeveloperSourceResult> results,
-    required AppLocalizations l10n,
-  }) {
-    final sectionDescriptors = descriptors
-        .where((item) => item.section == section)
-        .toList(growable: false);
-    final sectionIds = sectionDescriptors.map((item) => item.id).toSet();
-    final sectionResults = results
-        .where((item) => sectionIds.contains(item.descriptor.id))
-        .toList(growable: false);
-    final available = sectionResults
-        .where((source) => source.status.isAvailable)
-        .length;
-    final failed = sectionResults.where((source) => source.hasFailure).length;
-    final selected = _selectedSection == section;
-    final subtitleParts = <String>[
-      l10n.developerAvailableSources(available, sectionDescriptors.length),
-      if (failed > 0) l10n.developerFailedSources(failed),
-    ];
-    return McListTile(
-      key: ValueKey('developer_section_${section.name}'),
-      borderRadius: BorderRadius.zero,
-      selected: selected,
-      leading: Icon(
-        developerSectionIcon(section),
-        size: 20,
-        color: context.mc.colors.primary,
-      ),
-      title: Text(developerSectionTitle(l10n, section)),
-      subtitle: Text(subtitleParts.join(' · ')),
-      showChevron: true,
-      onTap: () => setState(() {
-        _selectedSection = _selectedSection == section ? null : section;
-        _searchVisibleCount = _searchPageSize;
-      }),
-    );
   }
 
   Widget _buildSourceTile(

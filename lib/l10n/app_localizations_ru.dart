@@ -2268,6 +2268,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get hideFromRecents => 'Скрыть из недавних';
 
   @override
+  String get stopHidingFromRecents => 'Показывать';
+
+  @override
   String get hideFromRecentsFailed =>
       'Не удалось скрыть Lumaris из недавних приложений. Нажмите, чтобы повторить.';
 

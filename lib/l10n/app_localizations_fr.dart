@@ -2293,6 +2293,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hideFromRecents => 'Masquer dans les apps récentes';
 
   @override
+  String get stopHidingFromRecents => 'Afficher';
+
+  @override
   String get hideFromRecentsFailed =>
       'Impossible de masquer Lumaris dans les applications récentes. Touchez pour réessayer.';
 

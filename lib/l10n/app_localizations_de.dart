@@ -2306,6 +2306,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get hideFromRecents => 'In der App-Übersicht ausblenden';
 
   @override
+  String get stopHidingFromRecents => 'Einblenden';
+
+  @override
   String get hideFromRecentsFailed =>
       'Lumaris konnte nicht ausgeblendet werden. Zum Wiederholen tippen.';
 

@@ -1,15 +1,16 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ios_club_app/core/extensions/localization_extensions.dart';
-import 'package:ios_club_app/features/developer/models/developer_models.dart';
-import 'package:ios_club_app/features/developer/services/developer_diagnostics_controller.dart';
-import 'package:ios_club_app/routes/router.dart';
-import 'package:ios_club_app/ui/components/page_app_bar.dart';
-import 'package:ios_club_app/ui/components/settings_group.dart';
-import 'package:ios_club_app/ui/pages/developer_page/developer_common.dart';
-import 'package:ios_club_app/ui/pages/developer_page/developer_entry_detail.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../core/extensions/localization_extensions.dart';
+import '../../../features/developer/models/developer_models.dart';
+import '../../../features/developer/services/developer_diagnostics_controller.dart';
+import '../../../routes/router.dart';
+import '../../components/page_app_bar.dart';
+import '../../components/settings_group.dart';
+import 'developer_common.dart';
+import 'developer_entry_detail.dart';
 
 class DeveloperSourcePage extends ConsumerStatefulWidget {
   const DeveloperSourcePage({super.key, required this.sourceId});
@@ -113,6 +114,7 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
     final mediaPadding = MediaQuery.paddingOf(context);
 
     return Scaffold(
+      backgroundColor: colors.groupedBackground,
       appBar: PageAppBar(title: title),
       body: SafeArea(
         top: false,
@@ -131,18 +133,14 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
                   refreshDisabled: state.isCollecting,
                 ),
                 const SizedBox(height: 12),
-                TextField(
+                CupertinoSearchTextField(
                   key: const ValueKey('developer_source_search_field'),
                   controller: _searchController,
                   onChanged: (value) => setState(() {
                     _query = value;
                     _visibleCount = _pageSize;
                   }),
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(CupertinoIcons.search, size: 18),
-                    hintText: l10n.developerSearchHint,
-                    isDense: true,
-                  ),
+                  placeholder: l10n.developerSearchHint,
                 ),
                 const SizedBox(height: 8),
                 if (state.isCollecting)

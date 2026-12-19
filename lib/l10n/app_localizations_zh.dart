@@ -2163,6 +2163,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hideFromRecents => '在最近任务中隐藏';
 
   @override
+  String get stopHidingFromRecents => '取消隐藏';
+
+  @override
   String get hideFromRecentsFailed => '本次未能隐藏最近任务卡片，轻点重试。';
 
   @override
@@ -5124,6 +5127,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get hideFromRecents => '在最近使用的應用程式中隱藏';
+
+  @override
+  String get stopHidingFromRecents => '取消隱藏';
 
   @override
   String get hideFromRecentsFailed => '本次未能隱藏最近任務卡片，輕點重試。';

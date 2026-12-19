@@ -1475,6 +1475,8 @@
   "@mcpErrorProtocol": {"description": ""},
   "hideFromRecents": "在最近任务中隐藏",
   "@hideFromRecents": {"description":"隐藏 Android 最近任务卡片"},
+  "stopHidingFromRecents": "取消隐藏",
+  "@stopHidingFromRecents": {"description":"恢复隐藏失败后取消隐藏最近任务卡片的按钮"},
   "hideFromRecentsFailed": "本次未能隐藏最近任务卡片，轻点重试。",
   "@hideFromRecentsFailed": {"description":"恢复隐藏最近任务卡片失败时的重试提示"},
   "hideFromRecentsHint": "隐藏光序卡片，避免误划。仍可从桌面打开，系统仍可能停止后台运行。",

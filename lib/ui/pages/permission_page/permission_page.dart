@@ -369,10 +369,16 @@ class _PermissionPageState extends State<PermissionPage>
                     : context.l10n.hideFromRecentsHint,
               ),
               onTap: _restoreFailed && !_saving ? () => _setHidden(true) : null,
-              trailing: CupertinoSwitch(
-                value: _hidden!,
-                onChanged: _saving ? null : _setHidden,
-              ),
+              trailing: _restoreFailed
+                  ? CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: _saving ? null : () => _setHidden(false),
+                      child: Text(context.l10n.stopHidingFromRecents),
+                    )
+                  : CupertinoSwitch(
+                      value: _hidden!,
+                      onChanged: _saving ? null : _setHidden,
+                    ),
             ),
           ],
         ],

@@ -734,6 +734,31 @@ void main() {
       );
     });
 
+    testWidgets('should_change_search_scope_when_filtering_on_a_small_screen', (
+      tester,
+    ) async {
+      await prepareEnabled();
+      await pumpPage(
+        tester,
+        const DeveloperOverviewPage(),
+        size: const Size(340, 740),
+        themeMode: ThemeMode.dark,
+        textScale: 1.5,
+      );
+      final field = find.byKey(const ValueKey('developer_search_field'));
+      final hit = find.byKey(
+        const ValueKey('developer_search_hit_storage.prefs_profile'),
+      );
+      await tester.enterText(field, '合成用户');
+      await tester.pumpAndSettle();
+      expect(hit, findsOneWidget);
+      await tapKey(tester, 'developer_section_logs');
+      expect(hit, findsNothing);
+      await tapKey(tester, 'developer_section_all');
+      expect(hit, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('should_search_redacted_values_and_hide_secrets', (
       tester,
     ) async {

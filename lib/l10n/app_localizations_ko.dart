@@ -2189,6 +2189,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hideFromRecents => '최근 앱에서 숨기기';
 
   @override
+  String get stopHidingFromRecents => '숨기기 해제';
+
+  @override
   String get hideFromRecentsFailed => '최근 앱에서 숨기지 못했습니다. 탭하여 다시 시도하세요.';
 
   @override

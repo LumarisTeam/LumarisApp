@@ -2259,6 +2259,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hideFromRecents => 'Hide from Recents';
 
   @override
+  String get stopHidingFromRecents => 'Stop hiding';
+
+  @override
   String get hideFromRecentsFailed =>
       'Could not hide Lumaris from Recents. Tap to retry.';
 
