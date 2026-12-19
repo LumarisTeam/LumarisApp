@@ -9,6 +9,8 @@ import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/features/actions/action_executor.dart';
 import 'package:ios_club_app/features/actions/action_settings.dart';
 import 'package:ios_club_app/features/actions/app_action.dart';
+import 'package:ios_club_app/features/basic/models/school.dart';
+import 'package:ios_club_app/routes/router.dart';
 import 'package:ios_club_app/features/actions/school_actions.dart';
 import 'package:ios_club_app/features/education/models/link_model.dart';
 import 'package:ios_club_app/l10n/app_localizations_zh.dart';
@@ -19,6 +21,27 @@ void main() {
   final actions = {for (final action in builtInActions) action.id: action};
   final payment = actions['payment']!;
   final qr = actions['payment.qrcode']!;
+
+  test('should_offer_empty_classroom_only_when_school_is_supported', () {
+    final action = actions['emptyClassroom']!;
+    final school = School.fallbackList.first;
+    final other = School(
+      code: 'OTHER',
+      name: 'Other school',
+      website: 'https://example.edu',
+      features: school.features,
+      enabled: true,
+      createdAt: school.createdAt,
+      updatedAt: school.updatedAt,
+    );
+
+    expect(action.title(AppLocalizationsZh()), '空教室查询');
+    expect(action.route, AppRoutes.emptyClassroom);
+    expect(action.login, isTrue);
+    expect(action.supported(school), isTrue);
+    expect(action.supported(other), isFalse);
+    expect(action.supported(null), isFalse);
+  });
 
   test('should_offer_a_registered_action_when_copying_android_intents', () {
     final manifest = File(

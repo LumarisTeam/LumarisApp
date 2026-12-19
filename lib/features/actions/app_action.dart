@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
@@ -29,6 +30,7 @@ class AppAction {
     this.icon,
     this.route, {
     this.feature,
+    this.supportedWhen,
     this.legacyId,
     this.login = false,
     this.access = ActionAccess.ordinary,
@@ -53,6 +55,7 @@ class AppAction {
   final String Function(AppLocalizations)? shortTitle;
   static const String intentAction = 'com.example.ios_club_app.action.OPEN';
   final Feature? feature;
+  final bool Function(School?)? supportedWhen;
   final String? legacyId;
   final bool login;
   final ActionAccess access;
@@ -62,7 +65,8 @@ class AppAction {
   ActionSize get recommended =>
       initialSize ?? (legacyId == null ? sizes.first : ActionSize.square);
   bool supported(School? school) =>
-      feature == null || (school?.supports(feature!) ?? false);
+      (supportedWhen?.call(school) ?? true) &&
+      (feature == null || (school?.supports(feature!) ?? false));
   String get link => 'lumaris://action/$id';
 }
 
@@ -146,6 +150,15 @@ final List<AppAction> builtInActions = [
     weight: 45,
     login: true,
     feature: Feature.gradeQuery,
+  ),
+  AppAction(
+    'emptyClassroom',
+    (text) => text.emptyClassroomTitle,
+    CupertinoIcons.rectangle_grid_2x2,
+    AppRoutes.emptyClassroom,
+    weight: 40,
+    login: true,
+    supportedWhen: (school) => !kIsWeb && school?.code.toUpperCase() == 'XAUAT',
   ),
   AppAction(
     'program',

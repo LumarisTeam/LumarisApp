@@ -107,6 +107,22 @@ void main() {
     return container;
   }
 
+  testWidgets('should_render_empty_classroom_when_added_to_home_shortcuts', (
+    tester,
+  ) async {
+    final container = await showGrid(tester, {
+      'emptyClassroom': ActionSize.small,
+    });
+    expect(find.text('空教室查询'), findsOneWidget);
+    expect(find.byType(McContextMenu), findsOneWidget);
+    expect(
+      container
+          .read(tileEditControllerProvider.notifier)
+          .isTileVisible('emptyClassroom'),
+      isTrue,
+    );
+  });
+
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     testWidgets(
       'should_show_context_actions_when_home_tile_is_held_on_${platform.name}',
