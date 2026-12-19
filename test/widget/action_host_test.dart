@@ -115,6 +115,50 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> resume(WidgetTester tester) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+  }
+
+  for (final source in ActionSource.values) {
+    testWidgets('should_handle_browser_return_once_when_from_${source.name}', (
+      tester,
+    ) async {
+      await mount(tester);
+      if (source == ActionSource.home) {
+        final result = await container
+            .read(actionExecutorProvider)
+            .run('web', source);
+        expect(result, ActionResult.browser);
+      } else {
+        await open(tester, 'web', source);
+      }
+      expect(launches, 1);
+      expect(backgrounds, 0);
+      final expected =
+          source == ActionSource.external || source == ActionSource.control
+          ? 1
+          : 0;
+      await resume(tester);
+      expect(backgrounds, expected);
+      await resume(tester);
+      expect(backgrounds, expected);
+    });
+  }
+
+  testWidgets('should_clear_browser_return_when_new_route_takes_over', (
+    tester,
+  ) async {
+    await mount(tester);
+    await open(tester, 'web', ActionSource.external);
+    await open(tester, 'payment', ActionSource.launcher);
+    await resume(tester);
+    expect(find.text(AppRoutes.payment), findsOneWidget);
+    expect(backgrounds, 0);
+  });
+
   for (final id in ['payment.qrcode', 'unknown', 'failed', 'bus']) {
     testWidgets('should_keep_bus_return_when_next_request_is_$id', (
       tester,

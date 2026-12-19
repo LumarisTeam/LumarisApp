@@ -49,13 +49,16 @@ class ActionHost extends ConsumerStatefulWidget {
   ConsumerState<ActionHost> createState() => _ActionHostState();
 }
 
-class _ActionHostState extends ConsumerState<ActionHost> {
+class _ActionHostState extends ConsumerState<ActionHost>
+    with WidgetsBindingObserver {
   static const channel = ActionChannel.channel;
   Object? _returnOwner;
+  bool _backgroundOnResume = false;
   String? _dispatching;
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     channel.setMethodCallHandler((call) async {
       if (call.method == 'open') unawaited(open(call.arguments));
     });
@@ -84,24 +87,15 @@ class _ActionHostState extends ConsumerState<ActionHost> {
           id,
           source,
           // 只有实际打开目标的请求才能接管返回行为。
-          onNavigated: () => _returnOwner = owner,
+          onNavigated: () {
+            _returnOwner = owner;
+            _backgroundOnResume = false;
+          },
         );
-    if (!mounted) return;
-    if (result == ActionResult.active) return;
-    if (_returnOwner == owner ||
-        (result == ActionResult.cancelled && _returnOwner == null)) {
-      _returnOwner = null;
-      if (result == ActionResult.opened || result == ActionResult.cancelled) {
-        if (source == ActionSource.external || source == ActionSource.control) {
-          await ActionChannel.background();
-        }
-        return;
-      }
-    }
-    if (result == ActionResult.browser) {
-      return;
-    }
-    if (result != ActionResult.opened && result != ActionResult.cancelled) {
+    if (!mounted || result == ActionResult.active) return;
+    if (result == ActionResult.denied ||
+        result == ActionResult.unavailable ||
+        result == ActionResult.failed) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(switch (result) {
@@ -112,11 +106,35 @@ class _ActionHostState extends ConsumerState<ActionHost> {
           }),
         ),
       );
+      return;
+    }
+    if (result == ActionResult.cancelled) {
+      if (_returnOwner != null) return;
+    } else if (_returnOwner != owner) {
+      return;
+    }
+    _returnOwner = null;
+    if (source != ActionSource.external && source != ActionSource.control) {
+      return;
+    }
+    if (result == ActionResult.browser) {
+      // Custom Tab 启动即返回，等光序重新取得前台后再移入后台。
+      _backgroundOnResume = true;
+    } else {
+      await ActionChannel.background();
     }
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !_backgroundOnResume) return;
+    _backgroundOnResume = false;
+    unawaited(ActionChannel.background());
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     channel.setMethodCallHandler(null);
     super.dispose();
   }
