@@ -10,7 +10,7 @@ import '../../../features/developer/services/developer_search_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routes/router.dart';
 import '../../../state/developer_mode_store.dart';
-import '../../components/page_app_bar.dart';
+import '../../components/page_scaffold.dart';
 import '../../components/settings_group.dart';
 import 'developer_common.dart';
 
@@ -25,28 +25,91 @@ class DeveloperOverviewPage extends ConsumerStatefulWidget {
 class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
     with WidgetsBindingObserver {
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _searchFieldKey = GlobalKey();
+  final FocusNode _appBarSearchFocusNode = FocusNode();
   static const int _searchPageSize = 20;
   DeveloperSection? _selectedSection;
   String _query = '';
   int _searchVisibleCount = _searchPageSize;
+  bool _showAppBarSearchAction = false;
+  bool _isAppBarSearchActive = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _scrollController.addListener(_updateSearchActionVisibility);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref
           .read(developerDiagnosticsControllerProvider.notifier)
           .ensureCollected();
+      _updateSearchActionVisibility();
     });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _scrollController.removeListener(_updateSearchActionVisibility);
+    _scrollController.dispose();
+    _appBarSearchFocusNode.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _updateSearchActionVisibility() {
+    if (!mounted) return;
+    final searchContext = _searchFieldKey.currentContext;
+    if (searchContext == null) return;
+    final renderObject = searchContext.findRenderObject();
+    if (renderObject is! RenderBox || !renderObject.hasSize) return;
+
+    final searchBottom = renderObject
+        .localToGlobal(Offset(0, renderObject.size.height))
+        .dy;
+    final appBarBottom = MediaQuery.viewPaddingOf(context).top + kToolbarHeight;
+    final shouldShow = searchBottom <= appBarBottom;
+
+    if (shouldShow != _showAppBarSearchAction) {
+      setState(() {
+        _showAppBarSearchAction = shouldShow;
+        if (!shouldShow &&
+            _isAppBarSearchActive &&
+            !_appBarSearchFocusNode.hasFocus) {
+          _isAppBarSearchActive = false;
+        }
+      });
+    }
+  }
+
+  void _onSearchChanged(String value) {
+    setState(() {
+      _query = value;
+      _searchVisibleCount = _searchPageSize;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _updateSearchActionVisibility();
+    });
+  }
+
+  void _activateAppBarSearch() {
+    setState(() {
+      _isAppBarSearchActive = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _isAppBarSearchActive) {
+        _appBarSearchFocusNode.requestFocus();
+      }
+    });
+  }
+
+  void _deactivateAppBarSearch() {
+    _appBarSearchFocusNode.unfocus();
+    setState(() {
+      _isAppBarSearchActive = false;
+    });
   }
 
   @override
@@ -140,107 +203,147 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
               .read(developerSearchServiceProvider)
               .search(snapshot, query: _query, section: _selectedSection);
 
-    return Scaffold(
+    return PageScaffold(
       backgroundColor: colors.groupedBackground,
-      appBar: PageAppBar(
-        title: l10n.developerMode,
-        actions: [
-          CupertinoButton(
-            key: const ValueKey('developer_refresh_button'),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            onPressed: state.isCollecting ? null : _refresh,
-            child: state.isCollecting
-                ? const CupertinoActivityIndicator()
-                : Icon(
-                    CupertinoIcons.refresh,
-                    semanticLabel: l10n.developerRefresh,
-                    color: colors.primary,
-                  ),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildSummary(
-                    context,
-                    state,
-                    availableCount,
-                    descriptors.length,
-                    failedCount,
-                  ),
-                  const SizedBox(height: 20),
-                  CupertinoSearchTextField(
-                    key: const ValueKey('developer_search_field'),
-                    controller: _searchController,
-                    placeholder: l10n.developerSearchHint,
-                    onChanged: (value) => setState(() {
-                      _query = value;
-                      _searchVisibleCount = _searchPageSize;
-                    }),
-                  ),
-                  if (results.length < descriptors.length)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6, left: 8),
-                      child: Text(
-                        l10n.developerNotCollectedHint,
-                        style: McTextStyles.footnote(context),
-                      ),
-                    ),
-                  const SizedBox(height: 8),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        _filter(context, null),
-                        for (final section in DeveloperSection.values)
-                          _filter(context, section),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (_query.trim().isNotEmpty)
-                    ..._buildSearchResults(
-                      context,
-                      snapshot: snapshot,
-                      hits: hits,
-                      l10n: l10n,
-                    )
-                  else ...[
-                    if (groups.isEmpty)
-                      McEmpty.placeholder(
-                        icon: CupertinoIcons.tray,
-                        title: l10n.developerNoEntries,
-                        description: l10n.developerEmptyState,
-                      ),
-                    for (final section in DeveloperSection.values)
-                      if (groups[section] case final sources?)
-                        _sourceGroup(context, section, sources, snapshot),
-                    McCard.flat(
-                      padding: EdgeInsets.zero,
-                      child: CupertinoButton(
-                        key: const ValueKey('developer_close_button'),
-                        onPressed: _closeMode,
-                        child: Text(
-                          l10n.developerCloseMode,
-                          style: TextStyle(color: colors.danger),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
+      title: l10n.developerMode,
+      titleWidget: _isAppBarSearchActive
+          ? CupertinoSearchTextField(
+              key: const ValueKey('developer_appbar_search_field'),
+              controller: _searchController,
+              focusNode: _appBarSearchFocusNode,
+              placeholder: l10n.developerSearchHint,
+              onChanged: _onSearchChanged,
+            )
+          : null,
+      actions: _isAppBarSearchActive
+          ? [
+              CupertinoButton(
+                key: const ValueKey('developer_appbar_search_cancel'),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                onPressed: _deactivateAppBarSearch,
+                child: Text(
+                  l10n.cancel,
+                  style: TextStyle(color: colors.primary, fontSize: 16),
+                ),
               ),
+            ]
+          : [
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: ScaleTransition(
+                    scale: Tween<double>(
+                      begin: 0.85,
+                      end: 1.0,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: _showAppBarSearchAction
+                    ? CupertinoButton(
+                        key: const ValueKey('developer_appbar_search_button'),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        onPressed: _activateAppBarSearch,
+                        child: Icon(
+                          CupertinoIcons.search,
+                          semanticLabel: l10n.developerSearchHint,
+                          color: colors.primary,
+                        ),
+                      )
+                    : const SizedBox.shrink(
+                        key: ValueKey('developer_appbar_search_empty'),
+                      ),
+              ),
+              CupertinoButton(
+                key: const ValueKey('developer_refresh_button'),
+                padding: const EdgeInsets.only(left: 8, right: 16),
+                onPressed: state.isCollecting ? null : _refresh,
+                child: state.isCollecting
+                    ? const CupertinoActivityIndicator()
+                    : Icon(
+                        CupertinoIcons.refresh,
+                        semanticLabel: l10n.developerRefresh,
+                        color: colors.primary,
+                      ),
+              ),
+            ],
+      scrollController: _scrollController,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      maxWidth: 760,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildSummary(
+            context,
+            state,
+            availableCount,
+            descriptors.length,
+            failedCount,
+          ),
+          const SizedBox(height: 20),
+          Container(
+            key: _searchFieldKey,
+            child: CupertinoSearchTextField(
+              key: const ValueKey('developer_search_field'),
+              controller: _searchController,
+              placeholder: l10n.developerSearchHint,
+              onChanged: _onSearchChanged,
             ),
           ),
-        ),
+          if (results.length < descriptors.length)
+            Padding(
+              padding: const EdgeInsets.only(top: 6, left: 8),
+              child: Text(
+                l10n.developerNotCollectedHint,
+                style: McTextStyles.footnote(context),
+              ),
+            ),
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _filter(context, null),
+                for (final section in DeveloperSection.values)
+                  _filter(context, section),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (_query.trim().isNotEmpty)
+            ..._buildSearchResults(
+              context,
+              snapshot: snapshot,
+              hits: hits,
+              l10n: l10n,
+            )
+          else ...[
+            if (groups.isEmpty)
+              McEmpty.placeholder(
+                icon: CupertinoIcons.tray,
+                title: l10n.developerNoEntries,
+                description: l10n.developerEmptyState,
+              ),
+            for (final section in DeveloperSection.values)
+              if (groups[section] case final sources?)
+                _sourceGroup(context, section, sources, snapshot),
+            McCard.flat(
+              padding: EdgeInsets.zero,
+              child: CupertinoButton(
+                key: const ValueKey('developer_close_button'),
+                onPressed: _closeMode,
+                child: Text(
+                  l10n.developerCloseMode,
+                  style: TextStyle(color: colors.danger),
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -415,40 +518,77 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Icon(
-                  developerSectionIcon(section),
-                  size: 19,
-                  color: colors.primary,
-                ),
-                const SizedBox(width: 7),
                 Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      developerSectionTitle(l10n, section),
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: colors.foreground,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: colors.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                        child: Icon(
+                          developerSectionIcon(section),
+                          size: 14,
+                          color: colors.primary,
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            developerSectionTitle(l10n, section),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: colors.foreground,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 8),
                 Flexible(
-                  child: Text(
-                    [
-                      l10n.developerAvailableSources(available, sources.length),
-                      if (failed > 0) l10n.developerFailedSources(failed),
-                    ].join(' · '),
-                    textAlign: TextAlign.end,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: failed > 0 ? colors.danger : colors.secondaryLabel,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: failed > 0
+                          ? colors.danger.withValues(alpha: 0.1)
+                          : colors.card,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      [
+                        l10n.developerAvailableSources(
+                          available,
+                          sources.length,
+                        ),
+                        if (failed > 0) l10n.developerFailedSources(failed),
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: failed > 0
+                            ? colors.danger
+                            : colors.secondaryLabel,
+                      ),
                     ),
                   ),
                 ),

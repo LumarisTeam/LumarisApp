@@ -811,6 +811,60 @@ void main() {
       );
     });
 
+    testWidgets(
+      'should_show_appbar_search_action_when_scrolled_past_search_field',
+      (tester) async {
+        await prepareEnabled();
+        await pumpPage(
+          tester,
+          const DeveloperOverviewPage(),
+          size: const Size(390, 640),
+        );
+
+        final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+        expect(scaffold.extendBodyBehindAppBar, isTrue);
+        expect(
+          find.byKey(const ValueKey('developer_appbar_search_button')),
+          findsNothing,
+        );
+
+        final scrollable = find.byType(SingleChildScrollView).first;
+        await tester.drag(scrollable, const Offset(0, -450));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey('developer_appbar_search_button')),
+          findsOneWidget,
+        );
+
+        await tester.tap(
+          find.byKey(const ValueKey('developer_appbar_search_button')),
+        );
+        await tester.pumpAndSettle();
+
+        final appBarSearchField = find.byKey(
+          const ValueKey('developer_appbar_search_field'),
+        );
+        expect(appBarSearchField, findsOneWidget);
+
+        await tester.enterText(appBarSearchField, '合成用户');
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(
+            const ValueKey('developer_search_hit_storage.prefs_profile'),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(
+          find.byKey(const ValueKey('developer_appbar_search_cancel')),
+        );
+        await tester.pumpAndSettle();
+        expect(appBarSearchField, findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('should_paginate_overview_search_hits_and_reset_on_query', (
       tester,
     ) async {

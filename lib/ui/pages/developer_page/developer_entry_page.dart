@@ -2,7 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/features/developer/services/developer_diagnostics_controller.dart';
-import 'package:ios_club_app/ui/components/page_app_bar.dart';
+import 'package:ios_club_app/ui/components/page_scaffold.dart';
 import 'package:ios_club_app/ui/pages/developer_page/developer_entry_detail.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,7 +46,6 @@ class _DeveloperEntryPageState extends ConsumerState<DeveloperEntryPage> {
     final entry = source?.entries
         .where((item) => item.id == widget.entryId)
         .firstOrNull;
-    final mediaPadding = MediaQuery.paddingOf(context);
 
     final body = snapshot == null
         ? McEmpty.placeholder(
@@ -78,58 +77,46 @@ class _DeveloperEntryPageState extends ConsumerState<DeveloperEntryPage> {
             entry: entry,
           );
 
-    return Scaffold(
-      appBar: PageAppBar(title: l10n.developerDetail),
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            16,
-            McSpacing.md,
-            16,
-            McSpacing.xxl + mediaPadding.bottom,
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 900),
+    return PageScaffold(
+      title: l10n.developerDetail,
+      contentPadding: const EdgeInsets.fromLTRB(
+        16,
+        McSpacing.md,
+        16,
+        McSpacing.xxl,
+      ),
+      maxWidth: 900,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (state.isCollecting)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (state.isCollecting)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const LinearProgressIndicator(minHeight: 2),
-                          const SizedBox(height: 6),
-                          Text(
-                            l10n.developerRefreshing,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: context.mc.colors.secondaryLabel,
-                            ),
-                          ),
-                        ],
-                      ),
+                  const LinearProgressIndicator(minHeight: 2),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.developerRefreshing,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: context.mc.colors.secondaryLabel,
                     ),
-                  if (state.errorMessage != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        '${l10n.developerError}: ${state.errorMessage}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: context.mc.colors.danger,
-                        ),
-                      ),
-                    ),
-                  body,
+                  ),
                 ],
               ),
             ),
-          ),
-        ),
+          if (state.errorMessage != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                '${l10n.developerError}: ${state.errorMessage}',
+                style: TextStyle(fontSize: 12, color: context.mc.colors.danger),
+              ),
+            ),
+          body,
+        ],
       ),
     );
   }

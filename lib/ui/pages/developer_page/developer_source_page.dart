@@ -7,7 +7,7 @@ import '../../../core/extensions/localization_extensions.dart';
 import '../../../features/developer/models/developer_models.dart';
 import '../../../features/developer/services/developer_diagnostics_controller.dart';
 import '../../../routes/router.dart';
-import '../../components/page_app_bar.dart';
+import '../../components/page_scaffold.dart';
 import '../../components/settings_group.dart';
 import 'developer_common.dart';
 import 'developer_entry_detail.dart';
@@ -81,9 +81,10 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
         : developerSourceTitle(l10n, descriptor);
 
     if (descriptor == null) {
-      return Scaffold(
-        appBar: PageAppBar(title: l10n.developerSourceDetail),
-        body: SafeArea(
+      return PageScaffold.builder(
+        title: l10n.developerSourceDetail,
+        bodyBuilder: (context, safePadding) => Padding(
+          padding: safePadding,
           child: Center(
             child: McEmpty.placeholder(
               icon: CupertinoIcons.question_circle,
@@ -111,234 +112,236 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
               .where((entry) => entry.id == _selectedEntryId)
               .firstOrNull;
 
-    final mediaPadding = MediaQuery.paddingOf(context);
-
-    return Scaffold(
+    return PageScaffold.builder(
       backgroundColor: colors.groupedBackground,
-      appBar: PageAppBar(title: title),
-      body: SafeArea(
-        top: false,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final wide = McResponsive.isWideTwoPane(context);
-            final horizontalPadding = wide ? 24.0 : 16.0;
+      title: title,
+      bodyBuilder: (context, mediaPadding) => LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = McResponsive.isWideTwoPane(context);
+          final horizontalPadding = wide ? 24.0 : 16.0;
 
-            final listColumn = Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildDescriptorCard(
-                  context,
-                  descriptor,
-                  result,
-                  refreshDisabled: state.isCollecting,
-                ),
-                const SizedBox(height: 12),
-                CupertinoSearchTextField(
-                  key: const ValueKey('developer_source_search_field'),
-                  controller: _searchController,
-                  onChanged: (value) => setState(() {
-                    _query = value;
-                    _visibleCount = _pageSize;
-                  }),
-                  placeholder: l10n.developerSearchHint,
-                ),
-                const SizedBox(height: 8),
-                if (state.isCollecting)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const LinearProgressIndicator(minHeight: 2),
-                        const SizedBox(height: 6),
-                        Text(
-                          l10n.developerRefreshing,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colors.secondaryLabel,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                if (state.errorMessage != null) ...[
-                  Text(
-                    '${l10n.developerError}: ${state.errorMessage}',
-                    style: TextStyle(fontSize: 12, color: colors.danger),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                if (snapshot == null)
-                  McEmpty.placeholder(
-                    icon: CupertinoIcons.tray,
-                    title: l10n.developerNoSnapshot,
-                    description: l10n.developerNotCollectedHint,
-                    action: McButton.primary(
-                      size: McButtonSize.medium,
-                      onPressed: state.isCollecting ? null : _refresh,
-                      child: Text(l10n.developerRefresh),
-                    ),
-                  )
-                else if (result == null)
-                  McEmpty.placeholder(
-                    icon: CupertinoIcons.tray,
-                    title: l10n.developerNoEntries,
-                    description: l10n.developerStatusNotLoaded,
-                    action: McButton.primary(
-                      size: McButtonSize.medium,
-                      onPressed: state.isCollecting ? null : _refresh,
-                      child: Text(l10n.developerRefresh),
-                    ),
-                  )
-                else ...[
-                  if (entries.isNotEmpty) ...[
-                    Text(
-                      l10n.developerShowingCount(
-                        visibleEntries.length,
-                        entries.length,
-                      ),
-                      key: const ValueKey('developer_showing_count'),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.secondaryLabel,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SettingsGroup(
-                      children: [
-                        for (final entry in visibleEntries)
-                          _buildEntryTile(
-                            context,
-                            entry: entry,
-                            sourceId: widget.sourceId,
-                            selected: wide && entry.id == _selectedEntryId,
-                            wide: wide,
-                          ),
-                      ],
-                    ),
-                    if (entries.length > visibleEntries.length) ...[
-                      const SizedBox(height: 12),
-                      Center(
-                        child: McButton.secondary(
-                          key: const ValueKey('developer_load_more_button'),
-                          size: McButtonSize.medium,
-                          onPressed: () =>
-                              setState(() => _visibleCount += _pageSize),
-                          child: Text(l10n.developerLoadMore),
-                        ),
-                      ),
-                    ],
-                  ] else if (result.entries.isNotEmpty)
-                    McEmpty.placeholder(
-                      icon: CupertinoIcons.tray,
-                      title: l10n.developerNoEntries,
-                      description: l10n.developerEmptyState,
-                    )
-                  else if (result.status == DeveloperReadStatus.empty ||
-                      result.entries.isEmpty &&
-                          result.status == DeveloperReadStatus.success)
-                    McEmpty.placeholder(
-                      icon: CupertinoIcons.tray,
-                      title: l10n.developerNoEntries,
-                      description: l10n.developerEmptyState,
-                    )
-                  else if (result.entries.isEmpty &&
-                      result.status == DeveloperReadStatus.failed)
-                    McEmpty.placeholder(
-                      icon: CupertinoIcons.exclamationmark_triangle,
-                      title: l10n.developerStatusFailed,
-                      description: result.message ?? l10n.developerNoEntries,
-                      action: McButton.secondary(
-                        size: McButtonSize.medium,
-                        onPressed: state.isCollecting ? null : _refresh,
-                        child: Text(l10n.developerRefresh),
-                      ),
-                    )
-                  else if (result.entries.isEmpty)
-                    McEmpty.placeholder(
-                      icon: CupertinoIcons.tray,
-                      title: developerStatusLabel(l10n, result.status),
-                      description: result.message ?? l10n.developerNoEntries,
-                      action: McButton.secondary(
-                        size: McButtonSize.medium,
-                        onPressed: state.isCollecting ? null : _refresh,
-                        child: Text(l10n.developerRefresh),
-                      ),
-                    ),
-                ],
-              ],
-            );
-
-            if (wide) {
-              final detail = result != null && selectedEntry != null
-                  ? DeveloperEntryDetailView(
-                      key: ValueKey(
-                        '${result.descriptor.id}_${selectedEntry.id}',
-                      ),
-                      source: result,
-                      entry: selectedEntry,
-                    )
-                  : McCard.flat(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(
-                        l10n.developerSelectEntry,
+          final listColumn = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildDescriptorCard(
+                context,
+                descriptor,
+                result,
+                refreshDisabled: state.isCollecting,
+              ),
+              const SizedBox(height: 12),
+              CupertinoSearchTextField(
+                key: const ValueKey('developer_source_search_field'),
+                controller: _searchController,
+                onChanged: (value) => setState(() {
+                  _query = value;
+                  _visibleCount = _pageSize;
+                }),
+                placeholder: l10n.developerSearchHint,
+              ),
+              const SizedBox(height: 8),
+              if (state.isCollecting)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const LinearProgressIndicator(minHeight: 2),
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.developerRefreshing,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 12,
                           color: colors.secondaryLabel,
                         ),
                       ),
-                    );
-              final bottomPadding = McSpacing.xxl + mediaPadding.bottom;
-              return Padding(
-                padding: EdgeInsets.fromLTRB(
-                  horizontalPadding,
-                  McSpacing.md,
-                  horizontalPadding,
-                  0,
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1400),
-                    child: SizedBox(
-                      height: (constraints.maxHeight - McSpacing.md).clamp(
-                        0.0,
-                        double.infinity,
-                      ),
-                      child: McTwoPane(
-                        primary: SingleChildScrollView(
-                          key: const ValueKey('developer_source_list_scroll'),
-                          padding: EdgeInsets.only(bottom: bottomPadding),
-                          child: listColumn,
-                        ),
-                        secondary: SingleChildScrollView(
-                          key: const ValueKey('developer_detail_scroll'),
-                          padding: EdgeInsets.only(bottom: bottomPadding),
-                          child: detail,
-                        ),
-                        secondaryWidth: 440,
-                      ),
-                    ),
+                    ],
                   ),
                 ),
-              );
-            }
+              if (state.errorMessage != null) ...[
+                Text(
+                  '${l10n.developerError}: ${state.errorMessage}',
+                  style: TextStyle(fontSize: 12, color: colors.danger),
+                ),
+                const SizedBox(height: 8),
+              ],
+              if (snapshot == null)
+                McEmpty.placeholder(
+                  icon: CupertinoIcons.tray,
+                  title: l10n.developerNoSnapshot,
+                  description: l10n.developerNotCollectedHint,
+                  action: McButton.primary(
+                    size: McButtonSize.medium,
+                    onPressed: state.isCollecting ? null : _refresh,
+                    child: Text(l10n.developerRefresh),
+                  ),
+                )
+              else if (result == null)
+                McEmpty.placeholder(
+                  icon: CupertinoIcons.tray,
+                  title: l10n.developerNoEntries,
+                  description: l10n.developerStatusNotLoaded,
+                  action: McButton.primary(
+                    size: McButtonSize.medium,
+                    onPressed: state.isCollecting ? null : _refresh,
+                    child: Text(l10n.developerRefresh),
+                  ),
+                )
+              else ...[
+                if (entries.isNotEmpty) ...[
+                  Text(
+                    l10n.developerShowingCount(
+                      visibleEntries.length,
+                      entries.length,
+                    ),
+                    key: const ValueKey('developer_showing_count'),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colors.secondaryLabel,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SettingsGroup(
+                    children: [
+                      for (final entry in visibleEntries)
+                        _buildEntryTile(
+                          context,
+                          entry: entry,
+                          sourceId: widget.sourceId,
+                          selected: wide && entry.id == _selectedEntryId,
+                          wide: wide,
+                        ),
+                    ],
+                  ),
+                  if (entries.length > visibleEntries.length) ...[
+                    const SizedBox(height: 12),
+                    Center(
+                      child: McButton.secondary(
+                        key: const ValueKey('developer_load_more_button'),
+                        size: McButtonSize.medium,
+                        onPressed: () =>
+                            setState(() => _visibleCount += _pageSize),
+                        child: Text(l10n.developerLoadMore),
+                      ),
+                    ),
+                  ],
+                ] else if (result.entries.isNotEmpty)
+                  McEmpty.placeholder(
+                    icon: CupertinoIcons.tray,
+                    title: l10n.developerNoEntries,
+                    description: l10n.developerEmptyState,
+                  )
+                else if (result.status == DeveloperReadStatus.empty ||
+                    result.entries.isEmpty &&
+                        result.status == DeveloperReadStatus.success)
+                  McEmpty.placeholder(
+                    icon: CupertinoIcons.tray,
+                    title: l10n.developerNoEntries,
+                    description: l10n.developerEmptyState,
+                  )
+                else if (result.entries.isEmpty &&
+                    result.status == DeveloperReadStatus.failed)
+                  McEmpty.placeholder(
+                    icon: CupertinoIcons.exclamationmark_triangle,
+                    title: l10n.developerStatusFailed,
+                    description: result.message ?? l10n.developerNoEntries,
+                    action: McButton.secondary(
+                      size: McButtonSize.medium,
+                      onPressed: state.isCollecting ? null : _refresh,
+                      child: Text(l10n.developerRefresh),
+                    ),
+                  )
+                else if (result.entries.isEmpty)
+                  McEmpty.placeholder(
+                    icon: CupertinoIcons.tray,
+                    title: developerStatusLabel(l10n, result.status),
+                    description: result.message ?? l10n.developerNoEntries,
+                    action: McButton.secondary(
+                      size: McButtonSize.medium,
+                      onPressed: state.isCollecting ? null : _refresh,
+                      child: Text(l10n.developerRefresh),
+                    ),
+                  ),
+              ],
+            ],
+          );
 
-            return SingleChildScrollView(
+          if (wide) {
+            final detail = result != null && selectedEntry != null
+                ? DeveloperEntryDetailView(
+                    key: ValueKey(
+                      '${result.descriptor.id}_${selectedEntry.id}',
+                    ),
+                    source: result,
+                    entry: selectedEntry,
+                  )
+                : McCard.flat(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      l10n.developerSelectEntry,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: colors.secondaryLabel,
+                      ),
+                    ),
+                  );
+            final bottomPadding = McSpacing.xxl + mediaPadding.bottom;
+            final topPadding = mediaPadding.top + McSpacing.md;
+            final availableHeight = constraints.maxHeight <= topPadding
+                ? 0.0
+                : constraints.maxHeight;
+            return Padding(
               padding: EdgeInsets.fromLTRB(
-                horizontalPadding,
-                McSpacing.md,
-                horizontalPadding,
-                McSpacing.xxl + mediaPadding.bottom,
+                horizontalPadding + mediaPadding.left,
+                0,
+                horizontalPadding + mediaPadding.right,
+                0,
               ),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 900),
-                  child: listColumn,
+                  constraints: const BoxConstraints(maxWidth: 1400),
+                  child: SizedBox(
+                    height: availableHeight,
+                    child: McTwoPane(
+                      primary: SingleChildScrollView(
+                        key: const ValueKey('developer_source_list_scroll'),
+                        padding: EdgeInsets.only(
+                          top: topPadding,
+                          bottom: bottomPadding,
+                        ),
+                        child: listColumn,
+                      ),
+                      secondary: SingleChildScrollView(
+                        key: const ValueKey('developer_detail_scroll'),
+                        padding: EdgeInsets.only(
+                          top: topPadding,
+                          bottom: bottomPadding,
+                        ),
+                        child: detail,
+                      ),
+                      secondaryWidth: 440,
+                    ),
+                  ),
                 ),
               ),
             );
-          },
-        ),
+          }
+
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding + mediaPadding.left,
+              mediaPadding.top + McSpacing.md,
+              horizontalPadding + mediaPadding.right,
+              McSpacing.xxl + mediaPadding.bottom,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 900),
+                child: listColumn,
+              ),
+            ),
+          );
+        },
       ),
     );
   }

@@ -17,7 +17,7 @@ import '../../../features/actions/app_action.dart';
 import '../../../features/actions/school_actions.dart';
 import '../../../routes/router.dart';
 import '../../../state/tile_edit_notifier.dart';
-import '../../components/page_app_bar.dart';
+import '../../components/page_scaffold.dart';
 import '../../components/settings_group.dart';
 
 enum ActionSection { all, menu, desktop, slots, external, detail }
@@ -437,16 +437,19 @@ class ActionPage extends ConsumerWidget {
           ],
         ),
     ];
-    return Scaffold(
-      appBar: PageAppBar(title: titles[section]!),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: children,
+    return PageScaffold.builder(
+      title: titles[section]!,
+      bodyBuilder: (context, safePadding) => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              safePadding.left + 16,
+              safePadding.top + 16,
+              safePadding.right + 16,
+              safePadding.bottom + 16,
             ),
+            children: children,
           ),
         ),
       ),

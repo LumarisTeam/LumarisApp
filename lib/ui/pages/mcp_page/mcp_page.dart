@@ -11,7 +11,7 @@ import 'package:ios_club_app/features/mcp/services/mcp_config_generator.dart';
 import 'package:ios_club_app/features/mcp/services/mcp_probe_service.dart';
 import 'package:ios_club_app/features/mcp/services/mcp_token_store.dart';
 
-import '../../components/page_app_bar.dart';
+import '../../components/page_scaffold.dart';
 
 /// 单列内容的最大宽度，与设置页保持一致。
 const double _kPageMaxWidth = 600;
@@ -199,9 +199,9 @@ class _McpPageState extends State<McpPage> {
         ? l10n.mcpCopyJson
         : l10n.mcpCopyCli;
 
-    return Scaffold(
-      appBar: PageAppBar(title: l10n.mcpTitle),
-      body: LayoutBuilder(
+    return PageScaffold.builder(
+      title: l10n.mcpTitle,
+      bodyBuilder: (context, safePadding) => LayoutBuilder(
         builder: (context, constraints) {
           final horizontalPadding = constraints.maxWidth > _kPageMaxWidth
               ? 32.0
@@ -209,10 +209,10 @@ class _McpPageState extends State<McpPage> {
 
           return SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(
-              horizontalPadding,
-              8,
-              horizontalPadding,
-              32,
+              safePadding.left + horizontalPadding,
+              safePadding.top + 8,
+              safePadding.right + horizontalPadding,
+              safePadding.bottom + 32,
             ),
             child: Center(
               child: ConstrainedBox(
