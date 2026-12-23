@@ -93,6 +93,11 @@ class AuthService {
       return false;
     }
 
+    if (!AuthSessionGuard.isCurrent(epoch)) {
+      AppLogger.info('登录会话已失效，丢弃过期的登录结果');
+      return false;
+    }
+
     if (mode != null) {
       await LoginModeService.save(mode);
     }

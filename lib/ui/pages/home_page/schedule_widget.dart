@@ -166,10 +166,15 @@ class _ScheduleWidgetState extends ConsumerState<ScheduleWidget> {
                     final course = entry.value;
                     final weekdayNames = _getWeekdayNames(context);
                     final time = TimeService.getStartAndEnd(course);
+                    final period = l10n.periodRange(
+                      course.startUnit,
+                      course.endUnit,
+                    );
                     final item = ScheduleItem(
                       title: course.courseName,
-                      time:
-                          '${l10n.periodRange(course.startUnit, course.endUnit)} ${time.start}-${time.end}',
+                      time: time.start.isEmpty || time.end.isEmpty
+                          ? period
+                          : '$period ${time.start}-${time.end}',
                       location: course.room,
                       teacher: course.teachers.join(','),
                       description: l10n.scheduleCourseTime(

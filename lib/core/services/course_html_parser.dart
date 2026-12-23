@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:curriculum/curriculum.dart' as curriculum;
 
 import 'package:ios_club_app/features/education/models/course_model.dart';
@@ -62,6 +64,21 @@ class CourseHtmlParser {
   /// 所以 0 会得到负偏移，大于 12 会 RangeError。
   static const int minUnit = 1;
   static const int maxUnit = 12;
+
+  /// 还原 WebView `runJavaScriptReturningResult` 返回的 HTML。
+  ///
+  /// Android 返回 JSON 编码后的字符串（带引号，`<` 写成 `\u003C`），iOS/macOS
+  /// 返回原文；不解码的话 Android 上一门课都解析不出来。
+  static String decodeWebViewHtml(Object result) {
+    final raw = result.toString();
+    if (!raw.startsWith('"')) return raw;
+    try {
+      final decoded = jsonDecode(raw);
+      return decoded is String ? decoded : raw;
+    } on FormatException {
+      return raw;
+    }
+  }
 
   /// 解析课表 HTML。
   ///

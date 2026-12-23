@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_club_app/core/services/course_html_parser.dart';
 
@@ -177,6 +179,20 @@ void main() {
       expect(result.courses.single.courseName, '高等数学');
       expect(result.skippedCount, 1);
       expect(result.diagnosticReport, contains('skipped 1'));
+    });
+
+    test('should_parse_courses_when_android_returns_json_encoded_html', () {
+      final android = jsonEncode(_xauatHtml).replaceAll('<', r'\u003C');
+
+      final html = CourseHtmlParser.decodeWebViewHtml(android);
+
+      expect(html, _xauatHtml);
+      expect(CourseHtmlParser.parseHtml(html).courses, hasLength(2));
+    });
+
+    test('should_keep_html_unchanged_when_result_is_not_json_encoded', () {
+      expect(CourseHtmlParser.decodeWebViewHtml(_xauatHtml), _xauatHtml);
+      expect(CourseHtmlParser.decodeWebViewHtml('"broken'), '"broken');
     });
 
     test('should_report_empty_when_page_is_not_a_timetable', () {

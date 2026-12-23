@@ -14,6 +14,7 @@ import 'package:ios_club_app/features/education/models/user_data.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
 import 'package:ios_club_app/features/education/services/auth_service.dart';
+import 'package:ios_club_app/features/education/services/auth_session_guard.dart';
 import 'package:ios_club_app/features/education/services/education_refresh_service.dart';
 import 'package:ios_club_app/features/education/services/login_mode_service.dart';
 import 'package:ios_club_app/routes/router.dart';
@@ -40,6 +41,9 @@ class LoginPage extends ConsumerStatefulWidget {
 }
 
 class _LoginPageState extends ConsumerState<LoginPage> {
+  static const Duration _loginTimeout = Duration(seconds: 20);
+  static const Duration _refreshTimeout = Duration(seconds: 10);
+
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
@@ -81,27 +85,25 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       _isLoading = true;
     });
 
-    try {
-      AppLogger.debug('[LoginPage] 开始登录');
+    // 登录途中用户可能返回上一页，页面销毁后不能再用 ref，先取出需要的对象。
+    final username = _usernameController.text;
+    final password = _passwordController.text;
+    final settingsStore = ref.read(settingsStoreProvider.notifier);
+    final userStore = ref.read(userStoreProvider.notifier);
 
-      // 登录教务系统账号（添加超时保护：最多20秒）
-      AppLogger.debug('[LoginPage] 登录教务系统');
-      final eduLoginSuccess = await _loginToEduSystem().timeout(
-        const Duration(seconds: 20),
-        onTimeout: () {
-          AppLogger.warning('[LoginPage] 教务系统登录超时');
-          if (mounted) {
-            McFeedback.showMessage(
-              context,
-              message: context.l10n.loginTimeoutEdu,
-            );
-          }
-          return false;
-        },
+    try {
+      AppLogger.debug('[LoginPage] 开始登录教务系统');
+      final eduLoginSuccess = await _loginToEduSystem(
+        settingsStore,
+        username,
+        password,
       );
 
       // 检查登录结果
       if (!eduLoginSuccess) {
+        if (mounted) {
+          McFeedback.showMessage(context, message: context.l10n.loginFailed);
+        }
         return;
       }
 
@@ -109,8 +111,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         TextInput.finishAutofillContext();
       }
 
-      // 保存登录信息
-      final saveLoginInfoSuccess = await _saveLoginInfo();
+      // 会话已写入本地，必须先保存账号密码，再做可能很慢的数据刷新；
+      // 否则中途失败会留下“已登录但无法自动续登”的状态。
+      final saveLoginInfoSuccess = await _saveLoginInfo(
+        userStore,
+        username,
+        password,
+      );
 
       if (!saveLoginInfoSuccess && mounted) {
         McFeedback.showMessage(
@@ -120,9 +127,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       }
 
       // 登录成功同时记录协议已同意
-      await ref
-          .read(settingsStoreProvider.notifier)
-          .setHasAcceptedAgreement(true);
+      await settingsStore.setHasAcceptedAgreement(true);
+
+      // 数据刷新失败或过慢都不影响登录结果，超时后让它在后台继续。
+      await EducationRefreshService.refreshWithExistingSession().timeout(
+        _refreshTimeout,
+        onTimeout: () {
+          AppLogger.warning('[LoginPage] 登录后刷新数据较慢，转为后台继续');
+          return false;
+        },
+      );
 
       // 登录成功，返回上一页并传递成功标志
       if (mounted) {
@@ -133,7 +147,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     } on TimeoutException catch (e) {
       AppLogger.warning('[LoginPage] 登录超时: $e');
       if (mounted) {
-        McFeedback.showMessage(context, message: context.l10n.loginTimeout);
+        McFeedback.showMessage(context, message: context.l10n.loginTimeoutEdu);
       }
     } catch (e, stackTrace) {
       AppLogger.error('[LoginPage] 登录失败', error: e, stackTrace: stackTrace);
@@ -158,60 +172,65 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
   }
 
-  /// 登录教务系统
-  /// 返回 true 表示登录 API 调用成功（数据刷新失败不影响登录状态）
-  Future<bool> _loginToEduSystem() async {
-    await ref
-        .read(settingsStoreProvider.notifier)
-        .prepareSchoolForLogin(_selectedSchool);
-    await PrefsService.instance.remove(PrefsKeys.GUEST_COURSE_DATA);
+  /// 登录教务系统，返回登录是否成功。
+  ///
+  /// 超时只覆盖登录本身，并会作废这次登录：迟到的响应不会再写入会话。
+  Future<bool> _loginToEduSystem(
+    SettingsStore settingsStore,
+    String username,
+    String password,
+  ) async {
+    final school = _selectedSchool;
+    final mode = _supportsGraduateMode ? _loginMode : LoginMode.undergraduate;
+    var timedOut = false;
+    int? epoch;
 
-    final loginResult = await AuthService.loginFromData(
-      _usernameController.text,
-      _passwordController.text,
-      mode: _supportsGraduateMode ? _loginMode : LoginMode.undergraduate,
-    );
+    Future<bool> attempt() async {
+      await settingsStore.prepareSchoolForLogin(school);
+      await PrefsService.instance.remove(PrefsKeys.GUEST_COURSE_DATA);
+      if (timedOut) return false;
 
-    if (!loginResult) {
-      if (mounted) {
-        McFeedback.showMessage(context, message: context.l10n.loginFailed);
-      }
-      return false;
+      epoch = AuthSessionGuard.epoch;
+      return AuthService.loginFromData(username, password, mode: mode);
     }
 
-    // 数据刷新失败不影响登录结果
-    await EducationRefreshService.refreshWithExistingSession();
-
-    return true;
+    return attempt().timeout(
+      _loginTimeout,
+      onTimeout: () {
+        timedOut = true;
+        // 只作废本次登录，避免误伤用户之后重新发起的登录。
+        final attemptEpoch = epoch;
+        if (attemptEpoch != null && AuthSessionGuard.isCurrent(attemptEpoch)) {
+          AuthSessionGuard.invalidate();
+        }
+        throw TimeoutException('教务系统登录超时', _loginTimeout);
+      },
+    );
   }
 
   /// 保存登录信息
-  Future<bool> _saveLoginInfo() async {
+  Future<bool> _saveLoginInfo(
+    UserStore userStore,
+    String username,
+    String password,
+  ) async {
     final prefs = PrefsService.instance;
     final secureStorage = SecureStorageService.instance;
     var saveSuccess = true;
 
-    await prefs.setString(PrefsKeys.USERNAME, _usernameController.text);
+    await prefs.setString(PrefsKeys.USERNAME, username);
     saveSuccess =
-        await secureStorage.write(
-          key: PrefsKeys.USERNAME,
-          value: _usernameController.text,
-        ) &&
+        await secureStorage.write(key: PrefsKeys.USERNAME, value: username) &&
         saveSuccess;
     saveSuccess =
-        await secureStorage.write(
-          key: PrefsKeys.PASSWORD,
-          value: _passwordController.text,
-        ) &&
+        await secureStorage.write(key: PrefsKeys.PASSWORD, value: password) &&
         saveSuccess;
 
     final userDataString = prefs.getString(PrefsKeys.USER_DATA);
 
     if (userDataString != null) {
       final userData = jsonDecode(userDataString);
-      await ref
-          .read(userStoreProvider.notifier)
-          .setUserData(UserData.fromJson(userData));
+      await userStore.setUserData(UserData.fromJson(userData));
     }
 
     return saveSuccess;
@@ -506,5 +525,4 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       ),
     );
   }
-
 }

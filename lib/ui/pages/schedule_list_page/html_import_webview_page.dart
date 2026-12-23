@@ -53,7 +53,7 @@ class _HtmlImportWebViewPageState extends ConsumerState<HtmlImportWebViewPage> {
       final result = await _controller.runJavaScriptReturningResult(
         'document.documentElement.outerHTML',
       );
-      final html = result.toString();
+      final html = CourseHtmlParser.decodeWebViewHtml(result);
 
       if (html.isEmpty) {
         if (mounted) {
@@ -108,12 +108,14 @@ class _HtmlImportWebViewPageState extends ConsumerState<HtmlImportWebViewPage> {
     } catch (error, stackTrace) {
       AppLogger.error('导入课表失败', error: error, stackTrace: stackTrace);
       if (mounted) {
-        setState(() => _isImporting = false);
         McFeedback.showMessage(
           context,
           message: context.l10n.warehouseImportFailed,
         );
       }
+    } finally {
+      // 没解析到课程时也要复位，否则按钮会一直转圈、无法重试。
+      if (mounted) setState(() => _isImporting = false);
     }
   }
 

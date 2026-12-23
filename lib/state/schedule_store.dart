@@ -459,18 +459,12 @@ class ScheduleStore extends Notifier<ScheduleState> {
               .toList();
 
     filteredCourses = filteredCourses.where((course) {
-      final time = TimeService.getStartAndEnd(course);
-
-      final endParts = time.end.split(':');
-      final end = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        int.parse(endParts[0]),
-        int.parse(endParts[1]),
-      );
-
-      return now.isBefore(end);
+      // 雁塔 5、6 节等节次在作息表里没有时间，无法判断是否结束时保留课程。
+      final end = TimeService.getStartAndEnd(
+        course,
+        date: now,
+      ).endDateTime(now);
+      return end == null || now.isBefore(end);
     }).toList();
 
     filteredCourses = CourseModel.mergeSameNameCourses(filteredCourses)
