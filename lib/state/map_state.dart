@@ -4,7 +4,7 @@ import 'package:latlong2/latlong.dart';
 part 'map_state.freezed.dart';
 
 @freezed
-class CampusPOI with _$CampusPOI {
+abstract class CampusPOI with _$CampusPOI {
   const factory CampusPOI({
     required String name,
     required String description,
@@ -13,7 +13,7 @@ class CampusPOI with _$CampusPOI {
 }
 
 @freezed
-class MapState with _$MapState {
+abstract class MapState with _$MapState {
   const factory MapState({
     LatLng? currentLocation,
     @Default(false) bool isLoadingLocation,

@@ -141,6 +141,13 @@ Finder _dialogButton(String label) {
   return find.widgetWithText(CupertinoButton, label).last;
 }
 
+/// 将目标控件滚动到视口中部，避免 `tester.ensureVisible` 默认对齐顶部时
+/// 落入 `McPageScaffold` 悬浮毛玻璃导航栏下方而被遮挡。
+Future<void> _scrollToCenter(WidgetTester tester, Finder finder) async {
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -191,8 +198,7 @@ void main() {
       expect(_buttonWithText(tester, 'Delete').onPressed, isNull);
 
       // 保存按钮禁用时点击不产生任何副作用。
-      await tester.ensureVisible(find.text('Save'));
-      await tester.pumpAndSettle();
+      await _scrollToCenter(tester, find.text('Save'));
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
@@ -207,8 +213,7 @@ void main() {
       expect(_buttonWithText(tester, 'Delete').onPressed, isNotNull);
 
       // 输入会聚焦输入框并触发滚动，重新定位按钮后再点击。
-      await tester.ensureVisible(find.text('Save'));
-      await tester.pumpAndSettle();
+      await _scrollToCenter(tester, find.text('Save'));
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
@@ -232,8 +237,7 @@ void main() {
     await tester.enterText(find.byType(CupertinoTextField), '  Bearer abc\n');
     await tester.pump();
 
-    await tester.ensureVisible(find.text('Save'));
-    await tester.pumpAndSettle();
+    await _scrollToCenter(tester, find.text('Save'));
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
@@ -280,8 +284,7 @@ void main() {
         probeService: probe,
       );
 
-      await tester.ensureVisible(find.text('Test connection'));
-      await tester.pumpAndSettle();
+      await _scrollToCenter(tester, find.text('Test connection'));
       await tester.tap(find.text('Test connection'));
       await tester.pump();
 
@@ -307,8 +310,7 @@ void main() {
 
     await _pumpPage(tester, tokenStore: _FakeTokenStore('abc'));
 
-    await tester.ensureVisible(find.text('Copy JSON config'));
-    await tester.pumpAndSettle();
+    await _scrollToCenter(tester, find.text('Copy JSON config'));
     await tester.tap(find.text('Copy JSON config'));
     await tester.pumpAndSettle();
 
@@ -325,8 +327,7 @@ void main() {
       expect(find.textContaining('"mcpServers"'), findsOneWidget);
       expect(find.text('Copy JSON config'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Claude Code'));
-      await tester.pumpAndSettle();
+      await _scrollToCenter(tester, find.text('Claude Code'));
       await tester.tap(find.text('Claude Code'));
       await tester.pumpAndSettle();
 
@@ -346,13 +347,11 @@ void main() {
 
     await _pumpPage(tester, tokenStore: _FakeTokenStore('abc'));
 
-    await tester.ensureVisible(find.text('Claude Code'));
-    await tester.pumpAndSettle();
+    await _scrollToCenter(tester, find.text('Claude Code'));
     await tester.tap(find.text('Claude Code'));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Copy Claude Code command'));
-    await tester.pumpAndSettle();
+    await _scrollToCenter(tester, find.text('Copy Claude Code command'));
     await tester.tap(find.text('Copy Claude Code command'));
     await tester.pumpAndSettle();
 
@@ -370,8 +369,7 @@ void main() {
 
     expect(find.text('Token saved'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Delete'));
-    await tester.pumpAndSettle();
+    await _scrollToCenter(tester, find.text('Delete'));
     await tester.tap(find.widgetWithText(McButton, 'Delete'));
     await tester.pumpAndSettle();
 
@@ -428,8 +426,7 @@ void main() {
       probeService: _FakeProbeService(_successResult),
     );
 
-    await tester.ensureVisible(find.text('Test connection'));
-    await tester.pumpAndSettle();
+    await _scrollToCenter(tester, find.text('Test connection'));
     await tester.tap(find.text('Test connection'));
     await tester.pumpAndSettle();
 
@@ -448,8 +445,7 @@ void main() {
       probeService: _FakeProbeService(_successResult),
     );
 
-    await tester.ensureVisible(find.text('Test connection'));
-    await tester.pumpAndSettle();
+    await _scrollToCenter(tester, find.text('Test connection'));
     await tester.tap(find.text('Test connection'));
     await tester.pumpAndSettle();
 
@@ -472,8 +468,7 @@ void main() {
       probeService: _FakeProbeService(_successResult),
     );
 
-    await tester.ensureVisible(find.text('Test connection'));
-    await tester.pumpAndSettle();
+    await _scrollToCenter(tester, find.text('Test connection'));
     await tester.tap(find.text('Test connection'));
     await tester.pumpAndSettle();
 

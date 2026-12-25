@@ -16,7 +16,6 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.5.3
-  http: ^1.6.0
   intl: ^0.20.2
   permission_handler: ^12.0.1
   flutter_local_notifications: ^21.0.0
@@ -30,7 +29,6 @@ dependencies:
   timezone: ^0.11.0
   flutter_svg: ^2.2.3
   numberpicker: ^2.1.2
-  fl_chart: ^1.1.1
   archive: ^4.0.7
   workmanager: ^0.10.10
   window_manager: ^0.5.1
@@ -42,21 +40,18 @@ dependencies:
       ref: main
   flutter_riverpod: ^2.6.1
   display_mode: ^0.0.2
-  encrypt: ^5.0.3
   feedback_sdk:
     git:
       url: https://github.com/LumarisTeam/feedback_sdk.git
       ref: v0.1.0
   image_picker: ^1.2.4
-  flutter_markdown: ^0.7.7+1
   logger: ^2.5.0
-  reorderable_grid_view: ^2.2.8
   flutter_secure_storage: ^10.0.0
-  hive: ^2.2.3
-  hive_flutter: ^1.1.0
+  hive_ce: ^2.26.5
+  hive_ce_flutter: ^2.6.3
   go_router: ^18.1.0
-  json_annotation: ^4.9.0
-  freezed_annotation: ^2.4.4
+  json_annotation: ^4.12.0
+  freezed_annotation: ^3.1.0
   flutter_map: ^8.2.2
   latlong2: ^0.9.1
   geolocator: ^14.0.2
@@ -79,21 +74,18 @@ dev_dependencies:
 
   flutter_lints: ^6.0.0
   fake_async: any
-  mockito: any
-  build_runner: any
-  json_serializable: ^6.8.0
+  build_runner: ^2.17.2
+  json_serializable: ^6.15.2
   flutter_launcher_icons: ^0.14.4
-  leak_tracker: ^11.0.1
   leak_tracker_flutter_testing: ^3.0.10
-  hive_generator: 2.0.1
+  hive_ce_generator: ^1.13.1
   flutter_native_splash: ^2.4.7
   msix: ^3.16.12
-  freezed: ^2.5.2
+  freezed: ^4.0.3
 
 dependency_overrides:
   geolocator_android: 5.0.2
   path_provider_foundation: 2.5.1
-  web: ^1.1.0
 
 # The following section is specific to Flutter packages.
 flutter:

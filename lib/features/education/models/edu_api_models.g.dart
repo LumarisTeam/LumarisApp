@@ -33,18 +33,11 @@ _$CreateElectricitySubscriptionRequestFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$CreateElectricitySubscriptionRequestToJson(
   CreateElectricitySubscriptionRequest instance,
-) {
-  final val = <String, dynamic>{'url': instance.url, 'email': instance.email};
-
-  void writeNotNull(String key, dynamic value) {
-    if (value != null) {
-      val[key] = value;
-    }
-  }
-
-  writeNotNull('threshold', instance.threshold);
-  return val;
-}
+) => <String, dynamic>{
+  'url': instance.url,
+  'email': instance.email,
+  'threshold': ?instance.threshold,
+};
 
 ElectricitySubscriptionQueryResponse
 _$ElectricitySubscriptionQueryResponseFromJson(Map<String, dynamic> json) =>
@@ -124,16 +117,7 @@ TimeModel _$TimeModelFromJson(Map<String, dynamic> json) => TimeModel(
   endTime: json['endTime'] as String?,
 );
 
-Map<String, dynamic> _$TimeModelToJson(TimeModel instance) {
-  final val = <String, dynamic>{};
-
-  void writeNotNull(String key, dynamic value) {
-    if (value != null) {
-      val[key] = value;
-    }
-  }
-
-  writeNotNull('startTime', instance.startTime);
-  writeNotNull('endTime', instance.endTime);
-  return val;
-}
+Map<String, dynamic> _$TimeModelToJson(TimeModel instance) => <String, dynamic>{
+  'startTime': ?instance.startTime,
+  'endTime': ?instance.endTime,
+};

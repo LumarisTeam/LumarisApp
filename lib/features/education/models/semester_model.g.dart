@@ -8,18 +8,23 @@ part of 'semester_model.dart';
 
 class SemesterModelAdapter extends TypeAdapter<SemesterModel> {
   @override
-  final int typeId = 3;
+  final typeId = 3;
 
   @override
   SemesterModel read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
-    return SemesterModel(
-      semester: fields[0] as String,
-      name: fields[1] as String,
-    );
+    dynamic field0, field1;
+    for (var i = 0; i < numOfFields; i++) {
+      switch (reader.readByte()) {
+        case 0:
+          field0 = reader.read();
+        case 1:
+          field1 = reader.read();
+        default:
+          reader.read();
+      }
+    }
+    return SemesterModel(semester: field0 as String, name: field1 as String);
   }
 
   @override

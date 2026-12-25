@@ -8,23 +8,43 @@ part of 'score_model.dart';
 
 class ScoreModelAdapter extends TypeAdapter<ScoreModel> {
   @override
-  final int typeId = 1;
+  final typeId = 1;
 
   @override
   ScoreModel read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
+    dynamic field0, field1, field2, field3, field4, field5, field6, field7;
+    for (var i = 0; i < numOfFields; i++) {
+      switch (reader.readByte()) {
+        case 0:
+          field0 = reader.read();
+        case 1:
+          field1 = reader.read();
+        case 2:
+          field2 = reader.read();
+        case 3:
+          field3 = reader.read();
+        case 4:
+          field4 = reader.read();
+        case 5:
+          field5 = reader.read();
+        case 6:
+          field6 = reader.read();
+        case 7:
+          field7 = reader.read();
+        default:
+          reader.read();
+      }
+    }
     return ScoreModel(
-      name: fields[0] as String,
-      lessonCode: fields[1] as String,
-      lessonName: fields[2] as String,
-      grade: fields[3] as String,
-      gpa: fields[4] as String,
-      gradeDetail: fields[5] as String,
-      credit: fields[6] as String,
-      isMinor: fields[7] as bool,
+      name: field0 == null ? '' : field0 as String,
+      lessonCode: field1 == null ? '' : field1 as String,
+      lessonName: field2 == null ? '' : field2 as String,
+      grade: field3 == null ? '' : field3 as String,
+      gpa: field4 == null ? '' : field4 as String,
+      gradeDetail: field5 == null ? '' : field5 as String,
+      credit: field6 == null ? '' : field6 as String,
+      isMinor: field7 == null ? false : field7 as bool,
     );
   }
 
@@ -63,17 +83,25 @@ class ScoreModelAdapter extends TypeAdapter<ScoreModel> {
 
 class ScoreListAdapter extends TypeAdapter<ScoreList> {
   @override
-  final int typeId = 2;
+  final typeId = 2;
 
   @override
   ScoreList read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
+    dynamic field0, field1;
+    for (var i = 0; i < numOfFields; i++) {
+      switch (reader.readByte()) {
+        case 0:
+          field0 = reader.read();
+        case 1:
+          field1 = reader.read();
+        default:
+          reader.read();
+      }
+    }
     return ScoreList(
-      semester: fields[1] as SemesterModel,
-      list: (fields[0] as List).cast<ScoreModel>(),
+      semester: field1 as SemesterModel,
+      list: (field0 as List).cast<ScoreModel>(),
     );
   }
 

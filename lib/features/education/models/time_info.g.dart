@@ -12,17 +12,8 @@ TimeInfo _$TimeInfoFromJson(Map<String, dynamic> json) => TimeInfo(
   semester: json['semester'] as String?,
 );
 
-Map<String, dynamic> _$TimeInfoToJson(TimeInfo instance) {
-  final val = <String, dynamic>{};
-
-  void writeNotNull(String key, dynamic value) {
-    if (value != null) {
-      val[key] = value;
-    }
-  }
-
-  writeNotNull('startTime', instance.startTime);
-  writeNotNull('endTime', instance.endTime);
-  writeNotNull('semester', instance.semester);
-  return val;
-}
+Map<String, dynamic> _$TimeInfoToJson(TimeInfo instance) => <String, dynamic>{
+  'startTime': ?instance.startTime,
+  'endTime': ?instance.endTime,
+  'semester': ?instance.semester,
+};

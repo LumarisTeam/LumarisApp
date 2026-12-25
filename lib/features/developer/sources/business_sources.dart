@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive_ce.dart';
 import 'package:ios_club_app/core/services/hive_manager.dart';
 import 'package:ios_club_app/features/developer/models/developer_models.dart';
 import 'package:ios_club_app/features/developer/sources/developer_source_utils.dart';

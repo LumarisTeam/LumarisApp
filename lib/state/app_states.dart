@@ -43,7 +43,7 @@ const String scheduleDefaultDarkThemeId = ScheduleColorThemeCatalog.lumarisId;
 /// SettingsStore / ScheduleStore 管理。颜色池本身由活动主题派生，
 /// 避免颜色列表与主题 ID 出现两份数据源。
 @freezed
-class ScheduleStyleState with _$ScheduleStyleState {
+abstract class ScheduleStyleState with _$ScheduleStyleState {
   const ScheduleStyleState._();
 
   const factory ScheduleStyleState({
@@ -83,7 +83,7 @@ class ScheduleStyleState with _$ScheduleStyleState {
 }
 
 @freezed
-class SettingsState with _$SettingsState {
+abstract class SettingsState with _$SettingsState {
   const factory SettingsState({
     @Default(false) bool isRemind,
     @Default(15) int remindTime,
@@ -110,13 +110,13 @@ class SettingsState with _$SettingsState {
 }
 
 @freezed
-class UserState with _$UserState {
+abstract class UserState with _$UserState {
   const factory UserState({@Default(false) bool isLogin, UserData? userData}) =
       _UserState;
 }
 
 @freezed
-class CourseState with _$CourseState {
+abstract class CourseState with _$CourseState {
   const factory CourseState({
     @Default(<CourseModel>[]) List<CourseModel> courses,
     @Default(<String>[]) List<String> ignoreCourses,
@@ -124,7 +124,7 @@ class CourseState with _$CourseState {
 }
 
 @freezed
-class ScheduleState with _$ScheduleState {
+abstract class ScheduleState with _$ScheduleState {
   const factory ScheduleState({
     @Default(<List<CourseModel>>[]) List<List<CourseModel>> allCourses,
     @Default(true) bool isLoading,
@@ -139,7 +139,7 @@ class ScheduleState with _$ScheduleState {
 }
 
 @freezed
-class ElectricityState with _$ElectricityState {
+abstract class ElectricityState with _$ElectricityState {
   const factory ElectricityState({
     @Default(true) bool isLoading,
     @Default(false) bool hasData,
@@ -152,7 +152,7 @@ class ElectricityState with _$ElectricityState {
 }
 
 @freezed
-class PaymentState with _$PaymentState {
+abstract class PaymentState with _$PaymentState {
   const factory PaymentState({
     @Default(true) bool isLoading,
     @Default(false) bool hasData,
@@ -166,7 +166,7 @@ class PaymentState with _$PaymentState {
 }
 
 @freezed
-class BusTileState with _$BusTileState {
+abstract class BusTileState with _$BusTileState {
   const factory BusTileState({
     @Default(true) bool isLoading,
     @Default(0) int busCount,
@@ -174,7 +174,7 @@ class BusTileState with _$BusTileState {
 }
 
 @freezed
-class TileEditState with _$TileEditState {
+abstract class TileEditState with _$TileEditState {
   const factory TileEditState({
     @Default(false) bool isEditMode,
     required TileConfigurationList config,
@@ -183,7 +183,7 @@ class TileEditState with _$TileEditState {
 }
 
 @freezed
-class AuthStateView with _$AuthStateView {
+abstract class AuthStateView with _$AuthStateView {
   const factory AuthStateView({
     @Default(AuthState.normal) AuthState authState,
     @Default('') String relogMessage,
@@ -191,7 +191,7 @@ class AuthStateView with _$AuthStateView {
 }
 
 @freezed
-class BaseStoreState with _$BaseStoreState {
+abstract class BaseStoreState with _$BaseStoreState {
   const factory BaseStoreState({
     @Default(false) bool isLoading,
     @Default('') String errorMessage,
@@ -199,7 +199,7 @@ class BaseStoreState with _$BaseStoreState {
 }
 
 @freezed
-class ProgramState with _$ProgramState {
+abstract class ProgramState with _$ProgramState {
   const factory ProgramState({
     @Default(<PlanCourseList>[]) List<PlanCourseList> programs,
     @Default(true) bool isLoading,
@@ -209,7 +209,7 @@ class ProgramState with _$ProgramState {
 }
 
 @freezed
-class BusPageState with _$BusPageState {
+abstract class BusPageState with _$BusPageState {
   const factory BusPageState({
     @Default('') String selectedDate,
     @Default('') String selectedCampus,
@@ -315,7 +315,7 @@ class EmptyClassroomState {
 }
 
 @freezed
-class SchoolStoreState with _$SchoolStoreState {
+abstract class SchoolStoreState with _$SchoolStoreState {
   const factory SchoolStoreState({
     @Default(false) bool isLoading,
     @Default('') String errorMessage,

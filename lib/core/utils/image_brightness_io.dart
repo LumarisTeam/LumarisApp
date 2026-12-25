@@ -1,12 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
+
+import 'package:dio/dio.dart';
 
 /// 从本地文件路径加载图片字节
 Future<Uint8List?> loadLocalImageBytes(String path) async {
   try {
-    final file = File(path);
+    final File file = File(path);
     if (!file.existsSync()) return null;
     return await file.readAsBytes();
   } catch (e) {
@@ -17,12 +18,21 @@ Future<Uint8List?> loadLocalImageBytes(String path) async {
 
 /// 从网络 URL 下载图片字节
 Future<Uint8List?> loadNetworkImageBytes(String url) async {
+  final Dio dio = Dio();
   try {
-    final response = await http.get(Uri.parse(url));
-    if (response.statusCode == 200) return response.bodyBytes;
+    final Response<List<int>> response = await dio.get<List<int>>(
+      url,
+      options: Options(responseType: ResponseType.bytes),
+    );
+    final List<int>? data = response.data;
+    if (response.statusCode == 200 && data != null) {
+      return data is Uint8List ? data : Uint8List.fromList(data);
+    }
     return null;
   } catch (e) {
     debugPrint('loadNetworkImageBytes error: $e');
     return null;
+  } finally {
+    dio.close();
   }
 }

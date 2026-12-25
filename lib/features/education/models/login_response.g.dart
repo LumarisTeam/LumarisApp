@@ -13,17 +13,9 @@ LoginResponse _$LoginResponseFromJson(Map<String, dynamic> json) =>
       cookie: json['cookie'] as String?,
     );
 
-Map<String, dynamic> _$LoginResponseToJson(LoginResponse instance) {
-  final val = <String, dynamic>{};
-
-  void writeNotNull(String key, dynamic value) {
-    if (value != null) {
-      val[key] = value;
-    }
-  }
-
-  writeNotNull('success', instance.success);
-  writeNotNull('studentId', instance.studentId);
-  writeNotNull('cookie', instance.cookie);
-  return val;
-}
+Map<String, dynamic> _$LoginResponseToJson(LoginResponse instance) =>
+    <String, dynamic>{
+      'success': ?instance.success,
+      'studentId': ?instance.studentId,
+      'cookie': ?instance.cookie,
+    };

@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive_ce.dart';
 import 'package:ios_club_app/features/education/models/semester_model.dart';
 import 'package:json_annotation/json_annotation.dart';
 

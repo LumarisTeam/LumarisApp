@@ -8,30 +8,78 @@ part of 'course_model.dart';
 
 class CourseModelAdapter extends TypeAdapter<CourseModel> {
   @override
-  final int typeId = 0;
+  final typeId = 0;
 
   @override
   CourseModel read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
+    dynamic field0,
+        field1,
+        field2,
+        field3,
+        field4,
+        field5,
+        field6,
+        field7,
+        field8,
+        field9,
+        field10,
+        field11,
+        field12,
+        field13,
+        field14;
+    for (var i = 0; i < numOfFields; i++) {
+      switch (reader.readByte()) {
+        case 0:
+          field0 = reader.read();
+        case 1:
+          field1 = reader.read();
+        case 2:
+          field2 = reader.read();
+        case 3:
+          field3 = reader.read();
+        case 4:
+          field4 = reader.read();
+        case 5:
+          field5 = reader.read();
+        case 6:
+          field6 = reader.read();
+        case 7:
+          field7 = reader.read();
+        case 8:
+          field8 = reader.read();
+        case 9:
+          field9 = reader.read();
+        case 10:
+          field10 = reader.read();
+        case 11:
+          field11 = reader.read();
+        case 12:
+          field12 = reader.read();
+        case 13:
+          field13 = reader.read();
+        case 14:
+          field14 = reader.read();
+        default:
+          reader.read();
+      }
+    }
     return CourseModel(
-      weekIndexes: (fields[0] as List?)?.cast<int>(),
-      teachers: (fields[1] as List?)?.cast<String>(),
-      room: fields[2] as String?,
-      courseName: fields[3] as String?,
-      courseCode: fields[4] as String?,
-      weekday: fields[5] as int?,
-      startUnit: fields[6] as int?,
-      endUnit: fields[7] as int?,
-      credits: fields[8] as String?,
-      lessonId: fields[9] as String?,
-      campus: fields[10] as String?,
-      isCustom: fields[11] as bool?,
-      isCustomTime: fields[12] as bool?,
-      customStartTime: fields[13] as String?,
-      customEndTime: fields[14] as String?,
+      weekIndexes: (field0 as List?)?.cast<int>(),
+      teachers: (field1 as List?)?.cast<String>(),
+      room: field2 as String?,
+      courseName: field3 as String?,
+      courseCode: field4 as String?,
+      weekday: (field5 as num?)?.toInt(),
+      startUnit: (field6 as num?)?.toInt(),
+      endUnit: (field7 as num?)?.toInt(),
+      credits: field8 as String?,
+      lessonId: field9 as String?,
+      campus: field10 as String?,
+      isCustom: field11 as bool?,
+      isCustomTime: field12 as bool?,
+      customStartTime: field13 as String?,
+      customEndTime: field14 as String?,
     );
   }
 
