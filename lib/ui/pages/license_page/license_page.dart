@@ -41,11 +41,9 @@ class _LicensePageState extends State<LicensePage> {
 
   @override
   Widget build(BuildContext context) {
-    final mediaPadding = MediaQuery.paddingOf(context);
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: McAppBar(title: context.l10n.openSourceLicense),
-      body: _loading
+    return McPageScaffold.builder(
+      title: context.l10n.openSourceLicense,
+      bodyBuilder: (context, safePadding) => _loading
           ? Center(
               child: LoadingStateView(
                 title: context.l10n.licenseLoading,
@@ -53,12 +51,7 @@ class _LicensePageState extends State<LicensePage> {
               ),
             )
           : SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                16.0,
-                mediaPadding.top + kToolbarHeight + 16.0,
-                16.0,
-                mediaPadding.bottom + 16.0,
-              ),
+              padding: safePadding + const EdgeInsets.all(16),
               child: SelectableText(_licenseText),
             ),
     );

@@ -31,26 +31,26 @@ class _LinkPageState extends ConsumerState<LinkPage> {
     final l10n = context.l10n;
     final isLogin = ref.watch(userStoreProvider).isLogin;
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: McAppBar(
-        title: l10n.campusNavigation,
-        actions: [
-          if (isLogin)
-            IconButton(
-              onPressed: _refreshLinks,
-              icon: const Icon(CupertinoIcons.arrow_clockwise),
-              tooltip: l10n.refreshData,
-            ),
-        ],
-      ),
-      body: !isLogin
+    // 在 build 中订阅，访客模式下不触发请求。
+    final linksFuture = isLogin ? ref.watch(schoolLinksProvider.future) : null;
+
+    return McPageScaffold.builder(
+      title: l10n.campusNavigation,
+      actions: [
+        if (isLogin)
+          IconButton(
+            onPressed: _refreshLinks,
+            icon: const Icon(CupertinoIcons.arrow_clockwise),
+            tooltip: l10n.refreshData,
+          ),
+      ],
+      bodyBuilder: (context, safePadding) => !isLogin
           ? _LinkMessage(
               title: l10n.guestMode,
               subtitle: l10n.guestModeSubtitle,
             )
           : FutureBuilder<List<CategoryModel>>(
-              future: ref.watch(schoolLinksProvider.future),
+              future: linksFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return LoadingStateView(
@@ -71,21 +71,27 @@ class _LinkPageState extends ConsumerState<LinkPage> {
                     subtitle: l10n.linkNoDataSubtitle,
                   );
                 }
-                final mediaPadding = MediaQuery.paddingOf(context);
-                return Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 680),
-                    child: ListView.builder(
-                      padding: EdgeInsets.fromLTRB(
-                        16,
-                        mediaPadding.top + 12,
-                        16,
-                        mediaPadding.bottom + 32,
-                      ),
-                      itemCount: categories.length,
-                      itemBuilder: (context, index) => Padding(
-                        padding: const EdgeInsets.only(bottom: 24),
-                        child: ScoreBuilder(categoryList: categories[index]),
+                // 横屏时避开刘海。
+                return Padding(
+                  padding: EdgeInsets.only(
+                    left: safePadding.left,
+                    right: safePadding.right,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 680),
+                      child: ListView.builder(
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          safePadding.top + 12,
+                          16,
+                          safePadding.bottom + 32,
+                        ),
+                        itemCount: categories.length,
+                        itemBuilder: (context, index) => Padding(
+                          padding: const EdgeInsets.only(bottom: 24),
+                          child: ScoreBuilder(categoryList: categories[index]),
+                        ),
                       ),
                     ),
                   ),
