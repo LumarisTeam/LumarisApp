@@ -8,6 +8,7 @@ import 'package:ios_club_app/ui/components/empty_widget.dart';
 
 import '../../../features/actions/action_executor.dart';
 import '../../../features/actions/action_settings.dart';
+import '../../pages/home_page/home_section_header.dart';
 
 /// Controls for entering and exiting tile edit mode
 class TileEditControls extends ConsumerWidget {
@@ -21,18 +22,15 @@ class TileEditControls extends ConsumerWidget {
     );
     final controller = ref.read(tileEditControllerProvider.notifier);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: McSectionHeader(
-        title: Text(l10n.shortcuts),
-        trailing: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 200),
-          child: McSectionAction(
-            key: ValueKey(isEditMode ? 'done_button' : 'edit_button'),
-            icon: isEditMode ? CupertinoIcons.checkmark : CupertinoIcons.pencil,
-            label: isEditMode ? l10n.done : l10n.edit,
-            onPressed: controller.toggleEditMode,
-          ),
+    return HomeSectionHeader(
+      title: l10n.shortcuts,
+      trailing: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        child: McSectionAction(
+          key: ValueKey(isEditMode ? 'done_button' : 'edit_button'),
+          icon: isEditMode ? CupertinoIcons.checkmark : CupertinoIcons.pencil,
+          label: isEditMode ? l10n.done : l10n.edit,
+          onPressed: controller.toggleEditMode,
         ),
       ),
     );

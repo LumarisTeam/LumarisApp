@@ -21,6 +21,7 @@ import '../../../routes/router.dart';
 import '../../../state/user_store.dart';
 import '../../components/loading_state_view.dart';
 import '../../components/schedule/schedule_import_empty_state.dart';
+import 'home_section_header.dart';
 
 class ScheduleWidget extends ConsumerStatefulWidget {
   const ScheduleWidget({super.key});
@@ -58,57 +59,56 @@ class _ScheduleWidgetState extends ConsumerState<ScheduleWidget> {
 
     return Column(
       children: [
-        McPageHeader(
+        HomeSectionHeader(
           title: homeCourses.showTomorrow
               ? l10n.tomorrowSchedule
               : l10n.todayScheduleLabel,
-          actions: [
-            IconButton(
-              icon: const Icon(CupertinoIcons.gear_solid),
-              onPressed: () {
-                showMcDialog(
-                  context: context,
-                  title: l10n.settings,
-                  content: Consumer(
-                    builder: (context, ref, child) {
-                      final settings = ref.watch(settingsStoreProvider);
-                      final settingsStore = ref.read(
-                        settingsStoreProvider.notifier,
-                      );
+          trailing: McSectionAction(
+            icon: CupertinoIcons.gear_solid,
+            label: l10n.settings,
+            onPressed: () {
+              showMcDialog(
+                context: context,
+                title: l10n.settings,
+                content: Consumer(
+                  builder: (context, ref, child) {
+                    final settings = ref.watch(settingsStoreProvider);
+                    final settingsStore = ref.read(
+                      settingsStoreProvider.notifier,
+                    );
 
-                      return Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        McListTile(
+                          title: Text(l10n.showTomorrowSchedule),
+                          trailing: McSwitch(
+                            value: settings.isShowTomorrow,
+                            onChanged: (value) async {
+                              await settingsStore.setIsShowTomorrow(value);
+                            },
+                          ),
+                        ),
+                        if ((PlatformUtils.isIOS || PlatformUtils.isAndroid))
                           McListTile(
-                            title: Text(l10n.showTomorrowSchedule),
+                            title: Text(l10n.courseReminder),
                             trailing: McSwitch(
-                              value: settings.isShowTomorrow,
-                              onChanged: (value) async {
-                                await settingsStore.setIsShowTomorrow(value);
+                              value: settings.isRemind,
+                              onChanged: (bool value) async {
+                                await settingsStore.setIsRemind(value);
+                                if (value && context.mounted) {
+                                  await NotificationService.set(context);
+                                }
                               },
                             ),
                           ),
-                          if ((PlatformUtils.isIOS || PlatformUtils.isAndroid))
-                            McListTile(
-                              title: Text(l10n.courseReminder),
-                              trailing: McSwitch(
-                                value: settings.isRemind,
-                                onChanged: (bool value) async {
-                                  await settingsStore.setIsRemind(value);
-                                  if (value && context.mounted) {
-                                    await NotificationService.set(context);
-                                  }
-                                },
-                              ),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
-          ],
+                      ],
+                    );
+                  },
+                ),
+              );
+            },
+          ),
         ),
         const SizedBox(height: 8),
         Padding(

@@ -10,6 +10,8 @@ import 'package:ios_club_app/ui/components/empty_widget.dart';
 import 'package:ios_club_app/ui/components/loading_state_view.dart';
 import 'package:ios_club_app/ui/components/modal_components.dart';
 
+import 'home_section_header.dart';
+
 class ExamCard extends StatefulWidget {
   const ExamCard({super.key});
 
@@ -81,20 +83,23 @@ class _ExamCardState extends State<ExamCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      child: McAnimatedCard(
-        child: McSection(
-          header: Text(l10n.upcomingExams),
+    return Column(
+      children: [
+        HomeSectionHeader(
+          title: l10n.upcomingExams,
           trailing: McSectionAction(
             icon: CupertinoIcons.arrow_clockwise,
             label: l10n.refreshData,
             loading: isLoading,
             onPressed: getExam,
           ),
-          children: _buildRows(),
         ),
-      ),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          child: McAnimatedCard(child: McSection(children: _buildRows())),
+        ),
+      ],
     );
   }
 

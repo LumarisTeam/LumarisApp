@@ -143,6 +143,7 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
     return Column(
       children: [
         const TileEditControls(),
+        const SizedBox(height: 8),
         if (edit.isEditMode) const AvailableTilesList(),
         if (visible.isEmpty)
           const EmptyTilesMessage()
