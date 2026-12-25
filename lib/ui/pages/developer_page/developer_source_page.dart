@@ -7,8 +7,6 @@ import '../../../core/extensions/localization_extensions.dart';
 import '../../../features/developer/models/developer_models.dart';
 import '../../../features/developer/services/developer_diagnostics_controller.dart';
 import '../../../routes/router.dart';
-import '../../components/page_scaffold.dart';
-import '../../components/settings_group.dart';
 import 'developer_common.dart';
 import 'developer_entry_detail.dart';
 
@@ -81,7 +79,7 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
         : developerSourceTitle(l10n, descriptor);
 
     if (descriptor == null) {
-      return PageScaffold.builder(
+      return McPageScaffold.builder(
         title: l10n.developerSourceDetail,
         bodyBuilder: (context, safePadding) => Padding(
           padding: safePadding,
@@ -112,7 +110,7 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
               .where((entry) => entry.id == _selectedEntryId)
               .firstOrNull;
 
-    return PageScaffold.builder(
+    return McPageScaffold.builder(
       backgroundColor: colors.groupedBackground,
       title: title,
       bodyBuilder: (context, mediaPadding) => LayoutBuilder(
@@ -133,13 +131,14 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
               CupertinoSearchTextField(
                 key: const ValueKey('developer_source_search_field'),
                 controller: _searchController,
+                backgroundColor: McGlass.trackFillOf(context),
                 onChanged: (value) => setState(() {
                   _query = value;
                   _visibleCount = _pageSize;
                 }),
                 placeholder: l10n.developerSearchHint,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 16),
               if (state.isCollecting)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -189,19 +188,14 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
                 )
               else ...[
                 if (entries.isNotEmpty) ...[
-                  Text(
-                    l10n.developerShowingCount(
-                      visibleEntries.length,
-                      entries.length,
+                  McSection(
+                    header: Text(
+                      l10n.developerShowingCount(
+                        visibleEntries.length,
+                        entries.length,
+                      ),
+                      key: const ValueKey('developer_showing_count'),
                     ),
-                    key: const ValueKey('developer_showing_count'),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colors.secondaryLabel,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SettingsGroup(
                     children: [
                       for (final entry in visibleEntries)
                         _buildEntryTile(
@@ -365,11 +359,9 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
     ].join(' · ');
     return McListTile(
       key: ValueKey('developer_entry_${entry.id}'),
-      borderRadius: BorderRadius.zero,
       selected: selected,
       leading: Icon(
         developerStatusIcon(entry.status),
-        size: 18,
         color: switch (entry.status) {
           DeveloperReadStatus.success => colors.success,
           DeveloperReadStatus.failed => colors.danger,

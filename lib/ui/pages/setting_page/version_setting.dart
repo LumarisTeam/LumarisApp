@@ -12,7 +12,6 @@ import 'package:ios_club_app/features/system/update/check_update_manager.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 
 import '../../../core/utils/app_logger.dart';
-import '../../components/settings_group.dart';
 
 class VersionSetting extends ConsumerStatefulWidget {
   const VersionSetting({super.key});
@@ -73,14 +72,9 @@ class _VersionSettingState extends ConsumerState<VersionSetting> {
           },
         ),
       ],
-      child: SettingsGroup(
+      child: McSection(
         children: [
           McListTile(
-            borderRadius: BorderRadius.zero,
-            contentPadding: const EdgeInsets.symmetric(
-              vertical: 12,
-              horizontal: 16,
-            ),
             leading: isNeedUpdate
                 ? Badge(
                     backgroundColor: colors.danger,
@@ -94,10 +88,6 @@ class _VersionSettingState extends ConsumerState<VersionSetting> {
             title: Text(l10n.version),
             subtitle: Text(
               buildNumber.isEmpty ? version : '$version.$buildNumber',
-            ),
-            subtitleTextStyle: TextStyle(
-              fontSize: 13,
-              color: colors.secondaryLabel,
             ),
             onTap: () async {
               if (isNeedUpdate) {
@@ -141,11 +131,6 @@ class _VersionSettingState extends ConsumerState<VersionSetting> {
           ),
           if (CheckUpdateManager.shouldCheckForUpdates())
             McListTile(
-              borderRadius: BorderRadius.zero,
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: 12,
-                horizontal: 16,
-              ),
               leading: Icon(
                 CupertinoIcons.arrow_down_circle,
                 size: 20,
@@ -153,11 +138,7 @@ class _VersionSettingState extends ConsumerState<VersionSetting> {
               ),
               title: Text(l10n.updateLog),
               subtitle: Text(l10n.ignoreVersionUpdate),
-              subtitleTextStyle: TextStyle(
-                fontSize: 12,
-                color: colors.secondaryLabel,
-              ),
-              trailing: CupertinoSwitch(
+              trailing: McSwitch(
                 value: settings.updateIgnored,
                 onChanged: (bool value) async {
                   await settingsStore.setUpdateIgnored(value);

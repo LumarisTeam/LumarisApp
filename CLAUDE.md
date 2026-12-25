@@ -86,7 +86,7 @@ The app shell adapts per platform in `lib/main_app.dart`:
 - **macOS**: `MacosShell` with `MacosSidebar` (window uses the system title bar)
 - **Windows/Linux**: `WindowsSidebar` (Fluent Design style)
 - **Tablet** (width > 600): `NavigationRail`-based layout
-- **Mobile**: Bottom navigation bar (shown only on 4 main routes: home, schedule, score, profile)
+- **Mobile**: `McBottomBar` from `luamris_ui`, a floating capsule with Liquid Glass and a full-width bar otherwise (shown only on 4 main routes: home, schedule, score, profile)
 
 Navigation methods:
 ```dart
@@ -115,7 +115,6 @@ lib/
 │   ├── android/              # Android background services
 │   ├── ios/                  # iOS background services
 │   ├── macos/                # macOS sidebar and window shell
-│   ├── mobile/               # Mobile bottom navigation
 │   ├── tablet/               # Tablet NavigationRail layout
 │   └── windows/              # Windows Fluent sidebar
 ├── routes/                   # GoRouter configuration
@@ -207,7 +206,25 @@ Pass at build time: `--dart-define=UPDATE_CHANNEL=appstore`
 ## Widget Development
 
 ### Bottom Sheets
-Every modal bottom sheet must use `showMcBottomSheet` from `package:luamris_ui` — do not call `showModalBottomSheet` directly. Action-menu style pickers use the native `CupertinoActionSheet` shown via `showCupertinoModalPopup`, with the sheet's brightness synced to the app theme (`MediaQuery.of(context).copyWith(platformBrightness: context.mc.colors.brightness)`) so it follows the in-app light/dark setting. `showCupertinoModalPopup` is reserved for these action sheets.
+Every modal bottom sheet must use `showMcBottomSheet` from `package:luamris_ui` — do not call `showModalBottomSheet` directly. Action-menu style pickers use `McActionSheet` / `McActionSheetAction` shown via `showCupertinoModalPopup`, with the sheet's brightness synced to the app theme (`MediaQuery.of(context).copyWith(platformBrightness: context.mc.colors.brightness)`) so it follows the in-app light/dark setting. `showCupertinoModalPopup` is reserved for these action sheets.
+
+### Pages and Sections
+Page chrome comes from `luamris_ui`: `McPageScaffold` scrolls content under a `McAppBar` and handles the safe area. Pass `navigationBarStyle: McNavigationBarStyle.compact`, or use `McPageScaffold.builder` when the page brings its own scroll view.
+
+Every "title + card of rows" is a `McSection`, which matches SwiftUI's `Section`. Do not hand-draw titles, dividers or indents:
+- Rows are `McListTile`s without their own radius, padding or font sizes. A custom row pads 16 horizontally and wraps its text in `McSeparatorAnchor`.
+- A button on the title line is a `McSectionAction`; explanatory text below the card is `footer`.
+- Use `McSectionHeader` above content that is not a list, and `McSliverSection` for long lists.
+- Leave 24 between sections.
+
+### Liquid Glass
+On iOS 26+ floating surfaces and controls render Liquid Glass, unless the user turns it off in Settings (`SettingsState.liquidGlass`, applied by the `McGlassTheme` in `lib/main.dart`). Everything else falls back to frosted glass or Cupertino controls, so check new UI both ways.
+
+- Use the `luamris_ui` controls, not raw Material/Cupertino ones: `McButton` (`icon`, `loading`, `expand` for a page's main action), `McSwitch`, `McSlider`, `McCheckbox`, `McSearchField`, `McSegmentedControl`, `McGlass`, `McGlassActionGroup` (header buttons).
+- Headers: `McPageHeader` on the main tabs, `McAppBar` (or `McPageScaffold`, which includes it) elsewhere, `McTabBar` for tabs below a header.
+- Content cards stay opaque (`McCard`). For a hand-drawn card use `McGlassTheme.cardRadiusOf(context)`.
+- Page margins are 16; section titles are indented another 16 to line up with card text.
+- Wrap pages that contain a WebView or native map in `McPlatformViewScope.wrap(page)`, because shaders cannot sample native views.
 
 ### Android Widgets
 Provider: `android/app/src/main/kotlin/com/luckyfishisdashen/ios_club_app/TodayCoursesWidgetProvider.kt`

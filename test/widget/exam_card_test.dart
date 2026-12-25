@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -84,6 +85,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('首页底部').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final String locale in ['de', 'ru']) {
+    testWidgets('should_not_overflow_header_when_locale_is_$locale', (
+      WidgetTester tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 640);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(locale),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          home: Scaffold(body: ListView(children: const <Widget>[ExamCard()])),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final Rect button = tester.getRect(find.byType(McSectionAction));
+      expect(button.right, lessThanOrEqualTo(360 - 16));
     });
   }
 }

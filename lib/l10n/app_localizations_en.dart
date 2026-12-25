@@ -678,6 +678,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hapticFeedbackSubtitle => 'Vibrate on bottom navigation tap';
 
   @override
+  String get liquidGlass => 'Liquid Glass';
+
+  @override
+  String get liquidGlassSubtitle =>
+      'Turn off for the frosted look and full-width tab bar';
+
+  @override
   String get showTomorrowCourses => 'Show Tomorrow\'s Courses';
 
   @override

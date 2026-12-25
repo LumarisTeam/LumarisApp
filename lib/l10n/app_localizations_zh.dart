@@ -647,6 +647,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hapticFeedbackSubtitle => '底部导航栏点击时震动';
 
   @override
+  String get liquidGlass => '液态玻璃';
+
+  @override
+  String get liquidGlassSubtitle => '关闭后恢复毛玻璃和贴底导航栏';
+
+  @override
   String get showTomorrowCourses => '显示明日课程';
 
   @override
@@ -3644,6 +3650,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get hapticFeedbackSubtitle => '底部導覽列點選時震動';
+
+  @override
+  String get liquidGlass => '液態玻璃';
+
+  @override
+  String get liquidGlassSubtitle => '關閉後恢復毛玻璃和貼底導覽列';
 
   @override
   String get showTomorrowCourses => '顯示明日課程';

@@ -148,7 +148,7 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
           const EmptyTilesMessage()
         else
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final gaps = <(Rect, int)>[];

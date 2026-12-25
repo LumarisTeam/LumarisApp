@@ -652,6 +652,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hapticFeedbackSubtitle => 'ボトムナビゲーションタップ時に振動';
 
   @override
+  String get liquidGlass => 'Liquid Glass';
+
+  @override
+  String get liquidGlassSubtitle => 'オフにするとすりガラス表示と全幅のタブバーに戻ります';
+
+  @override
   String get showTomorrowCourses => '明日の授業を表示';
 
   @override

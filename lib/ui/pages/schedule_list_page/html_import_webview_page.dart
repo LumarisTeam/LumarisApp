@@ -12,8 +12,6 @@ import 'package:ios_club_app/features/education/services/warehouse_import_store.
 import 'package:ios_club_app/state/course_store.dart';
 import 'package:ios_club_app/state/schedule_store.dart';
 
-import '../../components/page_app_bar.dart';
-
 class HtmlImportWebViewPage extends ConsumerStatefulWidget {
   final String url;
 
@@ -122,7 +120,7 @@ class _HtmlImportWebViewPageState extends ConsumerState<HtmlImportWebViewPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: PageAppBar(title: context.l10n.htmlImport),
+      appBar: McAppBar(title: context.l10n.htmlImport),
       body: Column(
         children: [
           Container(
@@ -139,20 +137,19 @@ class _HtmlImportWebViewPageState extends ConsumerState<HtmlImportWebViewPage> {
             ),
           ),
           Expanded(child: WebViewWidget(controller: _controller)),
+          SafeArea(
+            top: false,
+            minimum: const EdgeInsets.all(16),
+            child: McButton.primary(
+              expand: true,
+              loading: _isImporting,
+              onPressed: _importHtml,
+              icon: const Icon(CupertinoIcons.arrow_down_to_line),
+              child: Text(context.l10n.importCourses),
+            ),
+          ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _isImporting ? null : _importHtml,
-        icon: _isImporting
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : const Icon(CupertinoIcons.arrow_down_to_line),
-        label: Text(context.l10n.importCourses),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }

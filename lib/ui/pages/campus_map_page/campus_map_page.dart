@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
@@ -200,14 +199,14 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
 
     if (school != null && !canMap) {
       return Scaffold(
-        appBar: AppBar(title: Text(context.l10n.schoolBus)),
+        appBar: McAppBar(title: context.l10n.schoolBus),
         body: Center(child: Text(context.l10n.schoolNotSupported)),
       );
     }
 
     if (!isLogin) {
       return Scaffold(
-        appBar: AppBar(title: Text(context.l10n.schoolBus)),
+        appBar: McAppBar(title: context.l10n.schoolBus),
         body: EmptyWidget(
           title: context.l10n.guestMode,
           subtitle: context.l10n.guestModeSubtitle,
@@ -427,27 +426,13 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
     required VoidCallback onPressed,
     String? tooltip,
   }) {
-    final radius = BorderRadius.circular(20);
-    return Container(
-      decoration: ShapeDecoration(
-        color: colors.cardOverlay,
-        shape: McSmoothCorners.shape(
-          radius,
-          side: BorderSide(
-            color: colors.separator.withValues(alpha: 0.2),
-            width: 0.5,
-          ),
-        ),
-      ),
-      child: McSmoothCorners.clip(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: IconButton(
-            icon: Icon(icon, color: colors.label),
-            tooltip: tooltip,
-            onPressed: onPressed,
-          ),
+    return McJellyPress(
+      child: MapGlassPanel(
+        radius: 24,
+        child: IconButton(
+          icon: Icon(icon, color: colors.label),
+          tooltip: tooltip,
+          onPressed: onPressed,
         ),
       ),
     );
@@ -547,106 +532,95 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
     final l10n = context.l10n;
     return Column(
       children: [
-        McSmoothCorners.clip(
-          borderRadius: McRadii.cardBorder,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-            child: Container(
-              height: 54,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: ShapeDecoration(
-                color: colors.cardOverlay,
-                shape: McSmoothCorners.shape(
-                  McRadii.cardBorder,
-                  side: BorderSide(
-                    color: colors.separator.withValues(alpha: 0.2),
-                    width: 0.5,
-                  ),
-                ),
-              ),
-              child: Row(
-                children: [
-                  if (showBackButton) ...[
-                    IconButton(
-                      tooltip: l10n.back,
-                      onPressed: _handleBack,
-                      icon: Icon(
-                        CupertinoIcons.arrow_left,
-                        color: colors.label,
-                        size: 22,
-                      ),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(
-                        width: 36,
-                        height: 36,
-                      ),
-                      visualDensity: VisualDensity.compact,
+        MapGlassPanel(
+          radius: 27,
+          blurSigma: 12,
+          density: McGlassDensity.thick,
+          child: Container(
+            height: 54,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                if (showBackButton) ...[
+                  IconButton(
+                    tooltip: l10n.back,
+                    onPressed: _handleBack,
+                    icon: Icon(
+                      CupertinoIcons.arrow_left,
+                      color: colors.label,
+                      size: 22,
                     ),
-                    Container(
-                      width: 1,
-                      height: 20,
-                      margin: const EdgeInsets.symmetric(horizontal: 8),
-                      color: colors.separator.withValues(alpha: 0.2),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 36,
+                      height: 36,
                     ),
-                  ],
-                  Icon(CupertinoIcons.search, color: colors.secondaryLabel),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextField(
-                      controller: _searchController,
-                      onChanged: (value) {
-                        ref
-                            .read(mapNotifierProvider.notifier)
-                            .updateSearchQuery(value);
-                      },
-                      style: TextStyle(color: colors.label, fontSize: 16),
-                      decoration: InputDecoration(
-                        hintText: l10n.searchLocation,
-                        hintStyle: TextStyle(
-                          color: colors.tertiaryLabel,
-                          fontSize: 16,
-                        ),
-                        filled: false,
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        isDense: true,
-                        suffixIcon: mapState.searchQuery.isNotEmpty
-                            ? GestureDetector(
-                                onTap: () {
-                                  _searchController.clear();
-                                  ref
-                                      .read(mapNotifierProvider.notifier)
-                                      .updateSearchQuery('');
-                                },
-                                child: Icon(
-                                  CupertinoIcons.xmark,
-                                  color: colors.secondaryLabel,
-                                  size: 18,
-                                ),
-                              )
-                            : null,
-                        suffixIconConstraints: const BoxConstraints(
-                          minWidth: 24,
-                          minHeight: 24,
-                        ),
-                      ),
-                    ),
+                    visualDensity: VisualDensity.compact,
                   ),
                   Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: colors.primarySoft,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      CupertinoIcons.map_fill,
-                      color: colors.primary,
-                      size: 20,
-                    ),
+                    width: 1,
+                    height: 20,
+                    margin: const EdgeInsets.symmetric(horizontal: 8),
+                    color: colors.separator.withValues(alpha: 0.2),
                   ),
                 ],
-              ),
+                Icon(CupertinoIcons.search, color: colors.secondaryLabel),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (value) {
+                      ref
+                          .read(mapNotifierProvider.notifier)
+                          .updateSearchQuery(value);
+                    },
+                    style: TextStyle(color: colors.label, fontSize: 16),
+                    decoration: InputDecoration(
+                      hintText: l10n.searchLocation,
+                      hintStyle: TextStyle(
+                        color: colors.tertiaryLabel,
+                        fontSize: 16,
+                      ),
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      isDense: true,
+                      suffixIcon: mapState.searchQuery.isNotEmpty
+                          ? GestureDetector(
+                              onTap: () {
+                                _searchController.clear();
+                                ref
+                                    .read(mapNotifierProvider.notifier)
+                                    .updateSearchQuery('');
+                              },
+                              child: Icon(
+                                CupertinoIcons.xmark,
+                                color: colors.secondaryLabel,
+                                size: 18,
+                              ),
+                            )
+                          : null,
+                      suffixIconConstraints: const BoxConstraints(
+                        minWidth: 24,
+                        minHeight: 24,
+                      ),
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: colors.primarySoft,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    CupertinoIcons.map_fill,
+                    color: colors.primary,
+                    size: 20,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -692,7 +666,6 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
   }
 
   Widget _buildMapControls(MapState mapState, McColors colors) {
-    final controlRadius = BorderRadius.circular(12);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -707,82 +680,52 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
         ),
         const SizedBox(height: 12),
         // Zoom Controls
-        McSmoothCorners.clip(
-          borderRadius: controlRadius,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(
-              width: 44,
-              decoration: ShapeDecoration(
-                color: colors.cardOverlay,
-                shape: McSmoothCorners.shape(
-                  controlRadius,
-                  side: BorderSide(
-                    color: colors.separator.withValues(alpha: 0.2),
-                    width: 0.5,
-                  ),
+        MapGlassPanel(
+          radius: 22,
+          child: SizedBox(
+            width: 44,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildControlItem(
+                  icon: CupertinoIcons.add,
+                  onTap: () => _zoomBy(1),
+                  colors: colors,
                 ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _buildControlItem(
-                    icon: CupertinoIcons.add,
-                    onTap: () => _zoomBy(1),
-                    colors: colors,
-                  ),
-                  Divider(
-                    height: 1,
-                    color: colors.separator.withValues(alpha: 0.1),
-                  ),
-                  _buildControlItem(
-                    icon: CupertinoIcons.minus,
-                    onTap: () => _zoomBy(-1),
-                    colors: colors,
-                  ),
-                ],
-              ),
+                Divider(
+                  height: 1,
+                  color: colors.separator.withValues(alpha: 0.1),
+                ),
+                _buildControlItem(
+                  icon: CupertinoIcons.minus,
+                  onTap: () => _zoomBy(-1),
+                  colors: colors,
+                ),
+              ],
             ),
           ),
         ),
         const SizedBox(height: 12),
         // Location Control
-        McSmoothCorners.clip(
-          borderRadius: controlRadius,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: ShapeDecoration(
-                color: colors.cardOverlay,
-                shape: McSmoothCorners.shape(
-                  controlRadius,
-                  side: BorderSide(
-                    color: colors.separator.withValues(alpha: 0.2),
-                    width: 0.5,
-                  ),
-                ),
-              ),
-              child: _buildControlItem(
-                icon: mapState.isLoadingLocation
-                    ? CupertinoIcons.hourglass
-                    : CupertinoIcons.scope,
-                onTap: () {
-                  if (mapState.currentLocation != null) {
-                    _moveToLocation(mapState.currentLocation!);
-                  } else {
-                    ref
-                        .read(mapNotifierProvider.notifier)
-                        .checkLocationPermission(openSettingsOnFailure: true);
-                  }
-                },
-                colors: colors,
-                iconColor: mapState.currentLocation != null
-                    ? colors.primary
-                    : colors.label,
-              ),
-            ),
+        MapGlassPanel(
+          radius: 22,
+          child: _buildControlItem(
+            icon: mapState.isLoadingLocation
+                ? CupertinoIcons.hourglass
+                : CupertinoIcons.scope,
+            onTap: () {
+              if (mapState.currentLocation != null) {
+                _moveToLocation(mapState.currentLocation!);
+              } else {
+                ref
+                    .read(mapNotifierProvider.notifier)
+                    .checkLocationPermission(openSettingsOnFailure: true);
+              }
+            },
+            colors: colors,
+            iconColor: mapState.currentLocation != null
+                ? colors.primary
+                : colors.label,
           ),
         ),
       ],
@@ -813,194 +756,181 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
   ) {
     final l10n = context.l10n;
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    return McSmoothCorners.clip(
-      borderRadius: McRadii.cardBorder,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          decoration: ShapeDecoration(
-            color: isDarkMode
-                ? colors.cardBackground.withValues(alpha: 0.8)
-                : colors.cardOverlay.withValues(alpha: 0.7),
-            shape: McSmoothCorners.shape(
-              McRadii.cardBorder,
-              side: BorderSide(
-                color: colors.separator.withValues(alpha: 0.15),
-                width: 0.8,
-              ),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 44,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: ShapeDecoration(
-                        color: colors.surfaceRaised,
-                        shape: McSmoothCorners.shape(BorderRadius.circular(12)),
+    return McGlass(
+      radius: McGlassTheme.cardRadiusOf(context),
+      blurSigma: 20,
+      density: McGlassDensity.sheet,
+      color: isDarkMode
+          ? colors.cardBackground.withValues(alpha: 0.8)
+          : colors.cardOverlay.withValues(alpha: 0.7),
+      side: BorderSide(
+        color: colors.separator.withValues(alpha: 0.15),
+        width: 0.8,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: ShapeDecoration(
+                    color: colors.surfaceRaised,
+                    shape: McSmoothCorners.shape(BorderRadius.circular(12)),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        CupertinoIcons.search,
+                        color: colors.secondaryLabel,
+                        size: 20,
                       ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            CupertinoIcons.search,
-                            color: colors.secondaryLabel,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: TextField(
-                              controller: _searchController,
-                              onChanged: (value) {
-                                ref
-                                    .read(mapNotifierProvider.notifier)
-                                    .updateSearchQuery(value);
-                              },
-                              style: TextStyle(
-                                color: colors.label,
-                                fontSize: 15,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: l10n.search,
-                                hintStyle: TextStyle(
-                                  color: colors.secondaryLabel,
-                                  fontSize: 15,
-                                ),
-                                border: InputBorder.none,
-                                isDense: true,
-                                filled: false,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                suffixIcon: mapState.searchQuery.isNotEmpty
-                                    ? GestureDetector(
-                                        onTap: () {
-                                          _searchController.clear();
-                                          ref
-                                              .read(
-                                                mapNotifierProvider.notifier,
-                                              )
-                                              .updateSearchQuery('');
-                                        },
-                                        child: Icon(
-                                          CupertinoIcons.xmark,
-                                          color: colors.secondaryLabel,
-                                          size: 18,
-                                        ),
-                                      )
-                                    : null,
-                                suffixIconConstraints: const BoxConstraints(
-                                  minWidth: 24,
-                                  minHeight: 24,
-                                ),
-                              ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: _searchController,
+                          onChanged: (value) {
+                            ref
+                                .read(mapNotifierProvider.notifier)
+                                .updateSearchQuery(value);
+                          },
+                          style: TextStyle(color: colors.label, fontSize: 15),
+                          decoration: InputDecoration(
+                            hintText: l10n.search,
+                            hintStyle: TextStyle(
+                              color: colors.secondaryLabel,
+                              fontSize: 15,
+                            ),
+                            border: InputBorder.none,
+                            isDense: true,
+                            filled: false,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            suffixIcon: mapState.searchQuery.isNotEmpty
+                                ? GestureDetector(
+                                    onTap: () {
+                                      _searchController.clear();
+                                      ref
+                                          .read(mapNotifierProvider.notifier)
+                                          .updateSearchQuery('');
+                                    },
+                                    child: Icon(
+                                      CupertinoIcons.xmark,
+                                      color: colors.secondaryLabel,
+                                      size: 18,
+                                    ),
+                                  )
+                                : null,
+                            suffixIconConstraints: const BoxConstraints(
+                              minWidth: 24,
+                              minHeight: 24,
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Divider(
+              height: 1,
+              color: colors.separator.withValues(alpha: 0.2),
+            ),
+          ),
+          Expanded(
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              itemCount: filteredPOIs.length,
+              separatorBuilder: (_, _) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Divider(
                   height: 1,
-                  color: colors.separator.withValues(alpha: 0.2),
+                  color: colors.separator.withValues(alpha: 0.1),
                 ),
               ),
-              Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  itemCount: filteredPOIs.length,
-                  separatorBuilder: (_, _) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Divider(
-                      height: 1,
-                      color: colors.separator.withValues(alpha: 0.1),
+              itemBuilder: (context, index) {
+                final poi = filteredPOIs[index];
+                final isSelected = _selectedPOI == poi;
+                return McListTile(
+                  borderRadius: BorderRadius.zero,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 8,
+                  ),
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? colors.primary
+                          : colors.primarySoft.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      CupertinoIcons.placemark_fill,
+                      color: isSelected ? colors.onAccent : colors.primary,
+                      size: 20,
                     ),
                   ),
-                  itemBuilder: (context, index) {
-                    final poi = filteredPOIs[index];
-                    final isSelected = _selectedPOI == poi;
-                    return McListTile(
-                      borderRadius: BorderRadius.zero,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 8,
+                  title: Text(
+                    poi.name,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w600,
+                      color: isSelected ? colors.primary : colors.label,
+                    ),
+                  ),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      poi.description,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: colors.secondaryLabel,
                       ),
-                      leading: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? colors.primary
-                              : colors.primarySoft.withValues(alpha: 0.1),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          CupertinoIcons.placemark_fill,
-                          color: isSelected ? colors.onAccent : colors.primary,
-                          size: 20,
-                        ),
-                      ),
-                      title: Text(
-                        poi.name,
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: isSelected
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                          color: isSelected ? colors.primary : colors.label,
-                        ),
-                      ),
-                      subtitle: Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          poi.description,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: colors.secondaryLabel,
-                          ),
-                        ),
-                      ),
-                      trailing: isSelected
-                          ? Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  tooltip: l10n.startWalkingNavigation,
-                                  onPressed: _isOpeningNavigation
-                                      ? null
-                                      : () => _openNavigation(destination: poi),
-                                  icon: const Icon(CupertinoIcons.location),
-                                ),
-                                IconButton(
-                                  tooltip: l10n.otherNavigationMaps,
-                                  onPressed: _isOpeningNavigation
-                                      ? null
-                                      : () => _openNavigation(
-                                          destination: poi,
-                                          chooseApp: true,
-                                        ),
-                                  icon: const Icon(CupertinoIcons.ellipsis),
-                                ),
-                              ],
-                            )
-                          : null,
-                      onTap: () => _onPOITap(poi, showDetails: false),
-                    );
-                  },
-                ),
-              ),
-            ],
+                    ),
+                  ),
+                  trailing: isSelected
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: l10n.startWalkingNavigation,
+                              onPressed: _isOpeningNavigation
+                                  ? null
+                                  : () => _openNavigation(destination: poi),
+                              icon: const Icon(CupertinoIcons.location),
+                            ),
+                            IconButton(
+                              tooltip: l10n.otherNavigationMaps,
+                              onPressed: _isOpeningNavigation
+                                  ? null
+                                  : () => _openNavigation(
+                                      destination: poi,
+                                      chooseApp: true,
+                                    ),
+                              icon: const Icon(CupertinoIcons.ellipsis),
+                            ),
+                          ],
+                        )
+                      : null,
+                  onTap: () => _onPOITap(poi, showDetails: false),
+                );
+              },
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -1044,15 +974,17 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
         webOnly: maps.isEmpty,
       );
       if (!opened && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.navigationLaunchFailed)),
+        McFeedback.showError(
+          context,
+          message: context.l10n.navigationLaunchFailed,
         );
       }
     } catch (error) {
       debugPrint('CampusMapPage: navigation failed for ${poi.name}: $error');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.navigationLaunchFailed)),
+        McFeedback.showError(
+          context,
+          message: context.l10n.navigationLaunchFailed,
         );
       }
     } finally {

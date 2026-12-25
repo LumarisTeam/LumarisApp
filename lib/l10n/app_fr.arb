@@ -245,6 +245,8 @@
   "customFont": "Personnalisé",
   "hapticFeedback": "Retour haptique",
   "hapticFeedbackSubtitle": "Vibrer au toucher de la navigation inférieure",
+  "liquidGlass": "Liquid Glass",
+  "liquidGlassSubtitle": "Désactiver pour revenir au verre dépoli et à la barre pleine largeur",
   "showTomorrowCourses": "Afficher les cours de demain",
   "showTomorrowCoursesSubtitle": "Afficher les cours du lendemain quand il n'y a pas de cours aujourd'hui",
   "courseReminder": "Rappel de cours",

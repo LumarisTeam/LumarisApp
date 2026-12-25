@@ -2,7 +2,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/features/developer/services/developer_diagnostics_controller.dart';
-import 'package:ios_club_app/ui/components/page_scaffold.dart';
 import 'package:ios_club_app/ui/pages/developer_page/developer_entry_detail.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,15 +76,12 @@ class _DeveloperEntryPageState extends ConsumerState<DeveloperEntryPage> {
             entry: entry,
           );
 
-    return PageScaffold(
+    return McPageScaffold(
+      navigationBarStyle: McNavigationBarStyle.compact,
+      physics: null,
       title: l10n.developerDetail,
-      contentPadding: const EdgeInsets.fromLTRB(
-        16,
-        McSpacing.md,
-        16,
-        McSpacing.xxl,
-      ),
-      maxWidth: 900,
+      padding: const EdgeInsets.fromLTRB(16, McSpacing.md, 16, McSpacing.xxl),
+      maxContentWidth: 900,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

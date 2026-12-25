@@ -7,8 +7,6 @@ import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/routes/router.dart';
 import 'package:ios_club_app/state/school_store.dart';
 
-import '../../components/page_app_bar.dart';
-
 class HtmlImportPage extends ConsumerStatefulWidget {
   const HtmlImportPage({super.key});
 
@@ -80,39 +78,23 @@ class _HtmlImportPageState extends ConsumerState<HtmlImportPage> {
         _selectedUrl != null || _urlController.text.trim().isNotEmpty;
 
     return Scaffold(
-      appBar: PageAppBar(title: l10n.htmlImport),
+      appBar: McAppBar(title: l10n.htmlImport),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Text(
-              l10n.selectSchool,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                color: colors.label,
-              ),
-            ),
-          ),
           Expanded(
             child: ListView(
-              padding: EdgeInsets.zero,
+              padding: const EdgeInsets.all(16),
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  child: McCard.grouped(
-                    radius: McRadii.navigation,
-                    child: McListTile(
-                      borderRadius: McRadii.navigationBorder,
+                McSection(
+                  header: Text(l10n.selectSchool),
+                  children: [
+                    McListTile(
                       leading: Icon(
                         CupertinoIcons.compass,
                         color: colors.primary,
                       ),
-                      title: Text(
-                        l10n.warehouseImport,
-                        style: const TextStyle(fontWeight: FontWeight.w500),
-                      ),
+                      title: Text(l10n.warehouseImport),
                       subtitle: Text(
                         l10n.warehouseImportHint,
                         maxLines: 2,
@@ -121,7 +103,7 @@ class _HtmlImportPageState extends ConsumerState<HtmlImportPage> {
                       showChevron: true,
                       onTap: _openWarehouseImport,
                     ),
-                  ),
+                  ],
                 ),
                 // ...selectable.map(
                 //   (school) => Padding(
@@ -179,46 +161,38 @@ class _HtmlImportPageState extends ConsumerState<HtmlImportPage> {
                 //     ),
                 //   ),
                 // ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-                  child: McFormSection(
-                    header: Text(l10n.enterCustomUrl),
-                    children: [
-                      McField.text(
-                        controller: _urlController,
-                        placeholder: l10n.urlHint,
-                        keyboardType: TextInputType.url,
-                        // 无论清空选中还是首次输入都要重建，否则「导入」按钮的可用
-                        // 状态不会跟着输入更新。
-                        onChanged: (_) {
-                          setState(() {
-                            if (_urlController.text.trim().isNotEmpty) {
-                              _selectedCode = null;
-                              _selectedUrl = null;
-                            }
-                          });
-                        },
-                      ),
-                    ],
-                  ),
+                const SizedBox(height: 24),
+                McFormSection(
+                  header: Text(l10n.enterCustomUrl),
+                  children: [
+                    McField.text(
+                      controller: _urlController,
+                      placeholder: l10n.urlHint,
+                      keyboardType: TextInputType.url,
+                      // 无论清空选中还是首次输入都要重建，否则「导入」按钮的可用
+                      // 状态不会跟着输入更新。
+                      onChanged: (_) {
+                        setState(() {
+                          if (_urlController.text.trim().isNotEmpty) {
+                            _selectedCode = null;
+                            _selectedUrl = null;
+                          }
+                        });
+                      },
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: canImport ? _openWebView : null,
-                icon: const Icon(CupertinoIcons.globe),
-                label: Text(l10n.htmlImport),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size.fromHeight(48),
-                ),
-              ),
+          SafeArea(
+            top: false,
+            minimum: const EdgeInsets.all(16),
+            child: McButton.primary(
+              expand: true,
+              onPressed: canImport ? _openWebView : null,
+              icon: const Icon(CupertinoIcons.globe),
+              child: Text(l10n.htmlImport),
             ),
           ),
         ],

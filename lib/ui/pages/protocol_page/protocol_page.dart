@@ -8,8 +8,6 @@ import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../../components/page_app_bar.dart';
-
 /// 协议正文只在服务端维护一份，App 内不再内置副本：修订条款不需要发版，
 /// 也就不会出现内置文案与线上版本对不上的情况。
 enum ProtocolDocument {
@@ -122,7 +120,7 @@ class _ProtocolPageState extends State<ProtocolPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: PageAppBar(title: widget.document.title(context.l10n)),
+      appBar: McAppBar(title: widget.document.title(context.l10n)),
       body: _buildBody(context),
     );
   }
@@ -194,10 +192,13 @@ class _ProtocolFallback extends StatelessWidget {
               style: TextStyle(fontSize: 15, color: colors.secondaryLabel),
             ),
             const SizedBox(height: 24),
-            FilledButton(onPressed: onAction, child: Text(actionLabel)),
+            McButton.primary(onPressed: onAction, child: Text(actionLabel)),
             if (secondaryLabel != null && onSecondary != null) ...[
               const SizedBox(height: 8),
-              TextButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
+              McButton.secondary(
+                onPressed: onSecondary,
+                child: Text(secondaryLabel!),
+              ),
             ],
           ],
         ),

@@ -828,7 +828,7 @@ void main() {
           findsNothing,
         );
 
-        final scrollable = find.byType(SingleChildScrollView).first;
+        final scrollable = find.byType(CustomScrollView).first;
         await tester.drag(scrollable, const Offset(0, -450));
         await tester.pumpAndSettle();
 

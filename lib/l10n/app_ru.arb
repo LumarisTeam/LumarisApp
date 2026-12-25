@@ -245,6 +245,8 @@
   "customFont": "Свой",
   "hapticFeedback": "Тактильный отклик",
   "hapticFeedbackSubtitle": "Вибрация при нажатии на нижнюю навигацию",
+  "liquidGlass": "Liquid Glass",
+  "liquidGlassSubtitle": "Отключите, чтобы вернуть матовое стекло и панель во всю ширину",
   "showTomorrowCourses": "Показать завтрашние занятия",
   "showTomorrowCoursesSubtitle": "Показывать занятия завтра, когда сегодня занятий нет",
   "courseReminder": "Напоминание о занятиях",

@@ -58,73 +58,61 @@ class _ScheduleWidgetState extends ConsumerState<ScheduleWidget> {
 
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  homeCourses.showTomorrow
-                      ? l10n.tomorrowSchedule
-                      : l10n.todayScheduleLabel,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              IconButton(
-                icon: const Icon(CupertinoIcons.gear_solid),
-                onPressed: () {
-                  showMcDialog(
-                    context: context,
-                    title: l10n.settings,
-                    content: Consumer(
-                      builder: (context, ref, child) {
-                        final settings = ref.watch(settingsStoreProvider);
-                        final settingsStore = ref.read(
-                          settingsStoreProvider.notifier,
-                        );
+        McPageHeader(
+          title: homeCourses.showTomorrow
+              ? l10n.tomorrowSchedule
+              : l10n.todayScheduleLabel,
+          actions: [
+            IconButton(
+              icon: const Icon(CupertinoIcons.gear_solid),
+              onPressed: () {
+                showMcDialog(
+                  context: context,
+                  title: l10n.settings,
+                  content: Consumer(
+                    builder: (context, ref, child) {
+                      final settings = ref.watch(settingsStoreProvider);
+                      final settingsStore = ref.read(
+                        settingsStoreProvider.notifier,
+                      );
 
-                        return Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          McListTile(
+                            title: Text(l10n.showTomorrowSchedule),
+                            trailing: McSwitch(
+                              value: settings.isShowTomorrow,
+                              onChanged: (value) async {
+                                await settingsStore.setIsShowTomorrow(value);
+                              },
+                            ),
+                          ),
+                          if ((PlatformUtils.isIOS || PlatformUtils.isAndroid))
                             McListTile(
-                              title: Text(l10n.showTomorrowSchedule),
-                              trailing: CupertinoSwitch(
-                                value: settings.isShowTomorrow,
-                                onChanged: (value) async {
-                                  await settingsStore.setIsShowTomorrow(value);
+                              title: Text(l10n.courseReminder),
+                              trailing: McSwitch(
+                                value: settings.isRemind,
+                                onChanged: (bool value) async {
+                                  await settingsStore.setIsRemind(value);
+                                  if (value && context.mounted) {
+                                    await NotificationService.set(context);
+                                  }
                                 },
                               ),
                             ),
-                            if ((PlatformUtils.isIOS ||
-                                PlatformUtils.isAndroid))
-                              McListTile(
-                                title: Text(l10n.courseReminder),
-                                trailing: CupertinoSwitch(
-                                  value: settings.isRemind,
-                                  onChanged: (bool value) async {
-                                    await settingsStore.setIsRemind(value);
-                                    if (value && context.mounted) {
-                                      await NotificationService.set(context);
-                                    }
-                                  },
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
+                        ],
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          ],
         ),
+        const SizedBox(height: 8),
         Padding(
-          padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           child: McAnimatedCard(
             child: Builder(
               builder: (context) {
@@ -159,8 +147,7 @@ class _ScheduleWidgetState extends ConsumerState<ScheduleWidget> {
                   );
                 }
 
-                return McCard.groupedList(
-                  dividerIndent: 37.0,
+                return McSection(
                   children: todayCourses.asMap().entries.map((entry) {
                     final index = entry.key;
                     final course = entry.value;

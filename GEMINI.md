@@ -54,5 +54,5 @@ if (PlatformUtils.isWindows) { ... }
 - **Stores** (in `lib/state/`) handle application state and reactively update the UI using GetX.
 
 ### 4. UI & Navigation
-- The app uses adaptive navigation: `BottomNavigation` (Mobile), `ModernSidebar` (Desktop), and native macOS sidebar.
+- The app uses adaptive navigation: `McBottomBar` from `luamris_ui` (Mobile), `ModernSidebar` (Desktop), and native macOS sidebar.
 - Desktop typography should utilize `PlatformUtils.getDesktopFontFamily()`.

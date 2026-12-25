@@ -13,7 +13,6 @@ import '../../../features/education/models/link_model.dart';
 import '../../../state/school_store.dart';
 import '../../../state/user_store.dart';
 import '../../components/loading_state_view.dart';
-import '../../components/page_app_bar.dart';
 
 class LinkPage extends ConsumerStatefulWidget {
   const LinkPage({super.key});
@@ -34,7 +33,7 @@ class _LinkPageState extends ConsumerState<LinkPage> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: PageAppBar(
+      appBar: McAppBar(
         title: l10n.campusNavigation,
         actions: [
           if (isLogin)
@@ -62,7 +61,10 @@ class _LinkPageState extends ConsumerState<LinkPage> {
                 if (snapshot.hasError) {
                   return _LinkMessage(title: l10n.loadFailed);
                 }
-                final categories = snapshot.data ?? [];
+                final categories = [
+                  for (final category in snapshot.data ?? <CategoryModel>[])
+                    if (category.links.isNotEmpty) category,
+                ];
                 if (categories.isEmpty) {
                   return _LinkMessage(
                     title: l10n.linkNoData,
@@ -75,14 +77,14 @@ class _LinkPageState extends ConsumerState<LinkPage> {
                     constraints: const BoxConstraints(maxWidth: 680),
                     child: ListView.builder(
                       padding: EdgeInsets.fromLTRB(
-                        20,
+                        16,
                         mediaPadding.top + 12,
-                        20,
+                        16,
                         mediaPadding.bottom + 32,
                       ),
                       itemCount: categories.length,
                       itemBuilder: (context, index) => Padding(
-                        padding: const EdgeInsets.only(bottom: 28),
+                        padding: const EdgeInsets.only(bottom: 24),
                         child: ScoreBuilder(categoryList: categories[index]),
                       ),
                     ),
@@ -160,40 +162,20 @@ class ScoreBuilder extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.mc.colors;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return McSection(
+      header: Text(categoryList.name),
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-          child: Text(
-            categoryList.name,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: colors.secondaryLabel,
-            ),
-          ),
-        ),
-        if (categoryList.links.isNotEmpty)
-          McCard.groupedList(
-            radius: McRadii.xl,
-            dividerIndent: McSpacing.lg,
-            children: [
-              for (final link in categoryList.links)
-                _LinkItem(
-                  link: link,
-                  onTap: () async {
-                    if (!await _launchURL(link, ref) && context.mounted) {
-                      McFeedback.showMessage(
-                        context,
-                        message: context.l10n.loadFailed,
-                      );
-                    }
-                  },
-                ),
-            ],
+        for (final link in categoryList.links)
+          _LinkItem(
+            link: link,
+            onTap: () async {
+              if (!await _launchURL(link, ref) && context.mounted) {
+                McFeedback.showMessage(
+                  context,
+                  message: context.l10n.loadFailed,
+                );
+              }
+            },
           ),
       ],
     );
@@ -208,13 +190,6 @@ class _LinkItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return McListTile(
-      borderRadius: BorderRadius.zero,
-      onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 19),
-      titleTextStyle: TextStyle(fontSize: 17, color: context.mc.primary),
-      title: Text(link.name),
-      trailing: const Icon(CupertinoIcons.arrow_right, size: 20),
-    );
+    return McListTile(onTap: onTap, title: Text(link.name), showChevron: true);
   }
 }

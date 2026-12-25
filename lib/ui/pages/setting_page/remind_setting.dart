@@ -17,57 +17,52 @@ class RemindSetting extends ConsumerWidget {
     final colors = context.mc.colors;
     final l10n = context.l10n;
 
-    return Column(
-      children: [
-        McListTile(
-          borderRadius: BorderRadius.zero,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 12,
-          ),
-          leading: Icon(
-            CupertinoIcons.clock_fill,
-            size: 20,
-            color: colors.success,
-          ),
-          title: Text(l10n.courseReminder),
-          subtitle: Text(l10n.courseReminderSubtitle),
-          trailing: CupertinoSwitch(
-            value: settings.isRemind,
-            onChanged: (bool value) async {
-              if (!value) {
-                await settingsStore.setIsRemind(false);
-                return;
-              }
+    return McListTile(
+      leading: Icon(CupertinoIcons.clock_fill, size: 20, color: colors.success),
+      title: Text(l10n.courseReminder),
+      subtitle: Text(l10n.courseReminderSubtitle),
+      trailing: McSwitch(
+        value: settings.isRemind,
+        onChanged: (bool value) async {
+          if (!value) {
+            await settingsStore.setIsRemind(false);
+            return;
+          }
 
-              if (!context.mounted) {
-                return;
-              }
+          if (!context.mounted) {
+            return;
+          }
 
-              final granted =
-                  await NotificationService.ensureReminderPermission(context);
-              if (granted) {
-                await settingsStore.setIsRemind(true);
-              }
-            },
-          ),
-        ),
-        settings.isRemind
-            ? McListTile(
-                borderRadius: BorderRadius.zero,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
-                leading: const SizedBox(width: 24),
-                title: Text(l10n.remindMinutesBefore),
-                trailing: Text(l10n.remindMinutes(settings.remindTime)),
-                onTap: () {
-                  _show(context, ref);
-                },
-              )
-            : const SizedBox.shrink(),
-      ],
+          final granted = await NotificationService.ensureReminderPermission(
+            context,
+          );
+          if (granted) {
+            await settingsStore.setIsRemind(true);
+          }
+        },
+      ),
+    );
+  }
+}
+
+/// 提前提醒的分钟数，仅在开启课程提醒后显示。
+class RemindTimeSetting extends ConsumerWidget {
+  const RemindTimeSetting({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final remindTime = ref.watch(
+      settingsStoreProvider.select((settings) => settings.remindTime),
+    );
+    final l10n = context.l10n;
+
+    return McListTile(
+      // 与上一行的文字对齐。
+      leading: const SizedBox(width: 20),
+      title: Text(l10n.remindMinutesBefore),
+      subtitle: Text(l10n.remindMinutes(remindTime)),
+      showChevron: true,
+      onTap: () => _show(context, ref),
     );
   }
 

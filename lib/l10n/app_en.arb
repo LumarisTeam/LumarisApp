@@ -248,6 +248,8 @@
   "customFont": "Custom",
   "hapticFeedback": "Haptic Feedback",
   "hapticFeedbackSubtitle": "Vibrate on bottom navigation tap",
+  "liquidGlass": "Liquid Glass",
+  "liquidGlassSubtitle": "Turn off for the frosted look and full-width tab bar",
   "showTomorrowCourses": "Show Tomorrow's Courses",
   "showTomorrowCoursesSubtitle": "Show tomorrow's courses when there are no courses today",
   "courseReminder": "Course Reminder",

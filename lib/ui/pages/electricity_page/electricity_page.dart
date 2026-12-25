@@ -18,7 +18,6 @@ import 'package:ios_club_app/state/user_store.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../core/utils/error_message_resolver.dart';
 import '../../../features/education/services/electricity_service.dart';
-import '../../components/page_app_bar.dart';
 
 enum _ElectricityAction { refresh, changeRoom }
 
@@ -76,14 +75,14 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
 
     if (school != null && !canElectricity) {
       return Scaffold(
-        appBar: PageAppBar(title: l10n.electricityManagement),
+        appBar: McAppBar(title: l10n.electricityManagement),
         body: Center(child: Text(l10n.schoolNotSupported)),
       );
     }
 
     if (!isLogin) {
       return Scaffold(
-        appBar: PageAppBar(title: l10n.electricityManagement),
+        appBar: McAppBar(title: l10n.electricityManagement),
         body: EmptyWidget(
           title: l10n.guestMode,
           subtitle: l10n.guestModeSubtitle,
@@ -99,7 +98,7 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
     }
     if (kIsWeb) {
       return Scaffold(
-        appBar: PageAppBar(title: l10n.electricityManagement),
+        appBar: McAppBar(title: l10n.electricityManagement),
         body: EmptyWidget(
           title: l10n.webNotSupported,
           subtitle: l10n.webNotSupportedSubtitle,
@@ -112,20 +111,16 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: PageAppBar(
+      appBar: McAppBar(
         title: l10n.electricityManagement,
         actions: [
-          CupertinoButton(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+          IconButton(
+            tooltip: l10n.chooseAction,
             onPressed: _handleElectricityAction,
-            child: Icon(
-              hasElectricityData
-                  ? CupertinoIcons.arrow_2_circlepath
-                  : hasConfiguredSource
-                  ? CupertinoIcons.arrow_2_circlepath
+            icon: Icon(
+              hasElectricityData || hasConfiguredSource
+                  ? CupertinoIcons.arrow_clockwise
                   : CupertinoIcons.add,
-              color: Theme.of(context).colorScheme.primary,
-              size: 24,
             ),
           ),
         ],
@@ -161,10 +156,7 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
 
               const SizedBox(height: 24),
 
-              if (hasElectricityData)
-                _buildSubscriptionSection(
-                  hasElectricityData: hasElectricityData,
-                ),
+              if (hasElectricityData) _buildSubscriptionSection(),
             ],
           ),
         ),
@@ -649,211 +641,83 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
 
         return McAnimatedCard(
           delay: const Duration(milliseconds: 300),
-          child: McCard.elevated(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                McListTile(
-                  leading: Icon(
-                    CupertinoIcons.square_grid_2x2,
-                    color: colorScheme.primary,
-                  ),
-                  title: Text(
-                    l10n.addToHome,
-                    style: const TextStyle(fontWeight: FontWeight.w500),
-                  ),
-                  subtitle: Text(l10n.showElectricityTile),
-                  trailing: CupertinoSwitch(
-                    value: tiles.contains('电费'),
-                    onChanged: (value) async {
-                      await controller.toggleTile('电费', value);
-                    },
-                  ),
+          child: McSection(
+            children: [
+              McListTile(
+                leading: Icon(
+                  CupertinoIcons.square_grid_2x2,
+                  color: colorScheme.primary,
                 ),
-                McListTile(
-                  leading: Icon(
-                    CupertinoIcons.money_yen_circle,
-                    color: colorScheme.primary,
-                  ),
-                  title: Text(
-                    l10n.electricityRecharge,
-                    style: const TextStyle(fontWeight: FontWeight.w500),
-                  ),
-                  subtitle: Text(l10n.electricityRechargeSubtitle),
-                  trailing: Icon(
-                    CupertinoIcons.chevron_right,
-                    size: 16,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  onTap: () async {
-                    await ref
-                        .read(electricityServiceProvider)
-                        .openRechargePage();
+                title: Text(l10n.addToHome),
+                subtitle: Text(l10n.showElectricityTile),
+                trailing: McSwitch(
+                  value: tiles.contains('电费'),
+                  onChanged: (value) async {
+                    await controller.toggleTile('电费', value);
                   },
                 ),
-              ],
-            ),
+              ),
+              McListTile(
+                leading: Icon(
+                  CupertinoIcons.money_yen_circle,
+                  color: colorScheme.primary,
+                ),
+                title: Text(l10n.electricityRecharge),
+                subtitle: Text(l10n.electricityRechargeSubtitle),
+                showChevron: true,
+                onTap: () async {
+                  await ref.read(electricityServiceProvider).openRechargePage();
+                },
+              ),
+            ],
           ),
         );
       },
     );
   }
 
-  Widget _buildSubscriptionSection({required bool hasElectricityData}) {
+  Widget _buildSubscriptionSection() {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
 
     return McAnimatedCard(
       delay: const Duration(milliseconds: 360),
-      child: McCard.elevated(
-        padding: EdgeInsets.zero,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.lowBalanceSub,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          hasElectricityData
-                              ? l10n.lowBalanceSubDesc
-                              : l10n.addElectricityFirst,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (hasElectricityData)
-                    CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      minimumSize: Size.zero,
-                      onPressed: _isSubscriptionLoading
-                          ? null
-                          : () => _loadSubscriptions(force: true),
-                      child: Icon(
-                        CupertinoIcons.arrow_clockwise,
-                        size: 20,
-                        color: _isSubscriptionLoading
-                            ? colorScheme.onSurfaceVariant
-                            : colorScheme.primary,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (!hasElectricityData)
-              _buildSubscriptionEmptyState(
-                icon: CupertinoIcons.link,
-                title: l10n.noElectricityData,
-                subtitle: l10n.noElectricityDataSubtitle,
-              )
-            else ...[
-              McListTile(
-                leading: Icon(
-                  _hasActiveSubscription
-                      ? CupertinoIcons.check_mark_circled_solid
-                      : CupertinoIcons.bell,
-                  color: colorScheme.primary,
-                ),
-                title: Text(
-                  _hasActiveSubscription
-                      ? l10n.lowBalanceEnabled
-                      : l10n.addLowBalanceAlert,
-                  style: const TextStyle(fontWeight: FontWeight.w500),
-                ),
-                subtitle: Text(_buildSubscriptionSummary()),
-                trailing: Icon(
-                  _hasActiveSubscription
-                      ? CupertinoIcons.chevron_right
-                      : CupertinoIcons.add_circled,
-                  size: 18,
-                  color: _hasActiveSubscription
-                      ? colorScheme.onSurfaceVariant
-                      : colorScheme.primary,
-                ),
-                onTap: _hasActiveSubscription
-                    ? _showSubscriptionDetailDialog
-                    : _showCreateSubscriptionDialog,
-              ),
-              if (_hasActiveSubscription)
-                McListTile(
-                  leading: Icon(
-                    CupertinoIcons.delete,
-                    color: colorScheme.error,
-                  ),
-                  title: Text(
-                    l10n.deleteSubscription,
-                    style: const TextStyle(fontWeight: FontWeight.w500),
-                  ),
-                  subtitle: Text(l10n.deleteSubDesc),
-                  trailing: Icon(
-                    CupertinoIcons.chevron_right,
-                    size: 18,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  onTap: _showDeleteSubscriptionDialog,
-                ),
-              if (_isSubscriptionLoading)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 28),
-                  child: Center(
-                    child: SizedBox(
-                      width: 28,
-                      height: 28,
-                      child: CircularProgressIndicator(strokeWidth: 2.4),
-                    ),
-                  ),
-                ),
-            ],
-          ],
+      child: McSection(
+        header: Text(l10n.lowBalanceSub),
+        trailing: McSectionAction(
+          icon: CupertinoIcons.arrow_clockwise,
+          label: l10n.refreshData,
+          loading: _isSubscriptionLoading,
+          onPressed: () => _loadSubscriptions(force: true),
         ),
-      ),
-    );
-  }
-
-  Widget _buildSubscriptionEmptyState({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-  }) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
-      child: Column(
+        footer: Text(l10n.lowBalanceSubDesc),
         children: [
-          Icon(icon, size: 28, color: colorScheme.onSurfaceVariant),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            subtitle,
-            style: TextStyle(
-              fontSize: 13,
-              color: colorScheme.onSurfaceVariant,
-              height: 1.45,
+          McListTile(
+            leading: Icon(
+              _hasActiveSubscription
+                  ? CupertinoIcons.check_mark_circled_solid
+                  : CupertinoIcons.bell,
+              color: colorScheme.primary,
             ),
-            textAlign: TextAlign.center,
+            title: Text(
+              _hasActiveSubscription
+                  ? l10n.lowBalanceEnabled
+                  : l10n.addLowBalanceAlert,
+            ),
+            subtitle: Text(_buildSubscriptionSummary()),
+            showChevron: true,
+            onTap: _hasActiveSubscription
+                ? _showSubscriptionDetailDialog
+                : _showCreateSubscriptionDialog,
           ),
+          if (_hasActiveSubscription)
+            McListTile(
+              leading: Icon(CupertinoIcons.delete, color: colorScheme.error),
+              title: Text(l10n.deleteSubscription),
+              subtitle: Text(l10n.deleteSubDesc),
+              showChevron: true,
+              onTap: _showDeleteSubscriptionDialog,
+            ),
         ],
       ),
     );
@@ -879,11 +743,11 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
         data: MediaQuery.of(
           popupContext,
         ).copyWith(platformBrightness: brightness),
-        child: CupertinoActionSheet(
+        child: McActionSheet(
           title: Text(l10n.electricityManagement),
           message: Text(l10n.chooseAction),
           actions: [
-            CupertinoActionSheetAction(
+            McActionSheetAction(
               onPressed: () =>
                   Navigator.of(popupContext).pop(_ElectricityAction.refresh),
               child: Text(
@@ -891,7 +755,7 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
                 style: TextStyle(color: colors.label),
               ),
             ),
-            CupertinoActionSheetAction(
+            McActionSheetAction(
               onPressed: () =>
                   Navigator.of(popupContext).pop(_ElectricityAction.changeRoom),
               child: Text(
@@ -900,7 +764,7 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
               ),
             ),
           ],
-          cancelButton: CupertinoActionSheetAction(
+          cancelButton: McActionSheetAction(
             onPressed: () => Navigator.of(popupContext).pop(),
             child: Text(l10n.cancel),
           ),

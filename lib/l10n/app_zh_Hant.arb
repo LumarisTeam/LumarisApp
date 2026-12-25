@@ -244,6 +244,8 @@
   "customFont": "自訂",
   "hapticFeedback": "觸覺回饋",
   "hapticFeedbackSubtitle": "底部導覽列點選時震動",
+  "liquidGlass": "液態玻璃",
+  "liquidGlassSubtitle": "關閉後恢復毛玻璃和貼底導覽列",
   "showTomorrowCourses": "顯示明日課程",
   "showTomorrowCoursesSubtitle": "當今日無課時顯示明日課程",
   "courseReminder": "課程通知",

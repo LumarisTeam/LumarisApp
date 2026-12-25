@@ -15,7 +15,6 @@ import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 
 import 'core/utils/app_logger.dart';
-import 'platform/mobile/bottom_navigation.dart';
 import 'platform/tablet/tablet_navigation.dart';
 import 'platform/macos/macos_shell.dart';
 
@@ -306,17 +305,23 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
         child: routedChild,
       );
     } else {
-      // 手机 - 在四个主页面显示毛玻璃底部导航栏，内容延伸至底栏后方。
+      // 手机 - 在四个主页面显示悬浮胶囊底栏，内容延伸至底栏后方。
       shell = Scaffold(
         extendBody: showBottomNav,
         body: routedChild,
         bottomNavigationBar: showBottomNav
-            ? BottomNavigation(
-                destinations: primaryDestinations,
+            ? McBottomBar(
+                items: [
+                  for (final destination in primaryDestinations)
+                    McBottomBarItem(
+                      icon: destination.icon,
+                      selectedIcon: destination.selectedIcon,
+                      label: destination.label,
+                    ),
+                ],
                 selectedIndex: currentIndex,
-                onDestinationSelected: (int index) {
-                  _navigateToMainRoute(index);
-                },
+                onItemSelected: _navigateToMainRoute,
+                enableHaptics: false,
               )
             : null,
       );

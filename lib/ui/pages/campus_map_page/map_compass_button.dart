@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:luamris_ui/luamris_ui.dart';
@@ -52,47 +51,65 @@ class MapCompassButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.mc.colors;
-    final radius = BorderRadius.circular(12);
     final normalized = normalizeMapRotation(rotation);
     final isNorthUp = normalized.abs() < 0.5;
 
-    return McSmoothCorners.clip(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          width: size,
-          height: size,
-          decoration: ShapeDecoration(
-            color: colors.cardOverlay,
-            shape: McSmoothCorners.shape(
-              radius,
-              side: BorderSide(
-                color: colors.separator.withValues(alpha: 0.2),
-                width: 0.5,
-              ),
-            ),
-          ),
-          child: McAnimatedButton(
-            key: const ValueKey('map-compass-button'),
-            onTap: onResetNorth,
-            scaleOnPress: 0.92,
-            child: Tooltip(
-              message: tooltip,
-              child: Center(
-                child: Transform.rotate(
-                  angle: normalized * math.pi / 180,
-                  child: Icon(
-                    CupertinoIcons.location_north_fill,
-                    size: 22,
-                    color: isNorthUp ? colors.secondaryLabel : colors.primary,
-                  ),
+    return MapGlassPanel(
+      radius: 22,
+      child: SizedBox.square(
+        dimension: size,
+        child: McAnimatedButton(
+          key: const ValueKey('map-compass-button'),
+          onTap: onResetNorth,
+          scaleOnPress: 0.92,
+          child: Tooltip(
+            message: tooltip,
+            child: Center(
+              child: Transform.rotate(
+                angle: normalized * math.pi / 180,
+                child: Icon(
+                  CupertinoIcons.location_north_fill,
+                  size: 22,
+                  color: isNorthUp ? colors.secondaryLabel : colors.primary,
                 ),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 地图悬浮控件共用的玻璃底：液态玻璃，或不支持时的毛玻璃。
+class MapGlassPanel extends StatelessWidget {
+  const MapGlassPanel({
+    super.key,
+    required this.radius,
+    required this.child,
+    this.blurSigma = 10,
+    this.density = McGlassDensity.regular,
+  });
+
+  final double radius;
+  final double blurSigma;
+  final McGlassDensity density;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.mc.colors;
+    return McGlass(
+      radius: radius,
+      blurSigma: blurSigma,
+      density: density,
+      // cardOverlay 在深色下是浅色叠加层，不能当玻璃底色。
+      color: McGlassTheme.isLiquid(context) ? colors.card : colors.cardOverlay,
+      side: BorderSide(
+        color: colors.separator.withValues(alpha: 0.2),
+        width: 0.5,
+      ),
+      child: child,
     );
   }
 }

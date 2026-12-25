@@ -61,7 +61,6 @@ class ErrorInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.mc.colors;
     return Center(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 400),
@@ -80,16 +79,9 @@ class ErrorInfo extends StatelessWidget {
             Text(description, textAlign: TextAlign.center),
             const SizedBox(height: 16 * 2.5),
             button ??
-                ElevatedButton(
+                McButton.primary(
+                  expand: true,
                   onPressed: press,
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 48),
-                    backgroundColor: colors.label,
-                    foregroundColor: colors.inverseLabel,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(8)),
-                    ),
-                  ),
                   child: Text(btnText ?? context.l10n.back),
                 ),
             const SizedBox(height: 16),

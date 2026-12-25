@@ -15,8 +15,6 @@ class HapticFeedbackSetting extends ConsumerWidget {
     final settingsStore = ref.read(settingsStoreProvider.notifier);
 
     return McListTile(
-      borderRadius: BorderRadius.zero,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       leading: Icon(
         CupertinoIcons.device_phone_portrait,
         size: 20,
@@ -24,7 +22,7 @@ class HapticFeedbackSetting extends ConsumerWidget {
       ),
       title: Text(context.l10n.hapticFeedback),
       subtitle: Text(context.l10n.hapticFeedbackSubtitle),
-      trailing: CupertinoSwitch(
+      trailing: McSwitch(
         value: settings.enableHapticFeedback,
         onChanged: (bool value) async {
           await settingsStore.setEnableHapticFeedback(value);

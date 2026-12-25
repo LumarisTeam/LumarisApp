@@ -18,7 +18,6 @@ import '../../../state/empty_classroom_store.dart';
 import '../../../state/school_store.dart';
 import '../../../state/user_store.dart';
 import '../../components/mc_date_strip.dart';
-import '../../components/page_app_bar.dart';
 
 /// 空教室查询页。
 ///
@@ -62,7 +61,7 @@ class EmptyClassroomPage extends ConsumerWidget {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: PageAppBar(title: l10n.emptyClassroomTitle),
+      appBar: McAppBar(title: l10n.emptyClassroomTitle),
       body: const EmptyClassroomContent(),
     );
   }
@@ -90,7 +89,7 @@ class EmptyClassroomContent extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _FilterCard(state: state, notifier: notifier),
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
               _ResultsSection(state: state, notifier: notifier),
             ],
           ),
@@ -115,7 +114,7 @@ class _UnsupportedView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.mc.groupedBackground,
-      appBar: PageAppBar(title: context.l10n.emptyClassroomTitle),
+      appBar: McAppBar(title: context.l10n.emptyClassroomTitle),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: McEmpty.placeholder(
@@ -137,7 +136,6 @@ class _FilterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = context.mc.colors;
     final start = _today();
     final List<DateTime> dates = List<DateTime>.generate(
       14,
@@ -184,136 +182,133 @@ class _FilterCard extends StatelessWidget {
                   .firstOrNull ??
               '';
 
-    return McCard.grouped(
-      child: Column(
-        children: [
-          _MenuField(
-            label: l10n.emptyClassroomCampus,
-            value: campusName,
-            selectedValue: state.campusId,
-            items: campusItems,
-            enabled: !state.isLoadingFilters && campusItems.isNotEmpty,
-            loading: state.isLoadingFilters,
-            onSelected: notifier.selectCampus,
-          ),
-          const _Separator(),
-          _MenuField(
-            label: l10n.emptyClassroomBuilding,
-            value: buildingName,
-            selectedValue: state.selectedBuildingId,
-            items: buildingItems,
-            enabled: !state.isLoadingFilters && state.buildings.isNotEmpty,
-            onSelected: notifier.selectBuilding,
-          ),
-          const _Separator(),
-          McButton.ghost(
-            padding: EdgeInsets.zero,
-            onPressed: () => _pickDate(context, selected),
-            child: _FieldRow(
-              label: l10n.emptyClassroomDate,
-              value: selectedLabel,
-              icon: CupertinoIcons.calendar,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        McSection(
+          children: [
+            _MenuField(
+              label: l10n.emptyClassroomCampus,
+              value: campusName,
+              selectedValue: state.campusId,
+              items: campusItems,
+              enabled: !state.isLoadingFilters && campusItems.isNotEmpty,
+              loading: state.isLoadingFilters,
+              onSelected: notifier.selectCampus,
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-            child: McDateStrip(
-              dates: dates,
-              selectedDate: selected,
-              onSelected: (index) => notifier.selectDate(dates[index]),
+            _MenuField(
+              label: l10n.emptyClassroomBuilding,
+              value: buildingName,
+              selectedValue: state.selectedBuildingId,
+              items: buildingItems,
+              enabled: !state.isLoadingFilters && state.buildings.isNotEmpty,
+              onSelected: notifier.selectBuilding,
             ),
-          ),
-          const _Separator(),
-          _Disclosure(
-            label: l10n.emptyClassroomPeriod,
-            value: _periodLabel(context),
-            preview: _QuickPeriods(state: state, notifier: notifier),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final unit in state.units)
-                    _UnitChip(
-                      unit: unit,
-                      selected: state.selectedUnits.contains(unit.value),
-                      onTap: () => notifier.toggleUnit(unit.value),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          const _Separator(),
-          _Disclosure(
-            label: l10n.emptyClassroomMoreFilters,
-            value: [
-              if (state.minSeats.isNotEmpty) '≥ ${state.minSeats}',
-              if (state.selectedRoomTypeId != 0) roomTypeName,
-            ].join(' '),
-            child: Column(
+            Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(l10n.emptyClassroomMinSeats)),
-                      Expanded(
-                        child: _MinSeatsField(
-                          value: state.minSeats,
-                          onChanged: notifier.setMinSeats,
-                        ),
-                      ),
-                    ],
+                McButton.ghost(
+                  padding: EdgeInsets.zero,
+                  onPressed: () => _pickDate(context, selected),
+                  child: _FieldRow(
+                    label: l10n.emptyClassroomDate,
+                    value: selectedLabel,
+                    icon: CupertinoIcons.calendar,
                   ),
                 ),
-                _MenuField(
-                  label: l10n.emptyClassroomRoomType,
-                  value: roomTypeName,
-                  selectedValue: state.selectedRoomTypeId,
-                  items: roomTypeItems,
-                  enabled:
-                      !state.isLoadingFilters && state.roomTypes.isNotEmpty,
-                  onSelected: notifier.selectRoomType,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                  child: McDateStrip(
+                    dates: dates,
+                    selectedDate: selected,
+                    onSelected: (index) => notifier.selectDate(dates[index]),
+                  ),
                 ),
               ],
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: McButton.primary(
-              onPressed:
-                  state.isQuerying ||
-                      state.isLoadingFilters ||
-                      state.filterError
-                  ? null
-                  : () {
-                      if (state.selectedUnits.isEmpty) {
-                        McFeedback.showMessage(
-                          context,
-                          message: l10n.emptyClassroomSelectPeriodFirst,
-                        );
-                        return;
-                      }
-                      notifier.query();
-                    },
-              child: state.isQuerying
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        CupertinoActivityIndicator(
-                          radius: 8,
-                          color: colors.primaryForeground,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(l10n.emptyClassroomQuerying),
-                      ],
-                    )
-                  : Text(l10n.emptyClassroomQuery),
+            _Disclosure(
+              label: l10n.emptyClassroomPeriod,
+              value: _periodLabel(context),
+              preview: _QuickPeriods(state: state, notifier: notifier),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final unit in state.units)
+                      _UnitChip(
+                        unit: unit,
+                        selected: state.selectedUnits.contains(unit.value),
+                        onTap: () => notifier.toggleUnit(unit.value),
+                      ),
+                  ],
+                ),
+              ),
             ),
+            _Disclosure(
+              label: l10n.emptyClassroomMoreFilters,
+              value: [
+                if (state.minSeats.isNotEmpty) '≥ ${state.minSeats}',
+                if (state.selectedRoomTypeId != 0) roomTypeName,
+              ].join(' '),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.emptyClassroomMinSeats,
+                            style: const TextStyle(fontSize: 17),
+                          ),
+                        ),
+                        Expanded(
+                          child: _MinSeatsField(
+                            value: state.minSeats,
+                            onChanged: notifier.setMinSeats,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  _MenuField(
+                    label: l10n.emptyClassroomRoomType,
+                    value: roomTypeName,
+                    selectedValue: state.selectedRoomTypeId,
+                    items: roomTypeItems,
+                    enabled:
+                        !state.isLoadingFilters && state.roomTypes.isNotEmpty,
+                    onSelected: notifier.selectRoomType,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        McButton.primary(
+          expand: true,
+          onPressed: state.isLoadingFilters || state.filterError
+              ? null
+              : () {
+                  if (state.selectedUnits.isEmpty) {
+                    McFeedback.showMessage(
+                      context,
+                      message: l10n.emptyClassroomSelectPeriodFirst,
+                    );
+                    return;
+                  }
+                  notifier.query();
+                },
+          loading: state.isQuerying,
+          child: Text(
+            state.isQuerying
+                ? l10n.emptyClassroomQuerying
+                : l10n.emptyClassroomQuery,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -376,6 +371,7 @@ class _FilterCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: McButton.secondary(
+                    expand: true,
                     onPressed: () => Navigator.of(sheetContext).pop(),
                     child: Text(context.l10n.cancel),
                   ),
@@ -383,6 +379,7 @@ class _FilterCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: McButton.primary(
+                    expand: true,
                     onPressed: () => Navigator.of(sheetContext).pop(picked),
                     child: Text(context.l10n.confirm),
                   ),
@@ -398,20 +395,6 @@ class _FilterCard extends StatelessWidget {
       notifier.selectDate(result);
     }
   }
-}
-
-class _Separator extends StatelessWidget {
-  const _Separator();
-  @override
-  Widget build(BuildContext context) => Divider(
-    height: 1,
-    thickness: 0,
-    indent: 16,
-    endIndent: 16,
-    color: context.mc.foreground.withValues(
-      alpha: MediaQuery.highContrastOf(context) ? 0.32 : 0.11,
-    ),
-  );
 }
 
 class _FieldRow extends StatelessWidget {
@@ -436,9 +419,10 @@ class _FieldRow extends StatelessWidget {
             flex: value.isEmpty ? 1 : 2,
             child: Text(
               label,
+              // 可展开的行外层是 CupertinoButton，默认会加粗。
               style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
+                fontSize: 17,
+                fontWeight: FontWeight.w400,
                 color: context.mc.foreground,
               ),
             ),
@@ -450,7 +434,8 @@ class _FieldRow extends StatelessWidget {
                 value,
                 textAlign: TextAlign.end,
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w400,
                   color: context.mc.secondaryLabel,
                 ),
               ),
@@ -500,7 +485,14 @@ class _DisclosureState extends State<_Disclosure> {
           ),
         ),
       ),
-      ?widget.preview,
+      if (widget.preview case final preview?)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: preview,
+          ),
+        ),
       AnimatedSize(
         alignment: Alignment.topCenter,
         duration: MediaQuery.disableAnimationsOf(context)
@@ -568,7 +560,8 @@ class _QuickPeriods extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Wrap(
-      spacing: 2,
+      spacing: 8,
+      runSpacing: 8,
       children: [
         for (final entry in _dayParts(context).entries)
           if (state.units.any((unit) => unit.dayPart == entry.key))
@@ -584,17 +577,10 @@ class _QuickPeriods extends StatelessWidget {
   }
 
   Widget _quick(BuildContext context, String label, List<ClassroomUnit> units) {
-    return McButton.ghost(
+    return McButton.secondary(
+      size: McButtonSize.small,
       onPressed: () => notifier.selectUnits(units.map((unit) => unit.value)),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 13,
-          color: context.mc.colors.primary,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
+      child: Text(label),
     );
   }
 }
@@ -797,110 +783,95 @@ class _BuildingResultsState extends State<_BuildingResults> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return McSection(
+      header: buildings.length > 1
+          ? Text(l10n.emptyClassroomResultCount(widget.rooms.length))
+          : null,
       children: [
-        if (buildings.length > 1)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-            child: Text(
-              l10n.emptyClassroomResultCount(widget.rooms.length),
-              style: context.mc.textMuted,
-            ),
-          ),
-        McCard.grouped(
-          child: Column(
+        for (final building in buildings) ...[
+          Column(
             children: [
-              for (final building in buildings) ...[
-                if (building != buildings.first) const _Separator(),
-                Semantics(
-                  expanded: expanded == building,
-                  child: McButton.ghost(
-                    padding: EdgeInsets.zero,
-                    onPressed: () => setState(() {
-                      expanded = expanded == building ? null : building;
-                      page = 0;
-                    }),
-                    child: _FieldRow(
-                      label: l10n.emptyClassroomBuildingCount(
-                        building,
-                        grouped[building]!.length,
-                      ),
-                      value: '',
-                      icon: expanded == building
-                          ? CupertinoIcons.chevron_up
-                          : CupertinoIcons.chevron_down,
+              Semantics(
+                expanded: expanded == building,
+                child: McButton.ghost(
+                  padding: EdgeInsets.zero,
+                  onPressed: () => setState(() {
+                    expanded = expanded == building ? null : building;
+                    page = 0;
+                  }),
+                  child: _FieldRow(
+                    label: l10n.emptyClassroomBuildingCount(
+                      building,
+                      grouped[building]!.length,
                     ),
+                    value: '',
+                    icon: expanded == building
+                        ? CupertinoIcons.chevron_up
+                        : CupertinoIcons.chevron_down,
                   ),
                 ),
-                if (expanded == building) _rooms(context, grouped[building]!),
-              ],
+              ),
+              if (expanded == building) _pager(context, grouped[building]!),
             ],
           ),
+          if (expanded == building)
+            for (final room
+                in grouped[building]!.skip(page * pageSize).take(pageSize))
+              _room(context, room),
+        ],
+      ],
+    );
+  }
+
+  Widget _pager(BuildContext context, List<FreeRoom> rooms) {
+    final pages = (rooms.length / pageSize).ceil();
+    if (pages <= 1) return const SizedBox.shrink();
+    final labels = MaterialLocalizations.of(context);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton(
+          tooltip: labels.previousPageTooltip,
+          onPressed: page > 0 ? () => setState(() => page--) : null,
+          icon: const Icon(CupertinoIcons.chevron_left, size: 18),
+        ),
+        Text('${page + 1} / $pages', style: context.mc.textMuted),
+        IconButton(
+          tooltip: labels.nextPageTooltip,
+          onPressed: page + 1 < pages ? () => setState(() => page++) : null,
+          icon: const Icon(CupertinoIcons.chevron_right, size: 18),
         ),
       ],
     );
   }
 
-  Widget _rooms(BuildContext context, List<FreeRoom> rooms) {
-    final pages = (rooms.length / pageSize).ceil();
-    final labels = MaterialLocalizations.of(context);
-    return Column(
-      children: [
-        if (pages > 1)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                tooltip: labels.previousPageTooltip,
-                onPressed: page > 0 ? () => setState(() => page--) : null,
-                icon: const Icon(CupertinoIcons.chevron_left, size: 18),
-              ),
-              Text('${page + 1} / $pages', style: context.mc.textMuted),
-              IconButton(
-                tooltip: labels.nextPageTooltip,
-                onPressed: page + 1 < pages
-                    ? () => setState(() => page++)
-                    : null,
-                icon: const Icon(CupertinoIcons.chevron_right, size: 18),
-              ),
-            ],
+  Widget _room(BuildContext context, FreeRoom room) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              room.name,
+              style: TextStyle(fontSize: 17, color: context.mc.colors.primary),
+            ),
           ),
-        for (final room in rooms.skip(page * pageSize).take(pageSize)) ...[
-          const _Separator(),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    room.name,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: context.mc.colors.primary,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 3,
-                  child: Text(
-                    context.l10n.emptyClassroomRoomSubtitle(
-                      room.floor,
-                      room.roomTypeName,
-                      room.seats,
-                    ),
-                    textAlign: TextAlign.end,
-                    style: context.mc.textMuted,
-                  ),
-                ),
-              ],
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 3,
+            child: Text(
+              context.l10n.emptyClassroomRoomSubtitle(
+                room.floor,
+                room.roomTypeName,
+                room.seats,
+              ),
+              textAlign: TextAlign.end,
+              style: context.mc.textMuted,
             ),
           ),
         ],
-      ],
+      ),
     );
   }
 }

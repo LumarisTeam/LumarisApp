@@ -232,7 +232,7 @@ void main() {
     await showGrid(tester, {'bus': ActionSize.row});
     final card = find.byType(CampusServiceTile);
     final normal = tester.getSize(card);
-    await tester.tap(find.text('编辑'));
+    await tester.tap(find.bySemanticsLabel('编辑'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(tester.getSize(card), normal);
@@ -301,7 +301,7 @@ void main() {
         'electricity': ActionSize.wide,
         'bus': ActionSize.square,
       });
-      await tester.tap(find.text('编辑'));
+      await tester.tap(find.bySemanticsLabel('编辑'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
       final first = tester.getRect(find.byKey(const ValueKey('payment')));
@@ -335,7 +335,7 @@ void main() {
           'payment': ActionSize.square,
           'bus': ActionSize.row,
         });
-        await tester.tap(find.text('编辑'));
+        await tester.tap(find.bySemanticsLabel('编辑'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 350));
 
@@ -472,10 +472,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('快捷功能'), findsOneWidget);
-    expect(find.text('编辑'), findsOneWidget);
+    expect(find.bySemanticsLabel('编辑'), findsOneWidget);
 
-    await tester.tap(find.text('编辑'));
+    await tester.tap(find.bySemanticsLabel('编辑'));
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('完成'), findsOneWidget);
+    expect(find.bySemanticsLabel('完成'), findsOneWidget);
   });
 }

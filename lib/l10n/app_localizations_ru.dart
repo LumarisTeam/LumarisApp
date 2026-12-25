@@ -679,6 +679,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Вибрация при нажатии на нижнюю навигацию';
 
   @override
+  String get liquidGlass => 'Liquid Glass';
+
+  @override
+  String get liquidGlassSubtitle =>
+      'Отключите, чтобы вернуть матовое стекло и панель во всю ширину';
+
+  @override
   String get showTomorrowCourses => 'Показать завтрашние занятия';
 
   @override

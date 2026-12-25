@@ -9,8 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/state/school_store.dart';
 
-import '../../components/page_app_bar.dart';
-
 /// 匿名反馈表单页：描述 + 联系方式 + 图片（≤6）+ 字数统计 + 提交。
 class FeedbackPage extends ConsumerStatefulWidget {
   const FeedbackPage({super.key});
@@ -174,7 +172,7 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: PageAppBar(title: l10n.feedback),
+      appBar: McAppBar(title: l10n.feedback),
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           16,
@@ -185,20 +183,19 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.feedbackSubtitle,
-              style: TextStyle(
-                fontSize: 14,
-                color: context.mc.colors.secondaryLabel,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                l10n.feedbackSubtitle,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: context.mc.colors.secondaryLabel,
+                ),
               ),
             ),
             const SizedBox(height: 24),
             McFormSection(
-              header: _buildFieldLabel(
-                context,
-                l10n.feedbackContentLabel,
-                required: true,
-              ),
+              header: _buildRequiredLabel(context, l10n.feedbackContentLabel),
               children: [
                 McField.text(
                   controller: _contentController,
@@ -210,13 +207,9 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
                 ),
               ],
             ),
-            const SizedBox(height: McSpacing.lg),
+            const SizedBox(height: 24),
             McFormSection(
-              header: _buildFieldLabel(
-                context,
-                l10n.feedbackContactLabel,
-                required: true,
-              ),
+              header: _buildRequiredLabel(context, l10n.feedbackContactLabel),
               children: [
                 McField.text(
                   controller: _contactController,
@@ -226,17 +219,15 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            _buildFieldLabel(context, l10n.feedbackImagesLabel),
-            const SizedBox(height: 8),
+            const SizedBox(height: 24),
+            McSectionHeader(title: Text(l10n.feedbackImagesLabel)),
             _buildImageGrid(context),
             const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              child: CupertinoButton.filled(
-                onPressed: _submitting ? null : _submit,
-                child: Text(l10n.feedbackSubmit),
-              ),
+            McButton.primary(
+              expand: true,
+              loading: _submitting,
+              onPressed: _submit,
+              child: Text(l10n.feedbackSubmit),
             ),
           ],
         ),
@@ -244,24 +235,17 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
     );
   }
 
-  Widget _buildFieldLabel(
-    BuildContext context,
-    String text, {
-    bool required = false,
-  }) {
-    final colors = context.mc.colors;
-    return Row(
-      children: [
-        Text(
-          text,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: colors.label,
+  Widget _buildRequiredLabel(BuildContext context, String text) {
+    return Text.rich(
+      TextSpan(
+        text: text,
+        children: [
+          TextSpan(
+            text: ' *',
+            style: TextStyle(color: context.mc.colors.danger),
           ),
-        ),
-        if (required) Text(' *', style: TextStyle(color: colors.danger)),
-      ],
+        ],
+      ),
     );
   }
 

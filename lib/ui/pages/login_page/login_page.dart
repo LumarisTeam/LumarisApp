@@ -249,9 +249,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget _buildPage(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.mc.colors;
-    // 输入框本身设为透明（见 _buildCupertinoLikeTextField），分组背景由容器绘制，
-    // 这样圆角才能显现出来；颜色沿用主题里输入框的填充色。
-    final groupBackgroundColor = colors.input;
     final schools =
         ref.watch(schoolListProvider).valueOrNull ?? School.fallbackList;
 
@@ -267,16 +264,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => AppRouter.pop(),
-          icon: Icon(
-            CupertinoIcons.chevron_back,
-            color: Theme.of(context).textTheme.bodyLarge?.color,
-          ),
-        ),
+      appBar: McAppBar(
+        translucent: false,
+        onBackPressed: () => AppRouter.pop(),
       ),
       extendBodyBehindAppBar: true,
       body: SingleChildScrollView(
@@ -317,31 +307,29 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             const SizedBox(height: 40),
 
             // School Selector
-            Container(
-              decoration: BoxDecoration(
-                color: groupBackgroundColor,
-                borderRadius: McRadii.navigationBorder,
-              ),
-              child: SchoolSelector(
-                selectedSchool: _selectedSchool,
-                schools: schools,
-                onChanged: (school) {
-                  setState(() {
-                    _selectedSchool = school;
-                    if (school.code.toUpperCase() != School.defaultCode) {
-                      // 其它学校没有研究生系统，切走后强制回到本科生
-                      _loginMode = LoginMode.undergraduate;
-                    }
-                  });
-                },
-              ),
+            McSection(
+              children: [
+                SchoolSelector(
+                  selectedSchool: _selectedSchool,
+                  schools: schools,
+                  onChanged: (school) {
+                    setState(() {
+                      _selectedSchool = school;
+                      if (school.code.toUpperCase() != School.defaultCode) {
+                        // 其它学校没有研究生系统，切走后强制回到本科生
+                        _loginMode = LoginMode.undergraduate;
+                      }
+                    });
+                  },
+                ),
+              ],
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: 24),
 
             if (_supportsGraduateMode) ...[
               _buildLoginModeSelector(context, l10n),
-              const SizedBox(height: 12),
+              const SizedBox(height: 24),
             ],
 
             // Grouped Inputs
@@ -379,19 +367,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Checkbox(
-                            value: _hasAcceptedAgreement,
-                            onChanged: (v) => setState(
-                              () => _hasAcceptedAgreement = v ?? false,
-                            ),
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                          ),
+                        McCheckbox(
+                          value: _hasAcceptedAgreement,
+                          semanticLabel:
+                              '${l10n.loginAgreementPrefix}《${l10n.userAgreement}》《${l10n.privacyPolicy}》',
+                          onChanged: (v) =>
+                              setState(() => _hasAcceptedAgreement = v),
                         ),
-                        const SizedBox(width: 8),
                         Expanded(
                           child: RichText(
                             text: TextSpan(
@@ -430,7 +412,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 ),
                 if (_supportsGraduateMode &&
                     _loginMode == LoginMode.undergraduate)
-                  TextButton(
+                  McButton.ghost(
+                    size: McButtonSize.small,
+                    // 触控区域至少 44pt。
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     onPressed: () async {
                       const url =
                           'https://swjw.xauat.edu.cn/security-center/password-reset/identity-check-form';
@@ -449,19 +437,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             const SizedBox(height: 24),
 
             // Login Button
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: CupertinoButton.filled(
-                onPressed: _hasAcceptedAgreement ? _login : null,
-                child: Text(
-                  l10n.loginTitle,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
+            McButton.primary(
+              expand: true,
+              onPressed: _hasAcceptedAgreement ? _login : null,
+              child: Text(l10n.loginTitle),
             ),
           ],
         ),

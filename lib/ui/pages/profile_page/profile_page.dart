@@ -19,8 +19,6 @@ import '../../../state/prefs_keys.dart';
 import '../../../state/school_store.dart';
 import '../../../state/user_store.dart';
 import '../../components/loading_state_view.dart';
-import '../../components/page_app_bar.dart';
-import '../../components/settings_group.dart';
 import '../../components/study_credit_card.dart';
 
 final _studyProgressProvider = FutureProvider.autoDispose
@@ -116,7 +114,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       }
     });
 
-    final PageAppBar appBar = PageAppBar(title: l10n.profile);
+    final McAppBar appBar = McAppBar(title: l10n.profile, isMainPage: true);
     if (_isLoading) {
       return Scaffold(
         appBar: appBar,
@@ -164,9 +162,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               ),
               if (isLogin) ...[
                 const SizedBox(height: 24),
-                _ProfileSection(
-                  title: l10n.profileCampusServices,
-                  entries: [
+                McSection(
+                  header: Text(l10n.profileCampusServices),
+                  children: [
                     _ProfileLink(
                       CupertinoIcons.bus,
                       l10n.schoolBus,
@@ -202,24 +200,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                _ProfileSection(
-                  title: l10n.profileAcademics,
-                  entries: [
+                McSection(
+                  header: Text(l10n.profileAcademics),
+                  children: [
                     _ProfileLink(
                       CupertinoIcons.list_bullet,
                       l10n.programLabel,
                       AppRoutes.program,
                     ),
                   ],
-                  footer: (school?.supports(Feature.studyProgress) ?? true)
-                      ? _StudyProgress(schoolCode: school?.code)
-                      : null,
                 ),
+                if (school?.supports(Feature.studyProgress) ?? true)
+                  _StudyProgress(schoolCode: school?.code),
               ],
               const SizedBox(height: 24),
-              _ProfileSection(
-                title: l10n.profileSettingsAndSupport,
-                entries: [
+              McSection(
+                header: Text(l10n.profileSettingsAndSupport),
+                children: [
                   _ProfileLink(
                     CupertinoIcons.gear_solid,
                     l10n.settingsAbout,
@@ -267,10 +264,9 @@ class _ProfileAccount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SettingsGroup(
+    return McSection(
       children: [
         McListTile(
-          borderRadius: BorderRadius.zero,
           leading: ExcludeSemantics(
             child: SizedBox(
               width: 24,
@@ -304,34 +300,6 @@ class _ProfileAccount extends StatelessWidget {
   }
 }
 
-class _ProfileSection extends StatelessWidget {
-  const _ProfileSection({
-    required this.title,
-    required this.entries,
-    this.footer,
-  });
-
-  final String title;
-  final List<Widget> entries;
-  final Widget? footer;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SettingsSectionTitle(title: title),
-        const SizedBox(height: 12),
-        SettingsGroup(
-          dividerIndent: McSpacing.listDividerIndent,
-          children: entries,
-        ),
-        ?footer,
-      ],
-    );
-  }
-}
-
 class _ProfileLink extends StatelessWidget {
   const _ProfileLink(this.icon, this.title, this.route, [this.subtitle = '']);
 
@@ -343,7 +311,6 @@ class _ProfileLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return McListTile(
-      borderRadius: BorderRadius.zero,
       leading: ExcludeSemantics(
         child: Icon(
           icon,

@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:luamris_ui/luamris_ui.dart';
+import 'package:luamris_ui/luamris_ui.dart'
+    show McPageRoute, McPlatformViewScope;
 import 'package:ios_club_app/main_app.dart';
 import 'package:ios_club_app/state/developer_mode_store.dart';
 import 'package:ios_club_app/ui/pages/campus_map_page/campus_map_page.dart';
@@ -153,7 +154,9 @@ class AppRouter {
                     _detailRoute('Reservation', (context, state) {
                       final action = state.extra;
                       if (action is! AppAction) return const LinkPage();
-                      return ReservationPage(action: action);
+                      return McPlatformViewScope.wrap(
+                        ReservationPage(action: action),
+                      );
                     }),
                 ],
               ),
@@ -185,10 +188,12 @@ class AppRouter {
                     routes: [
                       _detailRoute(
                         'Webview',
-                        (context, state) => HtmlImportWebViewPage(
-                          url: state.extra as String,
-                          // 选中学校时由导入页带过来，解析时优先用该校适配器。
-                          schoolCode: state.uri.queryParameters['school'],
+                        (context, state) => McPlatformViewScope.wrap(
+                          HtmlImportWebViewPage(
+                            url: state.extra as String,
+                            // 选中学校时由导入页带过来，解析时优先用该校适配器。
+                            schoolCode: state.uri.queryParameters['school'],
+                          ),
                         ),
                       ),
                     ],
@@ -199,8 +204,10 @@ class AppRouter {
                     routes: [
                       _detailRoute(
                         'Webview',
-                        (context, state) => WarehouseImportWebViewPage(
-                          args: state.extra as WarehouseImportArgs,
+                        (context, state) => McPlatformViewScope.wrap(
+                          WarehouseImportWebViewPage(
+                            args: state.extra as WarehouseImportArgs,
+                          ),
                         ),
                       ),
                     ],
@@ -256,14 +263,18 @@ class AppRouter {
                       ),
                       _detailRoute(
                         'PrivacyPolicy',
-                        (context, state) => const ProtocolPage(
-                          document: ProtocolDocument.privacyPolicy,
+                        (context, state) => McPlatformViewScope.wrap(
+                          const ProtocolPage(
+                            document: ProtocolDocument.privacyPolicy,
+                          ),
                         ),
                       ),
                       _detailRoute(
                         'UserAgreement',
-                        (context, state) => const ProtocolPage(
-                          document: ProtocolDocument.userAgreement,
+                        (context, state) => McPlatformViewScope.wrap(
+                          const ProtocolPage(
+                            document: ProtocolDocument.userAgreement,
+                          ),
                         ),
                       ),
                       _detailRoute(

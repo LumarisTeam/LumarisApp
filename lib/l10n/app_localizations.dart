@@ -1348,6 +1348,18 @@ abstract class AppLocalizations {
   ///
   ///
   /// In zh, this message translates to:
+  /// **'液态玻璃'**
+  String get liquidGlass;
+
+  ///
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭后恢复毛玻璃和贴底导航栏'**
+  String get liquidGlassSubtitle;
+
+  ///
+  ///
+  /// In zh, this message translates to:
   /// **'显示明日课程'**
   String get showTomorrowCourses;
 

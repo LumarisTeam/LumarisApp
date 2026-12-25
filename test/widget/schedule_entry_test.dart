@@ -11,7 +11,6 @@ import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/core/services/time_service.dart';
 import 'package:ios_club_app/features/education/models/course_model.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
-import 'package:ios_club_app/platform/mobile/bottom_navigation.dart';
 import 'package:ios_club_app/routes/router.dart';
 import 'package:ios_club_app/state/app_states.dart';
 import 'package:ios_club_app/state/schedule_store.dart';
@@ -166,31 +165,32 @@ void main() {
     final room = tester.getRect(find.text(_course.room));
     expect(room.right, lessThan(320));
     expect(room.height, greaterThan(25));
-    expect(tester.getRect(find.text('课表')).bottom, lessThanOrEqualTo(818));
+    final bar = tester.getRect(find.byType(McGlass));
+    final label = tester.getRect(find.text('课表'));
+    expect(label.top, greaterThan(bar.top));
+    expect(label.bottom, lessThan(bar.bottom));
     expect(tester.takeException(), isNull);
   }, variant: mobile);
 
-  testWidgets('should keep the tab bar flush with the bottom safe area', (
-    tester,
-  ) async {
-    await _showPage(
-      tester,
-      AppRoutes.home,
-      _GuestScheduleStore(hasTimetable: true),
-    );
+  testWidgets(
+    'should keep the tab bar at the bottom edge when Liquid Glass is off',
+    (tester) async {
+      await _showPage(
+        tester,
+        AppRoutes.home,
+        _GuestScheduleStore(hasTimetable: true),
+      );
 
-    final bar = tester.getRect(find.byType(BottomNavigation));
-    expect(bar.left, 0);
-    expect(bar.right, 393);
-    expect(bar.bottom, 852);
-    expect(bar.height, inInclusiveRange(83, 85));
-    expect(tester.getRect(find.text('课表')).bottom, lessThanOrEqualTo(818));
+      final bar = tester.getRect(find.byType(McGlass));
+      expect(bar, const Rect.fromLTRB(0, 754, 393, 852));
 
-    await tester.tap(find.text('课表'));
-    await tester.pumpAndSettle();
-    expect(AppRouter.currentLocation, AppRoutes.schedule);
-    expect(tester.getRect(find.byType(BottomNavigation)), bar);
-  }, variant: mobile);
+      await tester.tap(find.text('课表'));
+      await tester.pumpAndSettle();
+      expect(AppRouter.currentLocation, AppRoutes.schedule);
+      expect(tester.getRect(find.byType(McGlass)), bar);
+    },
+    variant: mobile,
+  );
 
   testWidgets(
     'should update the tab selection on the first frame when tapped',
@@ -201,10 +201,10 @@ void main() {
         _GuestScheduleStore(hasTimetable: true),
       );
 
-      final Finder bottomBar = find.byType(BottomNavigation);
+      final Finder bottomBar = find.byType(McBottomBar);
       final BuildContext barContext = tester.element(bottomBar);
-      final Color selectedColor = Theme.of(barContext).colorScheme.primary;
-      final Color unselectedColor = barContext.mc.colors.secondaryLabel;
+      final Color selectedColor = McBottomBar.selectedColorOf(barContext);
+      final Color unselectedColor = McBottomBar.unselectedColorOf(barContext);
       final Finder homeLabel = find.descendant(
         of: bottomBar,
         matching: find.text('首页'),
@@ -219,7 +219,7 @@ void main() {
 
       expect(AppRouter.currentLocation, AppRoutes.schedule);
       expect(find.byIcon(CupertinoIcons.house_fill), findsNothing);
-      expect(find.byIcon(CupertinoIcons.clock_fill), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.book_fill), findsOneWidget);
       expect(
         DefaultTextStyle.of(tester.element(homeLabel)).style.color,
         unselectedColor,

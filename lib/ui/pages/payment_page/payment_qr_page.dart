@@ -7,7 +7,6 @@ import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import '../../components/page_app_bar.dart';
 import '../../../core/extensions/localization_extensions.dart';
 import '../../../features/system/screen_capture_protection.dart';
 import '../../../l10n/app_localizations.dart';
@@ -172,9 +171,9 @@ class _PaymentQrPageState extends ConsumerState<PaymentQrPage>
     final colors = context.mc.colors;
 
     return Scaffold(
-      appBar: PageAppBar(
+      appBar: McAppBar(
         title: l10n.paymentQrCode,
-        onBack: widget.onClose,
+        onBackPressed: widget.onClose,
         actions: [
           IconButton(
             icon: const Icon(CupertinoIcons.arrow_clockwise),
@@ -191,13 +190,7 @@ class _PaymentQrPageState extends ConsumerState<PaymentQrPage>
                 heightFactor: 1,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 360),
-                  child: CupertinoButton(
-                    foregroundColor: colors.primary,
-                    minimumSize: const Size(44, 44),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 14,
-                    ),
+                  child: McButton.secondary(
                     onPressed: () => ref
                         .read(appRouterProvider)
                         .replace<void>(AppRoutes.payment),
@@ -290,7 +283,7 @@ class _PaymentQrPageState extends ConsumerState<PaymentQrPage>
       mainAxisSize: MainAxisSize.min,
       children: [
         EmptyWidget(title: message, subtitle: '', icon: CupertinoIcons.qrcode),
-        CupertinoButton.filled(
+        McButton.primary(
           onPressed: _isFetching ? null : _loadQrCode,
           child: Text(l10n.retry),
         ),

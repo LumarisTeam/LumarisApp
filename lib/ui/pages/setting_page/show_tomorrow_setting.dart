@@ -14,12 +14,10 @@ class ShowTomorrowSetting extends ConsumerWidget {
     final colors = context.mc.colors;
 
     return McListTile(
-      borderRadius: BorderRadius.zero,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       leading: Icon(CupertinoIcons.calendar, size: 20, color: colors.purple),
       title: Text(context.l10n.showTomorrowCourses),
       subtitle: Text(context.l10n.showTomorrowCoursesSubtitle),
-      trailing: CupertinoSwitch(
+      trailing: McSwitch(
         value: settings.isShowTomorrow,
         onChanged: (bool value) async {
           await settingsStore.setIsShowTomorrow(value);

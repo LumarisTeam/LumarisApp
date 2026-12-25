@@ -226,11 +226,18 @@ class _AppLauncher extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (localeCode, rawFontFamily, themeColor, themeMode) = ref.watch(
-      settingsStoreProvider.select(
-        (s) => (s.localeCode, s.fontFamily, s.themeColor, s.themeMode),
-      ),
-    );
+    final (localeCode, rawFontFamily, themeColor, themeMode, liquidGlass) = ref
+        .watch(
+          settingsStoreProvider.select(
+            (s) => (
+              s.localeCode,
+              s.fontFamily,
+              s.themeColor,
+              s.themeMode,
+              s.liquidGlass,
+            ),
+          ),
+        );
     final router = ref.watch(appRouterProvider);
     final locale = AppLocaleService.localeOf(localeCode);
     // 直接从 settingsStore 获取需要的字体信息
@@ -262,9 +269,12 @@ class _AppLauncher extends ConsumerWidget {
       routerConfig: router,
       // 部分第三方依赖仍引用旧 SDK 的 material/cupertino，兼容桥为其注入
       // 旧版 Theme/Localizations，待依赖完成迁移后移除。
-      // ignore: deprecated_member_use
-      builder: (context, child) => MaterialUiCompatibilityBridge(
-        child: _buildAppShell(child ?? const SizedBox.shrink()),
+      builder: (context, child) => McGlassTheme(
+        style: liquidGlass ? McGlassStyle.liquid : McGlassStyle.frosted,
+        // ignore: deprecated_member_use
+        child: MaterialUiCompatibilityBridge(
+          child: _buildAppShell(child ?? const SizedBox.shrink()),
+        ),
       ),
     );
   }

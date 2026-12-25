@@ -17,7 +17,6 @@ import 'package:ios_club_app/state/program_page_notifier.dart';
 import 'package:ios_club_app/state/tile_store_providers.dart';
 import 'package:ios_club_app/state/bus_page_notifier.dart';
 import 'package:ios_club_app/state/user_store.dart';
-import 'package:ios_club_app/ui/components/page_app_bar.dart';
 import 'package:ios_club_app/ui/pages/electricity_page/electricity_page.dart';
 import 'package:ios_club_app/ui/pages/payment_page/payment_page.dart';
 import 'package:ios_club_app/ui/pages/program_page/program_page.dart';
@@ -495,7 +494,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.byType(PageAppBar), findsOneWidget);
+    expect(find.byType(McAppBar), findsOneWidget);
     final Finder destination = find.text('草堂校区');
     await tester.ensureVisible(destination);
     await tester.tap(destination);

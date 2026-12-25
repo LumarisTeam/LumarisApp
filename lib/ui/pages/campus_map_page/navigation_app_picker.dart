@@ -42,12 +42,16 @@ class NavigationAppPicker extends StatelessWidget {
             ),
           ),
         ),
-        for (final ExternalMap map in maps)
-          McListTile(
-            leading: Icon(CupertinoIcons.map, size: 20, color: m.primary),
-            title: Text(_label(context, map)),
-            onTap: () => Navigator.of(context).pop(map),
-          ),
+        McSection(
+          children: [
+            for (final ExternalMap map in maps)
+              McListTile(
+                leading: Icon(CupertinoIcons.map, color: m.primary),
+                title: Text(_label(context, map)),
+                onTap: () => Navigator.of(context).pop(map),
+              ),
+          ],
+        ),
       ],
     );
   }

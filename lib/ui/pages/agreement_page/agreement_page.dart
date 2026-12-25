@@ -135,50 +135,31 @@ class _AgreementHomeView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 28),
-                      // 协议卡片区域
+                      // 协议入口
                       Padding(
                         padding: EdgeInsets.symmetric(
                           horizontal: horizontalPadding,
                         ),
-                        child: _buildAgreementCard(
-                          context: context,
-                          isWide: isWide,
-                          icon: CupertinoIcons.shield_fill,
-                          iconColor: colors.primary,
-                          title: context.l10n.privacyPolicy,
-                          description: context.l10n.agreementPrivacyDescription,
-                          onTap: onViewPrivacyPolicy,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: horizontalPadding,
-                        ),
-                        child: _buildAgreementCard(
-                          context: context,
-                          isWide: isWide,
-                          icon: CupertinoIcons.doc_text_fill,
-                          iconColor: colors.purple,
-                          title: context.l10n.userAgreement,
-                          description: context.l10n.agreementUserDescription,
-                          onTap: onViewUserAgreement,
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      // 提示文字
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: horizontalPadding,
-                        ),
-                        child: Text(
-                          context.l10n.agreementReadTip,
-                          style: TextStyle(
-                            fontSize: isWide ? 14 : 13,
-                            color: colors.secondaryLabel,
-                            height: 1.5,
-                          ),
-                          textAlign: TextAlign.center,
+                        child: McSection(
+                          footer: Text(context.l10n.agreementReadTip),
+                          children: [
+                            _buildAgreementTile(
+                              icon: CupertinoIcons.shield_fill,
+                              iconColor: colors.primary,
+                              title: context.l10n.privacyPolicy,
+                              description:
+                                  context.l10n.agreementPrivacyDescription,
+                              onTap: onViewPrivacyPolicy,
+                            ),
+                            _buildAgreementTile(
+                              icon: CupertinoIcons.doc_text_fill,
+                              iconColor: colors.purple,
+                              title: context.l10n.userAgreement,
+                              description:
+                                  context.l10n.agreementUserDescription,
+                              onTap: onViewUserAgreement,
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 28),
@@ -187,7 +168,7 @@ class _AgreementHomeView extends StatelessWidget {
                         padding: EdgeInsets.symmetric(
                           horizontal: horizontalPadding,
                         ),
-                        child: _buildButtons(context, isWide),
+                        child: _buildButtons(context),
                       ),
                       SizedBox(height: isDesktop ? 40 : 24),
                     ],
@@ -229,110 +210,46 @@ class _AgreementHomeView extends StatelessWidget {
     );
   }
 
-  Widget _buildButtons(BuildContext context, bool isWide) {
-    final colors = context.mc.colors;
-    final buttonHeight = isWide ? 52.0 : 50.0;
-    final fontSize = isWide ? 18.0 : 17.0;
-
+  Widget _buildButtons(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          width: double.infinity,
-          height: buttonHeight,
-          child: CupertinoButton.filled(
-            onPressed: onAgree,
-            child: Text(
-              context.l10n.agreeAndContinue,
-              style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600),
-            ),
-          ),
+        McButton.primary(
+          expand: true,
+          onPressed: onAgree,
+          child: Text(context.l10n.agreeAndContinue),
         ),
         const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          height: buttonHeight,
-          child: CupertinoButton(
-            onPressed: onDisagree,
-            color: colors.surfaceRaised,
-            child: Text(
-              context.l10n.disagree,
-              style: TextStyle(
-                fontSize: fontSize,
-                fontWeight: FontWeight.w500,
-                color: colors.secondaryLabel,
-              ),
-            ),
-          ),
+        McButton.secondary(
+          expand: true,
+          onPressed: onDisagree,
+          child: Text(context.l10n.disagree),
         ),
       ],
     );
   }
 
-  Widget _buildAgreementCard({
-    required BuildContext context,
-    required bool isWide,
+  Widget _buildAgreementTile({
     required IconData icon,
     required Color iconColor,
     required String title,
     required String description,
     required VoidCallback onTap,
   }) {
-    final colors = context.mc.colors;
-    return McAnimatedButton(
-      onTap: onTap,
-      scaleOnPress: 0.985,
-      opacityOnPress: 0.9,
-      child: DecoratedBox(
+    return McListTile(
+      leading: Container(
+        width: 36,
+        height: 36,
         decoration: ShapeDecoration(
-          color: colors.surfaceRaised,
-          shape: McSmoothCorners.shape(McRadii.panelBorder),
+          color: iconColor.withValues(alpha: 0.12),
+          shape: McSmoothCorners.shape(McRadii.controlBorder),
         ),
-        child: Padding(
-          padding: EdgeInsets.all(isWide ? 20 : 18),
-          child: Row(
-            children: [
-              Container(
-                width: isWide ? 46 : 42,
-                height: isWide ? 46 : 42,
-                decoration: ShapeDecoration(
-                  color: iconColor.withValues(alpha: 0.12),
-                  shape: McSmoothCorners.shape(McRadii.navigationBorder),
-                ),
-                child: Icon(icon, size: isWide ? 24 : 22, color: iconColor),
-              ),
-              SizedBox(width: isWide ? 16 : 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: isWide ? 17 : 16,
-                        fontWeight: FontWeight.w600,
-                        color: colors.label,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      description,
-                      style: TextStyle(
-                        fontSize: isWide ? 14 : 13,
-                        color: colors.secondaryLabel,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                CupertinoIcons.chevron_right,
-                size: isWide ? 20 : 18,
-                color: colors.tertiaryLabel,
-              ),
-            ],
-          ),
-        ),
+        child: Icon(icon, size: 20, color: iconColor),
       ),
+      title: Text(title),
+      subtitle: Text(description),
+      showChevron: true,
+      onTap: onTap,
     );
   }
 }

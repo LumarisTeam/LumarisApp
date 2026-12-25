@@ -16,7 +16,6 @@ class LanguageSetting extends ConsumerWidget {
     final settingsStore = ref.read(settingsStoreProvider.notifier);
 
     return McListTile(
-      borderRadius: BorderRadius.zero,
       leading: Icon(CupertinoIcons.globe, size: 20, color: colors.primary),
       title: Text(l10n.language),
       subtitle: Text(AppLocaleService.labelOf(l10n, settings.localeCode)),
@@ -44,11 +43,11 @@ class LanguageSetting extends ConsumerWidget {
         data: MediaQuery.of(
           popupContext,
         ).copyWith(platformBrightness: brightness),
-        child: CupertinoActionSheet(
+        child: McActionSheet(
           title: Text(l10n.language),
           actions: [
             for (final option in AppLocaleService.options)
-              CupertinoActionSheetAction(
+              McActionSheetAction(
                 onPressed: () => Navigator.of(popupContext).pop(option.code),
                 child: _languageLabel(
                   label: option.labelBuilder(l10n),
@@ -57,7 +56,7 @@ class LanguageSetting extends ConsumerWidget {
                 ),
               ),
           ],
-          cancelButton: CupertinoActionSheetAction(
+          cancelButton: McActionSheetAction(
             onPressed: () => Navigator.of(popupContext).pop(),
             child: Text(l10n.cancel),
           ),

@@ -1,10 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
+import 'package:ios_club_app/features/education/models/plan_course.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/services/course_color_manager.dart';
 import 'package:ios_club_app/ui/components/loading_state_view.dart';
-import 'package:ios_club_app/ui/components/page_app_bar.dart';
 import 'package:ios_club_app/state/program_page_notifier.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/features/basic/models/school.dart';
@@ -44,7 +44,7 @@ class _ProgramPageState extends ConsumerState<ProgramPage>
     if (school != null && !canProgram) {
       return Scaffold(
         extendBodyBehindAppBar: true,
-        appBar: PageAppBar(title: l10n.programLabel),
+        appBar: McAppBar(title: l10n.programLabel),
         body: Center(child: Text(l10n.schoolNotSupported)),
       );
     }
@@ -55,7 +55,7 @@ class _ProgramPageState extends ConsumerState<ProgramPage>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: PageAppBar(
+      appBar: McAppBar(
         title: l10n.programLabel,
         actions: [
           IconButton(
@@ -73,13 +73,11 @@ class _ProgramPageState extends ConsumerState<ProgramPage>
                   programState.programs.isEmpty ||
                   _tabController == null
               ? const SizedBox.shrink()
-              : TabBar(
+              : McTabBar(
                   controller: _tabController,
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.center,
-                  tabs: [
+                  labels: [
                     for (final program in programState.programs)
-                      Tab(child: Text(controller.semesterTitle(program.term))),
+                      controller.semesterTitle(program.term),
                   ],
                 ),
         ),
@@ -153,24 +151,18 @@ class _ProgramPageState extends ConsumerState<ProgramPage>
             controller: _tabController,
             children: programState.programs.map((program) {
               final mediaPadding = MediaQuery.paddingOf(context);
-              return ListView.builder(
+              return ListView(
                 padding: EdgeInsets.fromLTRB(
-                  0,
+                  16,
                   mediaPadding.top + 16.0,
-                  0,
+                  16,
                   mediaPadding.bottom + 16.0,
                 ),
                 physics: const AlwaysScrollableScrollPhysics(),
-                itemCount:
-                    program.courses.length +
-                    (programState.errorMessage.isNotEmpty ? 1 : 0),
-                itemBuilder: (context, index) {
-                  if (programState.errorMessage.isNotEmpty && index == 0) {
-                    return Container(
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 16.0,
-                        vertical: 8.0,
-                      ),
+                children: [
+                  if (programState.errorMessage.isNotEmpty)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 16),
                       padding: const EdgeInsets.all(14),
                       decoration: ShapeDecoration(
                         color: colors.warningSoft,
@@ -194,82 +186,57 @@ class _ProgramPageState extends ConsumerState<ProgramPage>
                           ),
                         ],
                       ),
-                    );
-                  }
-
-                  final courseIndex = programState.errorMessage.isNotEmpty
-                      ? index - 1
-                      : index;
-                  final course = program.courses[courseIndex];
-                  final courseColor = CourseColorManager.generateSoftColor(
-                    course.courseTypeName,
-                  );
-
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 12.0,
                     ),
-                    child: Row(
+                  if (program.courses.isNotEmpty)
+                    McSection(
                       children: [
-                        Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: courseColor,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                course.name,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                  color: colors.label,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                course.courseTypeName,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: colors.secondaryLabel,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10.0,
-                            vertical: 5.0,
-                          ),
-                          decoration: ShapeDecoration(
-                            color: courseColor.withValues(alpha: 0.15),
-                            shape: McSmoothCorners.shape(McRadii.controlBorder),
-                          ),
-                          child: Text(
-                            l10n.creditUnit(course.credits.toString()),
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: courseColor,
-                            ),
-                          ),
-                        ),
+                        for (final course in program.courses)
+                          _CourseTile(course: course),
                       ],
                     ),
-                  );
-                },
+                ],
               );
             }).toList(),
           );
         },
+      ),
+    );
+  }
+}
+
+class _CourseTile extends StatelessWidget {
+  const _CourseTile({required this.course});
+
+  final PlanCourse course;
+
+  @override
+  Widget build(BuildContext context) {
+    final courseColor = CourseColorManager.generateSoftColor(
+      course.courseTypeName,
+    );
+
+    return McListTile(
+      leading: Container(
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(color: courseColor, shape: BoxShape.circle),
+      ),
+      title: Text(course.name),
+      subtitle: Text(course.courseTypeName),
+      trailing: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 5.0),
+        decoration: ShapeDecoration(
+          color: courseColor.withValues(alpha: 0.15),
+          shape: McSmoothCorners.shape(McRadii.controlBorder),
+        ),
+        child: Text(
+          context.l10n.creditUnit(course.credits.toString()),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: courseColor,
+          ),
+        ),
       ),
     );
   }

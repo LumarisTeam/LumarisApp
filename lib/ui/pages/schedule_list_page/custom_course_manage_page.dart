@@ -12,8 +12,6 @@ import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/state/schedule_store.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 
-import '../../components/page_app_bar.dart';
-
 /// 自定义课程管理页面
 ///
 /// 提供自定义课程的增删改查功能
@@ -158,7 +156,7 @@ class _CustomCourseManagePageState
     final colors = context.mc.colors;
     final primaryColor = Theme.of(context).colorScheme.primary;
     return Scaffold(
-      appBar: PageAppBar(
+      appBar: McAppBar(
         titleWidget: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -525,7 +523,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
     final phone = McResponsive.isPhone(context);
 
     return Material(
-      color: CupertinoColors.systemGroupedBackground.resolveFrom(context),
+      color: colors.groupedBackground,
       child: Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(context).bottom,
@@ -585,66 +583,67 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _group([
-                        _field(
-                          l10n.courseName,
-                          _courseNameController,
-                          CupertinoIcons.book,
-                        ),
-                        _field(
-                          l10n.courseRoom,
-                          _roomController,
-                          CupertinoIcons.placemark,
-                        ),
-                        _field(
-                          l10n.courseTeacher,
-                          _teacherController,
-                          CupertinoIcons.person,
-                        ),
-                        _field(
-                          l10n.courseCredits,
-                          _creditsController,
-                          CupertinoIcons.number,
-                        ),
-                      ]),
-                      const SizedBox(height: 20),
-                      _group([
-                        _picker(
-                          l10n.courseWeekday,
-                          _selectedWeekday,
-                          _weekdayDropdownValues,
-                          (i) => weekdays[i],
-                          (i) => _selectedWeekday = i,
-                        ),
-                        _picker(
-                          l10n.courseStartUnit,
-                          _startUnit,
-                          List.generate(12, (i) => i + 1),
-                          l10n.periodUnit,
-                          (i) {
-                            _startUnit = i;
-                            if (_endUnit < i) _endUnit = i;
-                          },
-                        ),
-                        _picker(
-                          l10n.courseEndUnit,
-                          _endUnit,
-                          List.generate(13 - _startUnit, (i) => i + _startUnit),
-                          l10n.periodUnit,
-                          (i) => _endUnit = i,
-                        ),
-                      ]),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 20, 0, 8),
-                        child: Text(
-                          l10n.courseWeeks,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: colors.secondaryLabel,
+                      McFormSection(
+                        children: [
+                          _field(
+                            l10n.courseName,
+                            _courseNameController,
+                            CupertinoIcons.book,
                           ),
-                        ),
+                          _field(
+                            l10n.courseRoom,
+                            _roomController,
+                            CupertinoIcons.placemark,
+                          ),
+                          _field(
+                            l10n.courseTeacher,
+                            _teacherController,
+                            CupertinoIcons.person,
+                          ),
+                          _field(
+                            l10n.courseCredits,
+                            _creditsController,
+                            CupertinoIcons.number,
+                          ),
+                        ],
                       ),
-                      _group([_weekGrid()]),
+                      const SizedBox(height: 24),
+                      McFormSection(
+                        children: [
+                          _picker(
+                            l10n.courseWeekday,
+                            _selectedWeekday,
+                            _weekdayDropdownValues,
+                            (i) => weekdays[i],
+                            (i) => _selectedWeekday = i,
+                          ),
+                          _picker(
+                            l10n.courseStartUnit,
+                            _startUnit,
+                            List.generate(12, (i) => i + 1),
+                            l10n.periodUnit,
+                            (i) {
+                              _startUnit = i;
+                              if (_endUnit < i) _endUnit = i;
+                            },
+                          ),
+                          _picker(
+                            l10n.courseEndUnit,
+                            _endUnit,
+                            List.generate(
+                              13 - _startUnit,
+                              (i) => i + _startUnit,
+                            ),
+                            l10n.periodUnit,
+                            (i) => _endUnit = i,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                      McFormSection(
+                        header: Text(l10n.courseWeeks),
+                        children: [_weekGrid()],
+                      ),
                     ],
                   ),
                 ),
@@ -715,8 +714,6 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
       ),
     );
   }
-
-  Widget _group(List<Widget> rows) => McFormSection(children: rows);
 
   Widget _field(String label, TextEditingController controller, IconData icon) {
     final credits = controller == _creditsController;

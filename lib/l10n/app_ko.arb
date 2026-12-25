@@ -245,6 +245,8 @@
   "customFont": "사용자 지정",
   "hapticFeedback": "햅틱 피드백",
   "hapticFeedbackSubtitle": "하단 네비게이션 바 클릭 시 진동",
+  "liquidGlass": "Liquid Glass",
+  "liquidGlassSubtitle": "끄면 반투명 유리 화면과 전체 너비 탭 바로 돌아갑니다",
   "showTomorrowCourses": "내일 수업 표시",
   "showTomorrowCoursesSubtitle": "오늘 수업이 없을 때 내일 수업 표시",
   "courseReminder": "수업 알림",

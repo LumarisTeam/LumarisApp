@@ -13,7 +13,6 @@ import '../../../features/actions/school_actions.dart';
 import '../../../features/education/services/auth_session_guard.dart';
 import '../../../features/education/services/education_write_guard.dart';
 import '../../../features/education/services/reservation_session.dart';
-import '../../components/page_app_bar.dart';
 
 class ReservationPage extends StatefulWidget {
   const ReservationPage({super.key, required this.action});
@@ -135,7 +134,7 @@ class _ReservationPageState extends State<ReservationPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: PageAppBar(
+    appBar: McAppBar(
       title: widget.action.title(context.l10n),
       actions: [
         IconButton(
@@ -148,7 +147,7 @@ class _ReservationPageState extends State<ReservationPage> {
     body: SafeArea(
       child: _failed
           ? Center(
-              child: TextButton(
+              child: McButton.secondary(
                 onPressed: _load,
                 child: Text(
                   '${context.l10n.loadFailed} · ${context.l10n.retry}',

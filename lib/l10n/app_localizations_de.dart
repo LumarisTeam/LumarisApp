@@ -688,6 +688,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Vibrieren beim Antippen der unteren Navigation';
 
   @override
+  String get liquidGlass => 'Liquid Glass';
+
+  @override
+  String get liquidGlassSubtitle =>
+      'Ausschalten für Milchglas und durchgehende Tableiste';
+
+  @override
   String get showTomorrowCourses => 'Morgige Kurse anzeigen';
 
   @override

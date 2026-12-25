@@ -18,7 +18,6 @@ import 'package:ios_club_app/features/basic/models/school.dart';
 import 'package:ios_club_app/state/school_store.dart';
 
 import '../../../core/utils/error_message_resolver.dart';
-import '../../components/page_app_bar.dart';
 
 class ScorePage extends ConsumerStatefulWidget {
   const ScorePage({super.key});
@@ -225,10 +224,10 @@ class _ScorePageState extends ConsumerState<ScorePage>
         data: MediaQuery.of(
           popupContext,
         ).copyWith(platformBrightness: brightness),
-        child: CupertinoActionSheet(
+        child: McActionSheet(
           title: Text(context.l10n.scoreSemesterFormat),
           actions: [
-            CupertinoActionSheetAction(
+            McActionSheetAction(
               onPressed: () {
                 _setLabelPreference(false);
                 Navigator.of(popupContext).pop();
@@ -238,7 +237,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
                 isSelected: !_calendarLabels,
               ),
             ),
-            CupertinoActionSheetAction(
+            McActionSheetAction(
               onPressed: () {
                 _setLabelPreference(true);
                 Navigator.of(popupContext).pop();
@@ -249,7 +248,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
               ),
             ),
           ],
-          cancelButton: CupertinoActionSheetAction(
+          cancelButton: McActionSheetAction(
             onPressed: () => Navigator.of(popupContext).pop(),
             child: Text(context.l10n.cancel),
           ),
@@ -309,7 +308,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
     if (school != null && !canGradeQuery) {
       return Scaffold(
         extendBodyBehindAppBar: true,
-        appBar: PageAppBar(title: context.l10n.scoresAndGpa),
+        appBar: McAppBar(title: context.l10n.scoresAndGpa),
         body: Center(child: Text(context.l10n.schoolNotSupported)),
       );
     }
@@ -337,7 +336,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
                 style: TextStyle(fontSize: 16, color: colors.secondaryLabel),
               ),
               SizedBox(height: 24),
-              CupertinoButton.filled(
+              McButton.primary(
                 onPressed: () {
                   AppRouter.push(AppRoutes.login);
                 },
@@ -399,36 +398,25 @@ class _ScorePageState extends ConsumerState<ScorePage>
   Widget _buildAppBar() {
     return SafeArea(
       bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              context.l10n.scoresAndGpa,
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+      child: McPageHeader(
+        title: context.l10n.scoresAndGpa,
+        actions: [
+          if (_scoreList.isNotEmpty)
+            IconButton(
+              onPressed: _showLabelSettings,
+              tooltip: context.l10n.scoreSemesterFormat,
+              icon: const Icon(CupertinoIcons.gear),
             ),
-            Row(
-              children: [
-                if (_scoreList.isNotEmpty)
-                  IconButton(
-                    onPressed: _showLabelSettings,
-                    tooltip: context.l10n.scoreSemesterFormat,
-                    icon: const Icon(CupertinoIcons.gear),
-                  ),
-                if (!_isFool)
-                  IconButton(
-                    onPressed: _handleFoolishMode,
-                    icon: const Icon(CupertinoIcons.smiley),
-                  ),
-                IconButton(
-                  onPressed: () => refresh(isRefresh: true),
-                  icon: const Icon(CupertinoIcons.arrow_clockwise),
-                ),
-              ],
+          if (!_isFool)
+            IconButton(
+              onPressed: _handleFoolishMode,
+              icon: const Icon(CupertinoIcons.smiley),
             ),
-          ],
-        ),
+          IconButton(
+            onPressed: () => refresh(isRefresh: true),
+            icon: const Icon(CupertinoIcons.arrow_clockwise),
+          ),
+        ],
       ),
     );
   }
@@ -627,7 +615,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
   }
 
   Widget _buildScoreList() {
-    return _scoreList.isEmpty
+    return _scoreList.every((score) => score.list.isEmpty)
         ? _buildEmptyState()
         : _scope == 0
         ? _buildCumulativeList()
@@ -641,39 +629,21 @@ class _ScorePageState extends ConsumerState<ScorePage>
     return ListView(
       padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
       children: [
-        for (var i = 0; i < _scoreList.length; i++) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
-            child: Text(
-              _semesterLabel(i),
-              style: TextStyle(color: context.mc.colors.secondaryLabel),
+        for (final (index, score) in _scoreList.indexed)
+          if (score.list.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 24),
+              child: _buildScoreGroup(score.list, title: _semesterLabel(index)),
             ),
-          ),
-          _buildScoreGroup(_scoreList[i].list),
-          const SizedBox(height: 12),
-        ],
       ],
     );
   }
 
-  Widget _buildScoreGroup(List<ScoreModel> scores) {
-    final colors = context.mc.colors;
-    return McCard.grouped(
-      child: Column(
-        children: [
-          for (var i = 0; i < scores.length; i++) ...[
-            if (i > 0)
-              Divider(
-                height: 1,
-                thickness: 0.5,
-                indent: 16,
-                endIndent: 16,
-                color: colors.separator,
-              ),
-            _buildScoreItem(scores[i]),
-          ],
-        ],
-      ),
+  Widget _buildScoreGroup(List<ScoreModel> scores, {String? title}) {
+    if (scores.isEmpty) return const SizedBox.shrink();
+    return McSection(
+      header: title == null ? null : Text(title),
+      children: [for (final score in scores) _buildScoreItem(score)],
     );
   }
 
@@ -716,7 +686,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
             icon: CupertinoIcons.book_fill,
           ),
           const SizedBox(height: 16),
-          CupertinoButton.filled(
+          McButton.primary(
             onPressed: () => refresh(isRefresh: true),
             child: Text(context.l10n.refreshDataBtn),
           ),
@@ -753,32 +723,32 @@ class _ScorePageState extends ConsumerState<ScorePage>
             ?.supports(Feature.gpaCalculation) ??
         true;
     return McListTile(
-      borderRadius: BorderRadius.zero,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       onTap: () => _showScoreDetails(item),
       title: Text(
         '${item.name}${item.isMinor ? ' (${context.l10n.minorCourse})' : ''}',
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
       subtitle: Text(
         [
           context.l10n.creditUnit(item.credit),
           if (canGpa) context.l10n.gpaLabel(item.gpa),
         ].join(' · '),
-        style: TextStyle(fontSize: 13, color: colors.secondaryLabel),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             item.grade,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: colors.label,
+            ),
           ),
           const SizedBox(width: 8),
           Icon(
             CupertinoIcons.chevron_right,
-            size: 15,
-            color: colors.secondaryLabel,
+            size: 18,
+            color: colors.tertiaryLabel,
           ),
         ],
       ),

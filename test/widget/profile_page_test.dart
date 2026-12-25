@@ -10,8 +10,6 @@ import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'package:ios_club_app/state/app_states.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/state/user_store.dart';
-import 'package:ios_club_app/ui/components/page_app_bar.dart';
-import 'package:ios_club_app/ui/components/settings_group.dart';
 import 'package:ios_club_app/ui/components/study_credit_card.dart';
 import 'package:ios_club_app/ui/pages/profile_page/profile_page.dart';
 import 'package:ios_club_app/ui/theme/app_theme_color.dart';
@@ -96,17 +94,14 @@ void main() {
     await tester.pumpWidget(_profileApp(user));
     await tester.pumpAndSettle();
 
-    // 桌面宽度复用 macOS 侧边栏，不再渲染移动端 PageAppBar 标题栏。
-    expect(find.byType(PageAppBar), findsNothing);
-    expect(find.byType(SettingsSectionTitle), findsNWidgets(3));
-    expect(find.byType(SettingsGroup), findsNWidgets(4));
-    // McCard.groupedList 为同组条目绘制分隔线：4 + 3 条。
-    expect(find.byType(Divider), findsNWidgets(7));
-    expect(_fontSize(tester, account), 16);
+    // 桌面宽度复用 macOS 侧边栏，不再渲染移动端 McAppBar 标题栏。
+    expect(find.byType(McAppBar), findsNothing);
+    expect(find.byType(McSectionHeader), findsNWidgets(3));
+    expect(find.byType(McSection), findsNWidgets(4));
+    expect(_fontSize(tester, account), 17);
     expect(_fontSize(tester, accountNote), 13);
-    // SettingsSectionTitle 使用 footnote 字号（基线组件样式）。
-    expect(_fontSize(tester, '校园服务'), 13);
-    expect(_fontSize(tester, '培养方案'), 16);
+    expect(_fontSize(tester, '校园服务'), 17);
+    expect(_fontSize(tester, '培养方案'), 17);
     expect(_fontSize(tester, '主修学分'), 16);
     expect(_fontSize(tester, '通识教育'), 15);
 
@@ -152,8 +147,8 @@ void main() {
     await tester.pumpWidget(_profileApp(user));
     await tester.pumpAndSettle();
 
-    expect(find.byType(PageAppBar), findsOneWidget);
-    expect(_fontSize(tester, '我的'), 22);
+    expect(find.byType(McAppBar), findsOneWidget);
+    expect(_fontSize(tester, '我的'), 24);
     final Finder accountTile = find.ancestor(
       of: find.text(account),
       matching: find.byType(McListTile),

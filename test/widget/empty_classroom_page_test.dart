@@ -7,8 +7,6 @@ import 'package:ios_club_app/features/education/models/classroom_models.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'package:ios_club_app/state/app_states.dart';
 import 'package:ios_club_app/state/empty_classroom_store.dart';
-import 'package:ios_club_app/ui/components/frosted_glass_bar.dart';
-import 'package:ios_club_app/ui/components/page_app_bar.dart';
 import 'package:ios_club_app/ui/pages/empty_classroom_page/empty_classroom_page.dart';
 
 class _TestNotifier extends EmptyClassroomNotifier {
@@ -54,7 +52,7 @@ Future<void> _pump(WidgetTester tester) async {
         theme: McThemeData.materialTheme(McColors.light),
         home: const Scaffold(
           extendBodyBehindAppBar: true,
-          appBar: PageAppBar(title: '空教室查询'),
+          appBar: McAppBar(title: '空教室查询'),
           body: EmptyClassroomContent(),
         ),
       ),
@@ -70,7 +68,7 @@ void main() {
     await _pump(tester);
     await tester.binding.setSurfaceSize(const Size(320, 540));
     await tester.pumpAndSettle();
-    final header = find.byType(FrostedGlassBar);
+    final header = find.byType(McFrostedBar);
     final campus = find.text('校区');
     final bottom = tester.getBottomLeft(header).dy;
     expect(tester.getTopLeft(campus).dy, greaterThan(bottom));

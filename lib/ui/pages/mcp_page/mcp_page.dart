@@ -6,12 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/features/mcp/mcp_constants.dart';
 import 'package:ios_club_app/features/mcp/models/mcp_probe_result.dart';
-import 'package:ios_club_app/features/mcp/models/mcp_tool.dart';
 import 'package:ios_club_app/features/mcp/services/mcp_config_generator.dart';
 import 'package:ios_club_app/features/mcp/services/mcp_probe_service.dart';
 import 'package:ios_club_app/features/mcp/services/mcp_token_store.dart';
-
-import '../../components/page_scaffold.dart';
 
 /// 单列内容的最大宽度，与设置页保持一致。
 const double _kPageMaxWidth = 600;
@@ -199,7 +196,7 @@ class _McpPageState extends State<McpPage> {
         ? l10n.mcpCopyJson
         : l10n.mcpCopyCli;
 
-    return PageScaffold.builder(
+    return McPageScaffold.builder(
       title: l10n.mcpTitle,
       bodyBuilder: (context, safePadding) => LayoutBuilder(
         builder: (context, constraints) {
@@ -221,26 +218,22 @@ class _McpPageState extends State<McpPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _PageLead(text: l10n.mcpSubtitle),
-                    const SizedBox(height: 20),
-                    _SectionLabel(text: l10n.mcpServerSection),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 24),
                     _buildServerGroup(context),
                     const SizedBox(height: 24),
-                    _SectionLabel(text: l10n.mcpTokenSection),
-                    const SizedBox(height: 8),
+                    McSectionHeader(title: Text(l10n.mcpTokenSection)),
                     _buildTokenGroup(context),
                     const SizedBox(height: 24),
-                    _SectionLabel(text: l10n.mcpConfigSection),
-                    const SizedBox(height: 8),
+                    McSectionHeader(title: Text(l10n.mcpConfigSection)),
                     _buildConfigGroup(
                       context,
                       config: config,
                       copyLabel: copyLabel,
                     ),
                     const SizedBox(height: 24),
-                    _SectionLabel(text: l10n.mcpConnectionSection),
-                    const SizedBox(height: 8),
+                    McSectionHeader(title: Text(l10n.mcpConnectionSection)),
                     _buildConnectionGroup(context),
+                    _buildToolsGroup(context),
                     const SizedBox(height: 20),
                     _Footnote(text: l10n.mcpSecurityNote),
                   ],
@@ -259,19 +252,19 @@ class _McpPageState extends State<McpPage> {
     final colors = context.mc.colors;
     final l10n = context.l10n;
 
-    return _GroupCard(
-      rows: [
+    return McSection(
+      header: Text(l10n.mcpServerSection),
+      children: [
         McListTile(
-          contentPadding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
           leading: Icon(
             CupertinoIcons.link,
             size: 20,
             color: colors.secondaryLabel,
           ),
           title: Text(l10n.mcpServerAddress),
-          subtitle: SelectableText(
+          subtitle: const SelectableText(
             McpConstants.endpoint,
-            style: _monoStyle(size: 12, color: colors.label),
+            style: TextStyle(fontFamily: 'monospace'),
           ),
           trailing: _CopyIconButton(
             label: l10n.copyTooltip,
@@ -279,19 +272,15 @@ class _McpPageState extends State<McpPage> {
           ),
         ),
         McListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 12,
-          ),
           leading: Icon(
             CupertinoIcons.arrow_2_circlepath,
             size: 20,
             color: colors.secondaryLabel,
           ),
           title: const Text('Streamable HTTP · POST'),
-          subtitle: Text(
+          subtitle: const Text(
             'MCP ${McpConstants.protocolVersion}',
-            style: _monoStyle(size: 12, color: colors.secondaryLabel),
+            style: TextStyle(fontFamily: 'monospace'),
           ),
         ),
       ],
@@ -356,29 +345,18 @@ class _McpPageState extends State<McpPage> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               McButton.primary(
+                loading: _savingToken,
                 onPressed: _canSave ? _saveToken : null,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 22,
                   vertical: 13,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_savingToken) ...[
-                      const CupertinoActivityIndicator(
-                        radius: 7,
-                        color: CupertinoColors.white,
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                    Text(
-                      l10n.save,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  l10n.save,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               McButton.ghost(
@@ -487,7 +465,6 @@ class _McpPageState extends State<McpPage> {
     final colors = context.mc.colors;
     final l10n = context.l10n;
     final result = _probeResult;
-    final animate = !MediaQuery.disableAnimationsOf(context);
 
     return McCard.elevated(
       padding: const EdgeInsets.all(16),
@@ -495,29 +472,14 @@ class _McpPageState extends State<McpPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           McButton.primary(
+            expand: true,
+            loading: _testing,
             onPressed: _testing || !_tokenLoaded ? null : _testConnection,
             padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (_testing) ...[
-                  const CupertinoActivityIndicator(
-                    radius: 8,
-                    color: CupertinoColors.white,
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  child: Text(
-                    _testing ? l10n.mcpTesting : l10n.mcpTestConnection,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
+            child: Text(
+              _testing ? l10n.mcpTesting : l10n.mcpTestConnection,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
           ),
           if (_tokenLoaded && _normalizedToken == null) ...[
@@ -531,20 +493,46 @@ class _McpPageState extends State<McpPage> {
               ),
             ),
           ],
-          AnimatedSize(
-            duration: animate
-                ? const Duration(milliseconds: 200)
-                : Duration.zero,
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
+          _Reveal(
             child: result == null
-                ? const SizedBox(width: double.infinity)
+                ? null
                 : Padding(
                     padding: const EdgeInsets.only(top: 18),
                     child: _buildProbeResult(context, result),
                   ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildToolsGroup(BuildContext context) {
+    final result = _probeResult;
+    if (result == null || !result.isSuccess) {
+      return const _Reveal();
+    }
+
+    final header = Text(context.l10n.mcpToolCount(result.tools.length));
+    return _Reveal(
+      child: Padding(
+        padding: const EdgeInsets.only(top: 24),
+        child: result.tools.isEmpty
+            ? McSectionHeader(title: header)
+            : McSection(
+                header: header,
+                children: [
+                  for (final tool in result.tools)
+                    McListTile(
+                      title: Text(
+                        tool.name,
+                        style: const TextStyle(fontFamily: 'monospace'),
+                      ),
+                      subtitle: tool.description.isEmpty
+                          ? null
+                          : Text(tool.description),
+                    ),
+                ],
+              ),
       ),
     );
   }
@@ -627,22 +615,6 @@ class _McpPageState extends State<McpPage> {
             ),
           ),
         ],
-        const SizedBox(height: 14),
-        _Hairline(color: colors.separator, indent: 0),
-        const SizedBox(height: 12),
-        Text(
-          l10n.mcpToolCount(result.tools.length),
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-            color: colors.secondaryLabel,
-          ),
-        ),
-        const SizedBox(height: 2),
-        for (var index = 0; index < result.tools.length; index++) ...[
-          if (index > 0) _Hairline(color: colors.separator, indent: 0),
-          _ToolRow(tool: result.tools[index]),
-        ],
       ],
     );
   }
@@ -689,7 +661,7 @@ class _PageLead extends StatelessWidget {
     final colors = context.mc.colors;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Text(
         text,
         style: TextStyle(
@@ -702,71 +674,21 @@ class _PageLead extends StatelessWidget {
   }
 }
 
-/// iOS 分组列表式的小节标题。
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.text});
+/// 内容出现或消失时平滑改变高度。
+class _Reveal extends StatelessWidget {
+  const _Reveal({this.child});
 
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.mc.colors;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: Text(
-        text.toUpperCase(),
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.4,
-          color: colors.secondaryLabel,
-        ),
-      ),
-    );
-  }
-}
-
-/// 行与行之间 0.5px 的分隔线，左侧留出与图标对齐的缩进。
-class _Hairline extends StatelessWidget {
-  const _Hairline({required this.color, this.indent = 16});
-
-  final Color color;
-  final double indent;
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(left: indent),
-      child: Container(height: 0.5, color: color),
-    );
-  }
-}
-
-/// 一组行共用一张卡片。
-class _GroupCard extends StatelessWidget {
-  const _GroupCard({required this.rows});
-
-  final List<Widget> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.mc.colors;
-    final children = <Widget>[];
-
-    for (var index = 0; index < rows.length; index++) {
-      if (index > 0) {
-        children.add(_Hairline(color: colors.separator));
-      }
-      children.add(rows[index]);
-    }
-
-    return McCard.elevated(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      ),
+    return AnimatedSize(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: child ?? const SizedBox(width: double.infinity),
     );
   }
 }
@@ -787,6 +709,7 @@ class _CopyIconButton extends StatelessWidget {
       child: CupertinoButton(
         padding: EdgeInsets.zero,
         minimumSize: const Size(_kMinTapTarget, _kMinTapTarget),
+        alignment: AlignmentDirectional.centerEnd,
         pressedOpacity: 0.4,
         onPressed: onPressed,
         child: Icon(
@@ -912,46 +835,6 @@ class _CodeBlock extends StatelessWidget {
   }
 }
 
-/// 探测结果里的单个工具。
-class _ToolRow extends StatelessWidget {
-  const _ToolRow({required this.tool});
-
-  final McpTool tool;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.mc.colors;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            tool.name,
-            style: _monoStyle(
-              size: 12.5,
-              color: colors.label,
-            ).copyWith(fontWeight: FontWeight.w600),
-          ),
-          if (tool.description.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                tool.description,
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.4,
-                  color: colors.secondaryLabel,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 /// 页面底部的安全说明。
 class _Footnote extends StatelessWidget {
   const _Footnote({required this.text});
@@ -963,7 +846,7 @@ class _Footnote extends StatelessWidget {
     final colors = context.mc.colors;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

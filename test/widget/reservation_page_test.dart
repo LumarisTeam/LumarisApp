@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -59,13 +60,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(view, findsNothing);
-      await tester.tap(find.byType(TextButton));
+      await tester.tap(find.byType(McButton));
       await tester.pumpAndSettle();
       expect(params()['id'], isNot(first['id']));
       AuthSessionGuard.invalidate();
       await tester.pumpAndSettle();
       expect(view, findsNothing);
-      await tester.tap(find.byType(TextButton));
+      await tester.tap(find.byType(McButton));
       await tester.pumpAndSettle();
       expect(view, findsNothing);
     },

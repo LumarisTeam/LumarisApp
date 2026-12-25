@@ -90,6 +90,7 @@ class SettingsState with _$SettingsState {
     @Default(false) bool isShowTomorrow,
     @Default(0) int pageIndex,
     @Default(false) bool enableHapticFeedback,
+    @Default(true) bool liquidGlass,
     @Default(false) bool updateIgnored,
     @Default('') String fontFamily,
     @Default(false) bool showCourseGrid,

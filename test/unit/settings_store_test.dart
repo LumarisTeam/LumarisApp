@@ -31,6 +31,7 @@ void main() {
       expect(settingsStore.isShowTomorrow, isFalse);
       expect(settingsStore.pageIndex, 0);
       expect(settingsStore.enableHapticFeedback, isFalse);
+      expect(settingsStore.liquidGlass, isTrue);
       expect(settingsStore.updateIgnored, isFalse);
       expect(settingsStore.fontFamily, '');
       expect(settingsStore.showCourseGrid, isFalse);
@@ -49,6 +50,15 @@ void main() {
       expect(PrefsService.instance.getString(PrefsKeys.THEME_COLOR), 'green');
       await settingsStore.reload();
       expect(settingsStore.themeColor, AppThemeColor.green);
+    });
+
+    test('should persist and reload the liquid glass switch', () async {
+      final settingsStore = store();
+      await settingsStore.setLiquidGlass(false);
+      expect(settingsStore.liquidGlass, isFalse);
+      expect(PrefsService.instance.getBool(PrefsKeys.LIQUID_GLASS), isFalse);
+      await settingsStore.reload();
+      expect(settingsStore.liquidGlass, isFalse);
     });
 
     test('should use blue when stored theme color is unknown', () async {

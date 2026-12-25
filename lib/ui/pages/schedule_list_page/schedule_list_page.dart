@@ -32,7 +32,6 @@ import 'package:ios_club_app/ui/pages/schedule_list_page/custom_course_manage_pa
 
 import '../../../core/utils/app_logger.dart';
 import '../../../core/utils/error_message_resolver.dart';
-import '../../components/page_app_bar.dart';
 import '../../components/schedule/schedule_import_empty_state.dart';
 
 enum _CustomCourseAction { edit, delete }
@@ -84,7 +83,7 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
     if (hasSchool && !canCourseSchedule) {
       return Scaffold(
         extendBodyBehindAppBar: true,
-        appBar: PageAppBar(title: context.l10n.schedule),
+        appBar: McAppBar(title: context.l10n.schedule),
         body: Center(child: Text(context.l10n.schoolNotSupported)),
       );
     }
@@ -216,29 +215,14 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
   ) {
     return SafeArea(
       bottom: false,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                // 左侧：周次导航
-                if (isDesktop) ...[
-                  _buildDesktopWeekNav(context, pageTextColor),
-                  const Spacer(),
-                ] else
-                  Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: _buildWeekPicker(context, pageTextColor),
-                    ),
-                  ),
-                // 右侧：操作按钮
-                _buildActionButtons(context),
-              ],
-            ),
-          ],
+      child: McPageHeader(
+        titleWidget: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: isDesktop
+              ? _buildDesktopWeekNav(context, pageTextColor)
+              : _buildWeekPicker(context, pageTextColor),
         ),
+        actions: _buildActionButtons(context),
       ),
     );
   }
@@ -286,7 +270,8 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
           ],
           onSelected: _jumpToPage,
           child: Padding(
-            padding: const EdgeInsets.all(8),
+            // 左侧不留白，与其他主页面的标题对齐。
+            padding: const EdgeInsetsDirectional.fromSTEB(0, 4, 8, 4),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,39 +345,36 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
     );
   }
 
-  Widget _buildActionButtons(BuildContext context) {
+  List<Widget> _buildActionButtons(BuildContext context) {
     final l10n = context.l10n;
     final isLogin = ref.watch(userStoreProvider.select((u) => u.isLogin));
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // 个性化配置
+    return [
+      // 个性化配置
+      IconButton(
+        icon: const Icon(CupertinoIcons.paintbrush),
+        onPressed: () => AppRouter.push(AppRoutes.schedulePersonalization),
+        tooltip: l10n.schedulePersonalization,
+      ),
+      // 游客模式：HTML 导入
+      if (!isLogin)
         IconButton(
-          icon: const Icon(CupertinoIcons.paintbrush),
-          onPressed: () => AppRouter.push(AppRoutes.schedulePersonalization),
-          tooltip: l10n.schedulePersonalization,
+          icon: const Icon(CupertinoIcons.arrow_up_to_line),
+          onPressed: () => context.push<bool>(AppRoutes.htmlImport),
+          tooltip: l10n.htmlImport,
         ),
-        // 游客模式：HTML 导入
-        if (!isLogin)
-          IconButton(
-            icon: const Icon(CupertinoIcons.arrow_up_to_line),
-            onPressed: () => context.push<bool>(AppRoutes.htmlImport),
-            tooltip: l10n.htmlImport,
-          ),
-        // 刷新
-        IconButton(
-          icon: const Icon(CupertinoIcons.arrow_clockwise),
-          onPressed: _handleRefresh,
-          tooltip: l10n.refreshSchedule,
-        ),
-        // 设置
-        IconButton(
-          icon: const Icon(CupertinoIcons.gear),
-          onPressed: () => AppRouter.push(AppRoutes.scheduleSetting),
-          tooltip: l10n.scheduleSettingsTitle,
-        ),
-      ],
-    );
+      // 刷新
+      IconButton(
+        icon: const Icon(CupertinoIcons.arrow_clockwise),
+        onPressed: _handleRefresh,
+        tooltip: l10n.refreshSchedule,
+      ),
+      // 设置
+      IconButton(
+        icon: const Icon(CupertinoIcons.gear),
+        onPressed: () => AppRouter.push(AppRoutes.scheduleSetting),
+        tooltip: l10n.scheduleSettingsTitle,
+      ),
+    ];
   }
 
   /// 构建背景图片
@@ -450,42 +432,45 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.selectCourse,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 16),
-          ...courses.map(
-            (course) => McListTile(
-              leading: Container(
-                width: 8,
-                height: 40,
-                decoration: ShapeDecoration(
-                  color: visualStyle.colorFor(course),
-                  shape: McSmoothCorners.shape(McRadii.xsBorder),
-                ),
-              ),
-              title: Text(
-                course.courseName,
-                style: const TextStyle(fontWeight: FontWeight.w500),
-              ),
-              subtitle: Text(
-                '${course.room} · ${l10n.periodRange(course.startUnit, course.endUnit)}',
-              ),
-              onTap: () {
-                // 弹层挂在根 Navigator 上，必须用弹层自己的 context 关闭；
-                // 用页面的 context 会命中 StatefulShellBranch 的嵌套
-                // Navigator，把本页弹出栈底。
-                Navigator.pop(sheetContext);
-                _showCourseDetail(course, visualStyle.isDark);
-              },
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              l10n.selectCourse,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
             ),
+          ),
+          const SizedBox(height: 12),
+          McSection(
+            children: [
+              for (final course in courses)
+                McListTile(
+                  leading: Container(
+                    width: 8,
+                    height: 40,
+                    decoration: ShapeDecoration(
+                      color: visualStyle.colorFor(course),
+                      shape: McSmoothCorners.shape(McRadii.xsBorder),
+                    ),
+                  ),
+                  title: Text(course.courseName),
+                  subtitle: Text(
+                    '${course.room} · ${l10n.periodRange(course.startUnit, course.endUnit)}',
+                  ),
+                  onTap: () {
+                    // 弹层挂在根 Navigator 上，必须用弹层自己的 context 关闭；
+                    // 用页面的 context 会命中 StatefulShellBranch 的嵌套
+                    // Navigator，把本页弹出栈底。
+                    Navigator.pop(sheetContext);
+                    _showCourseDetail(course, visualStyle.isDark);
+                  },
+                ),
+            ],
           ),
           const SizedBox(height: 8),
         ],
       ),
       showHandle: true,
-      contentPadding: const EdgeInsets.all(24),
+      contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       scrollable: true,
       maxHeight: MediaQuery.sizeOf(context).height * 0.6,
     );
@@ -501,9 +486,9 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
         data: MediaQuery.of(
           popupContext,
         ).copyWith(platformBrightness: colors.brightness),
-        child: CupertinoActionSheet(
+        child: McActionSheet(
           actions: [
-            CupertinoActionSheetAction(
+            McActionSheetAction(
               onPressed: () =>
                   Navigator.of(popupContext).pop(_CustomCourseAction.edit),
               child: Text(
@@ -511,14 +496,14 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
                 style: TextStyle(color: colors.label),
               ),
             ),
-            CupertinoActionSheetAction(
+            McActionSheetAction(
               isDestructiveAction: true,
               onPressed: () =>
                   Navigator.of(popupContext).pop(_CustomCourseAction.delete),
               child: Text(l10n.deleteCourse),
             ),
           ],
-          cancelButton: CupertinoActionSheetAction(
+          cancelButton: McActionSheetAction(
             onPressed: () => Navigator.of(popupContext).pop(),
             child: Text(l10n.cancel),
           ),

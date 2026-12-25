@@ -656,6 +656,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hapticFeedbackSubtitle => '하단 네비게이션 바 클릭 시 진동';
 
   @override
+  String get liquidGlass => 'Liquid Glass';
+
+  @override
+  String get liquidGlassSubtitle => '끄면 반투명 유리 화면과 전체 너비 탭 바로 돌아갑니다';
+
+  @override
   String get showTomorrowCourses => '내일 수업 표시';
 
   @override

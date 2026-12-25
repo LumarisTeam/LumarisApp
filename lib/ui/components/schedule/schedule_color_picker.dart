@@ -57,7 +57,12 @@ Future<void> showScheduleColorPicker({
                         ),
                       ),
                       if (onReset != null)
-                        TextButton(
+                        McButton.secondary(
+                          size: McButtonSize.medium,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 13,
+                          ),
                           onPressed: () {
                             onReset();
                             Navigator.of(sheetContext).pop();
@@ -147,7 +152,7 @@ class _PickerSlider extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: Slider(
+          child: McSlider(
             value: value.clamp(0, max).toDouble(),
             max: max,
             onChanged: onChanged,

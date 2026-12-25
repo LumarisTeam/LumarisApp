@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoIcons, CupertinoSwitch;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,8 +16,6 @@ import '../../../features/actions/app_action.dart';
 import '../../../features/actions/school_actions.dart';
 import '../../../routes/router.dart';
 import '../../../state/tile_edit_notifier.dart';
-import '../../components/page_scaffold.dart';
-import '../../components/settings_group.dart';
 
 enum ActionSection { all, menu, desktop, slots, external, detail }
 
@@ -165,7 +162,7 @@ class ActionPage extends ConsumerWidget {
     }) => McListTile(
       title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle),
-      trailing: CupertinoSwitch(value: value, onChanged: update),
+      trailing: McSwitch(value: value, onChanged: update),
     );
     Widget menu(AppAction item) {
       final selected = settings.menu.contains(item.id);
@@ -253,7 +250,8 @@ class ActionPage extends ConsumerWidget {
     final children = <Widget>[
       if (section == ActionSection.all) ...[
         if (android || ios) ...[
-          SettingsGroup(
+          McSection(
+            footer: ios ? Text(text.iosShortcutGuide) : null,
             children: [
               entry(ActionSection.menu, CupertinoIcons.square_grid_2x2),
               if (android) ...[
@@ -263,19 +261,10 @@ class ActionPage extends ConsumerWidget {
               entry(ActionSection.external, CupertinoIcons.link),
             ],
           ),
-          if (ios)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-              child: Text(
-                text.iosShortcutGuide,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
           const SizedBox(height: 24),
         ],
-        SettingsSectionTitle(title: text.actionAll),
-        const SizedBox(height: 12),
-        SettingsGroup(
+        McSection(
+          header: Text(text.actionAll),
           children: [
             for (final item in registry.values)
               entry(ActionSection.detail, item.icon, item: item),
@@ -283,7 +272,7 @@ class ActionPage extends ConsumerWidget {
         ),
       ],
       if (section == ActionSection.desktop)
-        SettingsGroup(
+        McSection(
           children: [
             for (final item in registry.values)
               McListTile(
@@ -291,6 +280,7 @@ class ActionPage extends ConsumerWidget {
                 title: Text(item.title(text)),
                 trailing: Icon(
                   CupertinoIcons.plus_circle,
+                  size: 20,
                   color: context.mc.colors.primary,
                 ),
                 onTap: () => pinAction(context, item),
@@ -298,7 +288,7 @@ class ActionPage extends ConsumerWidget {
           ],
         ),
       if (section == ActionSection.menu)
-        SettingsGroup(
+        McSection(
           children: [
             for (final missing in settings.menu.where(
               (key) => !registry.containsKey(key),
@@ -317,7 +307,7 @@ class ActionPage extends ConsumerWidget {
           ],
         ),
       if (section == ActionSection.slots)
-        SettingsGroup(
+        McSection(
           children: [
             for (final (index, bound) in settings.slots.indexed)
               McListTile(
@@ -330,7 +320,7 @@ class ActionPage extends ConsumerWidget {
           ],
         ),
       if (section == ActionSection.external)
-        SettingsGroup(
+        McSection(
           children: [
             toggle(
               text.actionAllow,
@@ -342,12 +332,22 @@ class ActionPage extends ConsumerWidget {
           ],
         ),
       if (section == ActionSection.detail && action != null)
-        SettingsGroup(
+        McSection(
           children: [
             McListTile(
-              leading: settings.iconWidget(action),
               title: Text(text.actionIcon),
-              showChevron: true,
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  settings.iconWidget(action),
+                  const SizedBox(width: 6),
+                  Icon(
+                    CupertinoIcons.chevron_right,
+                    size: 18,
+                    color: context.mc.tertiaryLabel,
+                  ),
+                ],
+              ),
               onTap: () => chooseIcon(action),
             ),
             if (supportsEmbeddedBrowser(action))
@@ -401,7 +401,7 @@ class ActionPage extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     textDirection: TextDirection.ltr,
                   ),
-                  trailing: const Icon(CupertinoIcons.doc_on_doc),
+                  trailing: const Icon(CupertinoIcons.doc_on_doc, size: 20),
                   onTap: () async {
                     await Clipboard.setData(
                       const ClipboardData(text: AppAction.intentAction),
@@ -412,7 +412,7 @@ class ActionPage extends ConsumerWidget {
                 McListTile(
                   title: Text(text.actionIntentIdCopy),
                   subtitle: Text(action.id, textDirection: TextDirection.ltr),
-                  trailing: const Icon(CupertinoIcons.doc_on_doc),
+                  trailing: const Icon(CupertinoIcons.doc_on_doc, size: 20),
                   onTap: () async {
                     await Clipboard.setData(ClipboardData(text: action.id));
                     feedback(text.copiedSuccess);
@@ -427,7 +427,7 @@ class ActionPage extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                   textDirection: TextDirection.ltr,
                 ),
-                trailing: const Icon(CupertinoIcons.doc_on_doc),
+                trailing: const Icon(CupertinoIcons.doc_on_doc, size: 20),
                 onTap: () async {
                   await Clipboard.setData(ClipboardData(text: action.link));
                   feedback(text.linkCopiedToClipboard);
@@ -437,7 +437,7 @@ class ActionPage extends ConsumerWidget {
           ],
         ),
     ];
-    return PageScaffold.builder(
+    return McPageScaffold.builder(
       title: titles[section]!,
       bodyBuilder: (context, safePadding) => Center(
         child: ConstrainedBox(

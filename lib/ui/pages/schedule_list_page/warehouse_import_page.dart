@@ -1,4 +1,5 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoActivityIndicator, CupertinoIcons;
 import 'package:curriculum/warehouse.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
@@ -10,8 +11,6 @@ import 'package:ios_club_app/routes/router.dart';
 import 'package:ios_club_app/ui/pages/schedule_list_page/warehouse_import_webview_page.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../components/page_app_bar.dart';
 
 /// 从拾光适配仓库选择学校和适配器的页面。
 class WarehouseImportPage extends StatefulWidget {
@@ -51,7 +50,7 @@ class _WarehouseImportPageState extends State<WarehouseImportPage> {
     final colors = context.mc.colors;
 
     return Scaffold(
-      appBar: PageAppBar(
+      appBar: McAppBar(
         title: l10n.warehouseImport,
         actions: [
           if (!PlatformUtils.isIOS)
@@ -101,13 +100,19 @@ class _WarehouseImportPageState extends State<WarehouseImportPage> {
                           style: TextStyle(color: colors.secondaryLabel),
                         ),
                       )
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                        itemCount: schools.length,
-                        itemBuilder: (context, index) => _SchoolTile(
-                          school: schools[index],
-                          onTap: () => _chooseAdapter(schools[index]),
-                        ),
+                    : CustomScrollView(
+                        slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                            sliver: McSliverSection(
+                              itemCount: schools.length,
+                              itemBuilder: (context, index) => _SchoolTile(
+                                school: schools[index],
+                                onTap: () => _chooseAdapter(schools[index]),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
               ),
               Padding(
@@ -166,20 +171,10 @@ class _WarehouseImportPageState extends State<WarehouseImportPage> {
   ) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      child: TextField(
+      child: McSearchField(
         controller: _searchController,
+        placeholder: l10n.searchSchool,
         onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(
-          hintText: l10n.searchSchool,
-          prefixIcon: const Icon(CupertinoIcons.search),
-          filled: true,
-          fillColor: colors.groupedBackground,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-          isDense: true,
-        ),
       ),
     );
   }
@@ -239,15 +234,15 @@ class _WarehouseImportPageState extends State<WarehouseImportPage> {
       return;
     }
 
-    final selected = await showModalBottomSheet<WarehouseAdapter>(
+    final selected = await showMcBottomSheet<WarehouseAdapter>(
       context: context,
-      showDragHandle: true,
       builder: (context) => SafeArea(
+        top: false,
         child: ListView(
           shrinkWrap: true,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: Text(
                 context.l10n.selectAdapter,
                 style: const TextStyle(
@@ -256,20 +251,23 @@ class _WarehouseImportPageState extends State<WarehouseImportPage> {
                 ),
               ),
             ),
-            for (final adapter in school.adapters)
-              McListTile(
-                borderRadius: BorderRadius.zero,
-                title: Text(adapter.adapterName),
-                subtitle: adapter.description == null
-                    ? null
-                    : Text(
-                        adapter.description!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                showChevron: true,
-                onTap: () => Navigator.of(context).pop(adapter),
-              ),
+            McSection(
+              children: [
+                for (final adapter in school.adapters)
+                  McListTile(
+                    title: Text(adapter.adapterName),
+                    subtitle: adapter.description == null
+                        ? null
+                        : Text(
+                            adapter.description!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                    showChevron: true,
+                    onTap: () => Navigator.of(context).pop(adapter),
+                  ),
+              ],
+            ),
           ],
         ),
       ),
@@ -305,37 +303,17 @@ class _WarehouseImportPageState extends State<WarehouseImportPage> {
     }
   }
 
-  Future<String?> _askForUrl() async {
-    final controller = TextEditingController();
-    try {
-      return await showDialog<String>(
-        context: context,
-        builder: (context) {
-          final l10n = context.l10n;
-          return AlertDialog(
-            title: Text(l10n.enterCustomUrl),
-            content: TextField(
-              controller: controller,
-              autofocus: true,
-              keyboardType: TextInputType.url,
-              decoration: InputDecoration(hintText: l10n.urlHint),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(l10n.cancel),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(context).pop(controller.text),
-                child: Text(l10n.confirm),
-              ),
-            ],
-          );
-        },
-      );
-    } finally {
-      controller.dispose();
-    }
+  Future<String?> _askForUrl() {
+    final l10n = context.l10n;
+    return showMcInputDialog(
+      context: context,
+      title: l10n.enterCustomUrl,
+      hintText: l10n.urlHint,
+      cancelText: l10n.cancel,
+      confirmText: l10n.confirm,
+      keyboardType: TextInputType.url,
+      barrierDismissible: true,
+    );
   }
 }
 
@@ -348,37 +326,26 @@ class _SchoolTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.mc.colors;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: McCard.grouped(
-        radius: McRadii.navigation,
-        child: McListTile(
-          borderRadius: McRadii.navigationBorder,
-          title: Text(school.name),
-          subtitle: Text(
-            school.adapters.map((adapter) => adapter.adapterName).join(' / '),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (school.adapters.length > 1)
-                Text(
-                  '${school.adapters.length}',
-                  style: TextStyle(color: colors.secondaryLabel, fontSize: 12),
-                ),
-              const SizedBox(width: 4),
-              Icon(
-                CupertinoIcons.chevron_right,
-                size: 18,
-                color: colors.tertiaryLabel,
-              ),
-            ],
-          ),
-          onTap: onTap,
-        ),
+    return McListTile(
+      title: Text(school.name),
+      subtitle: Text(
+        school.adapters.map((adapter) => adapter.adapterName).join(' / '),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
       ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (school.adapters.length > 1) Text('${school.adapters.length}'),
+          const SizedBox(width: 4),
+          Icon(
+            CupertinoIcons.chevron_right,
+            size: 18,
+            color: colors.tertiaryLabel,
+          ),
+        ],
+      ),
+      onTap: onTap,
     );
   }
 }
@@ -394,7 +361,7 @@ class _LoadingState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const CircularProgressIndicator(),
+          const CupertinoActivityIndicator(radius: 14),
           const SizedBox(height: 16),
           Text(message),
         ],
@@ -426,7 +393,7 @@ class _ErrorState extends StatelessWidget {
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FilledButton(onPressed: onRetry, child: Text(retryLabel)),
+            McButton.primary(onPressed: onRetry, child: Text(retryLabel)),
           ],
         ),
       ),

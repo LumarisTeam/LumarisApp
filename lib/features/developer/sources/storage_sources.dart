@@ -363,6 +363,7 @@ const Set<String> _knownPrefKeys = <String>{
   PrefsKeys.UPDATE_IGNORED,
   PrefsKeys.PAGE_DATA,
   PrefsKeys.ENABLE_HAPTIC_FEEDBACK,
+  PrefsKeys.LIQUID_GLASS,
   PrefsKeys.FONT_FAMILY,
   PrefsKeys.LOCALE_CODE,
   PrefsKeys.SHOW_COURSE_GRID,

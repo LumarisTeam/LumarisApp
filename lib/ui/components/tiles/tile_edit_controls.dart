@@ -22,64 +22,18 @@ class TileEditControls extends ConsumerWidget {
     final controller = ref.read(tileEditControllerProvider.notifier);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Title
-          Text(
-            l10n.shortcuts,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
-            ),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: McSectionHeader(
+        title: Text(l10n.shortcuts),
+        trailing: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: McSectionAction(
+            key: ValueKey(isEditMode ? 'done_button' : 'edit_button'),
+            icon: isEditMode ? CupertinoIcons.checkmark : CupertinoIcons.pencil,
+            label: isEditMode ? l10n.done : l10n.edit,
+            onPressed: controller.toggleEditMode,
           ),
-
-          // Edit/Done button
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            child: isEditMode
-                ? _buildDoneButton(context, controller)
-                : _buildEditButton(context, controller),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Build edit button
-  Widget _buildEditButton(BuildContext context, TileEditNotifier controller) {
-    final l10n = context.l10n;
-    final colors = context.mc.colors;
-
-    return TextButton.icon(
-      key: const ValueKey('edit_button'),
-      onPressed: () => controller.toggleEditMode(),
-      icon: const Icon(CupertinoIcons.pencil, size: 18),
-      label: Text(l10n.edit),
-      style: TextButton.styleFrom(
-        foregroundColor: colors.primary,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      ),
-    );
-  }
-
-  /// Build done button
-  Widget _buildDoneButton(BuildContext context, TileEditNotifier controller) {
-    final l10n = context.l10n;
-    final colors = context.mc.colors;
-
-    return ElevatedButton.icon(
-      key: const ValueKey('done_button'),
-      onPressed: () => controller.toggleEditMode(),
-      icon: const Icon(CupertinoIcons.checkmark, size: 18),
-      label: Text(l10n.done),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: colors.primary,
-        foregroundColor: colors.onAccent,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        elevation: 2,
+        ),
       ),
     );
   }
@@ -124,7 +78,7 @@ class EmptyTilesMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return McCard.elevated(
-      margin: const EdgeInsets.all(16),
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       padding: EdgeInsets.zero,
       child: EmptyWidget(
         title: l10n.noShortcuts,
@@ -150,11 +104,10 @@ class AvailableTilesList extends ConsumerWidget {
         .where((action) => !controller.isTileVisible(action.tileId))
         .toList();
     if (hidden.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: McCard.elevated(
-        padding: EdgeInsets.zero,
-        child: McListTile(
+    return McSection(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      children: [
+        McListTile(
           leading: Icon(CupertinoIcons.add, color: context.mc.colors.success),
           title: Text(context.l10n.moreFunctions),
           onTap: () async {
@@ -182,7 +135,7 @@ class AvailableTilesList extends ConsumerWidget {
             }
           },
         ),
-      ),
+      ],
     );
   }
 }

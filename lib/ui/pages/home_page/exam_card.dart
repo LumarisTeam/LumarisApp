@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
@@ -83,54 +82,39 @@ class _ExamCardState extends State<ExamCard> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                l10n.upcomingExams,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              IconButton(
-                onPressed: () async {
-                  await getExam();
-                },
-                icon: const Icon(CupertinoIcons.refresh, size: 22),
-              ),
-            ],
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: McAnimatedCard(
+        child: McSection(
+          header: Text(l10n.upcomingExams),
+          trailing: McSectionAction(
+            icon: CupertinoIcons.arrow_clockwise,
+            label: l10n.refreshData,
+            loading: isLoading,
+            onPressed: getExam,
           ),
-          const SizedBox(height: 16),
-          examCard(),
-        ],
+          children: _buildRows(),
+        ),
       ),
     );
   }
 
-  Widget examCard() {
+  List<Widget> _buildRows() {
     final l10n = context.l10n;
     if (isLoading) {
-      return McAnimatedCard(
-        child: McCard.elevated(
-          padding: EdgeInsets.zero,
-          child: LoadingStateView(
-            title: l10n.fetchingScores,
-            subtitle: l10n.loadingExamsSubtitle,
-            compact: true,
-            padding: const EdgeInsets.all(20),
-          ),
+      return [
+        LoadingStateView(
+          title: l10n.fetchingScores,
+          subtitle: l10n.loadingExamsSubtitle,
+          compact: true,
+          padding: const EdgeInsets.all(20),
         ),
-      );
+      ];
     }
 
     // 显示错误信息
     if (errorMessage != null) {
-      return McAnimatedCard(
-        child: McCard.elevated(
+      return [
+        Padding(
           padding: const EdgeInsets.all(20),
           child: EmptyWidget(
             title: isNetworkError ? l10n.networkError : l10n.loadFailed,
@@ -140,80 +124,64 @@ class _ExamCardState extends State<ExamCard> {
                 : CupertinoIcons.exclamationmark_triangle,
           ),
         ),
-      );
+      ];
     }
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    // 判断是否为平板布局（宽度大于600）
-    final isTablet = screenWidth > 600;
+    if (examItems.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.all(20),
+          child: EmptyWidget(
+            title: l10n.empty,
+            subtitle: l10n.noExamsSubtitle,
+            icon: CupertinoIcons.hourglass,
+          ),
+        ),
+      ];
+    }
 
-    return examItems.isEmpty
-        ? McAnimatedCard(
-            child: McCard.elevated(
-              padding: const EdgeInsets.all(20),
-              child: EmptyWidget(
-                title: l10n.empty,
-                subtitle: l10n.noExamsSubtitle,
-                icon: CupertinoIcons.hourglass,
-              ),
-            ),
-          )
-        : McAnimatedCard(
-            child: McCard.groupedList(
-              dividerIndent: 37.0,
-              children: [
-                for (var index = 0; index < examItems.length; index++)
-                  McAnimatedListItem(
-                    index: index,
-                    child: McEventTile(
-                      accentColor: examItems[index].color,
-                      accentBarHeight: isTablet ? 42 : 52,
-                      title: examItems[index].title,
-                      metaRows: [
-                        [
-                          McEventMeta(
-                            icon: CupertinoIcons.clock,
-                            label: examItems[index].time,
-                          ),
-                        ],
-                        [
-                          if (examItems[index].location.isNotEmpty)
-                            McEventMeta(
-                              icon: CupertinoIcons.placemark_fill,
-                              label: examItems[index].location,
-                            ),
-                          if (examItems[index].seat.isNotEmpty)
-                            McEventMeta(
-                              icon: CupertinoIcons.calendar,
-                              label: l10n.seatNumberLabel(
-                                examItems[index].seat,
-                              ),
-                            ),
-                        ],
-                      ],
-                      onTap: () {
-                        final exam = examItems[index];
-                        if (isTablet) {
-                          showMcDialog(
-                            context: context,
-                            content: _buildExamTip(exam),
-                          );
-                        } else {
-                          showMcBottomSheet(
-                            context: context,
-                            builder: (_) => _buildExamTip(exam),
-                            showHandle: true,
-                            contentPadding: const EdgeInsets.all(24),
-                            scrollable: true,
-                            maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-                          );
-                        }
-                      },
-                    ),
+    // 判断是否为平板布局（宽度大于600）
+    final isTablet = MediaQuery.of(context).size.width > 600;
+    return [
+      for (final (index, exam) in examItems.indexed)
+        McAnimatedListItem(
+          index: index,
+          child: McEventTile(
+            accentColor: exam.color,
+            accentBarHeight: isTablet ? 42 : 52,
+            title: exam.title,
+            metaRows: [
+              [McEventMeta(icon: CupertinoIcons.clock, label: exam.time)],
+              [
+                if (exam.location.isNotEmpty)
+                  McEventMeta(
+                    icon: CupertinoIcons.placemark_fill,
+                    label: exam.location,
+                  ),
+                if (exam.seat.isNotEmpty)
+                  McEventMeta(
+                    icon: CupertinoIcons.calendar,
+                    label: l10n.seatNumberLabel(exam.seat),
                   ),
               ],
-            ),
-          );
+            ],
+            onTap: () {
+              if (isTablet) {
+                showMcDialog(context: context, content: _buildExamTip(exam));
+              } else {
+                showMcBottomSheet(
+                  context: context,
+                  builder: (_) => _buildExamTip(exam),
+                  showHandle: true,
+                  contentPadding: const EdgeInsets.all(24),
+                  scrollable: true,
+                  maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+                );
+              }
+            },
+          ),
+        ),
+    ];
   }
 
   Widget _buildExamTip(ExamData exam) {

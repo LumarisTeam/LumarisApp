@@ -690,6 +690,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vibrer au toucher de la navigation inférieure';
 
   @override
+  String get liquidGlass => 'Liquid Glass';
+
+  @override
+  String get liquidGlassSubtitle =>
+      'Désactiver pour revenir au verre dépoli et à la barre pleine largeur';
+
+  @override
   String get showTomorrowCourses => 'Afficher les cours de demain';
 
   @override

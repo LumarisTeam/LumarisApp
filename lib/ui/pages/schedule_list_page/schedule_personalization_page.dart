@@ -16,8 +16,6 @@ import 'package:ios_club_app/state/school_store.dart';
 import 'package:ios_club_app/state/settings_store.dart';
 import 'package:ios_club_app/ui/components/schedule/schedule_components.dart';
 
-import '../../components/page_app_bar.dart';
-
 /// 课表个性化配置页。
 ///
 /// 顶部是固定示例课表的预览（只在设置提交后刷新一次，拖动时不重建），
@@ -144,7 +142,7 @@ class _SchedulePersonalizationPageState
     );
 
     return Scaffold(
-      appBar: PageAppBar(title: l10n.schedulePersonalization),
+      appBar: McAppBar(title: l10n.schedulePersonalization),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -211,174 +209,161 @@ class _SchedulePersonalizationPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: _confirmReset,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.error,
-                side: BorderSide(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.error.withValues(alpha: 0.5),
-                ),
-              ),
-              child: Text(l10n.resetToDefaultStyle),
+          McButton.secondary(
+            expand: true,
+            onPressed: _confirmReset,
+            child: Text(
+              l10n.resetToDefaultStyle,
+              style: TextStyle(color: context.mc.colors.danger),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // 界面显示
-          _sectionTitle(l10n.sectionInterface),
-          McCard.grouped(
-            child: Column(
-              children: [
-                _wallpaperTile(isDark: false, settingsStore: settingsStore),
-                _wallpaperTile(isDark: true, settingsStore: settingsStore),
-                _switchTile(
-                  label: l10n.hideSectionTime,
-                  value: styleState.hideSectionTime,
-                  onChanged: styleStore.setHideSectionTime,
-                ),
-                _switchTile(
-                  label: l10n.hideDateUnderDay,
-                  value: styleState.hideDateUnderDay,
-                  onChanged: styleStore.setHideDateUnderDay,
-                ),
-                _switchTile(
-                  label: l10n.hideGridLines,
-                  value: !settings.showCourseGrid,
-                  onChanged: (value) => settingsStore.setShowCourseGrid(!value),
-                ),
-                _colorTile(
-                  label: l10n.schedulePageTextColor,
-                  color: styleState.pageTextColor,
-                  onTap: () => _pickPageTextColor(styleStore),
-                ),
-              ],
-            ),
+          McSection(
+            header: Text(l10n.sectionInterface),
+            children: [
+              _wallpaperTile(isDark: false, settingsStore: settingsStore),
+              _wallpaperTile(isDark: true, settingsStore: settingsStore),
+              _switchTile(
+                label: l10n.hideSectionTime,
+                value: styleState.hideSectionTime,
+                onChanged: styleStore.setHideSectionTime,
+              ),
+              _switchTile(
+                label: l10n.hideDateUnderDay,
+                value: styleState.hideDateUnderDay,
+                onChanged: styleStore.setHideDateUnderDay,
+              ),
+              _switchTile(
+                label: l10n.hideGridLines,
+                value: !settings.showCourseGrid,
+                onChanged: (value) => settingsStore.setShowCourseGrid(!value),
+              ),
+              _colorTile(
+                label: l10n.schedulePageTextColor,
+                color: styleState.pageTextColor,
+                onTap: () => _pickPageTextColor(styleStore),
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // 网格尺寸
-          _sectionTitle(l10n.sectionGridSize),
-          McCard.grouped(
-            child: Column(
-              children: [
-                _CommitSlider(
-                  label: l10n.gridHeight,
-                  value: _gridHeight,
-                  min: 40,
-                  max: 120,
-                  step: 1,
-                  onCommit: _setGridHeight,
-                ),
-                _CommitSlider(
-                  label: l10n.timeColumnWidth,
-                  value: styleState.timeColumnWidth,
-                  min: ScheduleStyleStore.minTimeColumnWidth,
-                  max: ScheduleStyleStore.maxTimeColumnWidth,
-                  step: 1,
-                  onCommit: styleStore.setTimeColumnWidth,
-                ),
-                _CommitSlider(
-                  label: l10n.topHeaderHeight,
-                  value: styleState.headerHeight,
-                  min: ScheduleStyleStore.minHeaderHeight,
-                  max: ScheduleStyleStore.maxHeaderHeight,
-                  step: 1,
-                  onCommit: styleStore.setHeaderHeight,
-                ),
-              ],
-            ),
+          McSection(
+            header: Text(l10n.sectionGridSize),
+            children: [
+              _CommitSlider(
+                label: l10n.gridHeight,
+                value: _gridHeight,
+                min: 40,
+                max: 120,
+                step: 1,
+                onCommit: _setGridHeight,
+              ),
+              _CommitSlider(
+                label: l10n.timeColumnWidth,
+                value: styleState.timeColumnWidth,
+                min: ScheduleStyleStore.minTimeColumnWidth,
+                max: ScheduleStyleStore.maxTimeColumnWidth,
+                step: 1,
+                onCommit: styleStore.setTimeColumnWidth,
+              ),
+              _CommitSlider(
+                label: l10n.topHeaderHeight,
+                value: styleState.headerHeight,
+                min: ScheduleStyleStore.minHeaderHeight,
+                max: ScheduleStyleStore.maxHeaderHeight,
+                step: 1,
+                onCommit: styleStore.setHeaderHeight,
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // 课程块配置
-          _sectionTitle(l10n.sectionCourseBlock),
-          McCard.grouped(
-            child: Column(
-              children: [
-                _colorTile(
-                  label: l10n.courseBlockTextColor,
-                  color: styleState.courseTextColor,
-                  onTap: () => _pickCourseTextColor(styleStore),
-                ),
-                _switchTile(
-                  label: l10n.showStartTime,
-                  value: styleState.showStartTime,
-                  onChanged: styleStore.setShowStartTime,
-                ),
-                _switchTile(
-                  label: l10n.hideLocation,
-                  value: styleState.hideLocation,
-                  onChanged: styleStore.setHideLocation,
-                ),
-                _switchTile(
-                  label: l10n.hideTeacher,
-                  value: styleState.hideTeacher,
-                  onChanged: styleStore.setHideTeacher,
-                ),
-                _switchTile(
-                  label: l10n.textAlignCenterH,
-                  value: styleState.centerHorizontally,
-                  onChanged: styleStore.setCenterHorizontally,
-                ),
-                _switchTile(
-                  label: l10n.textAlignCenterV,
-                  value: styleState.centerVertically,
-                  onChanged: styleStore.setCenterVertically,
-                ),
-                _buildBorderStyleSelector(styleState.borderStyle, styleStore),
-                _CommitSlider(
-                  label: l10n.fontScale,
-                  value: styleState.fontScale,
-                  min: ScheduleStyleStore.minFontScale,
-                  max: ScheduleStyleStore.maxFontScale,
-                  step: 0.1,
-                  decimals: 1,
-                  onCommit: styleStore.setFontScale,
-                ),
-                _CommitSlider(
-                  label: l10n.cornerRadius,
-                  value: styleState.cornerRadius,
-                  min: ScheduleStyleStore.minCornerRadius,
-                  max: ScheduleStyleStore.maxCornerRadius,
-                  step: 1,
-                  onCommit: styleStore.setCornerRadius,
-                ),
-                _CommitSlider(
-                  label: l10n.innerPadding,
-                  value: styleState.innerPadding,
-                  min: ScheduleStyleStore.minInnerPadding,
-                  max: ScheduleStyleStore.maxInnerPadding,
-                  step: 1,
-                  onCommit: styleStore.setInnerPadding,
-                ),
-                _CommitSlider(
-                  label: l10n.outerPadding,
-                  value: styleState.outerPadding,
-                  min: ScheduleStyleStore.minOuterPadding,
-                  max: ScheduleStyleStore.maxOuterPadding,
-                  step: 1,
-                  onCommit: styleStore.setOuterPadding,
-                ),
-                _CommitSlider(
-                  label: l10n.opacity,
-                  value: styleState.opacity,
-                  min: ScheduleStyleStore.minOpacity,
-                  max: ScheduleStyleStore.maxOpacity,
-                  step: 0.05,
-                  decimals: 2,
-                  onCommit: styleStore.setOpacity,
-                ),
-              ],
-            ),
+          McSection(
+            header: Text(l10n.sectionCourseBlock),
+            children: [
+              _colorTile(
+                label: l10n.courseBlockTextColor,
+                color: styleState.courseTextColor,
+                onTap: () => _pickCourseTextColor(styleStore),
+              ),
+              _switchTile(
+                label: l10n.showStartTime,
+                value: styleState.showStartTime,
+                onChanged: styleStore.setShowStartTime,
+              ),
+              _switchTile(
+                label: l10n.hideLocation,
+                value: styleState.hideLocation,
+                onChanged: styleStore.setHideLocation,
+              ),
+              _switchTile(
+                label: l10n.hideTeacher,
+                value: styleState.hideTeacher,
+                onChanged: styleStore.setHideTeacher,
+              ),
+              _switchTile(
+                label: l10n.textAlignCenterH,
+                value: styleState.centerHorizontally,
+                onChanged: styleStore.setCenterHorizontally,
+              ),
+              _switchTile(
+                label: l10n.textAlignCenterV,
+                value: styleState.centerVertically,
+                onChanged: styleStore.setCenterVertically,
+              ),
+              _buildBorderStyleSelector(styleState.borderStyle, styleStore),
+              _CommitSlider(
+                label: l10n.fontScale,
+                value: styleState.fontScale,
+                min: ScheduleStyleStore.minFontScale,
+                max: ScheduleStyleStore.maxFontScale,
+                step: 0.1,
+                decimals: 1,
+                onCommit: styleStore.setFontScale,
+              ),
+              _CommitSlider(
+                label: l10n.cornerRadius,
+                value: styleState.cornerRadius,
+                min: ScheduleStyleStore.minCornerRadius,
+                max: ScheduleStyleStore.maxCornerRadius,
+                step: 1,
+                onCommit: styleStore.setCornerRadius,
+              ),
+              _CommitSlider(
+                label: l10n.innerPadding,
+                value: styleState.innerPadding,
+                min: ScheduleStyleStore.minInnerPadding,
+                max: ScheduleStyleStore.maxInnerPadding,
+                step: 1,
+                onCommit: styleStore.setInnerPadding,
+              ),
+              _CommitSlider(
+                label: l10n.outerPadding,
+                value: styleState.outerPadding,
+                min: ScheduleStyleStore.minOuterPadding,
+                max: ScheduleStyleStore.maxOuterPadding,
+                step: 1,
+                onCommit: styleStore.setOuterPadding,
+              ),
+              _CommitSlider(
+                label: l10n.opacity,
+                value: styleState.opacity,
+                min: ScheduleStyleStore.minOpacity,
+                max: ScheduleStyleStore.maxOpacity,
+                step: 0.05,
+                decimals: 2,
+                onCommit: styleStore.setOpacity,
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // 颜色方案
-          _sectionTitle(l10n.sectionColorScheme),
+          McSectionHeader(title: Text(l10n.sectionColorScheme)),
           ScheduleColorPoolCard(
             key: const ValueKey('schedule-color-pool-card-light'),
             isDarkPool: false,
@@ -402,21 +387,6 @@ class _SchedulePersonalizationPageState
     );
   }
 
-  Widget _sectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8),
-      child: Text(
-        title,
-        style: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.3,
-          color: context.mc.colors.primary,
-        ),
-      ),
-    );
-  }
-
   Widget _wallpaperTile({
     required bool isDark,
     required SettingsStore settingsStore,
@@ -428,7 +398,6 @@ class _SchedulePersonalizationPageState
         settingsStore.hasBackgroundFor(isDark: isDark) && path.isNotEmpty;
 
     return McListTile(
-      leading: Icon(CupertinoIcons.photo, color: colors.primary),
       title: Text(
         '${l10n.scheduleWallpaper} · '
         '${isDark ? l10n.wallpaperEditingDark : l10n.wallpaperEditingLight}',
@@ -454,7 +423,7 @@ class _SchedulePersonalizationPageState
   }) {
     return McListTile(
       title: Text(label),
-      trailing: CupertinoSwitch(value: value, onChanged: onChanged),
+      trailing: McSwitch(value: value, onChanged: onChanged),
     );
   }
 
@@ -467,10 +436,7 @@ class _SchedulePersonalizationPageState
     return McListTile(
       title: Text(label),
       trailing: color == null
-          ? Text(
-              context.l10n.notSet,
-              style: TextStyle(fontSize: 13, color: colors.tertiaryLabel),
-            )
+          ? Text(context.l10n.notSet)
           : Container(
               width: 24,
               height: 24,
@@ -490,14 +456,12 @@ class _SchedulePersonalizationPageState
   ) {
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
-            child: Text(l10n.borderStyle),
-          ),
+          Text(l10n.borderStyle, style: const TextStyle(fontSize: 17)),
+          const SizedBox(height: 8),
           McSegmentedControl<ScheduleBorderStyle>(
             groupValue: value,
             onValueChanged: (next) {
@@ -684,23 +648,21 @@ class _CommitSliderState extends State<_CommitSlider> {
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(widget.label),
+              Expanded(
+                child: Text(widget.label, style: const TextStyle(fontSize: 17)),
+              ),
+              const SizedBox(width: 12),
               GestureDetector(
                 onTap: _showInputDialog,
                 child: Text(
                   _format(_value),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: colors.primary,
-                  ),
+                  style: TextStyle(fontSize: 17, color: colors.primary),
                 ),
               ),
             ],
           ),
-          Slider(
+          McSlider(
             value: _value.clamp(widget.min, widget.max).toDouble(),
             min: widget.min,
             max: widget.max,

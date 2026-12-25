@@ -89,6 +89,9 @@ class PrefsKeys {
   /// 触觉反馈相关
   static const String ENABLE_HAPTIC_FEEDBACK = 'enable_haptic_feedback';
 
+  /// 是否使用液态玻璃效果，默认开启。
+  static const String LIQUID_GLASS = 'liquid_glass';
+
   /// 字体设置相关
   static const String FONT_FAMILY = 'font_family';
 

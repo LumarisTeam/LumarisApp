@@ -71,7 +71,7 @@ void main() {
       );
       expect(find.byIcon(CupertinoIcons.minus), findsNothing);
 
-      await tester.tap(find.text('编辑'));
+      await tester.tap(find.bySemanticsLabel('编辑'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 60));
 

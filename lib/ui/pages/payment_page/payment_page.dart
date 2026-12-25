@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../components/page_app_bar.dart';
 import '../../../core/extensions/localization_extensions.dart';
 import '../../../features/basic/models/school.dart';
 import '../../../features/education/models/payment_model.dart';
@@ -75,7 +74,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
 
     if (school != null && !canPayment) {
       return Scaffold(
-        appBar: PageAppBar(title: l10n.payment),
+        appBar: McAppBar(title: l10n.payment),
         body: Center(child: Text(l10n.schoolNotSupported)),
       );
     }
@@ -85,7 +84,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: PageAppBar(
+      appBar: McAppBar(
         title: l10n.payment,
         actions: [
           IconButton(
@@ -128,21 +127,20 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
       children: [
         _buildBalanceCard(payment, colors, l10n),
         if (payment.hasData) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           _buildQrCodeEntry(colors, l10n),
         ],
         const SizedBox(height: 24),
         if (payment.isLoading) ...[
           _buildLoadingStatus(context, colors, l10n),
-          if (payment.hasData) ...[
-            const SizedBox(height: 16),
+          const SizedBox(height: 16),
+          if (payment.hasData)
             _buildRecentTransactionsSection(payment, colors, l10n),
-          ],
-        ] else if (payment.errorMessage.isNotEmpty)
-          _buildLoginPrompt(colors, l10n)
-        else
+        ] else if (payment.errorMessage.isNotEmpty) ...[
+          _buildLoginPrompt(colors, l10n),
+          const SizedBox(height: 24),
+        ] else
           _buildRecentTransactionsSection(payment, colors, l10n),
-        const SizedBox(height: 24),
         _buildSettingsSection(payment, controller, colors, l10n),
         const SizedBox(height: 32),
       ],
@@ -255,19 +253,16 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
   }
 
   Widget _buildQrCodeEntry(McColors colors, AppLocalizations l10n) {
-    return McCard.elevated(
-      padding: EdgeInsets.zero,
-      child: McListTile(
-        leading: Icon(CupertinoIcons.qrcode, color: colors.primary),
-        title: Text(l10n.paymentQrCode),
-        subtitle: Text(l10n.paymentQrCodeSubtitle),
-        trailing: Icon(
-          CupertinoIcons.chevron_right,
-          size: 18,
-          color: colors.tertiaryLabel,
+    return McSection(
+      children: [
+        McListTile(
+          leading: Icon(CupertinoIcons.qrcode, color: colors.primary),
+          title: Text(l10n.paymentQrCode),
+          subtitle: Text(l10n.paymentQrCodeSubtitle),
+          showChevron: true,
+          onTap: () => AppRouter.push(AppRoutes.paymentQrCode),
         ),
-        onTap: () => AppRouter.push(AppRoutes.paymentQrCode),
-      ),
+      ],
     );
   }
 
@@ -283,48 +278,19 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
               r.turnoverType.contains('消费') ||
               r.turnoverType.contains('充值'),
         )
+        .take(10)
         .toList();
 
     if (recentRecords.isEmpty) {
       return const SizedBox.shrink();
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return McSection(
+      margin: const EdgeInsets.only(bottom: 24),
+      header: Text(l10n.recentTransactions),
       children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            l10n.recentTransactions,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: colors.secondaryLabel,
-              letterSpacing: 0.5,
-            ),
-          ),
-        ),
-        McCard.elevated(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: List.generate(recentRecords.length.clamp(0, 10), (index) {
-              final record = recentRecords[index];
-              final isLast = index == recentRecords.length.clamp(0, 10) - 1;
-              return Column(
-                children: [
-                  _buildTransactionItem(record, colors),
-                  if (!isLast)
-                    Divider(
-                      height: 1,
-                      indent: 16,
-                      endIndent: 16,
-                      color: colors.separator.withValues(alpha: 0.05),
-                    ),
-                ],
-              );
-            }),
-          ),
-        ),
+        for (final record in recentRecords)
+          _buildTransactionItem(record, colors),
       ],
     );
   }
@@ -341,10 +307,9 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
       trailing: Text(
         '${isRecharge ? '+' : '-'}${amount.toStringAsFixed(2)}',
         style: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
           color: isRecharge ? colors.success : colors.label,
-          letterSpacing: -0.5,
         ),
       ),
     );
@@ -389,67 +354,41 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
     McColors colors,
     AppLocalizations l10n,
   ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return McSection(
+      header: Text(l10n.settings),
       children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            l10n.settings,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: colors.secondaryLabel,
-              letterSpacing: 0.5,
+        McListTile(
+          leading: Icon(CupertinoIcons.lock, color: colors.primary),
+          title: Text(l10n.paymentPasswordTitle),
+          subtitle: Text(
+            payment.password.isEmpty
+                ? l10n.paymentPasswordSubtitle
+                : '••••••••',
+          ),
+          showChevron: true,
+          onTap: payment.isLoading
+              ? null
+              : () => _showPasswordDialog(controller, payment),
+        ),
+        McListTile(
+          leading: Icon(CupertinoIcons.square_grid_3x2, color: colors.primary),
+          title: Text(l10n.showPaymentTile),
+          subtitle: Text(l10n.showPaymentTileSubtitle),
+          trailing: McSwitch(
+            value: payment.isShowTile,
+            onChanged: (value) => controller.toggleTileShow(value),
+          ),
+        ),
+        if (payment.isShowTile)
+          McListTile(
+            leading: Icon(CupertinoIcons.qrcode, color: colors.primary),
+            title: Text(l10n.paymentTileOpenQrCode),
+            subtitle: Text(l10n.paymentTileOpenQrCodeSubtitle),
+            trailing: McSwitch(
+              value: payment.openQrCodeFromTile,
+              onChanged: controller.setOpenQrCodeFromTile,
             ),
           ),
-        ),
-        McCard.elevated(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              McListTile(
-                leading: Icon(CupertinoIcons.lock, color: colors.primary),
-                title: Text(l10n.paymentPasswordTitle),
-                subtitle: Text(
-                  payment.password.isEmpty
-                      ? l10n.paymentPasswordSubtitle
-                      : '••••••••',
-                ),
-                trailing: Icon(
-                  CupertinoIcons.chevron_right,
-                  size: 18,
-                  color: colors.tertiaryLabel,
-                ),
-                onTap: payment.isLoading
-                    ? null
-                    : () => _showPasswordDialog(controller, payment),
-              ),
-              McListTile(
-                leading: Icon(
-                  CupertinoIcons.square_grid_3x2,
-                  color: colors.primary,
-                ),
-                title: Text(l10n.showPaymentTile),
-                subtitle: Text(l10n.showPaymentTileSubtitle),
-                trailing: CupertinoSwitch(
-                  value: payment.isShowTile,
-                  onChanged: (value) => controller.toggleTileShow(value),
-                ),
-              ),
-              if (payment.isShowTile)
-                McListTile(
-                  leading: Icon(CupertinoIcons.qrcode, color: colors.primary),
-                  title: Text(l10n.paymentTileOpenQrCode),
-                  subtitle: Text(l10n.paymentTileOpenQrCodeSubtitle),
-                  trailing: CupertinoSwitch(
-                    value: payment.openQrCodeFromTile,
-                    onChanged: controller.setOpenQrCodeFromTile,
-                  ),
-                ),
-            ],
-          ),
-        ),
       ],
     );
   }

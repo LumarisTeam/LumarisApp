@@ -56,7 +56,7 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: McRadii.cardBorder,
+        borderRadius: BorderRadius.circular(McGlassTheme.cardRadiusOf(context)),
         border: Border.all(
           color: foreground.withValues(alpha: 0.08),
           width: 0.5,
@@ -447,7 +447,7 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
     final selected = await showMcBottomSheet<String>(
       context: context,
       showHandle: true,
-      contentPadding: const EdgeInsets.all(24),
+      contentPadding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
       scrollable: true,
       maxHeight: MediaQuery.sizeOf(context).height * 0.75,
       builder: (sheetContext) {
@@ -455,60 +455,79 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
         return Column(
           key: const ValueKey('schedule-color-theme-picker'),
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.colorTheme,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                l10n.colorTheme,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
             const SizedBox(height: 16),
-            ...ScheduleColorThemeCatalog.builtInIds.map((id) {
-              return McListTile(
-                key: ValueKey('schedule-color-theme-option-$id'),
-                leading: _palettePreview(
-                  ScheduleColorThemeCatalog.accentsById[id]!,
-                ),
-                title: Text(ScheduleColorThemeCatalog.displayNames[id]!),
-                trailing: activeId == id
-                    ? Icon(
-                        CupertinoIcons.check_mark,
-                        size: 18,
-                        color: Theme.of(sheetContext).colorScheme.primary,
-                      )
-                    : null,
-                onTap: () => Navigator.of(sheetContext).pop(id),
-              );
-            }),
-            if (customThemes.isNotEmpty) ...[
-              const SizedBox(height: 14),
-              _themeSectionTitle(l10n.customThemes),
-              ...customThemes.entries.map((entry) {
-                return McListTile(
-                  key: ValueKey('schedule-color-theme-option-${entry.key}'),
-                  leading: _palettePreview(entry.value.colors),
-                  title: Text(
-                    entry.value.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+            McSection(
+              children: [
+                for (final id in ScheduleColorThemeCatalog.builtInIds)
+                  McListTile(
+                    key: ValueKey('schedule-color-theme-option-$id'),
+                    leading: _palettePreview(
+                      ScheduleColorThemeCatalog.accentsById[id]!,
+                    ),
+                    title: Text(ScheduleColorThemeCatalog.displayNames[id]!),
+                    trailing: activeId == id
+                        ? Icon(
+                            CupertinoIcons.check_mark,
+                            size: 18,
+                            color: Theme.of(sheetContext).colorScheme.primary,
+                          )
+                        : null,
+                    onTap: () => Navigator.of(sheetContext).pop(id),
                   ),
-                  subtitle: Text(l10n.colorCount(entry.value.colors.length)),
-                  trailing: activeId == entry.key
-                      ? Icon(
-                          CupertinoIcons.check_mark,
-                          size: 18,
-                          color: Theme.of(sheetContext).colorScheme.primary,
-                        )
-                      : null,
-                  onTap: () => Navigator.of(sheetContext).pop(entry.key),
-                );
-              }),
+              ],
+            ),
+            if (customThemes.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              McSection(
+                header: Text(l10n.customThemes),
+                children: [
+                  for (final entry in customThemes.entries)
+                    McListTile(
+                      key: ValueKey('schedule-color-theme-option-${entry.key}'),
+                      leading: _palettePreview(entry.value.colors),
+                      title: Text(
+                        entry.value.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        l10n.colorCount(entry.value.colors.length),
+                      ),
+                      trailing: activeId == entry.key
+                          ? Icon(
+                              CupertinoIcons.check_mark,
+                              size: 18,
+                              color: Theme.of(sheetContext).colorScheme.primary,
+                            )
+                          : null,
+                      onTap: () => Navigator.of(sheetContext).pop(entry.key),
+                    ),
+                ],
+              ),
             ],
-            const SizedBox(height: 12),
-            McListTile(
-              key: const ValueKey('schedule-color-theme-new'),
-              leading: const Icon(CupertinoIcons.add),
-              title: Text(l10n.newCustomTheme),
-              onTap: () => Navigator.of(sheetContext).pop(_newThemeSentinel),
+            const SizedBox(height: 24),
+            McSection(
+              children: [
+                McListTile(
+                  key: const ValueKey('schedule-color-theme-new'),
+                  leading: const Icon(CupertinoIcons.add, size: 21),
+                  title: Text(l10n.newCustomTheme),
+                  onTap: () =>
+                      Navigator.of(sheetContext).pop(_newThemeSentinel),
+                ),
+              ],
             ),
           ],
         );
@@ -524,20 +543,6 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
     await ref
         .read(scheduleStyleStoreProvider.notifier)
         .applyColorPoolTheme(isDark: _isDark, themeId: selected);
-  }
-
-  Widget _themeSectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Text(
-        title,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: context.mc.colors.secondaryLabel,
-        ),
-      ),
-    );
   }
 
   Widget _palettePreview(List<Color> colors) {

@@ -94,19 +94,6 @@ IconData developerStatusIcon(DeveloperReadStatus status) {
   };
 }
 
-IconData developerSectionIcon(DeveloperSection section) {
-  return switch (section) {
-    DeveloperSection.overview => CupertinoIcons.info_circle,
-    DeveloperSection.business => CupertinoIcons.briefcase,
-    DeveloperSection.runtime => CupertinoIcons.gear_alt,
-    DeveloperSection.storage => CupertinoIcons.archivebox,
-    DeveloperSection.session =>
-      CupertinoIcons.person_crop_circle_badge_checkmark,
-    DeveloperSection.system => CupertinoIcons.device_phone_portrait,
-    DeveloperSection.logs => CupertinoIcons.doc_text,
-  };
-}
-
 String formatDeveloperTimestamp(DateTime? value) {
   if (value == null) return '—';
   final local = value.toLocal();

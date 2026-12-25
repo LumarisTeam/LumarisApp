@@ -1,6 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -12,51 +11,26 @@ class AuthorPage extends StatelessWidget {
     final l10n = context.l10n;
     final colors = context.mc.colors;
 
-    return Scaffold(
+    return McPageScaffold(
+      navigationBarStyle: McNavigationBarStyle.compact,
+      physics: null,
+      title: l10n.aboutAuthor,
       backgroundColor: colors.groupedBackground,
-      body: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverAppBar.large(
-            title: Text(
-              l10n.aboutAuthor,
-              style: TextStyle(
-                color: colors.label,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            backgroundColor: colors.groupedBackground,
-            centerTitle: false,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            surfaceTintColor: Colors.transparent,
-          ),
-          SliverToBoxAdapter(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 600),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-                  child: Column(
-                    children: [
-                      _buildHeader(context),
-                      const SizedBox(height: 32),
-                      _buildSectionHeader(context, l10n.coreTeam),
-                      _buildTeamSection(context),
-                      const SizedBox(height: 32),
-                      _buildSectionHeader(context, l10n.specialThanks),
-                      _buildThanksSection(context),
-                      const SizedBox(height: 32),
-                      _buildSectionHeader(context, l10n.contactUs),
-                      _buildContactSection(context),
-                      const SizedBox(height: 48),
-                      _buildFooter(context),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+      maxContentWidth: 600,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildHeader(context),
+          const SizedBox(height: 32),
+          _buildTeamSection(context),
+          const SizedBox(height: 24),
+          McSectionHeader(title: Text(l10n.specialThanks)),
+          _buildThanksSection(context),
+          const SizedBox(height: 24),
+          _buildContactSection(context),
+          const SizedBox(height: 48),
+          _buildFooter(context),
         ],
       ),
     );
@@ -107,24 +81,6 @@ class AuthorPage extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader(BuildContext context, String title) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          title.toUpperCase(),
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: context.mc.colors.secondaryLabel,
-            letterSpacing: 0.5,
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildTeamSection(BuildContext context) {
     final colors = context.mc.colors;
     final members = [
@@ -138,65 +94,32 @@ class AuthorPage extends StatelessWidget {
       {'name': 'ZionPu', 'role': 'Developer'},
     ];
 
-    return McCard.elevated(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: List.generate(members.length, (index) {
-          final member = members[index];
-          final isFirst = index == 0;
-          final isLast = index == members.length - 1;
-
-          return Column(
-            children: [
-              McListTile(
-                borderRadius: BorderRadius.vertical(
-                  top: isFirst ? McRadii.cardRadius : Radius.zero,
-                  bottom: isLast ? McRadii.cardRadius : Radius.zero,
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                leading: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: ShapeDecoration(
-                    color: colors.primary.withValues(alpha: 0.1),
-                    shape: McSmoothCorners.shape(McRadii.controlBorder),
-                  ),
-                  child: Icon(
-                    CupertinoIcons.person_fill,
-                    size: 20,
-                    color: colors.primary,
-                  ),
-                ),
-                title: Text(
-                  member['name']!,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                subtitle: Text(
-                  member['role']!,
-                  style: TextStyle(fontSize: 13, color: colors.secondaryLabel),
-                ),
-                showChevron: true,
-                onTap: () {
-                  // Future: Show profile or GitHub
-                },
+    return McSection(
+      header: Text(context.l10n.coreTeam),
+      children: [
+        for (final member in members)
+          McListTile(
+            leading: Container(
+              width: 36,
+              height: 36,
+              decoration: ShapeDecoration(
+                color: colors.primary.withValues(alpha: 0.1),
+                shape: McSmoothCorners.shape(McRadii.controlBorder),
               ),
-              if (!isLast)
-                Divider(
-                  height: 1,
-                  indent: 64,
-                  thickness: 0.5,
-                  color: colors.separator.withValues(alpha: 0.1),
-                ),
-            ],
-          );
-        }),
-      ),
+              child: Icon(
+                CupertinoIcons.person_fill,
+                size: 20,
+                color: colors.primary,
+              ),
+            ),
+            title: Text(member['name']!),
+            subtitle: Text(member['role']!),
+            showChevron: true,
+            onTap: () {
+              // Future: Show profile or GitHub
+            },
+          ),
+      ],
     );
   }
 
@@ -204,7 +127,7 @@ class AuthorPage extends StatelessWidget {
     final l10n = context.l10n;
     final colors = context.mc.colors;
     return McCard.elevated(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -254,53 +177,25 @@ class AuthorPage extends StatelessWidget {
       },
     ];
 
-    return McCard.elevated(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: List.generate(items.length, (index) {
-          final item = items[index];
-          final isFirst = index == 0;
-          final isLast = index == items.length - 1;
-
-          return Column(
-            children: [
-              McListTile(
-                borderRadius: BorderRadius.vertical(
-                  top: isFirst ? McRadii.cardRadius : Radius.zero,
-                  bottom: isLast ? McRadii.cardRadius : Radius.zero,
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                leading: Icon(
-                  item['icon'] as IconData,
-                  color: item['color'] as Color,
-                  size: 22,
-                ),
-                title: Text(
-                  item['title'] as String,
-                  style: const TextStyle(fontSize: 17),
-                ),
-                showChevron: true,
-                onTap: () async {
-                  final url = Uri.parse(item['url'] as String);
-                  if (await canLaunchUrl(url)) {
-                    await launchUrl(url, mode: LaunchMode.externalApplication);
-                  }
-                },
-              ),
-              if (!isLast)
-                Divider(
-                  height: 1,
-                  indent: 56,
-                  thickness: 0.5,
-                  color: colors.separator.withValues(alpha: 0.1),
-                ),
-            ],
-          );
-        }),
-      ),
+    return McSection(
+      header: Text(l10n.contactUs),
+      children: [
+        for (final item in items)
+          McListTile(
+            leading: Icon(
+              item['icon'] as IconData,
+              color: item['color'] as Color,
+            ),
+            title: Text(item['title'] as String),
+            showChevron: true,
+            onTap: () async {
+              final url = Uri.parse(item['url'] as String);
+              if (await canLaunchUrl(url)) {
+                await launchUrl(url, mode: LaunchMode.externalApplication);
+              }
+            },
+          ),
+      ],
     );
   }
 

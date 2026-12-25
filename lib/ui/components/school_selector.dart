@@ -47,13 +47,15 @@ class SchoolSelector extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         child: Row(
           children: [
-            Icon(CupertinoIcons.building_2_fill, color: iconColor, size: 22),
-            const SizedBox(width: 16),
+            Icon(CupertinoIcons.building_2_fill, color: iconColor, size: 18),
+            const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                selectedSchool?.name ?? context.l10n.selectSchool,
-                style: const TextStyle(fontSize: 17),
-                overflow: TextOverflow.ellipsis,
+              child: McSeparatorAnchor(
+                child: Text(
+                  selectedSchool?.name ?? context.l10n.selectSchool,
+                  style: const TextStyle(fontSize: 17),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
             Icon(CupertinoIcons.chevron_down, color: iconColor, size: 16),

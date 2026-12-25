@@ -245,6 +245,8 @@
   "customFont": "カスタム",
   "hapticFeedback": "触覚フィードバック",
   "hapticFeedbackSubtitle": "ボトムナビゲーションタップ時に振動",
+  "liquidGlass": "Liquid Glass",
+  "liquidGlassSubtitle": "オフにするとすりガラス表示と全幅のタブバーに戻ります",
   "showTomorrowCourses": "明日の授業を表示",
   "showTomorrowCoursesSubtitle": "本日の授業がない場合に明日の授業を表示",
   "courseReminder": "授業リマインダー",

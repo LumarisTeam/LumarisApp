@@ -129,7 +129,7 @@ void main() {
   ) async {
     await _openPage(tester, _timetable);
 
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(find.byType(McButton));
     await tester.pumpAndSettle(const Duration(seconds: 1));
 
     final saved = PrefsService.instance.getString(PrefsKeys.GUEST_COURSE_DATA);
@@ -141,15 +141,13 @@ void main() {
   testWidgets('should_allow_retry_when_no_course_is_parsed', (tester) async {
     await _openPage(tester, '<html><body>没有课表</body></html>');
 
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(find.byType(McButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    final button = tester.widget<FloatingActionButton>(
-      find.byType(FloatingActionButton),
-    );
+    final button = tester.widget<McButton>(find.byType(McButton));
     expect(button.onPressed, isNotNull);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(button.loading, isFalse);
     await tester.pumpAndSettle(const Duration(seconds: 5));
   });
 }

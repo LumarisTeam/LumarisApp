@@ -117,6 +117,7 @@ Map<String, Object?> _serializeStateRaw(String key, Object? value) {
         'isShowTomorrow': state.isShowTomorrow,
         'pageIndex': state.pageIndex,
         'enableHapticFeedback': state.enableHapticFeedback,
+        'liquidGlass': state.liquidGlass,
         'updateIgnored': state.updateIgnored,
         'fontFamily': state.fontFamily,
         'showCourseGrid': state.showCourseGrid,

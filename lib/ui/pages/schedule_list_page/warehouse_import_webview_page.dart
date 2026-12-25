@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoActivityIndicator, CupertinoIcons;
 import 'package:curriculum/warehouse.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,8 +18,6 @@ import 'package:ios_club_app/state/schedule_store.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-
-import '../../components/page_app_bar.dart';
 
 /// 打开适配器 WebView 所需的参数。
 class WarehouseImportArgs {
@@ -301,7 +300,7 @@ class _WarehouseImportWebViewPageState
     final colors = context.mc.colors;
 
     return Scaffold(
-      appBar: PageAppBar(title: widget.args.schoolName),
+      appBar: McAppBar(title: widget.args.schoolName),
       body: Column(
         children: [
           Container(
@@ -317,29 +316,17 @@ class _WarehouseImportWebViewPageState
           Expanded(child: _buildBody(l10n)),
           Padding(
             padding: const EdgeInsets.all(16),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _pageReady && !_isImporting && !_hasPreparationError
-                    ? _startImport
-                    : null,
-                icon: _isImporting
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(CupertinoIcons.arrow_down_to_line),
-                label: Text(
-                  _isImporting
-                      ? l10n.warehouseImportInProgress
-                      : l10n.startImport,
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size.fromHeight(48),
-                ),
+            child: McButton.primary(
+              expand: true,
+              loading: _isImporting,
+              onPressed: _pageReady && !_hasPreparationError
+                  ? _startImport
+                  : null,
+              icon: const Icon(CupertinoIcons.arrow_down_to_line),
+              child: Text(
+                _isImporting
+                    ? l10n.warehouseImportInProgress
+                    : l10n.startImport,
               ),
             ),
           ),
@@ -354,7 +341,7 @@ class _WarehouseImportWebViewPageState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(),
+            const CupertinoActivityIndicator(radius: 14),
             const SizedBox(height: 16),
             Text(l10n.loading),
           ],
@@ -373,7 +360,7 @@ class _WarehouseImportWebViewPageState
               const SizedBox(height: 12),
               Text(l10n.warehouseImportFailed, textAlign: TextAlign.center),
               const SizedBox(height: 16),
-              FilledButton(onPressed: _prepare, child: Text(l10n.retry)),
+              McButton.primary(onPressed: _prepare, child: Text(l10n.retry)),
             ],
           ),
         ),
@@ -421,22 +408,18 @@ class _WebViewImportHost implements WarehouseImportHost {
   }) async {
     if (!_state.mounted) return;
     final l10n = _state.context.l10n;
-    await showDialog<void>(
+    await showMcDialog<void>(
       context: _state.context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(content),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(
-              confirmText != null && confirmText.trim().isNotEmpty
-                  ? confirmText
-                  : l10n.ok,
-            ),
-          ),
-        ],
-      ),
+      title: title,
+      message: content,
+      actions: [
+        McDialogAction<void>(
+          label: confirmText != null && confirmText.trim().isNotEmpty
+              ? confirmText
+              : l10n.ok,
+          isDefaultAction: true,
+        ),
+      ],
     );
   }
 
@@ -452,63 +435,72 @@ class _WebViewImportHost implements WarehouseImportHost {
     final controller = TextEditingController(text: defaultText);
 
     try {
-      return await showDialog<String>(
+      String? errorText;
+      var isSubmitting = false;
+      Future<void> Function()? submit;
+
+      return await showMcDialog<String>(
         context: _state.context,
-        builder: (dialogContext) {
-          String? errorText;
-          var isSubmitting = false;
-
-          return StatefulBuilder(
-            builder: (context, setDialogState) {
-              Future<void> submitWithState() async {
-                if (isSubmitting) return;
-                isSubmitting = true;
-                try {
-                  final value = controller.text;
-                  final validator = validatorJsFunction?.trim() ?? '';
-                  if (validator.isNotEmpty) {
-                    final raw = await evaluateJavascript(
-                      '$validator(${jsonEncode(value)})',
-                    );
-                    final error = _validatorError(raw);
-                    if (error != null) {
-                      setDialogState(() => errorText = error);
-                      return;
+        title: title,
+        content: StatefulBuilder(
+          builder: (context, setState) {
+            submit = () async {
+              if (isSubmitting) return;
+              isSubmitting = true;
+              try {
+                final value = controller.text;
+                final validator = validatorJsFunction?.trim() ?? '';
+                if (validator.isNotEmpty) {
+                  final raw = await evaluateJavascript(
+                    '$validator(${jsonEncode(value)})',
+                  );
+                  final error = _validatorError(raw);
+                  if (error != null) {
+                    if (context.mounted) {
+                      setState(() => errorText = error);
                     }
+                    return;
                   }
-                  if (dialogContext.mounted) {
-                    Navigator.of(dialogContext).pop(value);
-                  }
-                } finally {
-                  isSubmitting = false;
                 }
+                if (context.mounted) Navigator.of(context).pop(value);
+              } finally {
+                isSubmitting = false;
               }
-
-              return AlertDialog(
-                title: Text(title),
-                content: TextField(
+            };
+            final error = errorText;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                McField.text(
                   controller: controller,
                   autofocus: true,
-                  decoration: InputDecoration(
-                    hintText: tip,
-                    errorText: errorText,
-                  ),
-                  onSubmitted: (_) => unawaited(submitWithState()),
+                  placeholder: tip,
+                  onFieldSubmitted: (_) => unawaited(submit?.call()),
                 ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(dialogContext).pop(),
-                    child: Text(l10n.cancel),
-                  ),
-                  FilledButton(
-                    onPressed: () => unawaited(submitWithState()),
-                    child: Text(l10n.ok),
+                if (error != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    error,
+                    style: TextStyle(
+                      color: context.mc.colors.danger,
+                      fontSize: 13,
+                    ),
                   ),
                 ],
-              );
-            },
-          );
-        },
+              ],
+            );
+          },
+        ),
+        actions: [
+          McDialogAction<String>(label: l10n.cancel),
+          McDialogAction<String>(
+            label: l10n.ok,
+            isDefaultAction: true,
+            autoPop: false,
+            onPressed: () => submit?.call(),
+          ),
+        ],
       );
     } finally {
       controller.dispose();
@@ -524,15 +516,15 @@ class _WebViewImportHost implements WarehouseImportHost {
     if (!_state.mounted || items.isEmpty) return null;
     final l10n = _state.context.l10n;
 
-    return showModalBottomSheet<int>(
+    return showMcBottomSheet<int>(
       context: _state.context,
-      showDragHandle: true,
       builder: (context) => SafeArea(
+        top: false,
         child: ListView(
           shrinkWrap: true,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: Text(
                 title,
                 style: const TextStyle(
@@ -541,19 +533,22 @@ class _WebViewImportHost implements WarehouseImportHost {
                 ),
               ),
             ),
-            for (var index = 0; index < items.length; index++)
-              McListTile(
-                borderRadius: BorderRadius.zero,
-                selected: index == defaultIndex,
-                leading: index == defaultIndex
-                    ? const Icon(CupertinoIcons.checkmark_circle_fill)
-                    : null,
-                title: Text(items[index]),
-                onTap: () => Navigator.of(context).pop(index),
-              ),
+            McSection(
+              children: [
+                for (var index = 0; index < items.length; index++)
+                  McListTile(
+                    selected: index == defaultIndex,
+                    leading: index == defaultIndex
+                        ? const Icon(CupertinoIcons.checkmark_circle_fill)
+                        : null,
+                    title: Text(items[index]),
+                    onTap: () => Navigator.of(context).pop(index),
+                  ),
+              ],
+            ),
             Padding(
-              padding: const EdgeInsets.all(8),
-              child: TextButton(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: McButton.secondary(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(l10n.cancel),
               ),

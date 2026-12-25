@@ -43,10 +43,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('编辑'), findsOneWidget);
-    await tester.tap(find.text('编辑'));
+    expect(find.bySemanticsLabel('编辑'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('编辑'));
     await tester.pumpAndSettle();
-    expect(find.text('完成'), findsOneWidget);
+    expect(find.bySemanticsLabel('完成'), findsOneWidget);
   });
 
   testWidgets('available_tiles_list_is_hidden_when_no_hidden_tiles', (

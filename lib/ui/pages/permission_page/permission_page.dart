@@ -8,8 +8,6 @@ import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
 import 'package:ios_club_app/core/utils/platform_utils.dart';
 
-import '../../components/page_app_bar.dart';
-
 /// 权限管理页：集中展示应用用到的系统权限，并支持申请或跳转系统设置。
 class PermissionPage extends StatefulWidget {
   const PermissionPage({super.key, this.isMobileOverride});
@@ -168,7 +166,7 @@ class _PermissionPageState extends State<PermissionPage>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: PageAppBar(
+      appBar: McAppBar(
         title: l10n.permissionManagement,
         actions: [
           IconButton(
@@ -215,11 +213,7 @@ class _PermissionPageState extends State<PermissionPage>
                         total: specs.length,
                       ),
                       const SizedBox(height: 24),
-                      _buildSectionTitle(context, l10n.permissionSectionTitle),
-                      const SizedBox(height: 12),
-                      _buildPermissionCard(context, specs),
-                      const SizedBox(height: 16),
-                      _buildFootnote(context),
+                      _buildPermissionSection(context, specs),
                     ],
                   ],
                 ),
@@ -336,64 +330,53 @@ class _PermissionPageState extends State<PermissionPage>
     );
   }
 
-  Widget _buildPermissionCard(
+  Widget _buildPermissionSection(
     BuildContext context,
     List<_PermissionSpec> specs,
   ) {
-    final colors = context.mc.colors;
+    final l10n = context.l10n;
 
-    return McCard.elevated(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          for (var index = 0; index < specs.length; index++) ...[
-            if (index > 0)
-              Container(
-                height: 0.5,
-                margin: const EdgeInsets.only(left: 64),
-                color: colors.separator,
-              ),
-            _buildPermissionTile(context, specs[index]),
-          ],
-          if (_isAndroid && _hidden != null) ...[
-            Divider(height: 0.5, indent: 64, color: colors.separator),
-            McListTile(
-              leading: _permissionIcon(
-                CupertinoIcons.eye_slash_fill,
-                colors.indigo,
-              ),
-              title: Text(context.l10n.hideFromRecents),
-              subtitle: Text(
-                _restoreFailed
-                    ? context.l10n.hideFromRecentsFailed
-                    : context.l10n.hideFromRecentsHint,
-              ),
-              onTap: _restoreFailed && !_saving ? () => _setHidden(true) : null,
-              trailing: _restoreFailed
-                  ? CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: _saving ? null : () => _setHidden(false),
-                      child: Text(context.l10n.stopHidingFromRecents),
-                    )
-                  : CupertinoSwitch(
-                      value: _hidden!,
-                      onChanged: _saving ? null : _setHidden,
-                    ),
+    return McSection(
+      header: Text(l10n.permissionSectionTitle),
+      footer: Text(l10n.permissionFootnote),
+      children: [
+        for (final spec in specs) _buildPermissionTile(context, spec),
+        if (_isAndroid && _hidden != null)
+          McListTile(
+            leading: _permissionIcon(
+              CupertinoIcons.eye_slash_fill,
+              context.mc.colors.indigo,
             ),
-          ],
-        ],
-      ),
+            title: Text(l10n.hideFromRecents),
+            subtitle: Text(
+              _restoreFailed
+                  ? l10n.hideFromRecentsFailed
+                  : l10n.hideFromRecentsHint,
+            ),
+            onTap: _restoreFailed && !_saving ? () => _setHidden(true) : null,
+            trailing: _restoreFailed
+                ? McButton.secondary(
+                    size: McButtonSize.small,
+                    onPressed: _saving ? null : () => _setHidden(false),
+                    child: Text(l10n.stopHidingFromRecents),
+                  )
+                : McSwitch(
+                    value: _hidden!,
+                    onChanged: _saving ? null : _setHidden,
+                  ),
+          ),
+      ],
     );
   }
 
   Widget _permissionIcon(IconData icon, Color tint) => Container(
     width: 36,
     height: 36,
-    decoration: BoxDecoration(
+    decoration: ShapeDecoration(
       color: tint.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(10),
+      shape: McSmoothCorners.shape(McRadii.controlBorder),
     ),
-    child: Icon(icon, size: 18, color: tint),
+    child: Icon(icon, size: 20, color: tint),
   );
 
   Widget _buildPermissionTile(BuildContext context, _PermissionSpec spec) {
@@ -551,42 +534,6 @@ class _PermissionPageState extends State<PermissionPage>
     if (confirmed == true) {
       await openAppSettings();
     }
-  }
-
-  Widget _buildSectionTitle(BuildContext context, String title) {
-    final colors = context.mc.colors;
-
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Text(
-          title.toUpperCase(),
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0.5,
-            color: colors.secondaryLabel,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFootnote(BuildContext context) {
-    final colors = context.mc.colors;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Text(
-        context.l10n.permissionFootnote,
-        style: TextStyle(
-          fontSize: 12,
-          height: 1.4,
-          color: colors.tertiaryLabel,
-        ),
-      ),
-    );
   }
 }
 

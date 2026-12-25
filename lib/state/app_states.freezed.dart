@@ -643,6 +643,7 @@ mixin _$SettingsState {
   bool get isShowTomorrow => throw _privateConstructorUsedError;
   int get pageIndex => throw _privateConstructorUsedError;
   bool get enableHapticFeedback => throw _privateConstructorUsedError;
+  bool get liquidGlass => throw _privateConstructorUsedError;
   bool get updateIgnored => throw _privateConstructorUsedError;
   String get fontFamily => throw _privateConstructorUsedError;
   bool get showCourseGrid => throw _privateConstructorUsedError;
@@ -677,6 +678,7 @@ abstract class $SettingsStateCopyWith<$Res> {
     bool isShowTomorrow,
     int pageIndex,
     bool enableHapticFeedback,
+    bool liquidGlass,
     bool updateIgnored,
     String fontFamily,
     bool showCourseGrid,
@@ -713,6 +715,7 @@ class _$SettingsStateCopyWithImpl<$Res, $Val extends SettingsState>
     Object? isShowTomorrow = null,
     Object? pageIndex = null,
     Object? enableHapticFeedback = null,
+    Object? liquidGlass = null,
     Object? updateIgnored = null,
     Object? fontFamily = null,
     Object? showCourseGrid = null,
@@ -750,6 +753,10 @@ class _$SettingsStateCopyWithImpl<$Res, $Val extends SettingsState>
             enableHapticFeedback: null == enableHapticFeedback
                 ? _value.enableHapticFeedback
                 : enableHapticFeedback // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            liquidGlass: null == liquidGlass
+                ? _value.liquidGlass
+                : liquidGlass // ignore: cast_nullable_to_non_nullable
                       as bool,
             updateIgnored: null == updateIgnored
                 ? _value.updateIgnored
@@ -832,6 +839,7 @@ abstract class _$$SettingsStateImplCopyWith<$Res>
     bool isShowTomorrow,
     int pageIndex,
     bool enableHapticFeedback,
+    bool liquidGlass,
     bool updateIgnored,
     String fontFamily,
     bool showCourseGrid,
@@ -867,6 +875,7 @@ class __$$SettingsStateImplCopyWithImpl<$Res>
     Object? isShowTomorrow = null,
     Object? pageIndex = null,
     Object? enableHapticFeedback = null,
+    Object? liquidGlass = null,
     Object? updateIgnored = null,
     Object? fontFamily = null,
     Object? showCourseGrid = null,
@@ -904,6 +913,10 @@ class __$$SettingsStateImplCopyWithImpl<$Res>
         enableHapticFeedback: null == enableHapticFeedback
             ? _value.enableHapticFeedback
             : enableHapticFeedback // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        liquidGlass: null == liquidGlass
+            ? _value.liquidGlass
+            : liquidGlass // ignore: cast_nullable_to_non_nullable
                   as bool,
         updateIgnored: null == updateIgnored
             ? _value.updateIgnored
@@ -979,6 +992,7 @@ class _$SettingsStateImpl implements _SettingsState {
     this.isShowTomorrow = false,
     this.pageIndex = 0,
     this.enableHapticFeedback = false,
+    this.liquidGlass = true,
     this.updateIgnored = false,
     this.fontFamily = '',
     this.showCourseGrid = false,
@@ -1011,6 +1025,9 @@ class _$SettingsStateImpl implements _SettingsState {
   @override
   @JsonKey()
   final bool enableHapticFeedback;
+  @override
+  @JsonKey()
+  final bool liquidGlass;
   @override
   @JsonKey()
   final bool updateIgnored;
@@ -1056,7 +1073,7 @@ class _$SettingsStateImpl implements _SettingsState {
 
   @override
   String toString() {
-    return 'SettingsState(isRemind: $isRemind, remindTime: $remindTime, isShowTomorrow: $isShowTomorrow, pageIndex: $pageIndex, enableHapticFeedback: $enableHapticFeedback, updateIgnored: $updateIgnored, fontFamily: $fontFamily, showCourseGrid: $showCourseGrid, themeMode: $themeMode, themeColor: $themeColor, localeCode: $localeCode, scheduleBackground: $scheduleBackground, customBackgroundImage: $customBackgroundImage, customBackgroundIsDark: $customBackgroundIsDark, customBackgroundImageLight: $customBackgroundImageLight, customBackgroundImageDark: $customBackgroundImageDark, customBackgroundIsDarkLight: $customBackgroundIsDarkLight, customBackgroundIsDarkDark: $customBackgroundIsDarkDark, schoolId: $schoolId, hasAcceptedAgreement: $hasAcceptedAgreement)';
+    return 'SettingsState(isRemind: $isRemind, remindTime: $remindTime, isShowTomorrow: $isShowTomorrow, pageIndex: $pageIndex, enableHapticFeedback: $enableHapticFeedback, liquidGlass: $liquidGlass, updateIgnored: $updateIgnored, fontFamily: $fontFamily, showCourseGrid: $showCourseGrid, themeMode: $themeMode, themeColor: $themeColor, localeCode: $localeCode, scheduleBackground: $scheduleBackground, customBackgroundImage: $customBackgroundImage, customBackgroundIsDark: $customBackgroundIsDark, customBackgroundImageLight: $customBackgroundImageLight, customBackgroundImageDark: $customBackgroundImageDark, customBackgroundIsDarkLight: $customBackgroundIsDarkLight, customBackgroundIsDarkDark: $customBackgroundIsDarkDark, schoolId: $schoolId, hasAcceptedAgreement: $hasAcceptedAgreement)';
   }
 
   @override
@@ -1074,6 +1091,8 @@ class _$SettingsStateImpl implements _SettingsState {
                 other.pageIndex == pageIndex) &&
             (identical(other.enableHapticFeedback, enableHapticFeedback) ||
                 other.enableHapticFeedback == enableHapticFeedback) &&
+            (identical(other.liquidGlass, liquidGlass) ||
+                other.liquidGlass == liquidGlass) &&
             (identical(other.updateIgnored, updateIgnored) ||
                 other.updateIgnored == updateIgnored) &&
             (identical(other.fontFamily, fontFamily) ||
@@ -1129,6 +1148,7 @@ class _$SettingsStateImpl implements _SettingsState {
     isShowTomorrow,
     pageIndex,
     enableHapticFeedback,
+    liquidGlass,
     updateIgnored,
     fontFamily,
     showCourseGrid,
@@ -1160,6 +1180,7 @@ abstract class _SettingsState implements SettingsState {
     final bool isShowTomorrow,
     final int pageIndex,
     final bool enableHapticFeedback,
+    final bool liquidGlass,
     final bool updateIgnored,
     final String fontFamily,
     final bool showCourseGrid,
@@ -1187,6 +1208,8 @@ abstract class _SettingsState implements SettingsState {
   int get pageIndex;
   @override
   bool get enableHapticFeedback;
+  @override
+  bool get liquidGlass;
   @override
   bool get updateIgnored;
   @override

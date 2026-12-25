@@ -73,7 +73,7 @@ Future<ProviderContainer> _submitLogin(WidgetTester tester) async {
   await tester.enterText(fields.at(1), 'secret-password');
 
   // 勾选协议后登录按钮才可用。
-  await tester.tap(find.byType(Checkbox).first);
+  await tester.tap(find.byType(McCheckbox).first);
   await tester.pump();
   await tester.tap(find.byType(CupertinoButton).last);
   await tester.pump();

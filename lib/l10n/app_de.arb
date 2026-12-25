@@ -245,6 +245,8 @@
   "customFont": "Benutzerdefiniert",
   "hapticFeedback": "Haptisches Feedback",
   "hapticFeedbackSubtitle": "Vibrieren beim Antippen der unteren Navigation",
+  "liquidGlass": "Liquid Glass",
+  "liquidGlassSubtitle": "Ausschalten für Milchglas und durchgehende Tableiste",
   "showTomorrowCourses": "Morgige Kurse anzeigen",
   "showTomorrowCoursesSubtitle": "Zeigt die Kurse von morgen an, wenn heute keine Kurse stattfinden",
   "courseReminder": "Kurserinnerung",

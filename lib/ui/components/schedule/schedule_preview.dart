@@ -66,7 +66,7 @@ class _SchedulePreviewState extends State<SchedulePreview> {
 
     return RepaintBoundary(
       child: ClipRRect(
-        borderRadius: McRadii.cardBorder,
+        borderRadius: BorderRadius.circular(McGlassTheme.cardRadiusOf(context)),
         child: Theme(
           data: _themeFor(context, widget.isDark),
           child: Builder(

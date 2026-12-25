@@ -152,7 +152,7 @@ void main() {
     expect(find.text('Lumaris MCP'), findsOneWidget);
     expect(find.textContaining(McpConstants.endpoint), findsWidgets);
     expect(find.text('Streamable HTTP · POST'), findsOneWidget);
-    expect(find.text('ACCESS TOKEN'), findsOneWidget);
+    expect(find.text('Access token'), findsOneWidget);
     expect(find.text('No token set'), findsOneWidget);
     expect(find.text('Test connection'), findsOneWidget);
     expect(find.text('Copy JSON config'), findsOneWidget);
@@ -375,8 +375,8 @@ void main() {
     await tester.tap(find.widgetWithText(McButton, 'Delete'));
     await tester.pumpAndSettle();
 
-    // 弹窗标题是令牌小节名，正文解释将会发生什么。
-    expect(find.text('Access token'), findsOneWidget);
+    // 弹窗标题与页面的令牌小节同名，正文解释将会发生什么。
+    expect(find.text('Access token'), findsNWidgets(2));
     expect(find.text('Clear the saved token?'), findsOneWidget);
     // 页面与弹窗各有一个 Delete。
     expect(find.text('Delete'), findsNWidgets(2));
@@ -392,7 +392,7 @@ void main() {
           ?.text,
       '',
     );
-    expect(find.text('Access token'), findsNothing);
+    expect(find.text('Access token'), findsOneWidget);
     expect(find.text('No token set'), findsOneWidget);
     expect(_buttonWithText(tester, 'Delete').onPressed, isNull);
   });

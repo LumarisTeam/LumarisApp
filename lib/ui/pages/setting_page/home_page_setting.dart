@@ -22,14 +22,14 @@ class HomePageSetting extends ConsumerWidget {
     ];
 
     return McListTile(
-      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.rectangle_stack,
         size: 20,
         color: colors.primary,
       ),
       title: Text(l10n.firstPageOnLaunch),
-      trailing: Text(pageNames[settings.pageIndex]),
+      subtitle: Text(pageNames[settings.pageIndex]),
+      showChevron: true,
       onTap: () async {
         final selected = await showCupertinoModalPopup<int>(
           context: context,
@@ -37,11 +37,11 @@ class HomePageSetting extends ConsumerWidget {
             data: MediaQuery.of(
               popupContext,
             ).copyWith(platformBrightness: colors.brightness),
-            child: CupertinoActionSheet(
+            child: McActionSheet(
               title: Text(l10n.firstPageOnLaunch),
               actions: [
                 for (var index = 0; index < pageNames.length; index++)
-                  CupertinoActionSheetAction(
+                  McActionSheetAction(
                     onPressed: () => Navigator.of(popupContext).pop(index),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -69,7 +69,7 @@ class HomePageSetting extends ConsumerWidget {
                     ),
                   ),
               ],
-              cancelButton: CupertinoActionSheetAction(
+              cancelButton: McActionSheetAction(
                 onPressed: () => Navigator.of(popupContext).pop(),
                 child: Text(l10n.cancel),
               ),

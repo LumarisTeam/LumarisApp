@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,7 +36,10 @@ class LoadingStateView extends StatelessWidget {
     if (showCard) {
       content = _GlassContainer(
         compact: compact,
-        backgroundColor: colors.cardOverlay,
+        // cardOverlay 在深色下是浅色叠加层，不能当玻璃底色。
+        backgroundColor: McGlassTheme.isLiquid(context)
+            ? colors.card
+            : colors.cardOverlay,
         borderColor: colors.separator.withValues(alpha: 0.35),
         child: content,
       );
@@ -144,25 +145,17 @@ class _GlassContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // 现代毛玻璃效果：大幅增加模糊半径（VisionOS 风格），优化边框和背景
-    final radius = BorderRadius.circular(compact ? 100 : 28);
-    return McSmoothCorners.clip(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30), // 深度模糊
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 20 : 36,
-            vertical: compact ? 12 : 36,
-          ),
-          decoration: ShapeDecoration(
-            color: backgroundColor,
-            shape: McSmoothCorners.shape(
-              radius,
-              side: BorderSide(color: borderColor, width: 0.5),
-            ),
-          ),
-          child: child,
+    return McGlass(
+      radius: compact ? 100 : 28,
+      blurSigma: 30, // 深度模糊
+      color: backgroundColor,
+      side: BorderSide(color: borderColor, width: 0.5),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 20 : 36,
+          vertical: compact ? 12 : 36,
         ),
+        child: child,
       ),
     );
   }

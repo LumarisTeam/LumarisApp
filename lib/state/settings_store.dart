@@ -86,6 +86,7 @@ class SettingsStore extends Notifier<SettingsState> {
   bool get isShowTomorrow => state.isShowTomorrow;
   int get pageIndex => state.pageIndex;
   bool get enableHapticFeedback => state.enableHapticFeedback;
+  bool get liquidGlass => state.liquidGlass;
   bool get updateIgnored => state.updateIgnored;
   String get fontFamily => state.fontFamily;
   bool get showCourseGrid => state.showCourseGrid;
@@ -179,6 +180,7 @@ class SettingsStore extends Notifier<SettingsState> {
       pageIndex: prefs.getInt(PrefsKeys.PAGE_DATA) ?? 0,
       enableHapticFeedback:
           prefs.getBool(PrefsKeys.ENABLE_HAPTIC_FEEDBACK) ?? false,
+      liquidGlass: prefs.getBool(PrefsKeys.LIQUID_GLASS) ?? true,
       updateIgnored: prefs.getBool(PrefsKeys.UPDATE_IGNORED) ?? false,
       fontFamily: prefs.getString(PrefsKeys.FONT_FAMILY) ?? '',
       showCourseGrid: prefs.getBool(PrefsKeys.SHOW_COURSE_GRID) ?? false,
@@ -244,6 +246,11 @@ class SettingsStore extends Notifier<SettingsState> {
   Future<void> setPageIndex(int value) async {
     state = state.copyWith(pageIndex: value);
     await PrefsService.instance.setInt(PrefsKeys.PAGE_DATA, value);
+  }
+
+  Future<void> setLiquidGlass(bool value) async {
+    state = state.copyWith(liquidGlass: value);
+    await PrefsService.instance.setBool(PrefsKeys.LIQUID_GLASS, value);
   }
 
   Future<void> setEnableHapticFeedback(bool value) async {

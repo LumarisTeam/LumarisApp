@@ -21,8 +21,6 @@ import 'package:ios_club_app/core/utils/app_logger.dart';
 import 'package:ios_club_app/core/services/secure_storage_service.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 
-import '../../components/page_app_bar.dart';
-
 class ScheduleSettingPage extends ConsumerStatefulWidget {
   const ScheduleSettingPage({super.key});
 
@@ -157,7 +155,7 @@ class _ScheduleSettingPageState extends ConsumerState<ScheduleSettingPage>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: PageAppBar(title: l10n.scheduleSettingsTitle),
+      appBar: McAppBar(title: l10n.scheduleSettingsTitle),
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           16.0,
@@ -166,163 +164,94 @@ class _ScheduleSettingPageState extends ConsumerState<ScheduleSettingPage>
           mediaPadding.bottom + 16.0,
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 24,
           children: [
             if (!isDesktop &&
                 canSyncCalendar &&
                 _webcalCalendarSubscriptionUrl != null &&
-                _webcalCalendarSubscriptionUrl!.isNotEmpty) ...[
-              _buildSectionTitle(l10n.calendarSubscription),
-              const SizedBox(height: 12),
+                _webcalCalendarSubscriptionUrl!.isNotEmpty)
               _buildCalendarSection(context, colors),
-              const SizedBox(height: 24),
-            ],
-            if (canEdit) ...[
-              _buildSectionTitle(l10n.scheduleManagement),
-              const SizedBox(height: 12),
-              _buildManagementSection(context, colors),
-              const SizedBox(height: 24),
-            ],
-            if (_ignores.isNotEmpty) const SizedBox(height: 24),
-            if (_ignores.isNotEmpty) _buildSectionTitle(l10n.ignoreCourses),
-            if (_ignores.isNotEmpty) const SizedBox(height: 12),
-            if (_ignores.isNotEmpty) _buildIgnoreCourseSection(context, colors),
+            if (canEdit) _buildManagementSection(context, colors),
+            if (_ignores.isNotEmpty) _buildIgnoreCourseSection(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSectionTitle(String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        letterSpacing: -0.3,
-      ),
-    );
-  }
-
   Widget _buildCalendarSection(BuildContext context, McColors colors) {
     final l10n = context.l10n;
-    return McCard.elevated(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          McListTile(
-            leading: Icon(CupertinoIcons.calendar, color: colors.primary),
-            title: Text(
-              l10n.scheduleWidgetTitle,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-            ),
-            trailing: IconButton(
-              icon: const Icon(CupertinoIcons.arrow_up_right_square, size: 20),
-              onPressed: () => _launchCalendar(context),
-            ),
+    return McSection(
+      header: Text(l10n.calendarSubscription),
+      children: [
+        McListTile(
+          leading: Icon(CupertinoIcons.calendar, color: colors.primary),
+          title: Text(l10n.scheduleWidgetTitle),
+          trailing: Icon(
+            CupertinoIcons.arrow_up_right_square,
+            size: 20,
+            color: colors.secondaryLabel,
           ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.subscriptionLink,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: colors.secondaryLabel,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: ShapeDecoration(
-                    color: colors.surfaceRaised,
-                    shape: McSmoothCorners.shape(McRadii.controlBorder),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _httpsCalendarSubscriptionUrl ?? '',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: colors.secondaryLabel,
-                            fontFamily: 'monospace',
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(CupertinoIcons.doc_on_doc, size: 18),
-                        onPressed: () {
-                          final webcalUrl = _webcalCalendarSubscriptionUrl;
-                          if (webcalUrl == null || webcalUrl.isEmpty) {
-                            return;
-                          }
-                          Clipboard.setData(ClipboardData(text: webcalUrl));
-                          if (context.mounted) {
-                            McFeedback.showMessage(
-                              context,
-                              message: l10n.copiedSuccess,
-                            );
-                          }
-                        },
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextButton.icon(
-                  onPressed: () => showCalendarGuidanceDialog(context),
-                  icon: const Icon(CupertinoIcons.question_circle, size: 18),
-                  label: Text(l10n.howToImport),
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                ),
-              ],
-            ),
+          onTap: () => _launchCalendar(context),
+        ),
+        McListTile(
+          leading: Icon(CupertinoIcons.link, color: colors.primary),
+          title: Text(l10n.subscriptionLink),
+          subtitle: Text(
+            _httpsCalendarSubscriptionUrl ?? '',
+            style: const TextStyle(fontFamily: 'monospace'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-        ],
-      ),
+          trailing: Icon(
+            CupertinoIcons.doc_on_doc,
+            size: 20,
+            color: colors.secondaryLabel,
+          ),
+          onTap: () {
+            final webcalUrl = _webcalCalendarSubscriptionUrl;
+            if (webcalUrl == null || webcalUrl.isEmpty) {
+              return;
+            }
+            Clipboard.setData(ClipboardData(text: webcalUrl));
+            McFeedback.showMessage(context, message: l10n.copiedSuccess);
+          },
+        ),
+        McListTile(
+          leading: Icon(CupertinoIcons.question_circle, color: colors.primary),
+          title: Text(l10n.howToImport),
+          onTap: () => showCalendarGuidanceDialog(context),
+        ),
+      ],
     );
   }
 
   Widget _buildManagementSection(BuildContext context, McColors colors) {
     final l10n = context.l10n;
-    return McCard.grouped(
-      child: McListTile(
-        borderRadius: McRadii.cardBorder,
-        leading: Icon(
-          CupertinoIcons.square_pencil,
-          color: colors.secondaryLabel,
+    return McSection(
+      header: Text(l10n.scheduleManagement),
+      children: [
+        McListTile(
+          leading: Icon(
+            CupertinoIcons.square_pencil,
+            color: colors.secondaryLabel,
+          ),
+          title: Text(l10n.customCourseManage),
+          showChevron: true,
+          onTap: () => AppRouter.push(AppRoutes.customCourseManage),
         ),
-        title: Text(l10n.customCourseManage),
-        showChevron: true,
-        onTap: () => AppRouter.push(AppRoutes.customCourseManage),
-      ),
+      ],
     );
   }
 
-  Widget _buildIgnoreCourseSection(BuildContext context, McColors colors) {
-    return McCard.elevated(
-      padding: EdgeInsets.zero,
-      child: ListView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.zero,
-        itemCount: _ignores.length,
-        itemBuilder: (context, index) {
-          final ignore = _ignores[index];
-          return CourseIgnoreItem(
-            ignore: ignore,
-            onChanged: _handleIgnoreChange,
-          );
-        },
-      ),
+  Widget _buildIgnoreCourseSection(BuildContext context) {
+    return McSection(
+      header: Text(context.l10n.ignoreCourses),
+      children: [
+        for (final ignore in _ignores)
+          CourseIgnoreItem(ignore: ignore, onChanged: _handleIgnoreChange),
+      ],
     );
   }
 
@@ -458,7 +387,6 @@ class CourseIgnoreItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.mc.colors;
     return McListTile(
-      borderRadius: McRadii.cardBorder,
       leading: Icon(
         ignore.isCompleted
             ? CupertinoIcons.checkmark_square_fill

@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import '../../components/page_app_bar.dart';
-import '../../components/settings_group.dart';
 import '../../theme/app_theme_color.dart';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -32,6 +30,7 @@ import 'package:ios_club_app/ui/pages/setting_page/remind_setting.dart';
 import 'package:ios_club_app/ui/pages/setting_page/home_page_setting.dart';
 import 'package:ios_club_app/ui/pages/setting_page/font_family_setting.dart';
 import 'package:ios_club_app/ui/pages/setting_page/language_setting.dart';
+import 'package:ios_club_app/ui/pages/setting_page/liquid_glass_setting.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SettingPage extends ConsumerStatefulWidget {
@@ -70,7 +69,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: PageAppBar(title: context.l10n.settings),
+      appBar: McAppBar(title: context.l10n.settings),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isTablet = constraints.maxWidth > 600;
@@ -85,29 +84,36 @@ class _SettingPageState extends ConsumerState<SettingPage> {
               mediaPadding.bottom,
             ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 24),
                 _buildAppHeader(context),
                 const SizedBox(height: 32),
-                SettingsSectionTitle(title: context.l10n.basicSettings),
-                const SizedBox(height: 12),
-                SettingsGroup(
-                  dividerIndent: McSpacing.listDividerIndentWithLeading,
+                McSection(
+                  header: Text(context.l10n.basicSettings),
                   children: [
                     _buildRefreshTile(context),
                     _buildThemeModeTile(context, settings, settingsStore),
                     _buildThemeColorTile(context, settings, settingsStore),
+                    // 系统或设备不支持时始终是毛玻璃，不显示开关。
+                    if (McGlassTheme.isLiquidSupported(context))
+                      const LiquidGlassSetting(),
                     const LanguageSetting(),
                     const ShowTomorrowSetting(),
                     if (PlatformUtils.isMobile) const RemindSetting(),
+                    if (PlatformUtils.isMobile && settings.isRemind)
+                      const RemindTimeSetting(),
                     if (PlatformUtils.isAndroid)
                       const CourseFeaturePermissionTile(
                         feature: CourseFeaturePermission.reminder,
                       ),
                     const HomePageSetting(),
                     McListTile(
-                      borderRadius: BorderRadius.zero,
-                      leading: Icon(CupertinoIcons.square_grid_2x2, size: 20, color: context.mc.colors.primary),
+                      leading: Icon(
+                        CupertinoIcons.square_grid_2x2,
+                        size: 20,
+                        color: context.mc.colors.primary,
+                      ),
                       title: Text(context.l10n.shortcuts),
                       showChevron: true,
                       onTap: () => AppRouter.push(AppRoutes.actions),
@@ -118,15 +124,12 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                SettingsSectionTitle(title: context.l10n.version),
-                const SizedBox(height: 12),
+                McSectionHeader(title: Text(context.l10n.version)),
                 const VersionSetting(),
                 const SizedBox(height: 24),
-                if (PlatformUtils.isMobile)
-                  SettingsSectionTitle(title: context.l10n.widgets),
-                if (PlatformUtils.isMobile) const SizedBox(height: 12),
-                if (PlatformUtils.isMobile)
-                  SettingsGroup(
+                if (PlatformUtils.isMobile) ...[
+                  McSection(
+                    header: Text(context.l10n.widgets),
                     children: [
                       _buildWidgetTile(context),
                       if (PlatformUtils.isAndroid)
@@ -135,10 +138,10 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                         ),
                     ],
                   ),
-                if (PlatformUtils.isMobile) const SizedBox(height: 24),
-                SettingsSectionTitle(title: context.l10n.about),
-                const SizedBox(height: 12),
-                SettingsGroup(
+                  const SizedBox(height: 24),
+                ],
+                McSection(
+                  header: Text(context.l10n.about),
                   children: [
                     _buildTeamTile(context),
                     _buildLicenseTile(context),
@@ -149,18 +152,12 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                SettingsSectionTitle(title: context.l10n.other),
-                const SizedBox(height: 12),
-                SettingsGroup(
+                McSection(
+                  header: Text(context.l10n.other),
                   children: [
                     _buildClearCacheTile(context),
                     if (kDebugMode)
                       McListTile(
-                        borderRadius: BorderRadius.zero,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
                         leading: Icon(
                           CupertinoIcons.checkmark_shield,
                           size: 20,
@@ -168,8 +165,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                         ),
                         title: Text(context.l10n.agreementAuthDebug),
                         subtitle: Text(context.l10n.agreementAuthDebugSubtitle),
-                        subtitleTextStyle: const TextStyle(fontSize: 12),
-                        trailing: CupertinoSwitch(
+                        trailing: McSwitch(
                           value: settings.hasAcceptedAgreement,
                           onChanged: (value) {
                             settingsStore.setHasAcceptedAgreement(value);
@@ -233,7 +229,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
 
   Widget _buildRefreshTile(BuildContext context) {
     return McListTile(
-      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.refresh,
         size: 20,
@@ -273,7 +268,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
     final colors = context.mc.colors;
 
     return McListTile(
-      borderRadius: BorderRadius.zero,
       leading: Icon(CupertinoIcons.moon_stars, size: 20, color: colors.primary),
       title: Text(context.l10n.appearance),
       subtitle: Text(_themeModeLabel(context, settings.themeMode)),
@@ -289,7 +283,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   ) {
     final colors = context.mc.colors;
     return McListTile(
-      borderRadius: BorderRadius.zero,
       leading: Icon(CupertinoIcons.paintbrush, size: 20, color: colors.primary),
       title: Text(context.l10n.appThemeColor),
       subtitle: Text(_themeColorLabel(context, settings.themeColor)),
@@ -319,11 +312,11 @@ class _SettingPageState extends ConsumerState<SettingPage> {
         data: MediaQuery.of(
           popupContext,
         ).copyWith(platformBrightness: colors.brightness),
-        child: CupertinoActionSheet(
+        child: McActionSheet(
           title: Text(context.l10n.appThemeColor),
           actions: [
             for (final color in AppThemeColor.values)
-              CupertinoActionSheetAction(
+              McActionSheetAction(
                 onPressed: () => Navigator.of(popupContext).pop(color),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -358,7 +351,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                 ),
               ),
           ],
-          cancelButton: CupertinoActionSheetAction(
+          cancelButton: McActionSheetAction(
             onPressed: () => Navigator.of(popupContext).pop(),
             child: Text(context.l10n.cancel),
           ),
@@ -381,7 +374,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
 
   Widget _buildPermissionTile(BuildContext context) {
     return McListTile(
-      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.checkmark_shield_fill,
         size: 20,
@@ -397,7 +389,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   Widget _buildDeveloperModeTile(BuildContext context) {
     return McListTile(
       key: const ValueKey('developer_mode_settings_tile'),
-      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.wrench_fill,
         size: 20,
@@ -412,7 +403,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
 
   Widget _buildTeamTile(BuildContext context) {
     return McListTile(
-      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.person_2_fill,
         size: 20,
@@ -429,7 +419,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
 
   Widget _buildLicenseTile(BuildContext context) {
     return McListTile(
-      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.doc_text_fill,
         size: 20,
@@ -446,7 +435,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
 
   Widget _buildICPTile(BuildContext context) {
     return McListTile(
-      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.checkmark_shield_fill,
         size: 20,
@@ -466,7 +454,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
 
   Widget _buildPrivacyPolicyTile(BuildContext context) {
     return McListTile(
-      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.shield_fill,
         size: 20,
@@ -483,7 +470,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
 
   Widget _buildUserAgreementTile(BuildContext context) {
     return McListTile(
-      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.doc_text_fill,
         size: 20,
@@ -500,7 +486,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
 
   Widget _buildWidgetTile(BuildContext context) {
     return McListTile(
-      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.square_grid_2x2_fill,
         size: 20,
@@ -573,11 +558,11 @@ class _SettingPageState extends ConsumerState<SettingPage> {
         data: MediaQuery.of(
           popupContext,
         ).copyWith(platformBrightness: brightness),
-        child: CupertinoActionSheet(
+        child: McActionSheet(
           title: Text(l10n.addToDesktop),
           message: Text(l10n.widgetSetupTitle),
           actions: [
-            CupertinoActionSheetAction(
+            McActionSheetAction(
               onPressed: () =>
                   Navigator.of(popupContext).pop(WidgetSetupType.today),
               child: Text(
@@ -585,7 +570,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                 style: TextStyle(color: colors.label),
               ),
             ),
-            CupertinoActionSheetAction(
+            McActionSheetAction(
               onPressed: () =>
                   Navigator.of(popupContext).pop(WidgetSetupType.tomorrow),
               child: Text(
@@ -594,7 +579,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
               ),
             ),
           ],
-          cancelButton: CupertinoActionSheetAction(
+          cancelButton: McActionSheetAction(
             onPressed: () => Navigator.of(popupContext).pop(),
             child: Text(l10n.cancel),
           ),
@@ -605,7 +590,6 @@ class _SettingPageState extends ConsumerState<SettingPage> {
 
   Widget _buildClearCacheTile(BuildContext context) {
     return McListTile(
-      borderRadius: BorderRadius.zero,
       leading: Icon(
         CupertinoIcons.trash_fill,
         size: 20,
@@ -801,11 +785,11 @@ class _SettingPageState extends ConsumerState<SettingPage> {
         data: MediaQuery.of(
           popupContext,
         ).copyWith(platformBrightness: brightness),
-        child: CupertinoActionSheet(
+        child: McActionSheet(
           title: Text(l10n.appearance),
           actions: [
             for (final mode in ThemeMode.values)
-              CupertinoActionSheetAction(
+              McActionSheetAction(
                 onPressed: () => Navigator.of(popupContext).pop(mode),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -833,7 +817,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                 ),
               ),
           ],
-          cancelButton: CupertinoActionSheetAction(
+          cancelButton: McActionSheetAction(
             onPressed: () => Navigator.of(popupContext).pop(),
             child: Text(l10n.cancel),
           ),

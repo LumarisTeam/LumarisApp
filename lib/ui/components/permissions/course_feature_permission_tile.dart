@@ -76,8 +76,6 @@ class _CourseFeaturePermissionTileState
     final isGranted = CourseFeaturePermissions.allGranted(_statuses.values);
 
     return McListTile(
-      borderRadius: BorderRadius.zero,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       leading: Icon(
         widget.feature == CourseFeaturePermission.reminder
             ? CupertinoIcons.alarm_fill
