@@ -12,6 +12,9 @@ import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/platform/ios/background_service.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:workmanager/workmanager.dart';
+// ignore: depend_on_referenced_packages
+import 'package:workmanager_apple/workmanager_apple.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -186,6 +189,11 @@ void main() {
     test(
       'should_register_periodic_tasks_without_blocking_on_widget_update',
       () async {
+        // 插件默认按宿主系统选择实现，在 Linux CI 上不会经过下面的模拟通道。
+        final platform = WorkmanagerPlatform.instance;
+        WorkmanagerPlatform.instance = WorkmanagerApple();
+        addTearDown(() => WorkmanagerPlatform.instance = platform);
+
         var workmanagerCallCount = 0;
         var widgetUpdateCalled = false;
 
