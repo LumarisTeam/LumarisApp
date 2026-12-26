@@ -1471,6 +1471,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateFailed => 'Update failed';
 
   @override
+  String get updateFailedShowingLocal => 'Update failed, showing saved data';
+
+  @override
   String get linkCopiedToClipboard => 'Link copied to clipboard';
 
   @override

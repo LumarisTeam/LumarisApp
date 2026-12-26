@@ -43,7 +43,7 @@ import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'features/actions/action_channel.dart';
 import 'features/actions/action_host.dart';
 
-void main() async {
+Future<void> main() async {
   PerfTracer.reset();
   PerfTracer.mark(PerfStages.appStart);
   WidgetsFlutterBinding.ensureInitialized();

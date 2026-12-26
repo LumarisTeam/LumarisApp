@@ -652,6 +652,7 @@
   "updateComplete": "Aktualisierung abgeschlossen",
   "updateTimeout": "Aktualisierung abgelaufen. Bitte überprüfen Sie Ihr Netzwerk.",
   "updateFailed": "Aktualisierung fehlgeschlagen",
+  "updateFailedShowingLocal": "Aktualisierung fehlgeschlagen, gespeicherte Daten werden angezeigt",
   "linkCopiedToClipboard": "Link kopiert",
   "currentWeekLabel": "Diese Woche",
   "periodUnit": "Stunde {n}",

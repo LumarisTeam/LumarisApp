@@ -85,6 +85,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         await ref
             .read(userStoreProvider.notifier)
             .logout(removeKeyCopies: result.removeCopies);
+        // 页面会随登录状态切回游客入口。清理较慢，此处不能再跳转，
+        // 否则会关掉用户刚打开的登录页。
       } catch (_) {
         if (mounted) {
           McFeedback.showError(
@@ -92,9 +94,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             message: context.l10n.accessKeysCleanupFailed,
           );
         }
-        return;
       }
-      if (mounted) AppRouter.go(AppRoutes.profile);
     }
   }
 
@@ -159,6 +159,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             ),
             children: [
               _ProfileAccount(
+                key: ValueKey(isLogin ? 'profileSignedIn' : 'profileGuest'),
                 title: isLogin
                     ? (_username.isEmpty ? l10n.academicAccount : _username)
                     : l10n.loginEduSystem,
@@ -257,6 +258,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
 class _ProfileAccount extends StatelessWidget {
   const _ProfileAccount({
+    super.key,
     required this.title,
     required this.subtitle,
     required this.isLogin,
@@ -286,7 +288,7 @@ class _ProfileAccount extends StatelessWidget {
               ),
             ),
           ),
-          title: Text(title),
+          title: Text(title, key: const ValueKey('profileAccountTitle')),
           subtitle: Text(subtitle),
           trailing: isLogin
               ? Semantics(

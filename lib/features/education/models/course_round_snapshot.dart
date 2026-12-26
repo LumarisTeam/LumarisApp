@@ -18,6 +18,7 @@ class CourseRoundSnapshot {
     required this.isFromLocal,
     required this.isStale,
     this.hasLoaded = true,
+    this.refreshError,
   }) : rawServerCourses = List<CourseModel>.unmodifiable(rawServerCourses),
        customCourses = List<CourseModel>.unmodifiable(customCourses),
        unfilteredCourses = List<CourseModel>.unmodifiable(unfilteredCourses),
@@ -53,6 +54,9 @@ class CourseRoundSnapshot {
 
   /// 是否已完成加载（用于区分未加载与合法空课表）。
   final bool hasLoaded;
+
+  /// 本轮远端请求失败并回退本地时的原因；成功或未请求远端时为 null。
+  final Object? refreshError;
 
   /// 合法空课表（已加载且无任何课程）。
   bool get isValidEmpty => hasLoaded && unfilteredCourses.isEmpty;

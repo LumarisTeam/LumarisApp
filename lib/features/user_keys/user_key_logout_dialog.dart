@@ -20,6 +20,7 @@ Future<UserKeyLogoutChoice?> showUserKeyLogoutDialog(
     context: context,
     title: l.confirmLogoutTitle,
     content: StatefulBuilder(
+      key: const ValueKey('logoutDialog'),
       builder: (context, update) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -654,6 +654,7 @@
   "updateComplete": "更新完了",
   "updateTimeout": "更新がタイムアウトしました。ネットワークを確認して再試行してください",
   "updateFailed": "更新失敗",
+  "updateFailedShowingLocal": "更新に失敗しました。保存済みのデータを表示しています",
   "linkCopiedToClipboard": "リンクをクリップボードにコピーしました",
   "currentWeekLabel": "今週",
   "periodUnit": "第{n}限",

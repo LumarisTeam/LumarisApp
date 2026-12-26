@@ -1423,6 +1423,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get updateFailed => '更新失敗';
 
   @override
+  String get updateFailedShowingLocal => '更新に失敗しました。保存済みのデータを表示しています';
+
+  @override
   String get linkCopiedToClipboard => 'リンクをクリップボードにコピーしました';
 
   @override

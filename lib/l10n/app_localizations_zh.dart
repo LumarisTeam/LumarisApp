@@ -1416,6 +1416,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateFailed => '更新失败';
 
   @override
+  String get updateFailedShowingLocal => '更新失败，当前显示本地数据';
+
+  @override
   String get linkCopiedToClipboard => '链接已复制到剪贴板';
 
   @override
@@ -4667,6 +4670,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get updateFailed => '更新失敗';
+
+  @override
+  String get updateFailedShowingLocal => '更新失敗，目前顯示本機資料';
 
   @override
   String get linkCopiedToClipboard => '連結已複製到剪貼簿';

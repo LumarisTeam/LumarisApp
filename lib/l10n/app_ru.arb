@@ -650,6 +650,7 @@
   "updateComplete": "Обновлено",
   "updateTimeout": "Тайм-аут обновления. Проверьте сеть.",
   "updateFailed": "Ошибка обновления",
+  "updateFailedShowingLocal": "Ошибка обновления, показаны сохранённые данные",
   "linkCopiedToClipboard": "Ссылка скопирована",
   "currentWeekLabel": "Текущая неделя",
   "periodUnit": "Пара {n}",

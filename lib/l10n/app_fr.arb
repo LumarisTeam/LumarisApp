@@ -652,6 +652,7 @@
   "updateComplete": "Mise à jour terminée",
   "updateTimeout": "Mise à jour expirée. Vérifiez votre réseau.",
   "updateFailed": "Échec de la mise à jour",
+  "updateFailedShowingLocal": "Échec de la mise à jour, données enregistrées affichées",
   "linkCopiedToClipboard": "Lien copié",
   "currentWeekLabel": "Cette semaine",
   "periodUnit": "Période {n}",

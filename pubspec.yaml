@@ -84,6 +84,7 @@ dev_dependencies:
   flutter_native_splash: ^2.4.7
   msix: ^3.16.12
   freezed: ^4.0.3
+  patrol: 4.12.0
 
 dependency_overrides:
   geolocator_android: 5.0.2
@@ -105,6 +106,14 @@ flutter:
     - assets/warehouse/repository.zip
     - assets/warehouse/school_index.pb
     - assets/warehouse/LICENSE
+
+# Patrol 端到端测试。缺少包名时 patrol 不会在测试前后卸载应用，也不会报错。
+patrol:
+  app_name: 光序
+  android:
+    package_name: com.example.ios_club_app
+  ios:
+    bundle_id: com.example.iosClubApp
 
 flutter_launcher_icons:
   android: "ic_launcher"

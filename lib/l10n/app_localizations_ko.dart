@@ -1432,6 +1432,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get updateFailed => '업데이트 실패';
 
   @override
+  String get updateFailedShowingLocal => '업데이트 실패, 저장된 데이터를 표시합니다';
+
+  @override
   String get linkCopiedToClipboard => '링크가 클립보드에 복사되었습니다';
 
   @override

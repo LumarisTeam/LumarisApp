@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:ios_club_app/core/models/course_time.dart';
 import 'package:ios_club_app/core/repositories/course_repository.dart';
+import 'package:ios_club_app/core/services/network_exception.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/core/services/time_service.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
@@ -502,6 +503,7 @@ class CourseService {
         dataVersion: fallback.dataVersion,
         isFromLocal: true,
         isStale: fallback.unfilteredCourses.isNotEmpty,
+        refreshError: AuthenticationException('没有可用的教务会话'),
       );
     }
 
@@ -594,6 +596,7 @@ class CourseService {
         dataVersion: fallback.dataVersion,
         isFromLocal: true,
         isStale: fallback.unfilteredCourses.isNotEmpty,
+        refreshError: e,
       );
     }
   }

@@ -54,6 +54,10 @@ my-release-key.jks
 .env
 .env.example
 
+# Patrol 端到端测试：凭据与自动生成的入口
+/.patrol.env
+/patrol_test/test_bundle.dart
+
 nul
 
 # FVM Version Cache

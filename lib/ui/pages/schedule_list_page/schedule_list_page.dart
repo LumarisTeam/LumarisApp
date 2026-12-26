@@ -14,6 +14,7 @@ import 'package:ios_club_app/features/education/services/education_write_guard.d
 import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/core/utils/platform_utils.dart';
 import 'package:ios_club_app/routes/router.dart';
+import 'package:ios_club_app/state/app_states.dart';
 import 'package:ios_club_app/state/schedule_store.dart';
 import 'package:ios_club_app/state/schedule_style_store.dart';
 import 'package:ios_club_app/state/settings_store.dart';
@@ -364,6 +365,7 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
         ),
       // 刷新
       IconButton(
+        key: const ValueKey('scheduleRefresh'),
         icon: const Icon(CupertinoIcons.arrow_clockwise),
         onPressed: _handleRefresh,
         tooltip: l10n.refreshSchedule,
@@ -387,9 +389,27 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
     McFeedback.showMessage(context, message: l10n.updatingSchedule);
     try {
       await ref.read(scheduleStoreProvider.notifier).refreshCourses();
-      if (mounted) {
+      if (!mounted) return;
+      final ScheduleState schedule = ref.read(scheduleStoreProvider);
+      // 游客没有可更新的服务器数据，刷新只重新读取本地课表。
+      if (!ref.read(userStoreProvider).isLogin) {
         McFeedback.showMessage(context, message: l10n.updateComplete);
+        return;
       }
+      final ScheduleRefreshResult? result = schedule.lastRefresh;
+      // 结果已被更新的刷新或账号切换作废，由后者负责提示。
+      if (result == null) return;
+      final bool showsLocalCourses = schedule.allCourses.any(
+        (courses) => courses.isNotEmpty,
+      );
+      McFeedback.showMessage(
+        context,
+        message: result.error == null
+            ? l10n.updateComplete
+            : showsLocalCourses
+            ? l10n.updateFailedShowingLocal
+            : l10n.updateFailed,
+      );
     } on TimeoutException {
       if (mounted) {
         McFeedback.showMessage(context, message: l10n.updateTimeout);

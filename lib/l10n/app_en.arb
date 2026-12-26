@@ -512,6 +512,7 @@
   "updateComplete": "Updated",
   "updateTimeout": "Update timed out, please check your network and try again",
   "updateFailed": "Update failed",
+  "updateFailedShowingLocal": "Update failed, showing saved data",
   "linkCopiedToClipboard": "Link copied to clipboard",
   "currentWeekLabel": "This Week",
   "periodUnit": "Period {n}",
