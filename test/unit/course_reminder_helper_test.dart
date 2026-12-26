@@ -219,6 +219,142 @@ void main() {
       expect(CourseReminderHelper.normalizeAdvanceMinutes(0), 1);
       expect(CourseReminderHelper.normalizeAdvanceMinutes(-30), 1);
     });
+
+    test(
+      'should_switch_to_tomorrow_courses_when_all_today_reminder_times_have_passed',
+      () {
+        // 2026-04-20 是周一，2026-04-21 是周二（第 1 周）
+        final mondayMorning = CourseModel(
+          courseName: '高等数学',
+          courseCode: 'MATH101',
+          lessonId: 'mon-1',
+          room: '教室101',
+          campus: '雁塔校区',
+          startUnit: 3, // 10:10 开始，提醒时间 09:55，结束时间 12:00
+          endUnit: 4,
+          weekday: DateTime.monday,
+          weekIndexes: const [1],
+        );
+        final tuesdayMorning = CourseModel(
+          courseName: '大学英语',
+          courseCode: 'ENG101',
+          lessonId: 'tue-1',
+          room: '教室202',
+          campus: '雁塔校区',
+          startUnit: 1, // 08:00 开始，提醒时间 07:45
+          endUnit: 2,
+          weekday: DateTime.tuesday,
+          weekIndexes: const [1],
+        );
+
+        // 周一 10:05：课还没结束（12:00 才下课），但今日最后一条提醒（09:55）已过 10 分钟
+        final campusNow = tz.TZDateTime(
+          CourseReminderHelper.campusLocation,
+          2026,
+          4,
+          20,
+          10,
+          5,
+        );
+
+        final selection = CourseReminderHelper.selectUpcomingReminders(
+          allCourses: [mondayMorning, tuesdayMorning],
+          semesterStartDate: DateTime(2026, 4, 20),
+          weekStartDay: DateTime.monday,
+          advanceMinutes: 15,
+          campusNow: campusNow,
+          maxReminders: 50,
+        );
+
+        // 无需等到半夜 0:00，立即切换排期周二早八，同时保留周一 09:55 在 15 分钟宽限期内的保护记录
+        expect(selection.targetDate, DateTime(2026, 4, 21));
+        expect(selection.reminders, hasLength(1));
+        expect(selection.reminders.single.course.courseName, '大学英语');
+        expect(
+          selection.reminders.single.reminderTime,
+          tz.TZDateTime(
+            CourseReminderHelper.campusLocation,
+            2026,
+            4,
+            21,
+            7,
+            45,
+          ),
+        );
+        expect(selection.inGraceSchedule, hasLength(1));
+      },
+    );
+  });
+
+  group('CourseReminderHelper rolling window', () {
+    CourseReminderSelection select(
+      List<CourseModel> courses, {
+      int maxReminders = 50,
+    }) => CourseReminderHelper.selectUpcomingReminders(
+      allCourses: courses,
+      semesterStartDate: DateTime(2026, 4, 20),
+      weekStartDay: DateTime.monday,
+      advanceMinutes: 15,
+      // 2026-04-24 是周五
+      campusNow: tz.TZDateTime(
+        CourseReminderHelper.campusLocation,
+        2026,
+        4,
+        24,
+        12,
+      ),
+      maxReminders: maxReminders,
+    );
+    CourseModel weekly(int weekday, {String room = 'A', String id = '1'}) =>
+        CourseModel(
+          courseName: '课程$weekday',
+          courseCode: 'C$weekday',
+          lessonId: id,
+          room: room,
+          campus: '雁塔校区',
+          startUnit: 1,
+          endUnit: 2,
+          weekday: weekday,
+          weekIndexes: const [1, 2],
+        );
+
+    test('should_schedule_monday_when_app_is_opened_on_friday', () {
+      final selection = select([
+        for (var day = 1; day <= 7; day++) weekly(day),
+      ]);
+      // 周五的课已过，窗口到下周四为止
+      expect(selection.reminders.map((r) => r.courseStart.day), [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+      ]);
+      expect(selection.targetDate, DateTime(2026, 4, 25));
+    });
+
+    test('should_keep_nearest_reminders_when_exceeding_platform_limit', () {
+      final selection = select([
+        for (var day = 1; day <= 7; day++) weekly(day),
+      ], maxReminders: 2);
+      expect(selection.reminders.map((r) => r.courseStart.day), [25, 26]);
+    });
+
+    test('should_remind_once_when_class_is_split_across_rooms', () {
+      final selection = select([weekly(1), weekly(1, room: 'B', id: '2')]);
+      expect(selection.reminders, hasLength(1));
+    });
+
+    test('should_keep_ids_fixed_and_outside_key_expiry_range', () {
+      for (var day = 1; day <= 28; day++) {
+        final id = CourseReminderHelper.buildTarget(
+          course: _buildCourse(),
+          courseDate: DateTime(2026, 4, day),
+        )!.notificationId;
+        expect(id, inInclusiveRange(0, 0x3fffffff));
+      }
+    });
   });
 
   group('StartAndEnd', () {

@@ -2255,38 +2255,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mcpServerAddress => 'Serveradresse';
 
   @override
-  String get mcpTokenSection => 'Zugriffstoken';
-
-  @override
-  String get mcpTokenLabel => 'Bearer-Token';
-
-  @override
-  String get mcpTokenHint =>
-      'Leer lassen, um den Authorization-Header nicht zu senden';
-
-  @override
-  String get mcpTokenShow => 'Token anzeigen';
-
-  @override
-  String get mcpTokenHide => 'Token ausblenden';
-
-  @override
-  String get mcpTokenSaved => 'Token gespeichert';
-
-  @override
-  String get mcpTokenNotSet => 'Kein Token festgelegt';
-
-  @override
-  String get mcpTokenUnsaved => 'Nicht gespeichert';
-
-  @override
-  String get mcpTokenSaveFailed =>
-      'Token konnte nicht gespeichert werden. Bitte erneut versuchen.';
-
-  @override
-  String get mcpTokenClearConfirm => 'Gespeichertes Token löschen?';
-
-  @override
   String get mcpConfigSection => 'Konfiguration';
 
   @override
@@ -2314,13 +2282,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String mcpToolCount(int count) {
     return 'Verfügbare Tools ($count)';
   }
-
-  @override
-  String get mcpNoTokenHint => 'Kein Token angegeben; Test erfolgt anonym';
-
-  @override
-  String get mcpSecurityNote =>
-      'Das Token wird nur im sicheren Speicher dieses Geräts gespeichert. Die Konfiguration enthält das Token im Klartext – bitte nicht weitergeben.';
 
   @override
   String get mcpErrorAuth =>
@@ -3184,4 +3145,251 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get emptyClassroomInvalidMinSeats =>
       'Geben Sie eine gültige Sitzplatzanzahl ein';
+
+  @override
+  String get accessKeysCalendar => 'Kalender-Abonnements';
+
+  @override
+  String get accessKeysMcp => 'Lumaris MCP';
+
+  @override
+  String get accessKeysCreate => 'MCP-Schlüssel erstellen';
+
+  @override
+  String get accessKeysName => 'Name';
+
+  @override
+  String get accessKeysCourses => 'Kurse lesen';
+
+  @override
+  String get accessKeysExams => 'Prüfungen lesen';
+
+  @override
+  String get accessKeysCalendarConsent =>
+      'Erstellt einen Nur-Lese-Link, der 365 Tage gültig ist. Jeder mit diesem Link kann Ihre Kurse und Prüfungen sehen.';
+
+  @override
+  String get accessKeysMcpConsent =>
+      'Erstellt einen Nur-Lese-Schlüssel, der 90 Tage gültig ist. Geben Sie ihn nur an vertrauenswürdige Clients weiter.';
+
+  @override
+  String get accessKeysGenerate => 'Erstellen';
+
+  @override
+  String get accessKeysReady => 'Erstellt';
+
+  @override
+  String get accessKeysCopyLink => 'Abonnement-Link kopieren';
+
+  @override
+  String get accessKeysCopyConfig => 'MCP-Konfiguration kopieren';
+
+  @override
+  String get accessKeysOpenCalendar => 'Zum Kalender hinzufügen';
+
+  @override
+  String get accessKeysDone => 'Fertig';
+
+  @override
+  String get accessKeysRevoke => 'Zugriff widerrufen';
+
+  @override
+  String get accessKeysRevokeHint =>
+      'Danach liefert dieser Schlüssel keine Daten mehr. Andere Zugriffe bleiben gültig.';
+
+  @override
+  String get accessKeysCalendarIntro =>
+      'Abonnieren Sie Ihre synchronisierten Kurse und Prüfungen. Erstellen Sie dazu zuerst einen Link.';
+
+  @override
+  String get accessKeysMcpIntro =>
+      'Mit eigenen Schlüsseln können MCP-Clients Ihre synchronisierten Kurse oder Prüfungen lesen.';
+
+  @override
+  String get accessKeysError =>
+      'Vorgang fehlgeschlagen. Prüfen Sie, ob Sie mit einem XAUAT-Bachelorkonto angemeldet sind, und versuchen Sie es erneut. Nach einer Zeitüberschreitung beim Erstellen aktualisieren Sie zuerst die Liste.';
+
+  @override
+  String get accessKeysRetry => 'Wiederholen';
+
+  @override
+  String get accessKeysRevoked => 'Widerrufen';
+
+  @override
+  String get accessKeysActive => 'Aktiv';
+
+  @override
+  String get accessKeysExpired => 'Abgelaufen';
+
+  @override
+  String get accessKeysExpires => 'Läuft ab';
+
+  @override
+  String get accessKeysLastUsed => 'Zuletzt verwendet';
+
+  @override
+  String get accessKeysNever => 'Nie';
+
+  @override
+  String get accessKeysGenerateLink => 'Abonnement-Link erstellen';
+
+  @override
+  String get accessKeysSync => 'Geteilte Daten aktualisieren';
+
+  @override
+  String get accessKeysLogoutHint =>
+      'Nach dem Abmelden bleiben Kalender- und MCP-Zugriffe aktiv. Melden Sie sich mit demselben Konto an, um sie zu verwalten.';
+
+  @override
+  String get accessKeysSaveCopy => 'Kopie auf diesem Gerät behalten';
+
+  @override
+  String get accessKeysSaveCopyHint =>
+      'Eine zusätzliche Kopie auf diesem Gerät, die Sie beim Abmelden entfernen können. Mit demselben Konto ist der Schlüssel auch vom Server abrufbar.';
+
+  @override
+  String get accessKeysVerify =>
+      'Bestätigen Sie Ihre Identität, um den gespeicherten Schlüssel zu verwenden';
+
+  @override
+  String get accessKeysManage => 'Benutzerschlüssel';
+
+  @override
+  String get accessKeysManageIntro =>
+      'Kalender-Abonnements und MCP-Zugriffe an einem Ort verwalten.';
+
+  @override
+  String get accessKeysRetryCreation => 'Diese Erstellung wiederholen';
+
+  @override
+  String get accessKeysReplayExpired =>
+      'Der Schlüssel wurde bereits erstellt, kann hier aber nicht mehr angezeigt werden. Prüfen Sie die Liste; es wurde kein Duplikat erstellt.';
+
+  @override
+  String get accessKeysExpiringSoon =>
+      'Läuft in weniger als sieben Tagen ab. Bitte aktualisieren Sie Ihre externe Konfiguration.';
+
+  @override
+  String get accessKeysRemoveCopies =>
+      'Auf diesem Gerät gespeicherte Schlüsselkopien dieses Kontos entfernen';
+
+  @override
+  String get accessKeysCleanupFailed =>
+      'Die Kopien konnten nicht entfernt werden. Sie sind weiterhin angemeldet. Versuchen Sie es erneut oder melden Sie sich ohne diese Option ab.';
+
+  @override
+  String get accessKeysExpiryTitle => 'Benutzerschlüssel läuft bald ab';
+
+  @override
+  String get accessKeysExpiryBody =>
+      'Ein externer Zugriff läuft in sieben Tagen ab. Öffnen Sie Lumaris, um ihn zu prüfen und die Konfiguration zu aktualisieren.';
+
+  @override
+  String get accessKeysDetails => 'Schlüsseldetails';
+
+  @override
+  String get accessKeysViewCopy => 'Schlüssel anzeigen oder kopieren';
+
+  @override
+  String get accessKeysCopySecret => 'Schlüssel kopieren';
+
+  @override
+  String get accessKeysShowSecret => 'Schlüssel anzeigen';
+
+  @override
+  String get accessKeysHideSecret => 'Schlüssel ausblenden';
+
+  @override
+  String get accessKeysCloudAvailable =>
+      'Der Schlüssel ist verschlüsselt auf dem Server gespeichert. Mit demselben Konto können Sie ihn jederzeit ansehen oder kopieren.';
+
+  @override
+  String get accessKeysLegacyUnavailable =>
+      'Von diesem älteren Schlüssel ist nur noch eine Prüfsumme vorhanden, der Klartext lässt sich nicht wiederherstellen. Bereits eingerichtete Clients funktionieren weiter; alternativ können Sie einen neuen Schlüssel erstellen.';
+
+  @override
+  String get accessKeysDecryptionUnavailable =>
+      'Der Schlüssel kann derzeit nicht entschlüsselt werden. Versuchen Sie es später erneut oder wenden Sie sich an den Betreiber des Dienstes.';
+
+  @override
+  String get accessKeysPersonal => 'Meine Zugriffe';
+
+  @override
+  String get accessKeysEmpty => 'Noch keine Zugriffe';
+
+  @override
+  String get accessKeysLoading => 'Wird geladen…';
+
+  @override
+  String get accessKeysNotLoaded => 'Liste nicht geladen. Bitte aktualisieren.';
+
+  @override
+  String get accessKeysRefresh => 'Liste aktualisieren';
+
+  @override
+  String get accessKeysSignInHint =>
+      'Melden Sie sich mit einem XAUAT-Bachelorkonto an, um eigene Schlüssel zu erstellen und zu verwalten.';
+
+  @override
+  String get accessKeysUnsupported =>
+      'Dieses Konto unterstützt noch keine persönlichen Schlüssel. Derzeit werden nur XAUAT-Bachelorkonten unterstützt.';
+
+  @override
+  String get accessKeysPublicHint =>
+      'Öffentliche Informationen zu Hochschule und App sind ohne Schlüssel abrufbar. Für eigene Kurse und Prüfungen brauchen Sie einen Schlüssel aus dem Abschnitt oben.';
+
+  @override
+  String get accessKeysSharedData => 'Geteilte Daten';
+
+  @override
+  String get accessKeysLastSynced => 'Zuletzt aktualisiert';
+
+  @override
+  String get accessKeysNotSynced => 'Noch nicht aktualisiert';
+
+  @override
+  String get accessKeysDataExpires => 'Daten gültig bis';
+
+  @override
+  String get accessKeysDataMissing =>
+      'Es sind keine geteilten Daten verfügbar. Kalender und MCP können Kurse und Prüfungen derzeit nicht lesen. Bitte aktualisieren Sie die geteilten Daten.';
+
+  @override
+  String get accessKeysSyncDone => 'Geteilte Daten aktualisiert';
+
+  @override
+  String accessKeysRevokeFailed(String name) {
+    return '„$name“ konnte nicht widerrufen werden und ist weiterhin aktiv.';
+  }
+
+  @override
+  String get accessKeysSessionExpired =>
+      'Ihre Hochschulsitzung ist abgelaufen und die automatische Anmeldung ist fehlgeschlagen. Bitte melden Sie sich erneut an.';
+
+  @override
+  String get accessKeysUpstreamUnavailable =>
+      'Das Hochschulsystem ist derzeit nicht erreichbar. Versuchen Sie es später erneut. Bereits geteilte Daten sind nicht betroffen.';
+
+  @override
+  String get accessKeysSyncRequired =>
+      'Die geteilten Daten sind abgelaufen, es wurde nichts erstellt. Bei einem neuen Versuch aktualisiert die App sie zuerst.';
+
+  @override
+  String get accessKeysCreateConflict =>
+      'Diese Erstellung steht in Konflikt mit einer früheren Anfrage und wurde abgebrochen. Prüfen Sie die Liste und erstellen Sie den Schlüssel neu.';
+
+  @override
+  String get accessKeysCreateRejected =>
+      'Der Server hat die Erstellung abgelehnt. Ändern Sie Name oder Berechtigungen und versuchen Sie es erneut.';
+
+  @override
+  String get accessKeysPendingHint =>
+      'Die letzte Erstellung wurde nicht bestätigt. Ein erneuter Versuch verwendet dieselbe Anfrage und erzeugt kein Duplikat.';
+
+  @override
+  String get accessKeysDiscardCreation => 'Diese Erstellung verwerfen';
+
+  @override
+  String get accessKeysNameTooLong =>
+      'Höchstens 80 Zeichen. Ein Emoji kann als mehrere zählen.';
 }

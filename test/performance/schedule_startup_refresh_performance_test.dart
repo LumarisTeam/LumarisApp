@@ -18,6 +18,7 @@ import 'package:ios_club_app/features/education/models/course_model.dart';
 import 'package:ios_club_app/features/education/models/user_data.dart';
 import 'package:ios_club_app/features/education/services/auth_session_guard.dart';
 import 'package:ios_club_app/features/education/services/edu_http_client_manager.dart';
+import 'package:ios_club_app/features/education/services/user_key_sync_service.dart';
 import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
@@ -29,6 +30,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'perf_test_helpers.dart';
+
+/// 课表基准不测共享数据同步，避免它发出请求并留下定时器。
+class _NoopKeySync extends UserKeySyncService {
+  @override
+  Future<void> syncIfAuthorized(UserData user, {bool force = false}) async {}
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -130,7 +137,11 @@ void main() {
           () => messenger.setMockMethodCallHandler(notifChannel, null),
         );
 
-        final container = ProviderContainer();
+        final container = ProviderContainer(
+          overrides: [
+            userKeySyncServiceProvider.overrideWithValue(_NoopKeySync()),
+          ],
+        );
         addTearDown(container.dispose);
 
         // Ensure user is logged in
@@ -171,7 +182,11 @@ void main() {
       final courses = buildSampleCourses(count: 80);
       await CourseRepository().saveCourses(courses);
 
-      final container = ProviderContainer();
+      final container = ProviderContainer(
+        overrides: [
+          userKeySyncServiceProvider.overrideWithValue(_NoopKeySync()),
+        ],
+      );
       addTearDown(container.dispose);
       await container
           .read(userStoreProvider.notifier)
@@ -234,7 +249,11 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        final container = ProviderContainer();
+        final container = ProviderContainer(
+          overrides: [
+            userKeySyncServiceProvider.overrideWithValue(_NoopKeySync()),
+          ],
+        );
         addTearDown(container.dispose);
         await container
             .read(userStoreProvider.notifier)

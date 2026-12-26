@@ -120,8 +120,7 @@ List<DeveloperDataSource> buildSystemSources({
           );
         } else {
           try {
-            final pending = await service.notifications
-                .pendingNotificationRequests();
+            final pending = await service.getPendingNotificationRequests();
             final limited =
                 pending.length > DeveloperCollectionLimits.maxCollectionItems;
             entries.add(

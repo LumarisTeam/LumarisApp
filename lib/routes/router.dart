@@ -26,7 +26,6 @@ import '../ui/pages/license_page/license_page.dart';
 import '../ui/pages/link_page/link_page.dart';
 import '../ui/pages/link_page/reservation_page.dart';
 import '../ui/pages/login_page/login_page.dart';
-import '../ui/pages/mcp_page/mcp_page.dart';
 import '../ui/pages/payment_page/payment_page.dart';
 import '../ui/pages/payment_page/payment_qr_page.dart';
 import '../ui/pages/permission_page/permission_page.dart';
@@ -45,6 +44,7 @@ import '../ui/pages/school_bus_page/school_bus_page.dart';
 import '../ui/pages/score_page/score_page.dart';
 import '../ui/pages/setting_page/action_page.dart';
 import '../ui/pages/setting_page/setting_page.dart';
+import '../ui/pages/user_keys_page/user_keys_page.dart';
 
 class AppRoutes {
   const AppRoutes._();
@@ -285,7 +285,10 @@ class AppRouter {
                         'Feedback',
                         (context, state) => const FeedbackPage(),
                       ),
-                      _detailRoute('Mcp', (context, state) => const McpPage()),
+                      _detailRoute(
+                        'Mcp',
+                        (context, state) => const UserKeysPage(calendar: false),
+                      ),
                       _detailRoute(
                         'Permissions',
                         (context, state) => const PermissionPage(),

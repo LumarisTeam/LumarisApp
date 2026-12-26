@@ -66,6 +66,8 @@ dependencies:
       ref: v0.6.2
   qr_flutter: ^4.1.0
   screen_protector: ^1.5.1
+  local_auth: ^3.0.4
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:

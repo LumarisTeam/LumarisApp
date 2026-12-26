@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:ios_club_app/core/services/workmanager_service.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
+import 'package:ios_club_app/features/system/notifications/notification_service.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
@@ -94,9 +95,10 @@ class CourseReminderService {
     await prefs.setBool(PrefsKeys.IS_REMIND, enabled);
 
     if (enabled) {
-      await TaskExecutor.checkAndSendCourseReminder();
+      await TaskExecutor.checkAndSendCourseReminder(force: true);
       AppLogger.debug('iOS 课程提醒已启用，通知已通过 OS 级别调度');
     } else {
+      await NotificationService.instance.cancelAllNotifications();
       AppLogger.debug('iOS 课程提醒已禁用');
     }
   }

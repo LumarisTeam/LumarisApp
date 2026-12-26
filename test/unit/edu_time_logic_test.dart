@@ -3,6 +3,23 @@ import 'package:ios_club_app/core/utils/week_start_utils.dart';
 import 'package:ios_club_app/features/education/services/edu_time_service.dart';
 
 void main() {
+  // 用 TZ=America/New_York 运行时可覆盖夏令时切换。
+  test('should_count_calendar_weeks_when_device_has_daylight_saving', () {
+    final start = DateTime(2026, 3, 2);
+    for (var week = 0; week < 40; week++) {
+      final date = DateTime(2026, 3, 2 + week * 7);
+      expect(
+        WeekStartUtils.getWeekIndexByStartTime(
+          date,
+          start,
+          weekStartDay: DateTime.monday,
+        ),
+        week + 1,
+      );
+      expect(WeekStartUtils.getWeekStart(date, DateTime.monday), date);
+    }
+  });
+
   group('EduTimeService.getWeekIndexByStartTime', () {
     // 假设第一周开始时间是 2024-03-04 (周一)
     // 根据逻辑，第一周的周日是 2024-03-03 (虽然在日期上它属于前一周，但计算周数时作为起点)

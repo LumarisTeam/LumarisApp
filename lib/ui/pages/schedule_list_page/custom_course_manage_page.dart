@@ -7,6 +7,8 @@ import 'package:ios_club_app/ui/components/loading_state_view.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 
 import 'package:ios_club_app/features/education/models/course_model.dart';
+import 'package:ios_club_app/features/education/services/education_write_guard.dart';
+import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/state/course_store.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/state/schedule_store.dart';
@@ -78,6 +80,8 @@ class _CustomCourseManagePageState
       customCourses.map((course) => course.toJson()).toList(),
     );
     await prefs.setString(PrefsKeys.CUSTOM_COURSE_DATA, jsonString);
+    EducationWriteGuard.bumpDataVersion();
+    TaskExecutor.invalidateCache();
   }
 
   void _showAddCourseDialog() {

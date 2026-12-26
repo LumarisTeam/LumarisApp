@@ -2212,36 +2212,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mcpServerAddress => 'Server address';
 
   @override
-  String get mcpTokenSection => 'Access token';
-
-  @override
-  String get mcpTokenLabel => 'Bearer token';
-
-  @override
-  String get mcpTokenHint => 'Leave empty to omit the Authorization header';
-
-  @override
-  String get mcpTokenShow => 'Show token';
-
-  @override
-  String get mcpTokenHide => 'Hide token';
-
-  @override
-  String get mcpTokenSaved => 'Token saved';
-
-  @override
-  String get mcpTokenNotSet => 'No token set';
-
-  @override
-  String get mcpTokenUnsaved => 'Not saved';
-
-  @override
-  String get mcpTokenSaveFailed => 'Failed to save token. Please try again.';
-
-  @override
-  String get mcpTokenClearConfirm => 'Clear the saved token?';
-
-  @override
   String get mcpConfigSection => 'Configuration';
 
   @override
@@ -2269,13 +2239,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String mcpToolCount(int count) {
     return 'Available tools ($count)';
   }
-
-  @override
-  String get mcpNoTokenHint => 'No token provided; testing anonymously';
-
-  @override
-  String get mcpSecurityNote =>
-      'The token is stored only in this device\'s secure storage. The config contains the token in plain text—do not share it.';
 
   @override
   String get mcpErrorAuth => 'Authentication failed. Check your token.';
@@ -3131,4 +3094,250 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyClassroomInvalidMinSeats => 'Enter a valid seat count';
+
+  @override
+  String get accessKeysCalendar => 'Calendar subscriptions';
+
+  @override
+  String get accessKeysMcp => 'Luminous MCP';
+
+  @override
+  String get accessKeysCreate => 'Create MCP key';
+
+  @override
+  String get accessKeysName => 'Name';
+
+  @override
+  String get accessKeysCourses => 'Read courses';
+
+  @override
+  String get accessKeysExams => 'Read exams';
+
+  @override
+  String get accessKeysCalendarConsent =>
+      'Create a read-only link valid for 365 days. Anyone holding this link can read your courses and exams.';
+
+  @override
+  String get accessKeysMcpConsent =>
+      'Create a read-only key valid for 90 days. Share only with trusted clients.';
+
+  @override
+  String get accessKeysGenerate => 'Generate';
+
+  @override
+  String get accessKeysReady => 'Created';
+
+  @override
+  String get accessKeysCopyLink => 'Copy subscription link';
+
+  @override
+  String get accessKeysCopyConfig => 'Copy MCP configuration';
+
+  @override
+  String get accessKeysOpenCalendar => 'Add to calendar';
+
+  @override
+  String get accessKeysDone => 'Done';
+
+  @override
+  String get accessKeysRevoke => 'Revoke authorization';
+
+  @override
+  String get accessKeysRevokeHint =>
+      'This key will stop serving data. Other authorizations remain active.';
+
+  @override
+  String get accessKeysCalendarIntro =>
+      'Subscribe to synced courses and exams. Generate a link to begin.';
+
+  @override
+  String get accessKeysMcpIntro =>
+      'Create separate keys for MCP clients to read synced courses or exams.';
+
+  @override
+  String get accessKeysError =>
+      'Operation failed. Sign in with an XAUAT undergraduate account and check your connection. After a creation timeout, refresh the list first.';
+
+  @override
+  String get accessKeysRetry => 'Retry';
+
+  @override
+  String get accessKeysRevoked => 'Revoked';
+
+  @override
+  String get accessKeysActive => 'Active';
+
+  @override
+  String get accessKeysExpired => 'Expired';
+
+  @override
+  String get accessKeysExpires => 'Expires';
+
+  @override
+  String get accessKeysLastUsed => 'Last used';
+
+  @override
+  String get accessKeysNever => 'Never';
+
+  @override
+  String get accessKeysGenerateLink => 'Generate subscription link';
+
+  @override
+  String get accessKeysSync => 'Update shared data';
+
+  @override
+  String get accessKeysLogoutHint =>
+      'Signing out keeps calendar and MCP authorizations active. Sign in to the same account to manage them.';
+
+  @override
+  String get accessKeysSaveCopy => 'Keep a copy on this device';
+
+  @override
+  String get accessKeysSaveCopyHint =>
+      'Keep an additional copy on this device, removable on sign-out. You can also retrieve your key from the server after signing in.';
+
+  @override
+  String get accessKeysVerify => 'Authenticate to use your saved key';
+
+  @override
+  String get accessKeysManage => 'User keys';
+
+  @override
+  String get accessKeysManageIntro =>
+      'Manage calendar subscriptions and MCP authorizations.';
+
+  @override
+  String get accessKeysRetryCreation => 'Retry this creation';
+
+  @override
+  String get accessKeysReplayExpired =>
+      'The key already exists, but its secret is no longer available for replay. Check the list. No duplicate was created.';
+
+  @override
+  String get accessKeysExpiringSoon =>
+      'Expires within seven days. Update your client configuration.';
+
+  @override
+  String get accessKeysRemoveCopies => 'Remove this account’s saved key copies';
+
+  @override
+  String get accessKeysCleanupFailed =>
+      'Could not remove local copies. You are still signed in. Retry or turn off removal.';
+
+  @override
+  String get accessKeysExpiryTitle => 'User key expiring soon';
+
+  @override
+  String get accessKeysExpiryBody =>
+      'An external authorization expires in seven days. Open Lumaris to review and update its configuration.';
+
+  @override
+  String get accessKeysDetails => 'User key details';
+
+  @override
+  String get accessKeysViewCopy => 'View or copy key';
+
+  @override
+  String get accessKeysCopySecret => 'Copy key';
+
+  @override
+  String get accessKeysShowSecret => 'Show key';
+
+  @override
+  String get accessKeysHideSecret => 'Hide key';
+
+  @override
+  String get accessKeysCloudAvailable =>
+      'Your key is stored encrypted on the server. Sign in to the same account to view or copy it anytime.';
+
+  @override
+  String get accessKeysLegacyUnavailable =>
+      'This older key no longer has a saved secret. Existing client configurations still work, or you can create a new key.';
+
+  @override
+  String get accessKeysDecryptionUnavailable =>
+      'The key cannot be decrypted right now. Retry later or contact the service maintainer to check the encryption key ring.';
+
+  @override
+  String get accessKeysPersonal => 'My authorizations';
+
+  @override
+  String get accessKeysEmpty => 'No authorizations yet';
+
+  @override
+  String get accessKeysLoading => 'Loading…';
+
+  @override
+  String get accessKeysNotLoaded =>
+      'The list has not loaded. Refresh to try again.';
+
+  @override
+  String get accessKeysRefresh => 'Refresh list';
+
+  @override
+  String get accessKeysSignInHint =>
+      'Sign in with an XAUAT undergraduate account to create and manage your own keys.';
+
+  @override
+  String get accessKeysUnsupported =>
+      'This account does not support personal keys yet. Only XAUAT undergraduate accounts are supported.';
+
+  @override
+  String get accessKeysPublicHint =>
+      'Public school and app information works without a key. Reading your courses and exams requires a key from the section above.';
+
+  @override
+  String get accessKeysSharedData => 'Shared data';
+
+  @override
+  String get accessKeysLastSynced => 'Last updated';
+
+  @override
+  String get accessKeysNotSynced => 'Not updated yet';
+
+  @override
+  String get accessKeysDataExpires => 'Data valid until';
+
+  @override
+  String get accessKeysDataMissing =>
+      'No shared data is available, so calendars and MCP cannot read your courses or exams. Update shared data now.';
+
+  @override
+  String get accessKeysSyncDone => 'Shared data updated';
+
+  @override
+  String accessKeysRevokeFailed(String name) {
+    return 'Could not revoke “$name”. It is still active.';
+  }
+
+  @override
+  String get accessKeysSessionExpired =>
+      'Your school session has expired and automatic sign-in failed. Please sign in again.';
+
+  @override
+  String get accessKeysUpstreamUnavailable =>
+      'The school system is unavailable right now. Try again later. Data already shared is not affected.';
+
+  @override
+  String get accessKeysSyncRequired =>
+      'Shared data has expired, so nothing was created. Retry and the app will update it first.';
+
+  @override
+  String get accessKeysCreateConflict =>
+      'This creation conflicts with an earlier request and was cancelled. Check the list, then create again.';
+
+  @override
+  String get accessKeysCreateRejected =>
+      'The server did not accept this creation. Change the name or permissions and create again.';
+
+  @override
+  String get accessKeysPendingHint =>
+      'The last creation was not confirmed. Retrying reuses the same request and never creates a duplicate.';
+
+  @override
+  String get accessKeysDiscardCreation => 'Discard this creation';
+
+  @override
+  String get accessKeysNameTooLong =>
+      'Use up to 80 characters. An emoji may count as several.';
 }

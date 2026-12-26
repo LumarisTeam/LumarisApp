@@ -10,6 +10,7 @@ class AuthSessionGuard {
 
   static int _epoch = 0;
   static final ValueNotifier<int> _revision = ValueNotifier<int>(0);
+  static final ValueNotifier<int> _renewal = ValueNotifier<int>(0);
 
   /// 当前登录代际。
   static int get epoch => _epoch;
@@ -18,6 +19,14 @@ class AuthSessionGuard {
   ///
   /// 只递增计数，不携带任何身份或凭据数据，供开发者模式等本地诊断清理旧快照。
   static ValueListenable<int> get revision => _revision;
+
+  /// 静默续登成功通知。身份没有变化，因此不影响 [epoch] 和 [revision]。
+  static ValueListenable<int> get renewal => _renewal;
+
+  /// 新的登录态写入本地后调用。
+  static void notifySessionRenewed() {
+    _renewal.value++;
+  }
 
   /// 使所有在途登录结果失效。
   ///

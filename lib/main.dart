@@ -26,6 +26,7 @@ import 'package:ios_club_app/features/education/services/schedule_time_service.d
 import 'package:ios_club_app/features/system/notifications/notification_service.dart';
 import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/features/system/widget_service.dart';
+import 'package:ios_club_app/features/user_keys/user_key_auto_sync.dart';
 import 'package:ios_club_app/platform/android/background_service.dart';
 import 'package:ios_club_app/platform/ios/background_service.dart';
 import 'package:ios_club_app/routes/router.dart';
@@ -157,18 +158,19 @@ void main() async {
   WidgetsBinding.instance.addPostFrameCallback((_) {
     PerfTracer.mark(PerfStages.firstFrameRendered);
     PerfTracer.logSummary('first_frame');
-    _deferredInit();
+    _deferredInit(providerContainer);
   });
 }
 
 /// 延后执行的非关键初始化，避免阻塞首帧渲染
-Future<void> _deferredInit() async {
+Future<void> _deferredInit(ProviderContainer container) async {
   // 凭证迁移（SecureStorage 在安卓上可能较慢）和请求缓存并行执行
   await Future.wait([
     AuthService.migrateCredentials(),
     RequestCache().initialize(),
   ]);
   unawaited(_cleanupDeveloperExports());
+  container.read(userKeyAutoSyncProvider).start();
 
   if (PlatformUtils.isAndroid) {
     await FlutterDisplayMode.setHighRefreshRate();

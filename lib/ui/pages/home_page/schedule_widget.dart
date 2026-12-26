@@ -14,6 +14,7 @@ import 'package:ios_club_app/core/services/schedule_color_resolver.dart';
 import 'package:ios_club_app/state/schedule_style_store.dart';
 
 import 'package:ios_club_app/features/system/notifications/notification_service.dart';
+import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/ui/components/schedule/course_detail_sheet.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 
@@ -95,9 +96,22 @@ class _ScheduleWidgetState extends ConsumerState<ScheduleWidget> {
                             trailing: McSwitch(
                               value: settings.isRemind,
                               onChanged: (bool value) async {
-                                await settingsStore.setIsRemind(value);
-                                if (value && context.mounted) {
-                                  await NotificationService.set(context);
+                                if (!value) {
+                                  await settingsStore.setIsRemind(false);
+                                  return;
+                                }
+                                if (!context.mounted) {
+                                  return;
+                                }
+                                final granted =
+                                    await NotificationService.ensureReminderPermission(
+                                      context,
+                                    );
+                                if (granted) {
+                                  await settingsStore.setIsRemind(true);
+                                  await TaskExecutor.checkAndSendCourseReminder(
+                                    force: true,
+                                  );
                                 }
                               },
                             ),

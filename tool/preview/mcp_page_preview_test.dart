@@ -17,17 +17,22 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_club_app/features/basic/services/basic_http_client.dart';
 import 'package:ios_club_app/features/mcp/models/mcp_probe_result.dart';
 import 'package:ios_club_app/features/mcp/models/mcp_tool.dart';
-import 'package:ios_club_app/features/mcp/services/mcp_config_generator.dart';
+import 'package:ios_club_app/features/education/models/user_data.dart';
 import 'package:ios_club_app/features/mcp/services/mcp_probe_service.dart';
-import 'package:ios_club_app/features/mcp/services/mcp_token_store.dart';
+import 'package:ios_club_app/features/user_keys/key_expiry_reminders.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
-import 'package:ios_club_app/ui/pages/mcp_page/mcp_page.dart';
+import 'package:ios_club_app/state/app_states.dart';
+import 'package:ios_club_app/state/user_store.dart';
+import 'package:ios_club_app/ui/pages/user_keys_page/user_keys_page.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../test/helpers/fake_user_key_server.dart';
 
 /// iPhone 15 logical size.
 const Size _phoneSize = Size(393, 852);
@@ -79,25 +84,18 @@ const McpProbeResult _probeResult = McpProbeResult(
   ],
 );
 
-class _FakeTokenStore extends McpTokenStore {
-  _FakeTokenStore(this.value);
+class _User extends UserStore {
+  _User(this.signedIn);
 
-  String? value;
-
-  @override
-  Future<String?> read() async => value;
+  final bool signedIn;
 
   @override
-  Future<bool> save(String token) async {
-    value = McpConfigGenerator.normalizeToken(token);
-    return true;
-  }
-
-  @override
-  Future<bool> clear() async {
-    value = null;
-    return true;
-  }
+  UserState build() => UserState(
+    isLogin: signedIn,
+    userData: signedIn
+        ? UserData(studentId: '123', cookie: 'fresh-cookie')
+        : null,
+  );
 }
 
 class _FakeProbeService extends McpProbeService {
@@ -114,7 +112,7 @@ void main() {
 
   setUpAll(_loadFonts);
 
-  testWidgets('mcp_light.png - default page, token saved', (tester) async {
+  testWidgets('mcp_light.png - signed in with keys', (tester) async {
     _addTearDownReset(tester);
     _configureView(tester, _phoneSize, _phoneDpr);
 
@@ -123,12 +121,8 @@ void main() {
     await _capture(tester, boundaryKey, 'mcp_light.png', _phoneDpr);
   });
 
-  // Tall surface: the first-run screenshot must show both the "未设置令牌"
-  // chip at the top and the anonymous-test hint at the bottom of the page,
-  // which do not fit in a 393x852 viewport at the same time.
-  testWidgets('mcp_light_empty.png - first run, no token saved', (
-    tester,
-  ) async {
+  // Signed out: only the public setup and a login entry are available.
+  testWidgets('mcp_light_empty.png - signed out', (tester) async {
     _addTearDownReset(tester);
     _configureView(tester, const Size(393, _tallHeight), _phoneDpr);
 
@@ -137,7 +131,7 @@ void main() {
       tester,
       key: boundaryKey,
       themeMode: ThemeMode.light,
-      token: null,
+      signedIn: false,
     );
     await _growToFit(tester);
     await _capture(tester, boundaryKey, 'mcp_light_empty.png', _phoneDpr);
@@ -229,33 +223,43 @@ Future<void> _pumpPage(
   WidgetTester tester, {
   required GlobalKey key,
   required ThemeMode themeMode,
-  String? token = 'demo-token',
+  bool signedIn = true,
 }) async {
+  await signInForTest();
+  addTearDown(resetSignInForTest);
+  final server = FakeUserKeyServer()
+    ..addKey('desk', name: '宿舍电脑', lastUsedAt: DateTime.now())
+    ..addKey('old', name: '旧平板', expiresIn: const Duration(days: 3));
   await tester.pumpWidget(
-    MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: McThemeData.materialTheme(
-        McColors.light,
-        fontFamily: _appFontFamily,
+    ProviderScope(
+      overrides: [userStoreProvider.overrideWith(() => _User(signedIn))],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: McThemeData.materialTheme(
+          McColors.light,
+          fontFamily: _appFontFamily,
+          locale: const Locale('zh'),
+        ),
+        darkTheme: McThemeData.materialTheme(
+          McColors.dark,
+          fontFamily: _appFontFamily,
+          locale: const Locale('zh'),
+        ),
+        themeMode: themeMode,
         locale: const Locale('zh'),
-      ),
-      darkTheme: McThemeData.materialTheme(
-        McColors.dark,
-        fontFamily: _appFontFamily,
-        locale: const Locale('zh'),
-      ),
-      themeMode: themeMode,
-      locale: const Locale('zh'),
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      home: RepaintBoundary(
-        key: key,
-        child: McpPage(
-          tokenStore: _FakeTokenStore(token),
-          probeService: _FakeProbeService(_probeResult),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        home: RepaintBoundary(
+          key: key,
+          child: UserKeysPage(
+            calendar: false,
+            clientFactory: server.client,
+            probeService: _FakeProbeService(_probeResult),
+            reminders: KeyExpiryReminderService(FakeExpiryTransport()),
+          ),
         ),
       ),
     ),

@@ -4161,66 +4161,6 @@ abstract class AppLocalizations {
   ///
   ///
   /// In zh, this message translates to:
-  /// **'访问令牌'**
-  String get mcpTokenSection;
-
-  ///
-  ///
-  /// In zh, this message translates to:
-  /// **'Bearer Token'**
-  String get mcpTokenLabel;
-
-  ///
-  ///
-  /// In zh, this message translates to:
-  /// **'留空则不发送 Authorization'**
-  String get mcpTokenHint;
-
-  /// 显示令牌按钮
-  ///
-  /// In zh, this message translates to:
-  /// **'显示令牌'**
-  String get mcpTokenShow;
-
-  /// 隐藏令牌按钮
-  ///
-  /// In zh, this message translates to:
-  /// **'隐藏令牌'**
-  String get mcpTokenHide;
-
-  ///
-  ///
-  /// In zh, this message translates to:
-  /// **'令牌已保存'**
-  String get mcpTokenSaved;
-
-  ///
-  ///
-  /// In zh, this message translates to:
-  /// **'未设置令牌'**
-  String get mcpTokenNotSet;
-
-  ///
-  ///
-  /// In zh, this message translates to:
-  /// **'未保存'**
-  String get mcpTokenUnsaved;
-
-  ///
-  ///
-  /// In zh, this message translates to:
-  /// **'令牌保存失败，请重试'**
-  String get mcpTokenSaveFailed;
-
-  ///
-  ///
-  /// In zh, this message translates to:
-  /// **'确定要清除已保存的令牌吗？'**
-  String get mcpTokenClearConfirm;
-
-  ///
-  ///
-  /// In zh, this message translates to:
   /// **'配置'**
   String get mcpConfigSection;
 
@@ -4271,18 +4211,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'可用工具（{count}）'**
   String mcpToolCount(int count);
-
-  ///
-  ///
-  /// In zh, this message translates to:
-  /// **'未填写令牌，将以匿名方式测试'**
-  String get mcpNoTokenHint;
-
-  ///
-  ///
-  /// In zh, this message translates to:
-  /// **'令牌仅保存在本机安全存储中；配置包含明文令牌，请勿分享'**
-  String get mcpSecurityNote;
 
   ///
   ///
@@ -5861,6 +5789,438 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'请输入有效的座位数'**
   String get emptyClassroomInvalidMinSeats;
+
+  /// User access key management accessKeysCalendar
+  ///
+  /// In zh, this message translates to:
+  /// **'日历订阅'**
+  String get accessKeysCalendar;
+
+  /// User access key management accessKeysMcp
+  ///
+  /// In zh, this message translates to:
+  /// **'光序 MCP'**
+  String get accessKeysMcp;
+
+  /// User access key management accessKeysCreate
+  ///
+  /// In zh, this message translates to:
+  /// **'创建 MCP 密钥'**
+  String get accessKeysCreate;
+
+  /// User access key management accessKeysName
+  ///
+  /// In zh, this message translates to:
+  /// **'名称'**
+  String get accessKeysName;
+
+  /// User access key management accessKeysCourses
+  ///
+  /// In zh, this message translates to:
+  /// **'读取课程'**
+  String get accessKeysCourses;
+
+  /// User access key management accessKeysExams
+  ///
+  /// In zh, this message translates to:
+  /// **'读取考试'**
+  String get accessKeysExams;
+
+  /// User access key management accessKeysCalendarConsent
+  ///
+  /// In zh, this message translates to:
+  /// **'生成只读链接，有效期 365 天。任何持有链接的人都能查看你的课程和考试。'**
+  String get accessKeysCalendarConsent;
+
+  /// User access key management accessKeysMcpConsent
+  ///
+  /// In zh, this message translates to:
+  /// **'创建只读密钥，有效期 90 天。只向你信任的客户端提供配置。'**
+  String get accessKeysMcpConsent;
+
+  /// User access key management accessKeysGenerate
+  ///
+  /// In zh, this message translates to:
+  /// **'确认生成'**
+  String get accessKeysGenerate;
+
+  /// User access key management accessKeysReady
+  ///
+  /// In zh, this message translates to:
+  /// **'已生成'**
+  String get accessKeysReady;
+
+  /// User access key management accessKeysCopyLink
+  ///
+  /// In zh, this message translates to:
+  /// **'复制订阅链接'**
+  String get accessKeysCopyLink;
+
+  /// User access key management accessKeysCopyConfig
+  ///
+  /// In zh, this message translates to:
+  /// **'复制 MCP 配置'**
+  String get accessKeysCopyConfig;
+
+  /// User access key management accessKeysOpenCalendar
+  ///
+  /// In zh, this message translates to:
+  /// **'添加到系统日历'**
+  String get accessKeysOpenCalendar;
+
+  /// User access key management accessKeysDone
+  ///
+  /// In zh, this message translates to:
+  /// **'完成'**
+  String get accessKeysDone;
+
+  /// User access key management accessKeysRevoke
+  ///
+  /// In zh, this message translates to:
+  /// **'撤销授权'**
+  String get accessKeysRevoke;
+
+  /// User access key management accessKeysRevokeHint
+  ///
+  /// In zh, this message translates to:
+  /// **'撤销后，此密钥将停止提供数据。其他授权继续有效。'**
+  String get accessKeysRevokeHint;
+
+  /// User access key management accessKeysCalendarIntro
+  ///
+  /// In zh, this message translates to:
+  /// **'订阅已同步的课程和考试。请先主动生成订阅链接。'**
+  String get accessKeysCalendarIntro;
+
+  /// User access key management accessKeysMcpIntro
+  ///
+  /// In zh, this message translates to:
+  /// **'创建独立密钥，让 MCP 客户端读取已同步的课程或考试。'**
+  String get accessKeysMcpIntro;
+
+  /// User access key management accessKeysError
+  ///
+  /// In zh, this message translates to:
+  /// **'操作失败，请确认已登录西建大本科账号，并检查网络后重试。若创建超时，请先刷新列表。'**
+  String get accessKeysError;
+
+  /// User access key management accessKeysRetry
+  ///
+  /// In zh, this message translates to:
+  /// **'重试'**
+  String get accessKeysRetry;
+
+  /// User access key management accessKeysRevoked
+  ///
+  /// In zh, this message translates to:
+  /// **'已撤销'**
+  String get accessKeysRevoked;
+
+  /// User access key management accessKeysActive
+  ///
+  /// In zh, this message translates to:
+  /// **'有效'**
+  String get accessKeysActive;
+
+  /// User access key management accessKeysExpired
+  ///
+  /// In zh, this message translates to:
+  /// **'过期'**
+  String get accessKeysExpired;
+
+  /// User access key management accessKeysExpires
+  ///
+  /// In zh, this message translates to:
+  /// **'到期时间'**
+  String get accessKeysExpires;
+
+  /// User access key management accessKeysLastUsed
+  ///
+  /// In zh, this message translates to:
+  /// **'最近使用'**
+  String get accessKeysLastUsed;
+
+  /// User access key management accessKeysNever
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未使用'**
+  String get accessKeysNever;
+
+  /// User access key management accessKeysGenerateLink
+  ///
+  /// In zh, this message translates to:
+  /// **'生成订阅链接'**
+  String get accessKeysGenerateLink;
+
+  /// User access key management accessKeysSync
+  ///
+  /// In zh, this message translates to:
+  /// **'更新共享数据'**
+  String get accessKeysSync;
+
+  /// User access key management accessKeysLogoutHint
+  ///
+  /// In zh, this message translates to:
+  /// **'退出登录后，已配置的日历和 MCP 继续有效。重新登录同一账号可管理原有授权。'**
+  String get accessKeysLogoutHint;
+
+  /// Access key device copy
+  ///
+  /// In zh, this message translates to:
+  /// **'在本机保留副本'**
+  String get accessKeysSaveCopy;
+
+  /// Access key device copy
+  ///
+  /// In zh, this message translates to:
+  /// **'在本机额外保留副本，退出时可选择清理。登录同一账号也可从服务器查看。'**
+  String get accessKeysSaveCopyHint;
+
+  /// Access key device copy
+  ///
+  /// In zh, this message translates to:
+  /// **'验证身份以使用保存的密钥'**
+  String get accessKeysVerify;
+
+  /// User key management lifecycle
+  ///
+  /// In zh, this message translates to:
+  /// **'用户密钥'**
+  String get accessKeysManage;
+
+  /// User key management lifecycle
+  ///
+  /// In zh, this message translates to:
+  /// **'统一管理日历订阅与 MCP 授权。'**
+  String get accessKeysManageIntro;
+
+  /// User key management lifecycle
+  ///
+  /// In zh, this message translates to:
+  /// **'重试同一次创建'**
+  String get accessKeysRetryCreation;
+
+  /// User key management lifecycle
+  ///
+  /// In zh, this message translates to:
+  /// **'该密钥已创建，但原文重试窗口已结束或授权已失效。请查看列表，原授权不会被重复创建。'**
+  String get accessKeysReplayExpired;
+
+  /// User key management lifecycle
+  ///
+  /// In zh, this message translates to:
+  /// **'七天内到期，请及时更新外部配置'**
+  String get accessKeysExpiringSoon;
+
+  /// User key management lifecycle
+  ///
+  /// In zh, this message translates to:
+  /// **'移除此账号在本机保存的密钥副本'**
+  String get accessKeysRemoveCopies;
+
+  /// User key management lifecycle
+  ///
+  /// In zh, this message translates to:
+  /// **'副本清理失败，尚未退出。请重试，或取消勾选后退出。'**
+  String get accessKeysCleanupFailed;
+
+  /// User key management lifecycle
+  ///
+  /// In zh, this message translates to:
+  /// **'用户密钥即将到期'**
+  String get accessKeysExpiryTitle;
+
+  /// User key management lifecycle
+  ///
+  /// In zh, this message translates to:
+  /// **'有外部授权将在七天后到期，请打开光序查看并更新配置。'**
+  String get accessKeysExpiryBody;
+
+  /// Owner key reveal and copying
+  ///
+  /// In zh, this message translates to:
+  /// **'用户密钥详情'**
+  String get accessKeysDetails;
+
+  /// Owner key reveal and copying
+  ///
+  /// In zh, this message translates to:
+  /// **'查看或复制密钥'**
+  String get accessKeysViewCopy;
+
+  /// Owner key reveal and copying
+  ///
+  /// In zh, this message translates to:
+  /// **'复制密钥'**
+  String get accessKeysCopySecret;
+
+  /// Owner key reveal and copying
+  ///
+  /// In zh, this message translates to:
+  /// **'显示密钥'**
+  String get accessKeysShowSecret;
+
+  /// Owner key reveal and copying
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏密钥'**
+  String get accessKeysHideSecret;
+
+  /// Owner key reveal and copying
+  ///
+  /// In zh, this message translates to:
+  /// **'密钥已加密保存在服务器。登录同一账号后可随时查看或复制。'**
+  String get accessKeysCloudAvailable;
+
+  /// Owner key reveal and copying
+  ///
+  /// In zh, this message translates to:
+  /// **'这把旧密钥只剩摘要，无法找回原文。可继续使用已经配置的客户端，或创建新密钥。'**
+  String get accessKeysLegacyUnavailable;
+
+  /// Owner key reveal and copying
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法解密密钥，请稍后重试或联系服务维护者检查加密密钥环。'**
+  String get accessKeysDecryptionUnavailable;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'我的授权'**
+  String get accessKeysPersonal;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有授权'**
+  String get accessKeysEmpty;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载…'**
+  String get accessKeysLoading;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'列表尚未加载，请刷新'**
+  String get accessKeysNotLoaded;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新列表'**
+  String get accessKeysRefresh;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'登录西建大本科教务账号后，可以创建和管理自己的密钥。'**
+  String get accessKeysSignInHint;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'当前账号暂不支持个人密钥，目前只支持西安建筑科技大学本科教务账号。'**
+  String get accessKeysUnsupported;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'不带密钥也能查询学校和 App 的公开信息。读取个人课程和考试需要上方的密钥。'**
+  String get accessKeysPublicHint;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'共享数据'**
+  String get accessKeysSharedData;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'上次更新'**
+  String get accessKeysLastSynced;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未更新'**
+  String get accessKeysNotSynced;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'数据有效至'**
+  String get accessKeysDataExpires;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'没有可用的共享数据，日历和 MCP 暂时读不到课程与考试。请更新共享数据。'**
+  String get accessKeysDataMissing;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'共享数据已更新'**
+  String get accessKeysSyncDone;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'撤销失败，「{name}」仍然有效。'**
+  String accessKeysRevokeFailed(String name);
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'学校登录已失效，自动登录没有成功。请重新登录后再试。'**
+  String get accessKeysSessionExpired;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'学校系统暂时无法访问，请稍后再试。已共享的数据不受影响。'**
+  String get accessKeysUpstreamUnavailable;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'共享数据已失效，创建没有完成。请重试，App 会先更新数据。'**
+  String get accessKeysSyncRequired;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'这次创建与之前的请求冲突，已经取消。请查看列表后重新创建。'**
+  String get accessKeysCreateConflict;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'服务器没有接受这次创建。请修改名称或权限后重新创建。'**
+  String get accessKeysCreateRejected;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'上次创建还没有得到确认。重试会沿用同一次请求，不会重复创建。'**
+  String get accessKeysPendingHint;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'放弃这次创建'**
+  String get accessKeysDiscardCreation;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'名称最多 80 个字符，一个表情可能占多个字符'**
+  String get accessKeysNameTooLong;
 }
 
 class _AppLocalizationsDelegate

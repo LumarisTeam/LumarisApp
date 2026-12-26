@@ -8,11 +8,11 @@ import 'package:ios_club_app/ui/pages/agreement_page/agreement_page.dart';
 import 'package:ios_club_app/ui/pages/home_page/home_page.dart';
 import 'package:ios_club_app/ui/pages/link_page/link_page.dart';
 import 'package:ios_club_app/ui/pages/login_page/login_page.dart';
-import 'package:ios_club_app/ui/pages/mcp_page/mcp_page.dart';
 import 'package:ios_club_app/ui/pages/permission_page/permission_page.dart';
 import 'package:ios_club_app/ui/pages/profile_page/profile_page.dart';
 import 'package:ios_club_app/ui/pages/schedule_list_page/schedule_list_page.dart';
 import 'package:ios_club_app/ui/pages/score_page/score_page.dart';
+import 'package:ios_club_app/ui/pages/user_keys_page/user_keys_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -70,7 +70,10 @@ void main() {
     expect(buildMatchedRoute(context, AppRoutes.profile), isA<ProfilePage>());
     expect(buildMatchedRoute(context, AppRoutes.login), isA<LoginPage>());
     expect(buildMatchedRoute(context, AppRoutes.link), isA<LinkPage>());
-    expect(buildMatchedRoute(context, AppRoutes.mcp), isA<McpPage>());
+    expect(
+      buildMatchedRoute(context, AppRoutes.mcp),
+      isA<UserKeysPage>().having((page) => page.calendar, 'calendar', isFalse),
+    );
     expect(
       buildMatchedRoute(context, AppRoutes.permissions),
       isA<PermissionPage>(),

@@ -223,8 +223,10 @@ class SettingsStore extends Notifier<SettingsState> {
     state = state.copyWith(isRemind: value);
     await PrefsService.instance.setBool(PrefsKeys.IS_REMIND, value);
 
-    // 如果关闭提醒，尝试清除所有已排期的通知以释放系统资源
+    // 如果关闭提醒，清除所有已排期的通知与排期标记以释放系统资源
     if (!value) {
+      await PrefsService.instance.remove(PrefsKeys.COURSE_REMINDER_PLAN);
+      await PrefsService.instance.remove(PrefsKeys.LAST_REMIND_DATE);
       try {
         await NotificationService.instance.cancelAllNotifications();
       } catch (e) {

@@ -141,6 +141,9 @@ class ScheduleStore extends Notifier<ScheduleState> {
     } else {
       state = state.copyWith(allCourses: const [], isLoading: false);
     }
+    TaskExecutor.invalidateCache();
+    unawaited(_syncHomeWidget());
+    await _syncCourseRemindersIfEnabled();
   }
 
   void _handleWeekData(WeekInfo weekData) {
@@ -175,7 +178,7 @@ class ScheduleStore extends Notifier<ScheduleState> {
       final now = DateTime.now();
       final startWeek = WeekStartUtils.getWeekStart(start, weekStartDay);
       final currentWeekStart = WeekStartUtils.getWeekStart(now, weekStartDay);
-      current = currentWeekStart.difference(startWeek).inDays ~/ 7 + 1;
+      current = WeekStartUtils.weeksBetween(startWeek, currentWeekStart) + 1;
       current = current.clamp(1, total);
     }
 
@@ -208,6 +211,9 @@ class ScheduleStore extends Notifier<ScheduleState> {
     }
 
     _applyCourses(_filterIgnored(_allCoursesRemind));
+    TaskExecutor.invalidateCache();
+    unawaited(_syncHomeWidget());
+    await _syncCourseRemindersIfEnabled();
   }
 
   List<CourseModel> _filterIgnored(List<CourseModel> courses) {
@@ -338,7 +344,7 @@ class ScheduleStore extends Notifier<ScheduleState> {
       );
 
       await _syncHomeWidget();
-      await TaskExecutor.checkAndSendCourseReminder();
+      await TaskExecutor.checkAndSendCourseReminder(force: true);
       PerfTracer.mark(PerfStages.scheduleRefreshDone, overwrite: true);
       AppLogger.debug('[ScheduleStore] 小组件同步与通知安排完成');
 
@@ -380,11 +386,25 @@ class ScheduleStore extends Notifier<ScheduleState> {
         if (!EducationWriteGuard.isCurrent(sessionCtx)) return;
         _allCoursesRemind = List<CourseModel>.of(snapshot.unfilteredCourses);
         _applyCourses(snapshot.visibleCourses);
+        TaskExecutor.invalidateCache();
+        unawaited(_syncHomeWidget());
+        await _syncCourseRemindersIfEnabled();
       } else {
         await loadGuestCourseData();
       }
     } finally {
       state = state.copyWith(isLoading: false);
+    }
+  }
+
+  Future<void> _syncCourseRemindersIfEnabled() async {
+    if (!ref.read(settingsStoreProvider).isRemind) {
+      return;
+    }
+    try {
+      await TaskExecutor.checkAndSendCourseReminder(force: true);
+    } catch (e) {
+      AppLogger.warning('[ScheduleStore] 同步课程提醒排期失败', error: e);
     }
   }
 

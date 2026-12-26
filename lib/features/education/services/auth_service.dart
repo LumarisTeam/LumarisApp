@@ -12,6 +12,20 @@ import 'package:ios_club_app/state/prefs_keys.dart';
 
 class AuthService {
   static final Map<int, Future<bool>> _logins = {};
+  static int _interactiveLogins = 0;
+
+  /// 登录表单提交前调用，保存新凭据后执行返回的函数。
+  ///
+  /// 期间 [login] 直接返回 false：此时本机存的还是旧账号的凭据，静默登录会
+  /// 重复提交旧密码，还可能覆盖新账号的会话。
+  static void Function() beginInteractiveLogin() {
+    _interactiveLogins++;
+    var active = true;
+    return () {
+      if (active) _interactiveLogins--;
+      active = false;
+    };
+  }
 
   static Future<void> migrateCredentials() async {
     final prefs = PrefsService.instance;
@@ -106,6 +120,8 @@ class AuthService {
   }
 
   static Future<bool> login() async {
+    if (_interactiveLogins > 0) return false;
+
     final epoch = AuthSessionGuard.epoch;
     final existing = _logins[epoch];
     if (existing != null) return existing;
@@ -162,7 +178,12 @@ class AuthService {
         return false;
       }
 
-      return await _persistUserData(jsonEncode(response.toJson()), epoch);
+      final saved = await _persistUserData(
+        jsonEncode(response.toJson()),
+        epoch,
+      );
+      if (saved) AuthSessionGuard.notifySessionRenewed();
+      return saved;
     } catch (e, stackTrace) {
       AppLogger.error('登录失败', error: e, stackTrace: stackTrace);
     }
@@ -252,7 +273,18 @@ class AuthService {
         return null;
       }
 
-      final String? jsonString = prefs.getString(PrefsKeys.USER_DATA);
+      return readStoredUserData();
+    } catch (e, stackTrace) {
+      AppLogger.error('读取本地数据失败', error: e, stackTrace: stackTrace);
+    }
+
+    return null;
+  }
+
+  /// 本机保存的登录态，不判断是否过期，也不触发登录。
+  static UserData? readStoredUserData() {
+    try {
+      final jsonString = PrefsService.instance.getString(PrefsKeys.USER_DATA);
       if (jsonString != null) {
         return UserData.fromJson(jsonDecode(jsonString));
       }

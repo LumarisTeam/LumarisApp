@@ -11,6 +11,7 @@ import 'package:ios_club_app/features/education/models/course_model.dart';
 import 'package:ios_club_app/features/education/models/course_round_snapshot.dart';
 import 'package:ios_club_app/features/education/models/user_data.dart';
 import 'package:ios_club_app/features/education/models/week_info.dart';
+import 'package:ios_club_app/features/system/notifications/course_reminder_helper.dart';
 import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 
@@ -229,7 +230,7 @@ class CourseService {
   }) async {
     final allCourse = await getAllCourse();
     final time = await EduTimeService.getTime();
-    final now = DateTime.now();
+    final now = CourseReminderHelper.campusWallClockNow();
     if (time.startTime == null) {
       return (false, <CourseModel>[]);
     }
@@ -242,15 +243,22 @@ class CourseService {
     );
 
     var filteredCourses = allCourse.where((course) {
-      return course.weekIndexes.contains(weekNow) &&
-          course.weekday == now.weekday;
+      if (!course.weekIndexes.contains(weekNow) ||
+          course.weekday != now.weekday) {
+        return false;
+      }
+      final end = TimeService.getStartAndEnd(
+        course,
+        date: now,
+      ).endDateTime(now);
+      return end == null || now.isBefore(end);
     }).toList();
 
     if (filteredCourses.isEmpty) {
       if (!isTomorrow) {
         return (false, filteredCourses);
       }
-      final tomorrow = now.add(const Duration(days: 1));
+      final tomorrow = DateTime(now.year, now.month, now.day + 1);
       var weekTomorrow = EduTimeService.getWeekIndexByStartTime(
         tomorrow,
         startTime,
@@ -268,14 +276,6 @@ class CourseService {
       filteredCourses.sort((a, b) => a.startUnit.compareTo(b.startUnit));
       return (true, filteredCourses);
     }
-
-    filteredCourses = filteredCourses.where((course) {
-      final end = TimeService.getStartAndEnd(
-        course,
-        date: now,
-      ).endDateTime(now);
-      return end == null || now.isBefore(end);
-    }).toList();
 
     filteredCourses.sort((a, b) => a.startUnit.compareTo(b.startUnit));
     return (false, filteredCourses);

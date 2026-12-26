@@ -2131,36 +2131,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mcpServerAddress => 'サーバーアドレス';
 
   @override
-  String get mcpTokenSection => 'アクセストークン';
-
-  @override
-  String get mcpTokenLabel => 'Bearer トークン';
-
-  @override
-  String get mcpTokenHint => '空欄の場合は Authorization を送信しません';
-
-  @override
-  String get mcpTokenShow => 'トークンを表示';
-
-  @override
-  String get mcpTokenHide => 'トークンを隠す';
-
-  @override
-  String get mcpTokenSaved => 'トークンを保存しました';
-
-  @override
-  String get mcpTokenNotSet => 'トークン未設定';
-
-  @override
-  String get mcpTokenUnsaved => '未保存';
-
-  @override
-  String get mcpTokenSaveFailed => 'トークンの保存に失敗しました。もう一度お試しください。';
-
-  @override
-  String get mcpTokenClearConfirm => '保存したトークンを削除しますか？';
-
-  @override
   String get mcpConfigSection => '設定';
 
   @override
@@ -2188,13 +2158,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String mcpToolCount(int count) {
     return '利用可能なツール（$count）';
   }
-
-  @override
-  String get mcpNoTokenHint => 'トークンが未入力のため、匿名でテストします';
-
-  @override
-  String get mcpSecurityNote =>
-      'トークンはこの端末のセキュアストレージにのみ保存されます。設定には平文のトークンが含まれるため、共有しないでください。';
 
   @override
   String get mcpErrorAuth => '認証に失敗しました。トークンを確認してください。';
@@ -3027,4 +2990,245 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get emptyClassroomInvalidMinSeats => '有効な座席数を入力してください';
+
+  @override
+  String get accessKeysCalendar => 'カレンダー購読';
+
+  @override
+  String get accessKeysMcp => 'Lumaris MCP';
+
+  @override
+  String get accessKeysCreate => 'MCP キーを作成';
+
+  @override
+  String get accessKeysName => '名前';
+
+  @override
+  String get accessKeysCourses => '時間割を読み取る';
+
+  @override
+  String get accessKeysExams => '試験を読み取る';
+
+  @override
+  String get accessKeysCalendarConsent =>
+      '365 日間有効な読み取り専用リンクを作成します。リンクを知っている人は誰でも、あなたの授業と試験を見ることができます。';
+
+  @override
+  String get accessKeysMcpConsent =>
+      '90 日間有効な読み取り専用キーを作成します。信頼できるクライアントにのみ設定してください。';
+
+  @override
+  String get accessKeysGenerate => '作成する';
+
+  @override
+  String get accessKeysReady => '作成しました';
+
+  @override
+  String get accessKeysCopyLink => '購読リンクをコピー';
+
+  @override
+  String get accessKeysCopyConfig => 'MCP 設定をコピー';
+
+  @override
+  String get accessKeysOpenCalendar => 'カレンダーに追加';
+
+  @override
+  String get accessKeysDone => '完了';
+
+  @override
+  String get accessKeysRevoke => 'アクセスを取り消す';
+
+  @override
+  String get accessKeysRevokeHint =>
+      '取り消すと、このキーではデータを取得できなくなります。他のアクセスは引き続き有効です。';
+
+  @override
+  String get accessKeysCalendarIntro =>
+      '同期済みの授業と試験をカレンダーで購読できます。まず購読リンクを作成してください。';
+
+  @override
+  String get accessKeysMcpIntro =>
+      'クライアントごとにキーを作成し、同期済みの授業や試験を MCP クライアントから読み取れるようにします。';
+
+  @override
+  String get accessKeysError =>
+      '操作に失敗しました。XAUAT の学部生アカウントでログインしていることとネットワークを確認し、再試行してください。作成がタイムアウトした場合は、先に一覧を更新してください。';
+
+  @override
+  String get accessKeysRetry => '再試行';
+
+  @override
+  String get accessKeysRevoked => '取り消し済み';
+
+  @override
+  String get accessKeysActive => '有効';
+
+  @override
+  String get accessKeysExpired => '期限切れ';
+
+  @override
+  String get accessKeysExpires => '有効期限';
+
+  @override
+  String get accessKeysLastUsed => '最終使用';
+
+  @override
+  String get accessKeysNever => '未使用';
+
+  @override
+  String get accessKeysGenerateLink => '購読リンクを作成';
+
+  @override
+  String get accessKeysSync => '共有データを更新';
+
+  @override
+  String get accessKeysLogoutHint =>
+      'ログアウトしても、カレンダーと MCP のアクセスは有効なままです。同じアカウントでログインすると管理できます。';
+
+  @override
+  String get accessKeysSaveCopy => 'この端末にコピーを残す';
+
+  @override
+  String get accessKeysSaveCopyHint =>
+      'この端末に追加のコピーを保存します。ログアウト時に削除できます。同じアカウントでログインすれば、サーバーからも確認できます。';
+
+  @override
+  String get accessKeysVerify => '保存したキーを使用するには本人確認を行ってください';
+
+  @override
+  String get accessKeysManage => 'ユーザーキー';
+
+  @override
+  String get accessKeysManageIntro => 'カレンダー購読と MCP のアクセスをまとめて管理します。';
+
+  @override
+  String get accessKeysRetryCreation => 'この作成を再試行';
+
+  @override
+  String get accessKeysReplayExpired =>
+      'キーは作成済みですが、ここでは表示できなくなりました。一覧を確認してください。重複は作成されていません。';
+
+  @override
+  String get accessKeysExpiringSoon => '7 日以内に期限が切れます。外部の設定を更新してください。';
+
+  @override
+  String get accessKeysRemoveCopies => 'この端末に保存した、このアカウントのキーのコピーを削除';
+
+  @override
+  String get accessKeysCleanupFailed =>
+      'コピーを削除できませんでした。まだログアウトしていません。再試行するか、チェックを外してログアウトしてください。';
+
+  @override
+  String get accessKeysExpiryTitle => 'ユーザーキーの期限が近づいています';
+
+  @override
+  String get accessKeysExpiryBody =>
+      '外部アクセスが 7 日後に期限切れになります。Lumaris を開いて確認し、設定を更新してください。';
+
+  @override
+  String get accessKeysDetails => 'キーの詳細';
+
+  @override
+  String get accessKeysViewCopy => 'キーを表示またはコピー';
+
+  @override
+  String get accessKeysCopySecret => 'キーをコピー';
+
+  @override
+  String get accessKeysShowSecret => 'キーを表示';
+
+  @override
+  String get accessKeysHideSecret => 'キーを隠す';
+
+  @override
+  String get accessKeysCloudAvailable =>
+      'キーは暗号化してサーバーに保存されています。同じアカウントでログインすれば、いつでも表示・コピーできます。';
+
+  @override
+  String get accessKeysLegacyUnavailable =>
+      'この古いキーはハッシュしか残っておらず、元の値を復元できません。設定済みのクライアントは引き続き使えます。必要なら新しいキーを作成してください。';
+
+  @override
+  String get accessKeysDecryptionUnavailable =>
+      '現在キーを復号できません。しばらくしてから再試行するか、サービスの管理者に連絡してください。';
+
+  @override
+  String get accessKeysPersonal => '自分のアクセス';
+
+  @override
+  String get accessKeysEmpty => 'アクセスはまだありません';
+
+  @override
+  String get accessKeysLoading => '読み込み中…';
+
+  @override
+  String get accessKeysNotLoaded => '一覧を読み込めていません。更新してください。';
+
+  @override
+  String get accessKeysRefresh => '一覧を更新';
+
+  @override
+  String get accessKeysSignInHint => 'XAUAT の学部生アカウントでログインすると、自分のキーを作成・管理できます。';
+
+  @override
+  String get accessKeysUnsupported =>
+      'このアカウントは個人用キーに対応していません。現在は XAUAT の学部生アカウントのみ利用できます。';
+
+  @override
+  String get accessKeysPublicHint =>
+      '学校とアプリの公開情報はキーなしで照会できます。自分の授業や試験を読み取るには、上のキーが必要です。';
+
+  @override
+  String get accessKeysSharedData => '共有データ';
+
+  @override
+  String get accessKeysLastSynced => '最終更新';
+
+  @override
+  String get accessKeysNotSynced => '未更新';
+
+  @override
+  String get accessKeysDataExpires => 'データの有効期限';
+
+  @override
+  String get accessKeysDataMissing =>
+      '利用できる共有データがないため、カレンダーと MCP は授業や試験を読み取れません。共有データを更新してください。';
+
+  @override
+  String get accessKeysSyncDone => '共有データを更新しました';
+
+  @override
+  String accessKeysRevokeFailed(String name) {
+    return '「$name」を取り消せませんでした。まだ有効です。';
+  }
+
+  @override
+  String get accessKeysSessionExpired =>
+      '学校へのログインが失効し、自動ログインにも失敗しました。もう一度ログインしてください。';
+
+  @override
+  String get accessKeysUpstreamUnavailable =>
+      '学校のシステムに接続できません。しばらくしてから再試行してください。共有済みのデータに影響はありません。';
+
+  @override
+  String get accessKeysSyncRequired =>
+      '共有データの期限が切れたため、作成できませんでした。再試行すると、先にデータが更新されます。';
+
+  @override
+  String get accessKeysCreateConflict =>
+      'この作成は以前のリクエストと競合したため、取り消されました。一覧を確認してから作成し直してください。';
+
+  @override
+  String get accessKeysCreateRejected =>
+      'サーバーがこの作成を受け付けませんでした。名前または権限を変更して作成し直してください。';
+
+  @override
+  String get accessKeysPendingHint =>
+      '前回の作成は確認できていません。再試行しても同じリクエストを使うため、重複しません。';
+
+  @override
+  String get accessKeysDiscardCreation => 'この作成を破棄';
+
+  @override
+  String get accessKeysNameTooLong => '80 文字以内で入力してください。絵文字は複数文字と数えることがあります。';
 }

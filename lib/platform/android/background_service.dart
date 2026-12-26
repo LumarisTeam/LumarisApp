@@ -1,5 +1,6 @@
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/core/services/workmanager_service.dart';
+import 'package:ios_club_app/features/system/notifications/notification_service.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
@@ -102,9 +103,10 @@ class CourseReminderService {
     if (enabled) {
       await BackgroundService.startReminderService();
       // 立即安排一次课程通知（不依赖后台定时器）
-      await TaskExecutor.checkAndSendCourseReminder();
+      await TaskExecutor.checkAndSendCourseReminder(force: true);
     } else {
       await BackgroundService.stopReminderService();
+      await NotificationService.instance.cancelAllNotifications();
     }
   }
 

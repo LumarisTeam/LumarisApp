@@ -14,6 +14,7 @@ import '../../../core/utils/app_logger.dart';
 import '../../../features/basic/models/school.dart';
 import '../../../features/education/models/info_model.dart';
 import '../../../features/education/services/info_service.dart';
+import '../../../features/user_keys/user_key_logout_dialog.dart';
 import '../../../routes/router.dart';
 import '../../../state/prefs_keys.dart';
 import '../../../state/school_store.dart';
@@ -78,16 +79,21 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }
 
   Future<void> _logout() async {
-    final bool? result = await showMcConfirmDialog(
-      context: context,
-      title: context.l10n.confirmLogoutTitle,
-      message: context.l10n.confirmLogoutContent,
-      confirmText: context.l10n.logout,
-      cancelText: context.l10n.cancel,
-    );
-
-    if (result == true && mounted) {
-      await ref.read(userStoreProvider.notifier).logout();
+    final result = await showUserKeyLogoutDialog(context);
+    if (result != null && mounted) {
+      try {
+        await ref
+            .read(userStoreProvider.notifier)
+            .logout(removeKeyCopies: result.removeCopies);
+      } catch (_) {
+        if (mounted) {
+          McFeedback.showError(
+            context,
+            message: context.l10n.accessKeysCleanupFailed,
+          );
+        }
+        return;
+      }
       if (mounted) AppRouter.go(AppRoutes.profile);
     }
   }

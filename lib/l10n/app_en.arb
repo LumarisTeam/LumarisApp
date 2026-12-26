@@ -758,16 +758,6 @@
   "mcpSubtitle": "Connect Lumaris data to AI clients",
   "mcpServerSection": "Server",
   "mcpServerAddress": "Server address",
-  "mcpTokenSection": "Access token",
-  "mcpTokenLabel": "Bearer token",
-  "mcpTokenHint": "Leave empty to omit the Authorization header",
-  "mcpTokenShow": "Show token",
-  "mcpTokenHide": "Hide token",
-  "mcpTokenSaved": "Token saved",
-  "mcpTokenNotSet": "No token set",
-  "mcpTokenUnsaved": "Not saved",
-  "mcpTokenSaveFailed": "Failed to save token. Please try again.",
-  "mcpTokenClearConfirm": "Clear the saved token?",
   "mcpConfigSection": "Configuration",
   "mcpConfigSubtitle": "Paste this into an MCP-capable client",
   "mcpCopyJson": "Copy JSON config",
@@ -777,8 +767,6 @@
   "mcpTesting": "Testing connection…",
   "mcpTestSuccess": "Connection successful",
   "mcpToolCount": "Available tools ({count})",
-  "mcpNoTokenHint": "No token provided; testing anonymously",
-  "mcpSecurityNote": "The token is stored only in this device's secure storage. The config contains the token in plain text—do not share it.",
   "mcpErrorAuth": "Authentication failed. Check your token.",
   "mcpErrorRateLimited": "Too many requests. Please try again later.",
   "mcpErrorNetwork": "Connection timed out or network unavailable",
@@ -1046,5 +1034,247 @@
   "emptyClassroomSessionExpired": "Your academic system session has expired. Please log in again.",
   "emptyClassroomGoLogin": "Log in",
   "emptyClassroomUnsupportedSchool": "Empty classroom search is not supported for this school",
-  "emptyClassroomInvalidMinSeats": "Enter a valid seat count"
+  "emptyClassroomInvalidMinSeats": "Enter a valid seat count",
+  "accessKeysCalendar": "Calendar subscriptions",
+  "accessKeysMcp": "Luminous MCP",
+  "accessKeysCreate": "Create MCP key",
+  "accessKeysName": "Name",
+  "accessKeysCourses": "Read courses",
+  "accessKeysExams": "Read exams",
+  "accessKeysCalendarConsent": "Create a read-only link valid for 365 days. Anyone holding this link can read your courses and exams.",
+  "accessKeysMcpConsent": "Create a read-only key valid for 90 days. Share only with trusted clients.",
+  "accessKeysGenerate": "Generate",
+  "accessKeysReady": "Created",
+  "accessKeysCopyLink": "Copy subscription link",
+  "accessKeysCopyConfig": "Copy MCP configuration",
+  "accessKeysOpenCalendar": "Add to calendar",
+  "accessKeysDone": "Done",
+  "accessKeysRevoke": "Revoke authorization",
+  "accessKeysRevokeHint": "This key will stop serving data. Other authorizations remain active.",
+  "accessKeysCalendarIntro": "Subscribe to synced courses and exams. Generate a link to begin.",
+  "accessKeysMcpIntro": "Create separate keys for MCP clients to read synced courses or exams.",
+  "accessKeysError": "Operation failed. Sign in with an XAUAT undergraduate account and check your connection. After a creation timeout, refresh the list first.",
+  "accessKeysRetry": "Retry",
+  "accessKeysRevoked": "Revoked",
+  "accessKeysActive": "Active",
+  "accessKeysExpired": "Expired",
+  "accessKeysExpires": "Expires",
+  "accessKeysLastUsed": "Last used",
+  "accessKeysNever": "Never",
+  "accessKeysGenerateLink": "Generate subscription link",
+  "accessKeysSync": "Update shared data",
+  "accessKeysLogoutHint": "Signing out keeps calendar and MCP authorizations active. Sign in to the same account to manage them.",
+  "@accessKeysCalendar": {
+    "description": "User access key management accessKeysCalendar"
+  },
+  "@accessKeysMcp": {
+    "description": "User access key management accessKeysMcp"
+  },
+  "@accessKeysCreate": {
+    "description": "User access key management accessKeysCreate"
+  },
+  "@accessKeysName": {
+    "description": "User access key management accessKeysName"
+  },
+  "@accessKeysCourses": {
+    "description": "User access key management accessKeysCourses"
+  },
+  "@accessKeysExams": {
+    "description": "User access key management accessKeysExams"
+  },
+  "@accessKeysCalendarConsent": {
+    "description": "User access key management accessKeysCalendarConsent"
+  },
+  "@accessKeysMcpConsent": {
+    "description": "User access key management accessKeysMcpConsent"
+  },
+  "@accessKeysGenerate": {
+    "description": "User access key management accessKeysGenerate"
+  },
+  "@accessKeysReady": {
+    "description": "User access key management accessKeysReady"
+  },
+  "@accessKeysCopyLink": {
+    "description": "User access key management accessKeysCopyLink"
+  },
+  "@accessKeysCopyConfig": {
+    "description": "User access key management accessKeysCopyConfig"
+  },
+  "@accessKeysOpenCalendar": {
+    "description": "User access key management accessKeysOpenCalendar"
+  },
+  "@accessKeysDone": {
+    "description": "User access key management accessKeysDone"
+  },
+  "@accessKeysRevoke": {
+    "description": "User access key management accessKeysRevoke"
+  },
+  "@accessKeysRevokeHint": {
+    "description": "User access key management accessKeysRevokeHint"
+  },
+  "@accessKeysCalendarIntro": {
+    "description": "User access key management accessKeysCalendarIntro"
+  },
+  "@accessKeysMcpIntro": {
+    "description": "User access key management accessKeysMcpIntro"
+  },
+  "@accessKeysError": {
+    "description": "User access key management accessKeysError"
+  },
+  "@accessKeysRetry": {
+    "description": "User access key management accessKeysRetry"
+  },
+  "@accessKeysRevoked": {
+    "description": "User access key management accessKeysRevoked"
+  },
+  "@accessKeysActive": {
+    "description": "User access key management accessKeysActive"
+  },
+  "@accessKeysExpired": {
+    "description": "User access key management accessKeysExpired"
+  },
+  "@accessKeysExpires": {
+    "description": "User access key management accessKeysExpires"
+  },
+  "@accessKeysLastUsed": {
+    "description": "User access key management accessKeysLastUsed"
+  },
+  "@accessKeysNever": {
+    "description": "User access key management accessKeysNever"
+  },
+  "@accessKeysGenerateLink": {
+    "description": "User access key management accessKeysGenerateLink"
+  },
+  "@accessKeysSync": {
+    "description": "User access key management accessKeysSync"
+  },
+  "@accessKeysLogoutHint": {
+    "description": "User access key management accessKeysLogoutHint"
+  },
+  "accessKeysSaveCopy": "Keep a copy on this device",
+  "@accessKeysSaveCopy": {
+    "description": "Access key device copy"
+  },
+  "accessKeysSaveCopyHint": "Keep an additional copy on this device, removable on sign-out. You can also retrieve your key from the server after signing in.",
+  "@accessKeysSaveCopyHint": {
+    "description": "Access key device copy"
+  },
+  "accessKeysVerify": "Authenticate to use your saved key",
+  "@accessKeysVerify": {
+    "description": "Access key device copy"
+  },
+  "accessKeysManage": "User keys",
+  "@accessKeysManage": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysManageIntro": "Manage calendar subscriptions and MCP authorizations.",
+  "@accessKeysManageIntro": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysRetryCreation": "Retry this creation",
+  "@accessKeysRetryCreation": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysReplayExpired": "The key already exists, but its secret is no longer available for replay. Check the list. No duplicate was created.",
+  "@accessKeysReplayExpired": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysExpiringSoon": "Expires within seven days. Update your client configuration.",
+  "@accessKeysExpiringSoon": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysRemoveCopies": "Remove this account’s saved key copies",
+  "@accessKeysRemoveCopies": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysCleanupFailed": "Could not remove local copies. You are still signed in. Retry or turn off removal.",
+  "@accessKeysCleanupFailed": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysExpiryTitle": "User key expiring soon",
+  "@accessKeysExpiryTitle": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysExpiryBody": "An external authorization expires in seven days. Open Lumaris to review and update its configuration.",
+  "@accessKeysExpiryBody": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysDetails": "User key details",
+  "@accessKeysDetails": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysViewCopy": "View or copy key",
+  "@accessKeysViewCopy": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysCopySecret": "Copy key",
+  "@accessKeysCopySecret": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysShowSecret": "Show key",
+  "@accessKeysShowSecret": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysHideSecret": "Hide key",
+  "@accessKeysHideSecret": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysCloudAvailable": "Your key is stored encrypted on the server. Sign in to the same account to view or copy it anytime.",
+  "@accessKeysCloudAvailable": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysLegacyUnavailable": "This older key no longer has a saved secret. Existing client configurations still work, or you can create a new key.",
+  "@accessKeysLegacyUnavailable": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysDecryptionUnavailable": "The key cannot be decrypted right now. Retry later or contact the service maintainer to check the encryption key ring.",
+  "@accessKeysDecryptionUnavailable": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysPersonal": "My authorizations",
+  "@accessKeysPersonal": {"description": "User key management"},
+  "accessKeysEmpty": "No authorizations yet",
+  "@accessKeysEmpty": {"description": "User key management"},
+  "accessKeysLoading": "Loading…",
+  "@accessKeysLoading": {"description": "User key management"},
+  "accessKeysNotLoaded": "The list has not loaded. Refresh to try again.",
+  "@accessKeysNotLoaded": {"description": "User key management"},
+  "accessKeysRefresh": "Refresh list",
+  "@accessKeysRefresh": {"description": "User key management"},
+  "accessKeysSignInHint": "Sign in with an XAUAT undergraduate account to create and manage your own keys.",
+  "@accessKeysSignInHint": {"description": "User key management"},
+  "accessKeysUnsupported": "This account does not support personal keys yet. Only XAUAT undergraduate accounts are supported.",
+  "@accessKeysUnsupported": {"description": "User key management"},
+  "accessKeysPublicHint": "Public school and app information works without a key. Reading your courses and exams requires a key from the section above.",
+  "@accessKeysPublicHint": {"description": "User key management"},
+  "accessKeysSharedData": "Shared data",
+  "@accessKeysSharedData": {"description": "User key management"},
+  "accessKeysLastSynced": "Last updated",
+  "@accessKeysLastSynced": {"description": "User key management"},
+  "accessKeysNotSynced": "Not updated yet",
+  "@accessKeysNotSynced": {"description": "User key management"},
+  "accessKeysDataExpires": "Data valid until",
+  "@accessKeysDataExpires": {"description": "User key management"},
+  "accessKeysDataMissing": "No shared data is available, so calendars and MCP cannot read your courses or exams. Update shared data now.",
+  "@accessKeysDataMissing": {"description": "User key management"},
+  "accessKeysSyncDone": "Shared data updated",
+  "@accessKeysSyncDone": {"description": "User key management"},
+  "accessKeysRevokeFailed": "Could not revoke “{name}”. It is still active.",
+  "@accessKeysRevokeFailed": {"description": "User key management", "placeholders": {"name": {"type": "String"}}},
+  "accessKeysSessionExpired": "Your school session has expired and automatic sign-in failed. Please sign in again.",
+  "@accessKeysSessionExpired": {"description": "User key management"},
+  "accessKeysUpstreamUnavailable": "The school system is unavailable right now. Try again later. Data already shared is not affected.",
+  "@accessKeysUpstreamUnavailable": {"description": "User key management"},
+  "accessKeysSyncRequired": "Shared data has expired, so nothing was created. Retry and the app will update it first.",
+  "@accessKeysSyncRequired": {"description": "User key management"},
+  "accessKeysCreateConflict": "This creation conflicts with an earlier request and was cancelled. Check the list, then create again.",
+  "@accessKeysCreateConflict": {"description": "User key management"},
+  "accessKeysCreateRejected": "The server did not accept this creation. Change the name or permissions and create again.",
+  "@accessKeysCreateRejected": {"description": "User key management"},
+  "accessKeysPendingHint": "The last creation was not confirmed. Retrying reuses the same request and never creates a duplicate.",
+  "@accessKeysPendingHint": {"description": "User key management"},
+  "accessKeysDiscardCreation": "Discard this creation",
+  "@accessKeysDiscardCreation": {"description": "User key management"},
+  "accessKeysNameTooLong": "Use up to 80 characters. An emoji may count as several.",
+  "@accessKeysNameTooLong": {"description": "User key management"}
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
@@ -17,9 +18,11 @@ import 'package:ios_club_app/features/education/models/time_info.dart';
 import 'package:ios_club_app/features/education/services/course_service.dart';
 import 'package:ios_club_app/features/education/services/edu_time_service.dart';
 import 'package:ios_club_app/features/education/services/warehouse_import_store.dart';
+import 'package:ios_club_app/features/system/notifications/course_reminder_helper.dart';
 import 'package:ios_club_app/features/system/notifications/notification_service.dart';
 import 'package:ios_club_app/features/system/widget_service.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// 任务执行器内存缓存的只读诊断摘要。
 class TaskExecutorCacheSummary {
@@ -99,6 +102,12 @@ class TaskExecutor {
   /// 最近一次成功写入小组件时对应的数据版本（失败不更新，以便补跑）。
   static int? _lastSucceededWidgetVersion;
 
+  /// 最近一次完成课程提醒排期时的数据版本、提前量、日期及空课表日期缓存。
+  static int? _lastReminderSyncedVersion;
+  static int? _lastReminderAdvanceMinutes;
+  static String? _lastReminderDateKey;
+  static String? _lastEmptyReminderDateKey;
+
   /// 缓存的课程数据
   static List<CourseModel>? _cachedCourses;
   static TimeInfo? _cachedTime;
@@ -169,6 +178,8 @@ class TaskExecutor {
     _cachedDataVersion = null;
     if (clearSyncedVersion) {
       _lastSucceededWidgetVersion = null;
+      _lastReminderSyncedVersion = null;
+      _lastEmptyReminderDateKey = null;
     }
   }
 
@@ -197,6 +208,8 @@ class TaskExecutor {
     _cachedSessionEpoch = epoch;
     _cachedDataVersion = _dataVersion;
     _lastSucceededWidgetVersion = null;
+    _lastReminderSyncedVersion = null;
+    _lastEmptyReminderDateKey = null;
   }
 
   /// 重置测试状态。
@@ -212,6 +225,10 @@ class TaskExecutor {
     _widgetWaiters.clear();
     _dataVersion = 0;
     _lastSucceededWidgetVersion = null;
+    _lastReminderSyncedVersion = null;
+    _lastReminderAdvanceMinutes = null;
+    _lastReminderDateKey = null;
+    _lastEmptyReminderDateKey = null;
     _cachedCourses = null;
     _cachedTime = null;
     _cacheTimestamp = null;
@@ -265,9 +282,36 @@ class TaskExecutor {
         return;
       }
 
-      _cachedCourses = results[0] as List<CourseModel>;
-      _cachedTime = results[1] as TimeInfo;
-      _cachedWeekStartDay = SchoolConfigCache.readWeekStartDay();
+      var loadedCourses = results[0] as List<CourseModel>;
+      final loadedTime = results[1] as TimeInfo;
+
+      // 游客/导入课表模式下，课程保存在 GUEST_COURSE_DATA 而非 Hive 仓库，需一并载入并按忽略名单过滤
+      final prefs = PrefsService.instance;
+      final hasLoginUser =
+          (prefs.getString(PrefsKeys.USER_DATA) ?? '').isNotEmpty;
+      if (!hasLoginUser) {
+        final guestCourses = _readGuestCoursesFromPrefs();
+        if (guestCourses.isNotEmpty) {
+          final ignoreSet = (await CourseService.getIgnore()).toSet();
+          final customCourses = loadedCourses
+              .where((course) => course.isCustom)
+              .toList();
+          final visibleGuest = guestCourses
+              .where(
+                (course) =>
+                    !course.isCustom && !ignoreSet.contains(course.courseName),
+              )
+              .toList();
+          loadedCourses = <CourseModel>[...visibleGuest, ...customCourses];
+        }
+      }
+
+      _cachedCourses = loadedCourses;
+      _cachedTime = loadedTime;
+      _cachedWeekStartDay = loadedTime.extra?['imported'] == '1'
+          ? (WarehouseImportStore.read()?.config?.firstDayOfWeek ??
+                SchoolConfigCache.readWeekStartDay())
+          : SchoolConfigCache.readWeekStartDay();
       _cacheTimestamp = DateTime.now();
       _cachedSessionEpoch = capturedEpoch;
       _cachedDataVersion = capturedVersion;
@@ -275,6 +319,22 @@ class TaskExecutor {
     } catch (e) {
       AppLogger.debug('预加载数据失败: $e');
       // 不再清空缓存，以便在离线或弱网环境下仍能使用旧缓存更新小组件
+    }
+  }
+
+  static List<CourseModel> _readGuestCoursesFromPrefs() {
+    final raw = PrefsService.instance.getString(PrefsKeys.GUEST_COURSE_DATA);
+    if (raw == null || raw.isEmpty) {
+      return const <CourseModel>[];
+    }
+    try {
+      final decoded = jsonDecode(raw) as List<dynamic>;
+      return decoded
+          .map((item) => CourseModel.fromJson(item as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      AppLogger.debug('解析游客课程数据失败: $e');
+      return const <CourseModel>[];
     }
   }
 
@@ -287,7 +347,7 @@ class TaskExecutor {
     }
 
     final time = _cachedTime!;
-    var now = DateTime.now();
+    final now = CourseReminderHelper.campusWallClockNow();
     if (time.startTime == null) {
       return (false, <CourseModel>[]);
     }
@@ -299,13 +359,20 @@ class TaskExecutor {
       weekStartDay: _cachedWeekStartDay,
     );
     var filteredCourses = _cachedCourses!.where((course) {
-      return course.weekIndexes.contains(weekNow) &&
-          course.weekday == now.weekday;
+      if (!course.weekIndexes.contains(weekNow) ||
+          course.weekday != now.weekday) {
+        return false;
+      }
+      final end = TimeService.getStartAndEnd(
+        course,
+        date: now,
+      ).endDateTime(now);
+      return end == null || now.isBefore(end);
     }).toList();
 
     if (filteredCourses.isEmpty) {
       if (isTomorrow) {
-        final tomorrow = now.add(const Duration(days: 1));
+        final tomorrow = DateTime(now.year, now.month, now.day + 1);
         var weekTomorrow = EduTimeService.getWeekIndexByStartTime(
           tomorrow,
           startTime,
@@ -324,14 +391,6 @@ class TaskExecutor {
       }
     }
 
-    filteredCourses = filteredCourses.where((course) {
-      final end = TimeService.getStartAndEnd(
-        course,
-        date: now,
-      ).endDateTime(now);
-      return end == null || now.isBefore(end);
-    }).toList();
-
     filteredCourses = _mergeAndSortCourses(filteredCourses);
     return (false, filteredCourses);
   }
@@ -343,7 +402,7 @@ class TaskExecutor {
     }
 
     final time = _cachedTime!;
-    var now = DateTime.now();
+    final now = CourseReminderHelper.campusWallClockNow();
 
     if (time.startTime == null) {
       return {'today': <CourseModel>[], 'tomorrow': <CourseModel>[]};
@@ -374,7 +433,7 @@ class TaskExecutor {
     todayCourses = _mergeAndSortCourses(todayCourses);
 
     // 计算明天日期和周数
-    final tomorrow = now.add(const Duration(days: 1));
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
     var weekTomorrow = EduTimeService.getWeekIndexByStartTime(
       tomorrow,
       startTime,
@@ -523,38 +582,47 @@ class TaskExecutor {
     }
 
     final capturedEpoch = AuthSessionGuard.epoch;
+    final runVersion = _dataVersion;
     final prefs = await PrefsService.getInstanceAsync();
 
-    // 检查是否启用提醒
+    // 检查是否启用提醒；未启用时若仍有遗留排期记录则顺便彻底清掉
     final isReminderEnabled = prefs.getBool(PrefsKeys.IS_REMIND) ?? false;
     if (!isReminderEnabled) {
+      if ((prefs.getString(PrefsKeys.COURSE_REMINDER_PLAN) ?? '').isNotEmpty) {
+        await NotificationService.instance.ensureInitialized();
+        await NotificationService.instance.cancelAllNotifications();
+      }
       AppLogger.debug('课程提醒未启用');
       return;
     }
 
-    // 先撤销过期却仍挂在系统里的旧闹钟：设备重启/应用更新后 Android
-    // 会把这些过期闹钟重新注册并立刻触发，用户就会在半夜收到通知。
+    // 先撤销过期却仍挂在系统里的旧闹钟
     await NotificationService.purgeStaleReminders();
 
-    final now = DateTime.now();
+    final campusNow = CourseReminderHelper.nowInCampus();
+    final campusToday = DateTime(
+      campusNow.year,
+      campusNow.month,
+      campusNow.day,
+    );
+    final todayKey = CourseReminderHelper.formatDateKey(campusToday);
+    final advance = CourseReminderHelper.normalizeAdvanceMinutes(
+      prefs.getInt(PrefsKeys.NOTIFICATION_TIME),
+    );
 
-    // 一天只提醒一次（force 模式除外，如用户主动启用提醒时）
-    if (!force) {
-      final lastRemindStr = prefs.getString(PrefsKeys.LAST_REMIND_DATE);
-      if (lastRemindStr != null) {
-        try {
-          final lastRemindDate = DateTime.parse(lastRemindStr);
-          final alreadyScheduledToday =
-              lastRemindDate.year == now.year &&
-              lastRemindDate.month == now.month &&
-              lastRemindDate.day == now.day;
-          if (alreadyScheduledToday) {
-            AppLogger.debug('今日已执行课程提醒，跳过');
-            return;
-          }
-        } catch (_) {
-          // 解析失败则继续执行
-        }
+    // 非强制触发（例如频繁前后台切换）时：
+    // 仅当今天已排过、数据版本与提前量均未变化，且仍有尚未到点的提醒（或已确认窗口内无课）时跳过。
+    // 每天至少重排一次，让滚动窗口随日期前移。
+    if (!force &&
+        _lastReminderSyncedVersion == runVersion &&
+        _lastReminderAdvanceMinutes == advance &&
+        _lastReminderDateKey == todayKey) {
+      final hasFuture = await NotificationService.hasFutureScheduledReminders(
+        nowMs: campusNow.millisecondsSinceEpoch,
+      );
+      if (hasFuture || _lastEmptyReminderDateKey == todayKey) {
+        AppLogger.debug('当前数据版本($runVersion)课程提醒排期仍有效，跳过重复排期');
+        return;
       }
     }
 
@@ -568,6 +636,11 @@ class TaskExecutor {
       return;
     }
 
+    // 加载期间用户可能已关闭提醒
+    if (await _cancelIfReminderDisabled(prefs)) {
+      return;
+    }
+
     // 获取所有课程和时间信息
     if (_cachedCourses == null ||
         _cachedTime == null ||
@@ -577,70 +650,59 @@ class TaskExecutor {
     }
 
     final startTime = DateTime.parse(_cachedTime!.startTime!);
-
-    // 只排期一天的课程，优先今天，今天没课则排明天。
-    // 即使两天都没课也要调用 remindList：它会顺便撤销已经过期、
-    // 却还挂在系统里的旧闹钟（Android 会在开机/更新后立刻把它们弹出来）。
-    DateTime? scheduledDate;
-    List<CourseModel>? dailyCourses;
-    for (int i = 0; i < 2; i++) {
-      final targetDate = now.add(Duration(days: i));
-      final targetWeek = EduTimeService.getWeekIndexByStartTime(
-        targetDate,
-        startTime,
-        weekStartDay: _cachedWeekStartDay,
-      );
-      final targetWeekday = targetDate.weekday;
-
-      var courses = _cachedCourses!.where((course) {
-        return course.weekIndexes.contains(targetWeek) &&
-            course.weekday == targetWeekday;
-      }).toList();
-
-      // 如果是今天，过滤掉已经结束的课程
-      if (i == 0) {
-        courses = courses.where((course) {
-          final end = TimeService.getStartAndEnd(
-            course,
-            date: now,
-          ).endDateTime(now);
-          return end == null || now.isBefore(end);
-        }).toList();
-      }
-
-      courses.sort((a, b) => a.startUnit.compareTo(b.startUnit));
-
-      if (courses.isNotEmpty) {
-        dailyCourses = courses;
-        scheduledDate = targetDate;
-        break; // 一天有课即停止，不再排后续天数
-      }
-    }
+    final selection = CourseReminderHelper.selectUpcomingReminders(
+      allCourses: _cachedCourses!,
+      semesterStartDate: startTime,
+      weekStartDay: _cachedWeekStartDay,
+      advanceMinutes: advance,
+      campusNow: campusNow,
+      maxReminders: NotificationService.maxScheduledReminders,
+    );
 
     if (!AuthSessionGuard.isCurrent(capturedEpoch)) {
       return;
     }
 
-    await NotificationService.remindList(
-      dailyCourses ?? const <CourseModel>[],
-      targetDate: scheduledDate ?? now,
+    await NotificationService.reconcileReminders(
+      selection.reminders,
+      advanceMinutes: advance,
+      inGraceSchedule: selection.inGraceSchedule,
     );
+    // 写入期间关闭提醒时，关闭操作可能已先完成取消，这里补上清理
+    if (await _cancelIfReminderDisabled(prefs)) {
+      return;
+    }
     PerfTracer.increment(PerfCounters.reminderScheduleRun);
     PerfTracer.mark(PerfStages.taskReminderDone, overwrite: true);
 
+    // 写入期间登出或换账号时，同样要清掉刚排好的旧课程
     if (!AuthSessionGuard.isCurrent(capturedEpoch)) {
+      await NotificationService.instance.cancelAllNotifications();
       return;
     }
 
-    // LAST_REMIND_DATE 设为实际排期的目标日期，而非今天
-    // 这样如果排的是明天的课，明天就不会重复排期
+    if (runVersion == _dataVersion) {
+      _lastReminderSyncedVersion = runVersion;
+      _lastReminderAdvanceMinutes = advance;
+      _lastReminderDateKey = todayKey;
+      _lastEmptyReminderDateKey = selection.reminders.isEmpty ? todayKey : null;
+    }
+
     await prefs.setString(
       PrefsKeys.LAST_REMIND_DATE,
-      (scheduledDate ?? now).toIso8601String(),
+      selection.targetDate.toIso8601String(),
     );
     AppLogger.debug(
-      '课程提醒排期完成, 目标日期=${(scheduledDate ?? now).toIso8601String()}',
+      '课程提醒排期完成, 最近日期=${selection.targetDate.toIso8601String()}, 数量=${selection.reminders.length}',
     );
+  }
+
+  /// 提醒已关闭时取消刚排好的通知，返回是否已关闭。
+  static Future<bool> _cancelIfReminderDisabled(SharedPreferences prefs) async {
+    if (prefs.getBool(PrefsKeys.IS_REMIND) ?? false) return false;
+    await NotificationService.instance.cancelAllNotifications();
+    AppLogger.debug('排期期间课程提醒已关闭，已取消');
+    return true;
   }
 
   static Future<bool> _runWidgetUpdate({

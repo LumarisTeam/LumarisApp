@@ -1,0 +1,739 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButton;
+import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
+import 'package:ios_club_app/core/services/prefs_service.dart';
+import 'package:ios_club_app/features/basic/services/basic_http_client.dart';
+import 'package:ios_club_app/features/education/models/login_mode.dart';
+import 'package:ios_club_app/features/education/models/user_data.dart';
+import 'package:ios_club_app/features/education/services/auth_session_guard.dart';
+import 'package:ios_club_app/features/mcp/mcp_constants.dart';
+import 'package:ios_club_app/features/mcp/models/mcp_probe_result.dart';
+import 'package:ios_club_app/features/mcp/models/mcp_tool.dart';
+import 'package:ios_club_app/features/mcp/services/mcp_config_generator.dart';
+import 'package:ios_club_app/features/mcp/services/mcp_probe_service.dart';
+import 'package:ios_club_app/features/user_keys/key_expiry_reminders.dart';
+import 'package:ios_club_app/l10n/app_localizations.dart';
+import 'package:ios_club_app/state/app_states.dart';
+import 'package:ios_club_app/state/prefs_keys.dart';
+import 'package:ios_club_app/state/user_store.dart';
+import 'package:ios_club_app/ui/pages/user_keys_page/user_keys_page.dart';
+import 'package:luamris_ui/luamris_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../helpers/fake_user_key_server.dart';
+
+class _User extends UserStore {
+  _User(this.signedIn);
+
+  final bool signedIn;
+
+  @override
+  UserState build() => signedIn
+      ? UserState(
+          isLogin: true,
+          userData: UserData(studentId: '123', cookie: 'stale-in-memory'),
+        )
+      : const UserState();
+
+  void signIn() => state = UserState(
+    isLogin: true,
+    userData: UserData(studentId: '123', cookie: 'fresh-cookie'),
+  );
+}
+
+class _FakeProbe extends McpProbeService {
+  _FakeProbe(this.result) : super(client: BasicHttpClient());
+
+  final McpProbeResult result;
+  final List<String?> tokens = [];
+
+  @override
+  Future<McpProbeResult> probe({String? token}) async {
+    tokens.add(token);
+    return result;
+  }
+}
+
+/// 固定为不保存本机副本的平台，避免等待系统身份验证插件。
+void testPage(String description, WidgetTesterCallback body) => testWidgets(
+  description,
+  body,
+  variant: TargetPlatformVariant.only(TargetPlatform.linux),
+);
+
+const _probeSuccess = McpProbeResult(
+  serverName: 'luminous-mcp-server',
+  serverVersion: '1.0.0',
+  protocolVersion: '2025-06-18',
+  tools: [McpTool(name: 'query_school', description: '学校详情')],
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late FakeUserKeyServer server;
+  late FakeExpiryTransport transport;
+  String? copied;
+
+  setUp(() async {
+    server = FakeUserKeyServer();
+    transport = FakeExpiryTransport();
+    copied = null;
+    await signInForTest();
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = (call.arguments as Map)['text'] as String;
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+  });
+
+  tearDown(resetSignInForTest);
+
+  UserKeysPage page({bool? calendar, McpProbeService? probe}) => UserKeysPage(
+    calendar: calendar,
+    clientFactory: server.client,
+    probeService: probe ?? _FakeProbe(_probeSuccess),
+    reminders: KeyExpiryReminderService(transport),
+  );
+
+  /// 与应用相同的 material_ui 根组件，不提供旧版 Material 祖先。
+  Future<ProviderContainer> pumpPage(
+    WidgetTester tester,
+    Widget home, {
+    bool signedIn = true,
+    Locale locale = const Locale('zh'),
+    Brightness brightness = Brightness.light,
+  }) async {
+    final container = ProviderContainer(
+      overrides: [userStoreProvider.overrideWith(() => _User(signedIn))],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: locale,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: McThemeData.materialTheme(
+            brightness == Brightness.light ? McColors.light : McColors.dark,
+            locale: locale,
+          ),
+          home: home,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return container;
+  }
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    final target = find.text(text).last;
+    await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapKey(WidgetTester tester, String key) async {
+    final target = find.byKey(ValueKey(key));
+    await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  /// toast 由定时器移除，测试结束前必须排空。
+  Future<void> drainToast(WidgetTester tester) async {
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+  }
+
+  group('account states', () {
+    for (final calendar in [null, true, false]) {
+      testPage(
+        'should_offer_login_without_requests_when_signed_out_$calendar',
+        (tester) async {
+          await pumpPage(tester, page(calendar: calendar), signedIn: false);
+          expect(find.text('登录教务系统'), findsOneWidget);
+          expect(find.textContaining('登录西建大本科教务账号后'), findsOneWidget);
+          expect(find.text('创建 MCP 密钥'), findsNothing);
+          expect(find.text('生成订阅链接'), findsNothing);
+          expect(server.requests, isEmpty);
+        },
+      );
+    }
+
+    testPage('should_explain_when_account_is_graduate', (tester) async {
+      await PrefsService.instance.setInt(
+        PrefsKeys.LOGIN_MODE,
+        LoginMode.graduate.value,
+      );
+      await pumpPage(tester, page(calendar: false));
+      expect(find.textContaining('当前账号暂不支持个人密钥'), findsOneWidget);
+      expect(find.text('创建 MCP 密钥'), findsNothing);
+      expect(server.requests, isEmpty);
+    });
+
+    testPage('should_keep_public_mcp_setup_available_when_signed_out', (
+      tester,
+    ) async {
+      final probe = _FakeProbe(_probeSuccess);
+      await pumpPage(
+        tester,
+        page(calendar: false, probe: probe),
+        signedIn: false,
+      );
+      expect(find.text(McpConstants.endpoint), findsOneWidget);
+
+      await tapText(tester, '复制 JSON 配置');
+      expect(copied, McpConfigGenerator.buildJson(null));
+      await drainToast(tester);
+
+      await tapText(tester, 'Claude Code');
+      await tapText(tester, '复制 Claude Code 命令');
+      expect(copied, McpConfigGenerator.buildClaudeCodeCommand(null));
+      await drainToast(tester);
+
+      await tapText(tester, '测试连接');
+      expect(probe.tokens, [null]);
+      expect(find.text('连接成功'), findsOneWidget);
+      expect(find.text('query_school'), findsOneWidget);
+    });
+
+    testPage('should_load_when_login_state_arrives_after_opening', (
+      tester,
+    ) async {
+      server.addKey('later');
+      final container = await pumpPage(tester, page(), signedIn: false);
+      (container.read(userStoreProvider.notifier) as _User).signIn();
+      await tester.pumpAndSettle();
+      expect(find.text('later · 光序 MCP'), findsOneWidget);
+    });
+  });
+
+  group('list', () {
+    testPage(
+      'should_list_both_purposes_and_due_soon_status_in_unified_management',
+      (tester) async {
+        server
+          ..addKey('cal', purpose: 'cal', expiresIn: const Duration(days: 2))
+          ..addKey('mcp', expiresIn: const Duration(days: 2));
+        await pumpPage(tester, page());
+        expect(find.text('用户密钥'), findsOneWidget);
+        expect(find.text('cal · 日历订阅'), findsOneWidget);
+        expect(find.text('mcp · 光序 MCP'), findsOneWidget);
+        expect(find.textContaining('七天内到期'), findsNWidgets(2));
+        expect(server.calls('POST', '/v1/me/keys'), isEmpty);
+      },
+    );
+
+    testPage('should_show_times_in_local_time', (tester) async {
+      final used = DateTime.utc(2026, 12, 26, 23, 30, 15, 123);
+      server.addKey('a', lastUsedAt: used);
+      await pumpPage(tester, page());
+      final local = DateFormat.yMd('zh').add_Hm().format(used.toLocal());
+      expect(find.textContaining('最近使用 $local'), findsOneWidget);
+      expect(find.textContaining('Z'), findsNothing);
+    });
+
+    testPage('should_show_empty_state_when_there_are_no_keys', (tester) async {
+      await pumpPage(tester, page());
+      expect(find.text('还没有授权'), findsOneWidget);
+      expect(find.textContaining('没有可用的共享数据'), findsNothing);
+    });
+
+    testPage('should_offer_retry_when_list_fails_and_recover', (tester) async {
+      server
+        ..addKey('a')
+        ..intercept = (request) => request.path == '/v1/me/keys'
+            ? FakeUserKeyServer.fail(request, 500)
+            : null;
+      await pumpPage(tester, page());
+      expect(find.text('还没有授权'), findsNothing);
+      expect(find.text('列表尚未加载，请刷新'), findsOneWidget);
+
+      server.intercept = null;
+      await tapText(tester, '重试');
+      expect(find.text('a · 光序 MCP'), findsOneWidget);
+      expect(find.text('重试'), findsNothing);
+    });
+  });
+
+  group('school session', () {
+    testPage('should_use_the_stored_session_instead_of_memory', (tester) async {
+      await pumpPage(tester, page());
+      expect(
+        server.calls('POST', '/v1/me/keys/session').single.data['cookie'],
+        'fresh-cookie',
+      );
+      expect(loginAttempts, 0);
+    });
+
+    testPage('should_renew_once_and_retry_when_school_session_expired', (
+      tester,
+    ) async {
+      await signInForTest(cookie: 'expired', renewedCookie: 'fresh-cookie');
+      server.addKey('a');
+      final revision = AuthSessionGuard.revision.value;
+      await pumpPage(tester, page());
+      expect(find.text('a · 光序 MCP'), findsOneWidget);
+      expect(loginAttempts, 1);
+      expect(
+        server
+            .calls('POST', '/v1/me/keys/session')
+            .map((r) => r.data['cookie']),
+        ['expired', 'fresh-cookie'],
+      );
+      expect(AuthSessionGuard.revision.value, revision);
+    });
+
+    testPage('should_ask_to_login_when_renewal_fails', (tester) async {
+      await signInForTest(cookie: 'expired');
+      await pumpPage(tester, page());
+      expect(find.textContaining('学校登录已失效'), findsOneWidget);
+      expect(find.text('登录教务系统'), findsOneWidget);
+      expect(loginAttempts, 1);
+    });
+
+    testPage('should_open_a_new_session_when_management_session_expired', (
+      tester,
+    ) async {
+      server.addKey('a');
+      bool rejected = false;
+      server.intercept = (request) {
+        if (request.path != '/v1/me/keys' || rejected) return null;
+        rejected = true;
+        return FakeUserKeyServer.fail(
+          request,
+          401,
+          'management_session_expired',
+        );
+      };
+      await pumpPage(tester, page());
+      expect(find.text('a · 光序 MCP'), findsOneWidget);
+      expect(server.calls('POST', '/v1/me/keys/session'), hasLength(2));
+      expect(loginAttempts, 0);
+    });
+  });
+
+  group('shared data', () {
+    testPage('should_warn_when_active_keys_have_no_data', (tester) async {
+      server.addKey('a');
+      await pumpPage(tester, page());
+      expect(find.textContaining('没有可用的共享数据'), findsOneWidget);
+
+      await tapText(tester, '更新共享数据');
+      await drainToast(tester);
+      expect(find.textContaining('没有可用的共享数据'), findsNothing);
+      expect(find.text('数据有效至'), findsOneWidget);
+    });
+
+    testPage('should_warn_when_data_has_expired', (tester) async {
+      server
+        ..addKey('a')
+        ..syncStatus = {
+          'syncedAt': '2026-01-01T00:00:00Z',
+          'expiresAt': '2026-01-31T00:00:00Z',
+        };
+      await pumpPage(tester, page());
+      expect(find.textContaining('没有可用的共享数据'), findsOneWidget);
+    });
+
+    testPage('should_tolerate_servers_without_the_status_endpoint', (
+      tester,
+    ) async {
+      server
+        ..addKey('a')
+        ..intercept = (request) =>
+            request.path == '/v1/me/sync' && request.method == 'GET'
+            ? FakeUserKeyServer.fail(request, 404)
+            : null;
+      await pumpPage(tester, page());
+      expect(find.text('a · 光序 MCP'), findsOneWidget);
+      expect(find.text('重试'), findsNothing);
+      expect(find.text('上次更新'), findsNothing);
+      expect(find.text('更新共享数据'), findsOneWidget);
+    });
+  });
+
+  group('creation', () {
+    Future<void> create(WidgetTester tester) async {
+      await tapText(tester, '生成订阅链接');
+      await tapText(tester, '确认生成');
+    }
+
+    Iterable<Map<String, dynamic>> creates() => server
+        .calls('POST', '/v1/me/keys')
+        .map((r) => Map<String, dynamic>.from(r.data as Map));
+
+    testPage('should_reuse_operation_id_after_creation_response_times_out', (
+      tester,
+    ) async {
+      server.intercept = (request) =>
+          request.path == '/v1/me/keys' &&
+              request.method == 'POST' &&
+              creates().length == 1
+          ? FakeUserKeyServer.timeout(request)
+          : null;
+      await pumpPage(tester, page(calendar: true));
+      await create(tester);
+      expect(creates(), hasLength(1));
+
+      await tapText(tester, '重试同一次创建');
+      expect(creates(), hasLength(2));
+      expect(creates().first, creates().last);
+      expect(
+        creates().first['operationId'],
+        matches(RegExp(r'^[a-f0-9]{32}$')),
+      );
+      expect(server.calls('POST', '/v1/me/sync'), hasLength(1));
+      expect(find.text('已生成'), findsOneWidget);
+      await tapText(tester, '完成');
+      expect(creates(), hasLength(2));
+      expect(find.text('重试同一次创建'), findsNothing);
+    });
+
+    testPage('should_sync_again_with_same_operation_when_sync_required', (
+      tester,
+    ) async {
+      server.intercept = (request) =>
+          request.path == '/v1/me/keys' &&
+              request.method == 'POST' &&
+              creates().length == 1
+          ? FakeUserKeyServer.fail(request, 409, 'sync_required')
+          : null;
+      await pumpPage(tester, page(calendar: true));
+      await create(tester);
+      expect(server.calls('POST', '/v1/me/sync'), hasLength(2));
+      expect(creates().first, creates().last);
+      expect(find.text('已生成'), findsOneWidget);
+    });
+
+    for (final (status, code) in [(400, null), (409, 'idempotency_conflict')]) {
+      testPage('should_drop_creation_rejected_with_$status', (tester) async {
+        server.intercept = (request) =>
+            request.path == '/v1/me/keys' && request.method == 'POST'
+            ? FakeUserKeyServer.fail(request, status, code)
+            : null;
+        await pumpPage(tester, page(calendar: true));
+        await create(tester);
+        expect(creates(), hasLength(1));
+        expect(find.text('重试同一次创建'), findsNothing);
+        expect(
+          find.textContaining(status == 400 ? '服务器没有接受这次创建' : '与之前的请求冲突'),
+          findsOneWidget,
+        );
+
+        server.intercept = null;
+        await create(tester);
+        expect(
+          creates().first['operationId'],
+          isNot(creates().last['operationId']),
+        );
+        expect(find.text('已生成'), findsOneWidget);
+      });
+    }
+
+    testPage('should_allow_discarding_an_unconfirmed_creation', (tester) async {
+      server.intercept = (request) =>
+          request.path == '/v1/me/keys' && request.method == 'POST'
+          ? FakeUserKeyServer.timeout(request)
+          : null;
+      await pumpPage(tester, page(calendar: true));
+      await create(tester);
+      await tapText(tester, '放弃这次创建');
+      expect(find.text('重试同一次创建'), findsNothing);
+      await tapText(tester, '生成订阅链接');
+      expect(find.text('确认生成'), findsOneWidget);
+    });
+
+    testPage('should_reject_names_longer_than_80_utf16_units', (tester) async {
+      await pumpPage(tester, page(calendar: true));
+      await tapText(tester, '生成订阅链接');
+      await tester.enterText(find.byType(McField), '😀' * 41);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('名称最多 80 个字符'), findsOneWidget);
+      await tapText(tester, '确认生成');
+      expect(creates(), isEmpty);
+
+      await tester.enterText(find.byType(McField), '😀' * 40);
+      await tester.pumpAndSettle();
+      await tapText(tester, '确认生成');
+      expect(creates(), hasLength(1));
+    });
+
+    testPage('should_keep_new_reminder_when_page_closes_while_scheduling', (
+      tester,
+    ) async {
+      final scheduling = Completer<void>();
+      transport.afterSchedule = () => scheduling.future;
+      server.addKey('a');
+      await pumpPage(tester, page());
+      expect(transport.values, hasLength(1));
+
+      await tester.pumpWidget(const SizedBox());
+      scheduling.complete();
+      await tester.pumpAndSettle();
+      expect(transport.values, hasLength(1));
+    });
+  });
+
+  group('details', () {
+    testPage('should_retrieve_show_and_copy_original_key', (tester) async {
+      server.addKey('same', name: '电脑');
+      const secret = 'lum_mcp_same.fake';
+      await pumpPage(tester, page());
+      await tapKey(tester, 'view-key-same');
+      expect(server.requests.where((r) => r.path.endsWith('/reveal')), [
+        isA<RequestOptions>().having(
+          (r) => r.path,
+          'path',
+          '/v1/me/keys/same/reveal',
+        ),
+      ]);
+      expect(find.text(secret), findsNothing);
+      await tapText(tester, '显示密钥');
+      expect(find.text(secret), findsOneWidget);
+      await tapText(tester, '复制密钥');
+      expect(copied, secret);
+      await tapText(tester, '复制 MCP 配置');
+      final configuration = jsonDecode(copied!) as Map<String, dynamic>;
+      expect(
+        configuration['mcpServers']['luminous']['headers']['Authorization'],
+        'Bearer $secret',
+      );
+      await tapText(tester, '复制 Claude Code 命令');
+      expect(copied, McpConfigGenerator.buildClaudeCodeCommand(secret));
+      await drainToast(tester);
+
+      // 退出或切换账号会收起弹窗并移除原文。
+      AuthSessionGuard.invalidate();
+      await tester.pumpAndSettle();
+      expect(find.text(secret), findsNothing);
+      expect(find.text('用户密钥详情'), findsNothing);
+      expect(find.byType(UserKeysPage), findsOneWidget);
+    });
+
+    for (final failure in [null, McpProbeFailure.unauthorized]) {
+      testPage('should_show_connection_result_in_dialog_$failure', (
+        tester,
+      ) async {
+        server.addKey('a');
+        final probe = _FakeProbe(
+          failure == null ? _probeSuccess : McpProbeResult(failure: failure),
+        );
+        await pumpPage(tester, page(probe: probe));
+        await tapKey(tester, 'view-key-a');
+        await tapText(tester, '测试连接');
+        expect(tester.takeException(), isNull);
+        expect(probe.tokens, ['lum_mcp_a.fake']);
+        expect(
+          find.textContaining(failure == null ? '连接成功' : '鉴权失败'),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testPage('should_copy_calendar_link_with_the_same_original_key', (
+      tester,
+    ) async {
+      server.addKey('same', purpose: 'cal');
+      await pumpPage(tester, page());
+      await tapKey(tester, 'view-key-same');
+      await tapText(tester, '复制订阅链接');
+      final link = Uri.parse(copied!);
+      expect(link.origin, 'https://xauatapi.xauat.site');
+      expect(link.path, '/v1/calendar/feed.ics');
+      expect(link.queryParameters['token'], 'lum_cal_same.fake');
+      expect(find.text('复制 MCP 配置'), findsNothing);
+      await drainToast(tester);
+    });
+
+    for (final throws in [false, true]) {
+      testPage(
+        'should_explain_manual_import_when_calendar_cannot_open_$throws',
+        (tester) async {
+          const channel = MethodChannel('plugins.flutter.io/url_launcher');
+          final launched = <String>[];
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            channel,
+            (call) async {
+              launched.add((call.arguments as Map)['url'] as String);
+              if (throws) throw PlatformException(code: 'no-activity');
+              return false;
+            },
+          );
+          addTearDown(
+            () => tester.binding.defaultBinaryMessenger
+                .setMockMethodCallHandler(channel, null),
+          );
+          server.addKey('same', purpose: 'cal');
+          await pumpPage(tester, page());
+          await tapKey(tester, 'view-key-same');
+          expect(find.textContaining('通过URL添加'), findsNothing);
+          await tapText(tester, '添加到系统日历');
+          expect(launched.single, startsWith('webcal://'));
+          expect(
+            find.text(throws ? '无法打开日历应用' : '没有找到日历应用，请手动导入'),
+            findsOneWidget,
+          );
+          expect(find.textContaining('通过URL添加'), findsOneWidget);
+          expect(find.text('复制订阅链接'), findsOneWidget);
+        },
+      );
+    }
+
+    testPage(
+      'should_explain_legacy_digest_only_key_without_creating_replacement',
+      (tester) async {
+        server
+          ..addKey('old', purpose: 'cal')
+          ..intercept = (request) => request.path.endsWith('/reveal')
+              ? FakeUserKeyServer.fail(request, 410, 'secret_not_retained')
+              : null;
+        await pumpPage(tester, page());
+        await tapKey(tester, 'view-key-old');
+        expect(find.textContaining('旧密钥只剩摘要'), findsOneWidget);
+        expect(find.text('用户密钥详情'), findsNothing);
+        expect(server.calls('POST', '/v1/me/keys'), isEmpty);
+      },
+    );
+  });
+
+  group('revocation', () {
+    Future<void> revoke(WidgetTester tester) async {
+      await tapKey(tester, 'revoke-key-a');
+      await tapText(tester, '撤销授权');
+    }
+
+    testPage('should_say_key_is_still_active_when_revocation_fails', (
+      tester,
+    ) async {
+      server
+        ..addKey('a', name: '泄露的链接')
+        ..intercept = (request) => request.method == 'DELETE'
+            ? FakeUserKeyServer.fail(request, 503)
+            : null;
+      await pumpPage(tester, page());
+      await revoke(tester);
+      expect(server.calls('GET', '/v1/me/keys'), hasLength(2));
+      expect(find.textContaining('「泄露的链接」仍然有效'), findsOneWidget);
+
+      server.intercept = null;
+      await revoke(tester);
+      expect(find.textContaining('仍然有效'), findsNothing);
+      expect(find.textContaining('已撤销'), findsOneWidget);
+    });
+
+    testPage('should_trust_the_list_when_a_timed_out_revocation_applied', (
+      tester,
+    ) async {
+      server
+        ..addKey('a')
+        ..intercept = (request) {
+          if (request.method != 'DELETE') return null;
+          server.keys.single['revokedAt'] = '2026-12-26T00:00:00Z';
+          return FakeUserKeyServer.timeout(request);
+        };
+      await pumpPage(tester, page());
+      await revoke(tester);
+      expect(find.textContaining('仍然有效'), findsNothing);
+      expect(find.textContaining('已撤销'), findsOneWidget);
+    });
+  });
+
+  group('identity change', () {
+    testPage('should_reload_the_list_after_identity_changes', (tester) async {
+      server.addKey('before');
+      await pumpPage(tester, page());
+      server.keys.clear();
+      server.addKey('after');
+      AuthSessionGuard.notifyIdentityChanged();
+      await tester.pumpAndSettle();
+      expect(find.text('before · 光序 MCP'), findsNothing);
+      expect(find.text('after · 光序 MCP'), findsOneWidget);
+    });
+
+    testPage('should_keep_stacked_pages_when_identity_changes', (tester) async {
+      server.addKey('a');
+      await pumpPage(
+        tester,
+        Builder(
+          builder: (context) => CupertinoButton(
+            onPressed: () => Navigator.of(
+              context,
+            ).push(McPageRoute<void>(builder: (_) => page())),
+            child: const Text('home'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('home'));
+      await tester.pumpAndSettle();
+      await tapText(tester, '创建 MCP 密钥');
+      expect(find.byType(UserKeysPage, skipOffstage: false), findsNWidgets(2));
+      await tapKey(tester, 'view-key-a');
+      expect(find.text('用户密钥详情'), findsOneWidget);
+
+      AuthSessionGuard.notifyIdentityChanged();
+      await tester.pumpAndSettle();
+      expect(find.text('用户密钥详情'), findsNothing);
+      expect(find.byType(UserKeysPage, skipOffstage: false), findsNWidgets(2));
+      expect(find.text('home', skipOffstage: false), findsOneWidget);
+    });
+  });
+
+  group('layout', () {
+    for (final (size, scale) in [
+      (const Size(320, 640), 1.0),
+      (const Size(393, 852), 2.0),
+      (const Size(800, 1000), 1.0),
+    ]) {
+      testPage('should_not_overflow_at_${size.width}_scale_$scale', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = size;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        server
+          ..addKey('a', name: 'A fairly long client name for this row')
+          ..intercept = (request) => request.method == 'DELETE'
+              ? FakeUserKeyServer.fail(request, 503)
+              : null;
+        await pumpPage(
+          tester,
+          page(calendar: false),
+          locale: const Locale('de'),
+          brightness: Brightness.dark,
+        );
+        await tapText(tester, 'Verbindung testen');
+        await tapKey(tester, 'revoke-key-a');
+        await tapText(tester, 'Zugriff widerrufen');
+        expect(find.textContaining('weiterhin aktiv'), findsOneWidget);
+        await tapText(tester, 'MCP-Schlüssel erstellen');
+        await tapText(tester, 'Abbrechen');
+        await tapKey(tester, 'view-key-a');
+        await tapText(tester, 'Verbindung testen');
+        await tapText(tester, 'Fertig');
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+}

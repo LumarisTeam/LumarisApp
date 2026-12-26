@@ -1,6 +1,7 @@
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
 import 'package:ios_club_app/core/utils/platform_utils.dart';
+import 'package:ios_club_app/features/system/notifications/notification_service.dart';
 import 'package:ios_club_app/features/system/notifications/task_executor.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 
@@ -8,7 +9,7 @@ import 'package:ios_club_app/state/prefs_keys.dart';
 /// 不依赖后台执行，利用 flutter_local_notifications.zonedSchedule() 的 OS 级别通知调度
 class CourseReminderService {
   /// 执行课程提醒检查并安排通知
-  /// 在 App 前台时调用，会预先安排今日/明日课程的通知
+  /// 在 App 前台时调用，会预先安排未来几天课程的通知
   static Future<void> performCourseReminder() async {
     await TaskExecutor.checkAndSendCourseReminder();
   }
@@ -50,6 +51,7 @@ class CourseReminderService {
         AppLogger.debug('iOS 课程提醒已启用，通知将通过 OS 级别调度触发');
       }
     } else {
+      await NotificationService.instance.cancelAllNotifications();
       AppLogger.debug('课程提醒已禁用');
     }
   }

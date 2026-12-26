@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,10 +7,16 @@ import 'package:ios_club_app/core/services/secure_storage_service.dart';
 import 'package:ios_club_app/core/services/time_service.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
 import 'package:ios_club_app/features/education/models/user_data.dart';
+import 'package:ios_club_app/features/education/services/auth_service.dart';
 import 'package:ios_club_app/features/education/services/auth_session_guard.dart';
+import 'package:ios_club_app/features/education/services/edu_http_client_manager.dart';
 import 'package:ios_club_app/features/education/services/education_cache_service.dart';
 import 'package:ios_club_app/features/education/services/education_logout_service.dart';
+import 'package:ios_club_app/features/education/services/user_key_sync_service.dart';
 import 'package:ios_club_app/features/education/services/warehouse_import_store.dart';
+import 'package:ios_club_app/features/user_keys/key_expiry_reminders.dart';
+import 'package:ios_club_app/features/user_keys/user_key_client.dart';
+import 'package:ios_club_app/features/user_keys/user_key_copy_store.dart';
 import 'package:ios_club_app/state/app_states.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 
@@ -18,6 +25,10 @@ final userStoreProvider = NotifierProvider<UserStore, UserState>(UserStore.new);
 class UserStore extends Notifier<UserState> {
   @override
   UserState build() {
+    AuthSessionGuard.renewal.addListener(_refreshRenewedSession);
+    ref.onDispose(
+      () => AuthSessionGuard.renewal.removeListener(_refreshRenewedSession),
+    );
     Future<void>.microtask(_loadUserData);
     return const UserState();
   }
@@ -48,10 +59,56 @@ class UserStore extends Notifier<UserState> {
     }
   }
 
+  /// 静默续登后更新内存中的会话。
+  ///
+  /// 同一学生只替换数据，不当作身份变化；学籍标识变了才通知各页面重新加载。
+  void _refreshRenewedSession() {
+    final current = state.userData;
+    if (!state.isLogin || current == null) return;
+    final renewed = AuthService.readStoredUserData();
+    if (renewed == null) return;
+
+    state = state.copyWith(userData: renewed);
+    if (!_isSameStudent(current, renewed)) {
+      AuthSessionGuard.notifyIdentityChanged();
+    }
+  }
+
+  static bool _isSameStudent(UserData a, UserData b) =>
+      UserKeyClient.subjectOf(a.studentId) ==
+      UserKeyClient.subjectOf(b.studentId);
+
   Future<void> setUserData(UserData userData) async {
+    final previous = state.userData;
     state = state.copyWith(userData: userData, isLogin: true);
     AuthSessionGuard.notifyIdentityChanged();
+    unawaited(
+      _syncUserKeys(
+        userData,
+        switchedAccount:
+            previous != null && !_isSameStudent(previous, userData),
+      ),
+    );
     await _clearImportedTimetable();
+  }
+
+  Future<void> _syncUserKeys(
+    UserData userData, {
+    required bool switchedAccount,
+  }) async {
+    final service = ref.read(userKeySyncServiceProvider);
+    final revision = AuthSessionGuard.revision.value;
+    if (switchedAccount) await _cancelKeyReminders();
+    if (revision != AuthSessionGuard.revision.value) return;
+    await service.syncIfAuthorized(userData, force: true);
+  }
+
+  Future<void> _cancelKeyReminders() async {
+    try {
+      await KeyExpiryReminderService.device.cancelAll();
+    } catch (e) {
+      AppLogger.warning('取消密钥到期提醒失败', error: e);
+    }
   }
 
   /// 登录后改用学校服务端的作息/学期数据，清理游客的适配仓库导入状态。
@@ -98,7 +155,17 @@ class UserStore extends Notifier<UserState> {
     AppLogger.warning('登出时删除安全存储凭证失败: $key');
   }
 
-  Future<void> logout() async {
+  Future<void> logout({bool removeKeyCopies = false}) async {
+    final user = state.userData;
+    final school = EduHttpClientManager.currentSchoolOrNull;
+    AuthSessionGuard.invalidate();
+    if (removeKeyCopies && user != null && school != null) {
+      await UserKeyCopyStore.removeAccount(
+        Uri.parse(school.website).origin,
+        UserKeyClient.subjectOf(user.studentId),
+      );
+    }
+    await _cancelKeyReminders();
     await _clearUserData();
   }
 }

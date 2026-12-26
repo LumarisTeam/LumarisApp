@@ -16,13 +16,13 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.RemoteViews
 import com.example.ios_club_app.shortcuts.ActionBridge
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
     override fun getInitialRoute(): String = "/"
 
     private var actions: ActionBridge? = null

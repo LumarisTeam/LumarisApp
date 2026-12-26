@@ -141,8 +141,8 @@ class EduTimeService {
     final currentWeek = WeekStartUtils.getWeekStart(now, effectiveWeekStartDay);
     final endWeek = WeekStartUtils.getWeekStart(endTime, effectiveWeekStartDay);
 
-    final week = currentWeek.difference(startWeek).inDays ~/ 7 + 1;
-    final maxWeek = endWeek.difference(startWeek).inDays ~/ 7 + 1;
+    final week = WeekStartUtils.weeksBetween(startWeek, currentWeek) + 1;
+    final maxWeek = WeekStartUtils.weeksBetween(startWeek, endWeek) + 1;
     return WeekInfo(week: week, maxWeek: maxWeek);
   }
 

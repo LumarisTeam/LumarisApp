@@ -1445,26 +1445,6 @@
   "@mcpServerSection": {"description": ""},
   "mcpServerAddress": "服务地址",
   "@mcpServerAddress": {"description": ""},
-  "mcpTokenSection": "访问令牌",
-  "@mcpTokenSection": {"description": ""},
-  "mcpTokenLabel": "Bearer Token",
-  "@mcpTokenLabel": {"description": ""},
-  "mcpTokenHint": "留空则不发送 Authorization",
-  "@mcpTokenHint": {"description": ""},
-  "mcpTokenShow": "显示令牌",
-  "@mcpTokenShow": {"description": "显示令牌按钮"},
-  "mcpTokenHide": "隐藏令牌",
-  "@mcpTokenHide": {"description": "隐藏令牌按钮"},
-  "mcpTokenSaved": "令牌已保存",
-  "@mcpTokenSaved": {"description": ""},
-  "mcpTokenNotSet": "未设置令牌",
-  "@mcpTokenNotSet": {"description": ""},
-  "mcpTokenUnsaved": "未保存",
-  "@mcpTokenUnsaved": {"description": ""},
-  "mcpTokenSaveFailed": "令牌保存失败，请重试",
-  "@mcpTokenSaveFailed": {"description": ""},
-  "mcpTokenClearConfirm": "确定要清除已保存的令牌吗？",
-  "@mcpTokenClearConfirm": {"description": ""},
   "mcpConfigSection": "配置",
   "@mcpConfigSection": {"description": ""},
   "mcpConfigSubtitle": "将以下内容粘贴到支持 MCP 的客户端",
@@ -1483,10 +1463,6 @@
   "@mcpTestSuccess": {"description": ""},
   "mcpToolCount": "可用工具（{count}）",
   "@mcpToolCount": {"description": "", "placeholders": {"count": {"type": "int"}}},
-  "mcpNoTokenHint": "未填写令牌，将以匿名方式测试",
-  "@mcpNoTokenHint": {"description": ""},
-  "mcpSecurityNote": "令牌仅保存在本机安全存储中；配置包含明文令牌，请勿分享",
-  "@mcpSecurityNote": {"description": ""},
   "mcpErrorAuth": "鉴权失败，请检查令牌是否正确",
   "@mcpErrorAuth": {"description": ""},
   "mcpErrorRateLimited": "请求过于频繁，请稍后再试",
@@ -2309,5 +2285,247 @@
   "emptyClassroomUnsupportedSchool": "当前学校暂不支持空教室查询",
   "@emptyClassroomUnsupportedSchool": {"description": "空教室查询：学校不支持"},
   "emptyClassroomInvalidMinSeats": "请输入有效的座位数",
-  "@emptyClassroomInvalidMinSeats": {"description": "空教室查询：容量输入不是有效数字"}
+  "@emptyClassroomInvalidMinSeats": {"description": "空教室查询：容量输入不是有效数字"},
+  "accessKeysCalendar": "日历订阅",
+  "accessKeysMcp": "光序 MCP",
+  "accessKeysCreate": "创建 MCP 密钥",
+  "accessKeysName": "名称",
+  "accessKeysCourses": "读取课程",
+  "accessKeysExams": "读取考试",
+  "accessKeysCalendarConsent": "生成只读链接，有效期 365 天。任何持有链接的人都能查看你的课程和考试。",
+  "accessKeysMcpConsent": "创建只读密钥，有效期 90 天。只向你信任的客户端提供配置。",
+  "accessKeysGenerate": "确认生成",
+  "accessKeysReady": "已生成",
+  "accessKeysCopyLink": "复制订阅链接",
+  "accessKeysCopyConfig": "复制 MCP 配置",
+  "accessKeysOpenCalendar": "添加到系统日历",
+  "accessKeysDone": "完成",
+  "accessKeysRevoke": "撤销授权",
+  "accessKeysRevokeHint": "撤销后，此密钥将停止提供数据。其他授权继续有效。",
+  "accessKeysCalendarIntro": "订阅已同步的课程和考试。请先主动生成订阅链接。",
+  "accessKeysMcpIntro": "创建独立密钥，让 MCP 客户端读取已同步的课程或考试。",
+  "accessKeysError": "操作失败，请确认已登录西建大本科账号，并检查网络后重试。若创建超时，请先刷新列表。",
+  "accessKeysRetry": "重试",
+  "accessKeysRevoked": "已撤销",
+  "accessKeysActive": "有效",
+  "accessKeysExpired": "过期",
+  "accessKeysExpires": "到期时间",
+  "accessKeysLastUsed": "最近使用",
+  "accessKeysNever": "尚未使用",
+  "accessKeysGenerateLink": "生成订阅链接",
+  "accessKeysSync": "更新共享数据",
+  "accessKeysLogoutHint": "退出登录后，已配置的日历和 MCP 继续有效。重新登录同一账号可管理原有授权。",
+  "@accessKeysCalendar": {
+    "description": "User access key management accessKeysCalendar"
+  },
+  "@accessKeysMcp": {
+    "description": "User access key management accessKeysMcp"
+  },
+  "@accessKeysCreate": {
+    "description": "User access key management accessKeysCreate"
+  },
+  "@accessKeysName": {
+    "description": "User access key management accessKeysName"
+  },
+  "@accessKeysCourses": {
+    "description": "User access key management accessKeysCourses"
+  },
+  "@accessKeysExams": {
+    "description": "User access key management accessKeysExams"
+  },
+  "@accessKeysCalendarConsent": {
+    "description": "User access key management accessKeysCalendarConsent"
+  },
+  "@accessKeysMcpConsent": {
+    "description": "User access key management accessKeysMcpConsent"
+  },
+  "@accessKeysGenerate": {
+    "description": "User access key management accessKeysGenerate"
+  },
+  "@accessKeysReady": {
+    "description": "User access key management accessKeysReady"
+  },
+  "@accessKeysCopyLink": {
+    "description": "User access key management accessKeysCopyLink"
+  },
+  "@accessKeysCopyConfig": {
+    "description": "User access key management accessKeysCopyConfig"
+  },
+  "@accessKeysOpenCalendar": {
+    "description": "User access key management accessKeysOpenCalendar"
+  },
+  "@accessKeysDone": {
+    "description": "User access key management accessKeysDone"
+  },
+  "@accessKeysRevoke": {
+    "description": "User access key management accessKeysRevoke"
+  },
+  "@accessKeysRevokeHint": {
+    "description": "User access key management accessKeysRevokeHint"
+  },
+  "@accessKeysCalendarIntro": {
+    "description": "User access key management accessKeysCalendarIntro"
+  },
+  "@accessKeysMcpIntro": {
+    "description": "User access key management accessKeysMcpIntro"
+  },
+  "@accessKeysError": {
+    "description": "User access key management accessKeysError"
+  },
+  "@accessKeysRetry": {
+    "description": "User access key management accessKeysRetry"
+  },
+  "@accessKeysRevoked": {
+    "description": "User access key management accessKeysRevoked"
+  },
+  "@accessKeysActive": {
+    "description": "User access key management accessKeysActive"
+  },
+  "@accessKeysExpired": {
+    "description": "User access key management accessKeysExpired"
+  },
+  "@accessKeysExpires": {
+    "description": "User access key management accessKeysExpires"
+  },
+  "@accessKeysLastUsed": {
+    "description": "User access key management accessKeysLastUsed"
+  },
+  "@accessKeysNever": {
+    "description": "User access key management accessKeysNever"
+  },
+  "@accessKeysGenerateLink": {
+    "description": "User access key management accessKeysGenerateLink"
+  },
+  "@accessKeysSync": {
+    "description": "User access key management accessKeysSync"
+  },
+  "@accessKeysLogoutHint": {
+    "description": "User access key management accessKeysLogoutHint"
+  },
+  "accessKeysSaveCopy": "在本机保留副本",
+  "@accessKeysSaveCopy": {
+    "description": "Access key device copy"
+  },
+  "accessKeysSaveCopyHint": "在本机额外保留副本，退出时可选择清理。登录同一账号也可从服务器查看。",
+  "@accessKeysSaveCopyHint": {
+    "description": "Access key device copy"
+  },
+  "accessKeysVerify": "验证身份以使用保存的密钥",
+  "@accessKeysVerify": {
+    "description": "Access key device copy"
+  },
+  "accessKeysManage": "用户密钥",
+  "@accessKeysManage": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysManageIntro": "统一管理日历订阅与 MCP 授权。",
+  "@accessKeysManageIntro": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysRetryCreation": "重试同一次创建",
+  "@accessKeysRetryCreation": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysReplayExpired": "该密钥已创建，但原文重试窗口已结束或授权已失效。请查看列表，原授权不会被重复创建。",
+  "@accessKeysReplayExpired": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysExpiringSoon": "七天内到期，请及时更新外部配置",
+  "@accessKeysExpiringSoon": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysRemoveCopies": "移除此账号在本机保存的密钥副本",
+  "@accessKeysRemoveCopies": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysCleanupFailed": "副本清理失败，尚未退出。请重试，或取消勾选后退出。",
+  "@accessKeysCleanupFailed": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysExpiryTitle": "用户密钥即将到期",
+  "@accessKeysExpiryTitle": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysExpiryBody": "有外部授权将在七天后到期，请打开光序查看并更新配置。",
+  "@accessKeysExpiryBody": {
+    "description": "User key management lifecycle"
+  },
+  "accessKeysDetails": "用户密钥详情",
+  "@accessKeysDetails": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysViewCopy": "查看或复制密钥",
+  "@accessKeysViewCopy": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysCopySecret": "复制密钥",
+  "@accessKeysCopySecret": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysShowSecret": "显示密钥",
+  "@accessKeysShowSecret": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysHideSecret": "隐藏密钥",
+  "@accessKeysHideSecret": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysCloudAvailable": "密钥已加密保存在服务器。登录同一账号后可随时查看或复制。",
+  "@accessKeysCloudAvailable": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysLegacyUnavailable": "这把旧密钥只剩摘要，无法找回原文。可继续使用已经配置的客户端，或创建新密钥。",
+  "@accessKeysLegacyUnavailable": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysDecryptionUnavailable": "暂时无法解密密钥，请稍后重试或联系服务维护者检查加密密钥环。",
+  "@accessKeysDecryptionUnavailable": {
+    "description": "Owner key reveal and copying"
+  },
+  "accessKeysPersonal": "我的授权",
+  "@accessKeysPersonal": {"description": "User key management"},
+  "accessKeysEmpty": "还没有授权",
+  "@accessKeysEmpty": {"description": "User key management"},
+  "accessKeysLoading": "正在加载…",
+  "@accessKeysLoading": {"description": "User key management"},
+  "accessKeysNotLoaded": "列表尚未加载，请刷新",
+  "@accessKeysNotLoaded": {"description": "User key management"},
+  "accessKeysRefresh": "刷新列表",
+  "@accessKeysRefresh": {"description": "User key management"},
+  "accessKeysSignInHint": "登录西建大本科教务账号后，可以创建和管理自己的密钥。",
+  "@accessKeysSignInHint": {"description": "User key management"},
+  "accessKeysUnsupported": "当前账号暂不支持个人密钥，目前只支持西安建筑科技大学本科教务账号。",
+  "@accessKeysUnsupported": {"description": "User key management"},
+  "accessKeysPublicHint": "不带密钥也能查询学校和 App 的公开信息。读取个人课程和考试需要上方的密钥。",
+  "@accessKeysPublicHint": {"description": "User key management"},
+  "accessKeysSharedData": "共享数据",
+  "@accessKeysSharedData": {"description": "User key management"},
+  "accessKeysLastSynced": "上次更新",
+  "@accessKeysLastSynced": {"description": "User key management"},
+  "accessKeysNotSynced": "尚未更新",
+  "@accessKeysNotSynced": {"description": "User key management"},
+  "accessKeysDataExpires": "数据有效至",
+  "@accessKeysDataExpires": {"description": "User key management"},
+  "accessKeysDataMissing": "没有可用的共享数据，日历和 MCP 暂时读不到课程与考试。请更新共享数据。",
+  "@accessKeysDataMissing": {"description": "User key management"},
+  "accessKeysSyncDone": "共享数据已更新",
+  "@accessKeysSyncDone": {"description": "User key management"},
+  "accessKeysRevokeFailed": "撤销失败，「{name}」仍然有效。",
+  "@accessKeysRevokeFailed": {"description": "User key management", "placeholders": {"name": {"type": "String"}}},
+  "accessKeysSessionExpired": "学校登录已失效，自动登录没有成功。请重新登录后再试。",
+  "@accessKeysSessionExpired": {"description": "User key management"},
+  "accessKeysUpstreamUnavailable": "学校系统暂时无法访问，请稍后再试。已共享的数据不受影响。",
+  "@accessKeysUpstreamUnavailable": {"description": "User key management"},
+  "accessKeysSyncRequired": "共享数据已失效，创建没有完成。请重试，App 会先更新数据。",
+  "@accessKeysSyncRequired": {"description": "User key management"},
+  "accessKeysCreateConflict": "这次创建与之前的请求冲突，已经取消。请查看列表后重新创建。",
+  "@accessKeysCreateConflict": {"description": "User key management"},
+  "accessKeysCreateRejected": "服务器没有接受这次创建。请修改名称或权限后重新创建。",
+  "@accessKeysCreateRejected": {"description": "User key management"},
+  "accessKeysPendingHint": "上次创建还没有得到确认。重试会沿用同一次请求，不会重复创建。",
+  "@accessKeysPendingHint": {"description": "User key management"},
+  "accessKeysDiscardCreation": "放弃这次创建",
+  "@accessKeysDiscardCreation": {"description": "User key management"},
+  "accessKeysNameTooLong": "名称最多 80 个字符，一个表情可能占多个字符",
+  "@accessKeysNameTooLong": {"description": "User key management"}
 }

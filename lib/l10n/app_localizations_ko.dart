@@ -2144,36 +2144,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mcpServerAddress => '서버 주소';
 
   @override
-  String get mcpTokenSection => '액세스 토큰';
-
-  @override
-  String get mcpTokenLabel => 'Bearer 토큰';
-
-  @override
-  String get mcpTokenHint => '비워 두면 Authorization을 보내지 않습니다';
-
-  @override
-  String get mcpTokenShow => '토큰 표시';
-
-  @override
-  String get mcpTokenHide => '토큰 숨기기';
-
-  @override
-  String get mcpTokenSaved => '토큰이 저장되었습니다';
-
-  @override
-  String get mcpTokenNotSet => '토큰이 설정되지 않았습니다';
-
-  @override
-  String get mcpTokenUnsaved => '저장되지 않음';
-
-  @override
-  String get mcpTokenSaveFailed => '토큰 저장에 실패했습니다. 다시 시도해 주세요.';
-
-  @override
-  String get mcpTokenClearConfirm => '저장된 토큰을 삭제할까요?';
-
-  @override
   String get mcpConfigSection => '설정';
 
   @override
@@ -2201,13 +2171,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String mcpToolCount(int count) {
     return '사용 가능한 도구($count)';
   }
-
-  @override
-  String get mcpNoTokenHint => '토큰을 입력하지 않아 익명으로 테스트합니다';
-
-  @override
-  String get mcpSecurityNote =>
-      '토큰은 이 기기의 보안 저장소에만 저장됩니다. 설정에 평문 토큰이 포함되므로 공유하지 마세요.';
 
   @override
   String get mcpErrorAuth => '인증에 실패했습니다. 토큰을 확인하세요.';
@@ -3044,4 +3007,245 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get emptyClassroomInvalidMinSeats => '유효한 좌석 수를 입력하세요';
+
+  @override
+  String get accessKeysCalendar => '캘린더 구독';
+
+  @override
+  String get accessKeysMcp => 'Lumaris MCP';
+
+  @override
+  String get accessKeysCreate => 'MCP 키 만들기';
+
+  @override
+  String get accessKeysName => '이름';
+
+  @override
+  String get accessKeysCourses => '강의 읽기';
+
+  @override
+  String get accessKeysExams => '시험 읽기';
+
+  @override
+  String get accessKeysCalendarConsent =>
+      '365일 동안 유효한 읽기 전용 링크를 만듭니다. 링크를 가진 사람은 누구나 내 강의와 시험을 볼 수 있습니다.';
+
+  @override
+  String get accessKeysMcpConsent =>
+      '90일 동안 유효한 읽기 전용 키를 만듭니다. 신뢰하는 클라이언트에만 제공하세요.';
+
+  @override
+  String get accessKeysGenerate => '생성';
+
+  @override
+  String get accessKeysReady => '생성됨';
+
+  @override
+  String get accessKeysCopyLink => '구독 링크 복사';
+
+  @override
+  String get accessKeysCopyConfig => 'MCP 설정 복사';
+
+  @override
+  String get accessKeysOpenCalendar => '캘린더에 추가';
+
+  @override
+  String get accessKeysDone => '완료';
+
+  @override
+  String get accessKeysRevoke => '접근 권한 취소';
+
+  @override
+  String get accessKeysRevokeHint =>
+      '취소하면 이 키로 더 이상 데이터를 받을 수 없습니다. 다른 권한은 계속 유효합니다.';
+
+  @override
+  String get accessKeysCalendarIntro =>
+      '동기화된 강의와 시험을 캘린더에서 구독합니다. 먼저 구독 링크를 만드세요.';
+
+  @override
+  String get accessKeysMcpIntro =>
+      '클라이언트별로 키를 만들어 MCP 클라이언트가 동기화된 강의나 시험을 읽게 할 수 있습니다.';
+
+  @override
+  String get accessKeysError =>
+      '작업에 실패했습니다. XAUAT 학부 계정으로 로그인했는지와 네트워크를 확인한 뒤 다시 시도하세요. 생성 시간이 초과되었다면 먼저 목록을 새로 고치세요.';
+
+  @override
+  String get accessKeysRetry => '다시 시도';
+
+  @override
+  String get accessKeysRevoked => '취소됨';
+
+  @override
+  String get accessKeysActive => '유효';
+
+  @override
+  String get accessKeysExpired => '만료됨';
+
+  @override
+  String get accessKeysExpires => '만료 시각';
+
+  @override
+  String get accessKeysLastUsed => '마지막 사용';
+
+  @override
+  String get accessKeysNever => '사용 안 함';
+
+  @override
+  String get accessKeysGenerateLink => '구독 링크 만들기';
+
+  @override
+  String get accessKeysSync => '공유 데이터 업데이트';
+
+  @override
+  String get accessKeysLogoutHint =>
+      '로그아웃해도 캘린더와 MCP 권한은 계속 유효합니다. 같은 계정으로 로그인하면 관리할 수 있습니다.';
+
+  @override
+  String get accessKeysSaveCopy => '이 기기에 사본 보관';
+
+  @override
+  String get accessKeysSaveCopyHint =>
+      '이 기기에 추가 사본을 보관하며 로그아웃할 때 삭제할 수 있습니다. 같은 계정으로 로그인하면 서버에서도 볼 수 있습니다.';
+
+  @override
+  String get accessKeysVerify => '저장된 키를 사용하려면 본인 인증을 하세요';
+
+  @override
+  String get accessKeysManage => '사용자 키';
+
+  @override
+  String get accessKeysManageIntro => '캘린더 구독과 MCP 권한을 한곳에서 관리합니다.';
+
+  @override
+  String get accessKeysRetryCreation => '이 생성 다시 시도';
+
+  @override
+  String get accessKeysReplayExpired =>
+      '키는 이미 생성되었지만 여기서 더 이상 표시할 수 없습니다. 목록을 확인하세요. 중복 생성되지는 않았습니다.';
+
+  @override
+  String get accessKeysExpiringSoon => '7일 이내에 만료됩니다. 외부 설정을 업데이트하세요.';
+
+  @override
+  String get accessKeysRemoveCopies => '이 기기에 저장된 이 계정의 키 사본 삭제';
+
+  @override
+  String get accessKeysCleanupFailed =>
+      '사본을 삭제하지 못했습니다. 아직 로그아웃되지 않았습니다. 다시 시도하거나 선택을 해제하고 로그아웃하세요.';
+
+  @override
+  String get accessKeysExpiryTitle => '사용자 키가 곧 만료됩니다';
+
+  @override
+  String get accessKeysExpiryBody =>
+      '외부 접근 권한이 7일 후 만료됩니다. Lumaris를 열어 확인하고 설정을 업데이트하세요.';
+
+  @override
+  String get accessKeysDetails => '키 세부 정보';
+
+  @override
+  String get accessKeysViewCopy => '키 보기 또는 복사';
+
+  @override
+  String get accessKeysCopySecret => '키 복사';
+
+  @override
+  String get accessKeysShowSecret => '키 표시';
+
+  @override
+  String get accessKeysHideSecret => '키 숨기기';
+
+  @override
+  String get accessKeysCloudAvailable =>
+      '키는 암호화되어 서버에 저장됩니다. 같은 계정으로 로그인하면 언제든 보거나 복사할 수 있습니다.';
+
+  @override
+  String get accessKeysLegacyUnavailable =>
+      '이 이전 키는 요약값만 남아 있어 원문을 복구할 수 없습니다. 이미 설정한 클라이언트는 계속 사용할 수 있으며, 새 키를 만들 수도 있습니다.';
+
+  @override
+  String get accessKeysDecryptionUnavailable =>
+      '지금은 키를 복호화할 수 없습니다. 나중에 다시 시도하거나 서비스 관리자에게 문의하세요.';
+
+  @override
+  String get accessKeysPersonal => '내 권한';
+
+  @override
+  String get accessKeysEmpty => '아직 권한이 없습니다';
+
+  @override
+  String get accessKeysLoading => '불러오는 중…';
+
+  @override
+  String get accessKeysNotLoaded => '목록을 불러오지 못했습니다. 새로 고치세요.';
+
+  @override
+  String get accessKeysRefresh => '목록 새로 고침';
+
+  @override
+  String get accessKeysSignInHint => 'XAUAT 학부 계정으로 로그인하면 내 키를 만들고 관리할 수 있습니다.';
+
+  @override
+  String get accessKeysUnsupported =>
+      '이 계정은 아직 개인 키를 지원하지 않습니다. 현재 XAUAT 학부 계정만 지원합니다.';
+
+  @override
+  String get accessKeysPublicHint =>
+      '학교와 앱의 공개 정보는 키 없이 조회할 수 있습니다. 내 강의와 시험을 읽으려면 위의 키가 필요합니다.';
+
+  @override
+  String get accessKeysSharedData => '공유 데이터';
+
+  @override
+  String get accessKeysLastSynced => '마지막 업데이트';
+
+  @override
+  String get accessKeysNotSynced => '아직 업데이트 안 됨';
+
+  @override
+  String get accessKeysDataExpires => '데이터 유효 기한';
+
+  @override
+  String get accessKeysDataMissing =>
+      '사용할 수 있는 공유 데이터가 없어 캘린더와 MCP에서 강의와 시험을 읽을 수 없습니다. 공유 데이터를 업데이트하세요.';
+
+  @override
+  String get accessKeysSyncDone => '공유 데이터를 업데이트했습니다';
+
+  @override
+  String accessKeysRevokeFailed(String name) {
+    return '‘$name’을(를) 취소하지 못했습니다. 아직 유효합니다.';
+  }
+
+  @override
+  String get accessKeysSessionExpired =>
+      '학교 로그인이 만료되었고 자동 로그인에 실패했습니다. 다시 로그인하세요.';
+
+  @override
+  String get accessKeysUpstreamUnavailable =>
+      '학교 시스템에 접속할 수 없습니다. 나중에 다시 시도하세요. 이미 공유된 데이터에는 영향이 없습니다.';
+
+  @override
+  String get accessKeysSyncRequired =>
+      '공유 데이터가 만료되어 생성하지 못했습니다. 다시 시도하면 앱이 먼저 데이터를 업데이트합니다.';
+
+  @override
+  String get accessKeysCreateConflict =>
+      '이 생성은 이전 요청과 충돌하여 취소되었습니다. 목록을 확인한 뒤 다시 만드세요.';
+
+  @override
+  String get accessKeysCreateRejected =>
+      '서버가 이 생성을 받아들이지 않았습니다. 이름이나 권한을 바꾼 뒤 다시 만드세요.';
+
+  @override
+  String get accessKeysPendingHint =>
+      '마지막 생성이 확인되지 않았습니다. 다시 시도해도 같은 요청을 사용하므로 중복되지 않습니다.';
+
+  @override
+  String get accessKeysDiscardCreation => '이 생성 취소';
+
+  @override
+  String get accessKeysNameTooLong => '최대 80자입니다. 이모지는 여러 글자로 계산될 수 있습니다.';
 }

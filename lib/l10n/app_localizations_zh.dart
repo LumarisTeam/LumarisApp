@@ -2119,36 +2119,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpServerAddress => '服务地址';
 
   @override
-  String get mcpTokenSection => '访问令牌';
-
-  @override
-  String get mcpTokenLabel => 'Bearer Token';
-
-  @override
-  String get mcpTokenHint => '留空则不发送 Authorization';
-
-  @override
-  String get mcpTokenShow => '显示令牌';
-
-  @override
-  String get mcpTokenHide => '隐藏令牌';
-
-  @override
-  String get mcpTokenSaved => '令牌已保存';
-
-  @override
-  String get mcpTokenNotSet => '未设置令牌';
-
-  @override
-  String get mcpTokenUnsaved => '未保存';
-
-  @override
-  String get mcpTokenSaveFailed => '令牌保存失败，请重试';
-
-  @override
-  String get mcpTokenClearConfirm => '确定要清除已保存的令牌吗？';
-
-  @override
   String get mcpConfigSection => '配置';
 
   @override
@@ -2176,12 +2146,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String mcpToolCount(int count) {
     return '可用工具（$count）';
   }
-
-  @override
-  String get mcpNoTokenHint => '未填写令牌，将以匿名方式测试';
-
-  @override
-  String get mcpSecurityNote => '令牌仅保存在本机安全存储中；配置包含明文令牌，请勿分享';
 
   @override
   String get mcpErrorAuth => '鉴权失败，请检查令牌是否正确';
@@ -3007,6 +2971,228 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get emptyClassroomInvalidMinSeats => '请输入有效的座位数';
+
+  @override
+  String get accessKeysCalendar => '日历订阅';
+
+  @override
+  String get accessKeysMcp => '光序 MCP';
+
+  @override
+  String get accessKeysCreate => '创建 MCP 密钥';
+
+  @override
+  String get accessKeysName => '名称';
+
+  @override
+  String get accessKeysCourses => '读取课程';
+
+  @override
+  String get accessKeysExams => '读取考试';
+
+  @override
+  String get accessKeysCalendarConsent =>
+      '生成只读链接，有效期 365 天。任何持有链接的人都能查看你的课程和考试。';
+
+  @override
+  String get accessKeysMcpConsent => '创建只读密钥，有效期 90 天。只向你信任的客户端提供配置。';
+
+  @override
+  String get accessKeysGenerate => '确认生成';
+
+  @override
+  String get accessKeysReady => '已生成';
+
+  @override
+  String get accessKeysCopyLink => '复制订阅链接';
+
+  @override
+  String get accessKeysCopyConfig => '复制 MCP 配置';
+
+  @override
+  String get accessKeysOpenCalendar => '添加到系统日历';
+
+  @override
+  String get accessKeysDone => '完成';
+
+  @override
+  String get accessKeysRevoke => '撤销授权';
+
+  @override
+  String get accessKeysRevokeHint => '撤销后，此密钥将停止提供数据。其他授权继续有效。';
+
+  @override
+  String get accessKeysCalendarIntro => '订阅已同步的课程和考试。请先主动生成订阅链接。';
+
+  @override
+  String get accessKeysMcpIntro => '创建独立密钥，让 MCP 客户端读取已同步的课程或考试。';
+
+  @override
+  String get accessKeysError => '操作失败，请确认已登录西建大本科账号，并检查网络后重试。若创建超时，请先刷新列表。';
+
+  @override
+  String get accessKeysRetry => '重试';
+
+  @override
+  String get accessKeysRevoked => '已撤销';
+
+  @override
+  String get accessKeysActive => '有效';
+
+  @override
+  String get accessKeysExpired => '过期';
+
+  @override
+  String get accessKeysExpires => '到期时间';
+
+  @override
+  String get accessKeysLastUsed => '最近使用';
+
+  @override
+  String get accessKeysNever => '尚未使用';
+
+  @override
+  String get accessKeysGenerateLink => '生成订阅链接';
+
+  @override
+  String get accessKeysSync => '更新共享数据';
+
+  @override
+  String get accessKeysLogoutHint => '退出登录后，已配置的日历和 MCP 继续有效。重新登录同一账号可管理原有授权。';
+
+  @override
+  String get accessKeysSaveCopy => '在本机保留副本';
+
+  @override
+  String get accessKeysSaveCopyHint => '在本机额外保留副本，退出时可选择清理。登录同一账号也可从服务器查看。';
+
+  @override
+  String get accessKeysVerify => '验证身份以使用保存的密钥';
+
+  @override
+  String get accessKeysManage => '用户密钥';
+
+  @override
+  String get accessKeysManageIntro => '统一管理日历订阅与 MCP 授权。';
+
+  @override
+  String get accessKeysRetryCreation => '重试同一次创建';
+
+  @override
+  String get accessKeysReplayExpired =>
+      '该密钥已创建，但原文重试窗口已结束或授权已失效。请查看列表，原授权不会被重复创建。';
+
+  @override
+  String get accessKeysExpiringSoon => '七天内到期，请及时更新外部配置';
+
+  @override
+  String get accessKeysRemoveCopies => '移除此账号在本机保存的密钥副本';
+
+  @override
+  String get accessKeysCleanupFailed => '副本清理失败，尚未退出。请重试，或取消勾选后退出。';
+
+  @override
+  String get accessKeysExpiryTitle => '用户密钥即将到期';
+
+  @override
+  String get accessKeysExpiryBody => '有外部授权将在七天后到期，请打开光序查看并更新配置。';
+
+  @override
+  String get accessKeysDetails => '用户密钥详情';
+
+  @override
+  String get accessKeysViewCopy => '查看或复制密钥';
+
+  @override
+  String get accessKeysCopySecret => '复制密钥';
+
+  @override
+  String get accessKeysShowSecret => '显示密钥';
+
+  @override
+  String get accessKeysHideSecret => '隐藏密钥';
+
+  @override
+  String get accessKeysCloudAvailable => '密钥已加密保存在服务器。登录同一账号后可随时查看或复制。';
+
+  @override
+  String get accessKeysLegacyUnavailable =>
+      '这把旧密钥只剩摘要，无法找回原文。可继续使用已经配置的客户端，或创建新密钥。';
+
+  @override
+  String get accessKeysDecryptionUnavailable =>
+      '暂时无法解密密钥，请稍后重试或联系服务维护者检查加密密钥环。';
+
+  @override
+  String get accessKeysPersonal => '我的授权';
+
+  @override
+  String get accessKeysEmpty => '还没有授权';
+
+  @override
+  String get accessKeysLoading => '正在加载…';
+
+  @override
+  String get accessKeysNotLoaded => '列表尚未加载，请刷新';
+
+  @override
+  String get accessKeysRefresh => '刷新列表';
+
+  @override
+  String get accessKeysSignInHint => '登录西建大本科教务账号后，可以创建和管理自己的密钥。';
+
+  @override
+  String get accessKeysUnsupported => '当前账号暂不支持个人密钥，目前只支持西安建筑科技大学本科教务账号。';
+
+  @override
+  String get accessKeysPublicHint => '不带密钥也能查询学校和 App 的公开信息。读取个人课程和考试需要上方的密钥。';
+
+  @override
+  String get accessKeysSharedData => '共享数据';
+
+  @override
+  String get accessKeysLastSynced => '上次更新';
+
+  @override
+  String get accessKeysNotSynced => '尚未更新';
+
+  @override
+  String get accessKeysDataExpires => '数据有效至';
+
+  @override
+  String get accessKeysDataMissing => '没有可用的共享数据，日历和 MCP 暂时读不到课程与考试。请更新共享数据。';
+
+  @override
+  String get accessKeysSyncDone => '共享数据已更新';
+
+  @override
+  String accessKeysRevokeFailed(String name) {
+    return '撤销失败，「$name」仍然有效。';
+  }
+
+  @override
+  String get accessKeysSessionExpired => '学校登录已失效，自动登录没有成功。请重新登录后再试。';
+
+  @override
+  String get accessKeysUpstreamUnavailable => '学校系统暂时无法访问，请稍后再试。已共享的数据不受影响。';
+
+  @override
+  String get accessKeysSyncRequired => '共享数据已失效，创建没有完成。请重试，App 会先更新数据。';
+
+  @override
+  String get accessKeysCreateConflict => '这次创建与之前的请求冲突，已经取消。请查看列表后重新创建。';
+
+  @override
+  String get accessKeysCreateRejected => '服务器没有接受这次创建。请修改名称或权限后重新创建。';
+
+  @override
+  String get accessKeysPendingHint => '上次创建还没有得到确认。重试会沿用同一次请求，不会重复创建。';
+
+  @override
+  String get accessKeysDiscardCreation => '放弃这次创建';
+
+  @override
+  String get accessKeysNameTooLong => '名称最多 80 个字符，一个表情可能占多个字符';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5124,36 +5310,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get mcpServerAddress => '服務位址';
 
   @override
-  String get mcpTokenSection => '存取權杖';
-
-  @override
-  String get mcpTokenLabel => 'Bearer 權杖';
-
-  @override
-  String get mcpTokenHint => '留空則不傳送 Authorization';
-
-  @override
-  String get mcpTokenShow => '顯示權杖';
-
-  @override
-  String get mcpTokenHide => '隱藏權杖';
-
-  @override
-  String get mcpTokenSaved => '權杖已儲存';
-
-  @override
-  String get mcpTokenNotSet => '未設定權杖';
-
-  @override
-  String get mcpTokenUnsaved => '未儲存';
-
-  @override
-  String get mcpTokenSaveFailed => '權杖儲存失敗，請重試';
-
-  @override
-  String get mcpTokenClearConfirm => '確定要清除已儲存的權杖嗎？';
-
-  @override
   String get mcpConfigSection => '設定';
 
   @override
@@ -5181,12 +5337,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String mcpToolCount(int count) {
     return '可用工具（$count）';
   }
-
-  @override
-  String get mcpNoTokenHint => '未填寫權杖，將以匿名方式測試';
-
-  @override
-  String get mcpSecurityNote => '權杖僅儲存在本機安全儲存區；設定含有明文權杖，請勿分享';
 
   @override
   String get mcpErrorAuth => '驗證失敗，請檢查權杖是否正確';
@@ -6012,4 +6162,226 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get emptyClassroomInvalidMinSeats => '請輸入有效的座位數';
+
+  @override
+  String get accessKeysCalendar => '日曆訂閱';
+
+  @override
+  String get accessKeysMcp => '光序 MCP';
+
+  @override
+  String get accessKeysCreate => '建立 MCP 金鑰';
+
+  @override
+  String get accessKeysName => '名稱';
+
+  @override
+  String get accessKeysCourses => '讀取課程';
+
+  @override
+  String get accessKeysExams => '讀取考試';
+
+  @override
+  String get accessKeysCalendarConsent =>
+      '產生唯讀連結，有效期 365 天。任何持有連結的人都能查看你的課程和考試。';
+
+  @override
+  String get accessKeysMcpConsent => '建立唯讀金鑰，有效期 90 天。只向你信任的用戶端提供設定。';
+
+  @override
+  String get accessKeysGenerate => '確認產生';
+
+  @override
+  String get accessKeysReady => '已產生';
+
+  @override
+  String get accessKeysCopyLink => '複製訂閱連結';
+
+  @override
+  String get accessKeysCopyConfig => '複製 MCP 設定';
+
+  @override
+  String get accessKeysOpenCalendar => '加入系統日曆';
+
+  @override
+  String get accessKeysDone => '完成';
+
+  @override
+  String get accessKeysRevoke => '撤銷授權';
+
+  @override
+  String get accessKeysRevokeHint => '撤銷後，此金鑰將停止提供資料。其他授權繼續有效。';
+
+  @override
+  String get accessKeysCalendarIntro => '訂閱已同步的課程和考試。請先產生訂閱連結。';
+
+  @override
+  String get accessKeysMcpIntro => '建立獨立金鑰，讓 MCP 用戶端讀取已同步的課程或考試。';
+
+  @override
+  String get accessKeysError => '操作失敗，請確認已登入西建大本科帳號，並檢查網路後重試。若建立逾時，請先重新整理清單。';
+
+  @override
+  String get accessKeysRetry => '重試';
+
+  @override
+  String get accessKeysRevoked => '已撤銷';
+
+  @override
+  String get accessKeysActive => '有效';
+
+  @override
+  String get accessKeysExpired => '過期';
+
+  @override
+  String get accessKeysExpires => '到期時間';
+
+  @override
+  String get accessKeysLastUsed => '最近使用';
+
+  @override
+  String get accessKeysNever => '尚未使用';
+
+  @override
+  String get accessKeysGenerateLink => '產生訂閱連結';
+
+  @override
+  String get accessKeysSync => '更新共享資料';
+
+  @override
+  String get accessKeysLogoutHint => '退出登入後，已設定的日曆和 MCP 繼續有效。重新登入同一帳號可管理原有授權。';
+
+  @override
+  String get accessKeysSaveCopy => '在本機保留副本';
+
+  @override
+  String get accessKeysSaveCopyHint => '在本機額外保留副本，退出時可選擇清理。登入同一帳號也可從伺服器查看。';
+
+  @override
+  String get accessKeysVerify => '驗證身分以使用儲存的金鑰';
+
+  @override
+  String get accessKeysManage => '使用者金鑰';
+
+  @override
+  String get accessKeysManageIntro => '統一管理日曆訂閱與 MCP 授權。';
+
+  @override
+  String get accessKeysRetryCreation => '重試同一次建立';
+
+  @override
+  String get accessKeysReplayExpired =>
+      '該金鑰已建立，但原文重試時限已過或授權已失效。請查看清單，原授權不會重複建立。';
+
+  @override
+  String get accessKeysExpiringSoon => '七天內到期，請及時更新外部設定';
+
+  @override
+  String get accessKeysRemoveCopies => '移除此帳號在本機儲存的金鑰副本';
+
+  @override
+  String get accessKeysCleanupFailed => '副本清理失敗，尚未退出。請重試，或取消勾選後退出。';
+
+  @override
+  String get accessKeysExpiryTitle => '使用者金鑰即將到期';
+
+  @override
+  String get accessKeysExpiryBody => '有外部授權將在七天後到期，請開啟光序查看並更新設定。';
+
+  @override
+  String get accessKeysDetails => '使用者金鑰詳情';
+
+  @override
+  String get accessKeysViewCopy => '查看或複製金鑰';
+
+  @override
+  String get accessKeysCopySecret => '複製金鑰';
+
+  @override
+  String get accessKeysShowSecret => '顯示金鑰';
+
+  @override
+  String get accessKeysHideSecret => '隱藏金鑰';
+
+  @override
+  String get accessKeysCloudAvailable => '金鑰已加密儲存在伺服器。登入同一帳號後可隨時查看或複製。';
+
+  @override
+  String get accessKeysLegacyUnavailable =>
+      '這把舊金鑰只剩摘要，無法找回原文。可繼續使用已經設定的用戶端，或建立新金鑰。';
+
+  @override
+  String get accessKeysDecryptionUnavailable =>
+      '暫時無法解密金鑰，請稍後重試或聯絡服務維護者檢查加密金鑰環。';
+
+  @override
+  String get accessKeysPersonal => '我的授權';
+
+  @override
+  String get accessKeysEmpty => '還沒有授權';
+
+  @override
+  String get accessKeysLoading => '正在載入…';
+
+  @override
+  String get accessKeysNotLoaded => '清單尚未載入，請重新整理';
+
+  @override
+  String get accessKeysRefresh => '重新整理清單';
+
+  @override
+  String get accessKeysSignInHint => '登入西建大本科教務帳號後，可以建立和管理自己的金鑰。';
+
+  @override
+  String get accessKeysUnsupported => '目前帳號暫不支援個人金鑰，僅支援西安建築科技大學本科教務帳號。';
+
+  @override
+  String get accessKeysPublicHint => '不帶金鑰也能查詢學校和 App 的公開資訊。讀取個人課程和考試需要上方的金鑰。';
+
+  @override
+  String get accessKeysSharedData => '共享資料';
+
+  @override
+  String get accessKeysLastSynced => '上次更新';
+
+  @override
+  String get accessKeysNotSynced => '尚未更新';
+
+  @override
+  String get accessKeysDataExpires => '資料有效至';
+
+  @override
+  String get accessKeysDataMissing => '沒有可用的共享資料，日曆和 MCP 暫時讀不到課程與考試。請更新共享資料。';
+
+  @override
+  String get accessKeysSyncDone => '共享資料已更新';
+
+  @override
+  String accessKeysRevokeFailed(String name) {
+    return '撤銷失敗，「$name」仍然有效。';
+  }
+
+  @override
+  String get accessKeysSessionExpired => '學校登入已失效，自動登入沒有成功。請重新登入後再試。';
+
+  @override
+  String get accessKeysUpstreamUnavailable => '學校系統暫時無法存取，請稍後再試。已共享的資料不受影響。';
+
+  @override
+  String get accessKeysSyncRequired => '共享資料已失效，建立沒有完成。請重試，App 會先更新資料。';
+
+  @override
+  String get accessKeysCreateConflict => '這次建立與之前的請求衝突，已經取消。請查看清單後重新建立。';
+
+  @override
+  String get accessKeysCreateRejected => '伺服器沒有接受這次建立。請修改名稱或權限後重新建立。';
+
+  @override
+  String get accessKeysPendingHint => '上次建立還沒有得到確認。重試會沿用同一次請求，不會重複建立。';
+
+  @override
+  String get accessKeysDiscardCreation => '放棄這次建立';
+
+  @override
+  String get accessKeysNameTooLong => '名稱最多 80 個字元，一個表情可能占多個字元';
 }

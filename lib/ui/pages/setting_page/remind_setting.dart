@@ -38,6 +38,7 @@ class RemindSetting extends ConsumerWidget {
           );
           if (granted) {
             await settingsStore.setIsRemind(true);
+            await TaskExecutor.checkAndSendCourseReminder(force: true);
           }
         },
       ),

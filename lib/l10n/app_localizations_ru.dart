@@ -2221,38 +2221,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mcpServerAddress => 'Адрес сервера';
 
   @override
-  String get mcpTokenSection => 'Токен доступа';
-
-  @override
-  String get mcpTokenLabel => 'Bearer-токен';
-
-  @override
-  String get mcpTokenHint =>
-      'Оставьте пустым, чтобы не отправлять Authorization';
-
-  @override
-  String get mcpTokenShow => 'Показать токен';
-
-  @override
-  String get mcpTokenHide => 'Скрыть токен';
-
-  @override
-  String get mcpTokenSaved => 'Токен сохранён';
-
-  @override
-  String get mcpTokenNotSet => 'Токен не задан';
-
-  @override
-  String get mcpTokenUnsaved => 'Не сохранено';
-
-  @override
-  String get mcpTokenSaveFailed =>
-      'Не удалось сохранить токен. Повторите попытку.';
-
-  @override
-  String get mcpTokenClearConfirm => 'Удалить сохранённый токен?';
-
-  @override
   String get mcpConfigSection => 'Конфигурация';
 
   @override
@@ -2280,13 +2248,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String mcpToolCount(int count) {
     return 'Доступные инструменты ($count)';
   }
-
-  @override
-  String get mcpNoTokenHint => 'Токен не указан; проверка выполняется анонимно';
-
-  @override
-  String get mcpSecurityNote =>
-      'Токен хранится только в защищённом хранилище устройства. Конфигурация содержит токен в открытом виде — не делитесь ею.';
 
   @override
   String get mcpErrorAuth => 'Ошибка авторизации. Проверьте токен.';
@@ -3146,4 +3107,251 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get emptyClassroomInvalidMinSeats =>
       'Введите корректное количество мест';
+
+  @override
+  String get accessKeysCalendar => 'Подписки календаря';
+
+  @override
+  String get accessKeysMcp => 'Lumaris MCP';
+
+  @override
+  String get accessKeysCreate => 'Создать ключ MCP';
+
+  @override
+  String get accessKeysName => 'Название';
+
+  @override
+  String get accessKeysCourses => 'Чтение расписания';
+
+  @override
+  String get accessKeysExams => 'Чтение экзаменов';
+
+  @override
+  String get accessKeysCalendarConsent =>
+      'Создаётся ссылка только для чтения сроком на 365 дней. Любой, у кого есть эта ссылка, увидит ваши занятия и экзамены.';
+
+  @override
+  String get accessKeysMcpConsent =>
+      'Создаётся ключ только для чтения сроком на 90 дней. Передавайте его только доверенным клиентам.';
+
+  @override
+  String get accessKeysGenerate => 'Создать';
+
+  @override
+  String get accessKeysReady => 'Создано';
+
+  @override
+  String get accessKeysCopyLink => 'Копировать ссылку подписки';
+
+  @override
+  String get accessKeysCopyConfig => 'Копировать конфигурацию MCP';
+
+  @override
+  String get accessKeysOpenCalendar => 'Добавить в календарь';
+
+  @override
+  String get accessKeysDone => 'Готово';
+
+  @override
+  String get accessKeysRevoke => 'Отозвать доступ';
+
+  @override
+  String get accessKeysRevokeHint =>
+      'После отзыва этот ключ перестанет выдавать данные. Остальные доступы продолжат действовать.';
+
+  @override
+  String get accessKeysCalendarIntro =>
+      'Подпишитесь на синхронизированные занятия и экзамены. Сначала создайте ссылку.';
+
+  @override
+  String get accessKeysMcpIntro =>
+      'Создайте отдельные ключи, чтобы клиенты MCP могли читать синхронизированные занятия и экзамены.';
+
+  @override
+  String get accessKeysError =>
+      'Не удалось выполнить операцию. Убедитесь, что вы вошли с учётной записью бакалавриата XAUAT, проверьте сеть и повторите. Если создание прервалось по времени, сначала обновите список.';
+
+  @override
+  String get accessKeysRetry => 'Повторить';
+
+  @override
+  String get accessKeysRevoked => 'Отозван';
+
+  @override
+  String get accessKeysActive => 'Активен';
+
+  @override
+  String get accessKeysExpired => 'Истёк';
+
+  @override
+  String get accessKeysExpires => 'Истекает';
+
+  @override
+  String get accessKeysLastUsed => 'Последнее использование';
+
+  @override
+  String get accessKeysNever => 'Не использовался';
+
+  @override
+  String get accessKeysGenerateLink => 'Создать ссылку подписки';
+
+  @override
+  String get accessKeysSync => 'Обновить общие данные';
+
+  @override
+  String get accessKeysLogoutHint =>
+      'После выхода доступы календаря и MCP продолжают действовать. Чтобы управлять ими, войдите с той же учётной записью.';
+
+  @override
+  String get accessKeysSaveCopy => 'Хранить копию на устройстве';
+
+  @override
+  String get accessKeysSaveCopyHint =>
+      'Дополнительная копия на этом устройстве; её можно удалить при выходе. С той же учётной записью ключ доступен и с сервера.';
+
+  @override
+  String get accessKeysVerify =>
+      'Подтвердите личность, чтобы использовать сохранённый ключ';
+
+  @override
+  String get accessKeysManage => 'Ключи пользователя';
+
+  @override
+  String get accessKeysManageIntro =>
+      'Управление подписками календаря и доступами MCP.';
+
+  @override
+  String get accessKeysRetryCreation => 'Повторить это создание';
+
+  @override
+  String get accessKeysReplayExpired =>
+      'Ключ уже создан, но показать его здесь больше нельзя. Проверьте список: дубликат не создан.';
+
+  @override
+  String get accessKeysExpiringSoon =>
+      'Истекает в течение семи дней. Обновите внешнюю конфигурацию.';
+
+  @override
+  String get accessKeysRemoveCopies =>
+      'Удалить копии ключей этой учётной записи с устройства';
+
+  @override
+  String get accessKeysCleanupFailed =>
+      'Не удалось удалить копии. Вы не вышли из системы. Повторите попытку или снимите флажок.';
+
+  @override
+  String get accessKeysExpiryTitle => 'Срок действия ключа истекает';
+
+  @override
+  String get accessKeysExpiryBody =>
+      'Внешний доступ истекает через семь дней. Откройте Lumaris, чтобы проверить его и обновить конфигурацию.';
+
+  @override
+  String get accessKeysDetails => 'Сведения о ключе';
+
+  @override
+  String get accessKeysViewCopy => 'Показать или скопировать ключ';
+
+  @override
+  String get accessKeysCopySecret => 'Копировать ключ';
+
+  @override
+  String get accessKeysShowSecret => 'Показать ключ';
+
+  @override
+  String get accessKeysHideSecret => 'Скрыть ключ';
+
+  @override
+  String get accessKeysCloudAvailable =>
+      'Ключ хранится на сервере в зашифрованном виде. Войдите с той же учётной записью, чтобы просмотреть или скопировать его в любое время.';
+
+  @override
+  String get accessKeysLegacyUnavailable =>
+      'От этого старого ключа сохранилась только контрольная сумма, восстановить его нельзя. Уже настроенные клиенты продолжат работать, либо создайте новый ключ.';
+
+  @override
+  String get accessKeysDecryptionUnavailable =>
+      'Сейчас не удаётся расшифровать ключ. Повторите позже или обратитесь к администратору сервиса.';
+
+  @override
+  String get accessKeysPersonal => 'Мои доступы';
+
+  @override
+  String get accessKeysEmpty => 'Доступов пока нет';
+
+  @override
+  String get accessKeysLoading => 'Загрузка…';
+
+  @override
+  String get accessKeysNotLoaded => 'Список не загружен. Обновите его.';
+
+  @override
+  String get accessKeysRefresh => 'Обновить список';
+
+  @override
+  String get accessKeysSignInHint =>
+      'Войдите с учётной записью бакалавриата XAUAT, чтобы создавать свои ключи и управлять ими.';
+
+  @override
+  String get accessKeysUnsupported =>
+      'Эта учётная запись пока не поддерживает личные ключи. Доступны только учётные записи бакалавриата XAUAT.';
+
+  @override
+  String get accessKeysPublicHint =>
+      'Общедоступные сведения о вузе и приложении доступны без ключа. Для чтения своих занятий и экзаменов нужен ключ из раздела выше.';
+
+  @override
+  String get accessKeysSharedData => 'Общие данные';
+
+  @override
+  String get accessKeysLastSynced => 'Последнее обновление';
+
+  @override
+  String get accessKeysNotSynced => 'Ещё не обновлялись';
+
+  @override
+  String get accessKeysDataExpires => 'Данные действительны до';
+
+  @override
+  String get accessKeysDataMissing =>
+      'Общих данных нет, поэтому календарь и MCP не могут прочитать занятия и экзамены. Обновите общие данные.';
+
+  @override
+  String get accessKeysSyncDone => 'Общие данные обновлены';
+
+  @override
+  String accessKeysRevokeFailed(String name) {
+    return 'Не удалось отозвать «$name». Доступ всё ещё действует.';
+  }
+
+  @override
+  String get accessKeysSessionExpired =>
+      'Сеанс вуза истёк, автоматический вход не удался. Войдите снова.';
+
+  @override
+  String get accessKeysUpstreamUnavailable =>
+      'Система вуза сейчас недоступна. Повторите позже. Уже переданные данные не затронуты.';
+
+  @override
+  String get accessKeysSyncRequired =>
+      'Общие данные устарели, ключ не создан. Повторите попытку: приложение сначала обновит данные.';
+
+  @override
+  String get accessKeysCreateConflict =>
+      'Это создание конфликтует с предыдущим запросом и отменено. Проверьте список и создайте ключ заново.';
+
+  @override
+  String get accessKeysCreateRejected =>
+      'Сервер отклонил это создание. Измените название или права и создайте ключ заново.';
+
+  @override
+  String get accessKeysPendingHint =>
+      'Последнее создание не подтверждено. При повторе используется тот же запрос, дубликат не появится.';
+
+  @override
+  String get accessKeysDiscardCreation => 'Отменить это создание';
+
+  @override
+  String get accessKeysNameTooLong =>
+      'Не более 80 символов. Эмодзи может считаться за несколько.';
 }

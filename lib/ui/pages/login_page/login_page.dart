@@ -90,6 +90,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final password = _passwordController.text;
     final settingsStore = ref.read(settingsStoreProvider.notifier);
     final userStore = ref.read(userStoreProvider.notifier);
+    final endInteractiveLogin = AuthService.beginInteractiveLogin();
 
     try {
       AppLogger.debug('[LoginPage] 开始登录教务系统');
@@ -118,6 +119,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         username,
         password,
       );
+      endInteractiveLogin();
 
       if (!saveLoginInfoSuccess && mounted) {
         McFeedback.showMessage(
@@ -164,6 +166,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         );
       }
     } finally {
+      endInteractiveLogin();
       if (mounted) {
         setState(() {
           _isLoading = false;

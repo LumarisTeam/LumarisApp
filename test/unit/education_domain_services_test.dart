@@ -319,6 +319,28 @@ void main() {
     );
 
     test(
+      'AuthService should not log in silently during an interactive login',
+      () async {
+        secureStore[PrefsKeys.USERNAME] = 'old-user';
+        secureStore[PrefsKeys.PASSWORD] = 'old-secret';
+        var loginCalls = 0;
+        LoginApi.setLoginOverrideForTest((_, _) async {
+          loginCalls++;
+          return LoginResponse(success: false);
+        });
+
+        final end = AuthService.beginInteractiveLogin();
+        expect(await AuthService.login(), isFalse);
+        expect(loginCalls, 0);
+
+        end();
+        end();
+        await AuthService.login();
+        expect(loginCalls, 1);
+      },
+    );
+
+    test(
       'AuthService.loginFromData should discard result when session is invalidated',
       () async {
         await PrefsService.instance.remove(PrefsKeys.USER_DATA);

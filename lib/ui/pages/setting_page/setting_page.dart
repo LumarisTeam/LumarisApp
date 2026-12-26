@@ -31,6 +31,7 @@ import 'package:ios_club_app/ui/pages/setting_page/home_page_setting.dart';
 import 'package:ios_club_app/ui/pages/setting_page/font_family_setting.dart';
 import 'package:ios_club_app/ui/pages/setting_page/language_setting.dart';
 import 'package:ios_club_app/ui/pages/setting_page/liquid_glass_setting.dart';
+import 'package:ios_club_app/ui/pages/user_keys_page/user_keys_page.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SettingPage extends ConsumerStatefulWidget {
@@ -108,6 +109,18 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                         feature: CourseFeaturePermission.reminder,
                       ),
                     const HomePageSetting(),
+                    McListTile(
+                      leading: Icon(
+                        CupertinoIcons.lock_shield,
+                        size: 20,
+                        color: context.mc.colors.primary,
+                      ),
+                      title: Text(context.l10n.accessKeysManage),
+                      showChevron: true,
+                      onTap: () => Navigator.of(context).push(
+                        McPageRoute<void>(builder: (_) => const UserKeysPage()),
+                      ),
+                    ),
                     McListTile(
                       leading: Icon(
                         CupertinoIcons.square_grid_2x2,
