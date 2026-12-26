@@ -376,6 +376,22 @@ void main() {
       interceptor = CacheInterceptor();
     });
 
+    test('should_skip_storage_when_response_contains_program_audit', () async {
+      final options = RequestOptions(
+        path: 'https://example.com/v1/Program/Modules',
+      );
+      interceptor.onResponse(
+        Response(
+          requestOptions: options,
+          data: {'grade': 'A'},
+          statusCode: 200,
+        ),
+        ResponseInterceptorHandler(),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(await cache.get<Map>(options.uri.toString()), isNull);
+    });
+
     test('should_cache_GET_200_response_data', () async {
       final options = RequestOptions(
         path: 'https://example.com/api/data',

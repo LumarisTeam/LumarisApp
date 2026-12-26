@@ -518,6 +518,68 @@ class AppLocalizationsDe extends AppLocalizations {
   String get completionRate => 'Abschluss';
 
   @override
+  String get programCompletion => 'Studienfortschritt';
+
+  @override
+  String creditsRemaining(String value) {
+    return 'Noch $value Leistungspunkte';
+  }
+
+  @override
+  String get creditTargetMet => 'Ziel erreicht';
+
+  @override
+  String get creditTargetUnset => 'Kein Ziel vorgegeben';
+
+  @override
+  String get earnedRequired => 'Erreicht / Erforderlich';
+
+  @override
+  String get belowTargetOnly => 'Nur offene Module';
+
+  @override
+  String get auditPassed => 'Bestanden';
+
+  @override
+  String get auditFailed => 'Nicht bestanden';
+
+  @override
+  String get auditTaking => 'Laufend';
+
+  @override
+  String get auditUnstudied => 'Nicht belegt';
+
+  @override
+  String get auditOuter => 'Außerhalb des Studienplans';
+
+  @override
+  String get auditRequired => 'Pflicht';
+
+  @override
+  String get auditElective => 'Wahlfach';
+
+  @override
+  String get auditTerm => 'Semester';
+
+  @override
+  String get auditActual => 'Tatsächlich erworben';
+
+  @override
+  String get auditChildren => 'Teilmodule';
+
+  @override
+  String get auditSystem => 'Systemprüfung';
+
+  @override
+  String get auditIncomplete => 'Nur offene Einträge';
+
+  @override
+  String get auditComplete => 'Alle Module abgeschlossen';
+
+  @override
+  String get auditUnknown => 'Unbestätigt';
+
+  @override
   String get itemizedCredits => 'Aufschlüsselung';
 
   @override

@@ -1,10 +1,24 @@
 import 'package:ios_club_app/features/education/models/api_response.dart';
 import 'package:ios_club_app/features/education/models/plan_course.dart';
 import '../../../core/services/network_exception.dart';
+import '../models/program_module.dart';
 import '../services/edu_http_client_manager.dart';
 
 /// Program相关API — v1.yaml tag: ProgramV1
 class ProgramApi {
+  static Future<List<ProgramModule>> getModules(String type) async {
+    final raw = await EduHttpClientManager.instance.get(
+      '/Program/Modules',
+      queryParameters: {if (type.isNotEmpty) 'type': type},
+      bypassCache: true,
+    );
+    return ApiResponse<List<ProgramModule>>.parsed(
+          raw,
+          ProgramModule.parseList,
+        ).data ??
+        [];
+  }
+
   /// GET /v1/program → ApiResponseOfListOfPlanCourse
   static Future<List<PlanCourse>> getProgram(
     String studentId, {

@@ -520,6 +520,68 @@ class AppLocalizationsFr extends AppLocalizations {
   String get completionRate => 'Complétion';
 
   @override
+  String get programCompletion => 'Progression du cursus';
+
+  @override
+  String creditsRemaining(String value) {
+    return '$value crédits restants';
+  }
+
+  @override
+  String get creditTargetMet => 'Objectif atteint';
+
+  @override
+  String get creditTargetUnset => 'Aucun objectif fixé';
+
+  @override
+  String get earnedRequired => 'Acquis / Requis';
+
+  @override
+  String get belowTargetOnly => 'Modules à compléter uniquement';
+
+  @override
+  String get auditPassed => 'Validé';
+
+  @override
+  String get auditFailed => 'Non validé';
+
+  @override
+  String get auditTaking => 'En cours';
+
+  @override
+  String get auditUnstudied => 'Non suivi';
+
+  @override
+  String get auditOuter => 'Hors programme';
+
+  @override
+  String get auditRequired => 'Obligatoire';
+
+  @override
+  String get auditElective => 'Facultatif';
+
+  @override
+  String get auditTerm => 'Semestre';
+
+  @override
+  String get auditActual => 'Crédits obtenus';
+
+  @override
+  String get auditChildren => 'Sous-modules';
+
+  @override
+  String get auditSystem => 'Contrôle automatique';
+
+  @override
+  String get auditIncomplete => 'Non terminés uniquement';
+
+  @override
+  String get auditComplete => 'Tous les modules sont terminés';
+
+  @override
+  String get auditUnknown => 'À confirmer';
+
+  @override
   String get itemizedCredits => 'Crédits par matière';
 
   @override
