@@ -1408,6 +1408,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updateFailed => 'Ошибка обновления';
 
   @override
+  String get updateFailedShowingLocal =>
+      'Ошибка обновления, показаны сохранённые данные';
+
+  @override
   String get linkCopiedToClipboard => 'Ссылка скопирована';
 
   @override

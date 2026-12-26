@@ -481,6 +481,7 @@
   "updateComplete": "更新完成",
   "updateTimeout": "更新逾時，請檢查網路連線後重試",
   "updateFailed": "更新失敗",
+  "updateFailedShowingLocal": "更新失敗，目前顯示本機資料",
   "linkCopiedToClipboard": "連結已複製到剪貼簿",
   "currentWeekLabel": "本週",
   "periodUnit": "第{n}節",

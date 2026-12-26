@@ -2688,6 +2688,12 @@ abstract class AppLocalizations {
   /// **'更新失败'**
   String get updateFailed;
 
+  /// 课表更新失败并回退本地数据时的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'更新失败，当前显示本地数据'**
+  String get updateFailedShowingLocal;
+
   ///
   ///
   /// In zh, this message translates to:

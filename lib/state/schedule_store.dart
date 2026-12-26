@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/constants/schedule_constants.dart';
+import 'package:ios_club_app/core/services/network_exception.dart'
+    show ConnectionException, NetworkException;
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/core/services/time_service.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
@@ -12,6 +14,7 @@ import 'package:ios_club_app/core/utils/week_start_utils.dart';
 import 'package:ios_club_app/features/basic/models/school.dart';
 import 'package:ios_club_app/features/education/models/course_model.dart';
 import 'package:ios_club_app/features/education/models/course_round_snapshot.dart';
+import 'package:ios_club_app/features/education/models/edu_api_codes.dart';
 import 'package:ios_club_app/features/education/models/edu_fetch_models.dart';
 import 'package:ios_club_app/features/education/models/time_info.dart';
 import 'package:ios_club_app/features/education/models/week_info.dart';
@@ -292,7 +295,7 @@ class ScheduleStore extends Notifier<ScheduleState> {
     final sessionCtx = EducationWriteGuard.capture();
     PerfTracer.mark(PerfStages.scheduleRefreshStart, overwrite: true);
     AppLogger.debug('[ScheduleStore] 开始刷新课程');
-    state = state.copyWith(isLoading: true);
+    state = state.copyWith(isLoading: true, lastRefresh: null);
     try {
       AppLogger.debug('[ScheduleStore] 并行请求学期时间与课表快照');
 
@@ -330,6 +333,14 @@ class ScheduleStore extends Notifier<ScheduleState> {
           .read(courseStoreProvider.notifier)
           .applyLoadedCourses(snapshot.rawServerCourses);
       _applyCourses(snapshot.visibleCourses);
+      final refreshError = snapshot.refreshError;
+      state = state.copyWith(
+        lastRefresh: refreshError == null
+            ? ScheduleRefreshResult(
+                courseCount: snapshot.rawServerCourses.length,
+              )
+            : ScheduleRefreshResult(error: _refreshErrorOf(refreshError)),
+      );
       PerfTracer.mark(
         PerfStages.scheduleRefreshCoursesPublished,
         overwrite: true,
@@ -348,13 +359,22 @@ class ScheduleStore extends Notifier<ScheduleState> {
       PerfTracer.mark(PerfStages.scheduleRefreshDone, overwrite: true);
       AppLogger.debug('[ScheduleStore] 小组件同步与通知安排完成');
 
-      AppLogger.debug('[ScheduleStore] 刷新课程成功');
+      if (refreshError == null) {
+        AppLogger.debug('[ScheduleStore] 刷新课程成功');
+      } else {
+        AppLogger.warning('[ScheduleStore] 刷新课程失败，已回退本地数据');
+      }
     } on TimeoutException catch (e) {
       if (!_refreshGuard.isCurrent(requestId) ||
           !EducationWriteGuard.isCurrent(sessionCtx)) {
         return;
       }
       AppLogger.warning('[ScheduleStore] 刷新课程超时: $e');
+      state = state.copyWith(
+        lastRefresh: const ScheduleRefreshResult(
+          error: ScheduleRefreshError.timeout,
+        ),
+      );
       rethrow;
     } catch (e, stackTrace) {
       if (!_refreshGuard.isCurrent(requestId) ||
@@ -366,6 +386,9 @@ class ScheduleStore extends Notifier<ScheduleState> {
         error: e,
         stackTrace: stackTrace,
       );
+      state = state.copyWith(
+        lastRefresh: ScheduleRefreshResult(error: _refreshErrorOf(e)),
+      );
       rethrow;
     } finally {
       if (_refreshGuard.isCurrent(requestId)) {
@@ -373,6 +396,25 @@ class ScheduleStore extends Notifier<ScheduleState> {
         state = state.copyWith(isLoading: false);
       }
     }
+  }
+
+  static ScheduleRefreshError _refreshErrorOf(Object error) {
+    if (error is TimeoutException) return ScheduleRefreshError.timeout;
+    if (error is ConnectionException) return ScheduleRefreshError.network;
+    if (error is! NetworkException) return ScheduleRefreshError.unknown;
+
+    return switch (error.apiCode) {
+      EduApiCodes.authFailed => ScheduleRefreshError.auth,
+      EduApiCodes.internalError ||
+      EduApiCodes.upstreamError ||
+      EduApiCodes.dataFetchFailed => ScheduleRefreshError.server,
+      _ => switch (error.statusCode) {
+        401 || 403 => ScheduleRefreshError.auth,
+        408 => ScheduleRefreshError.timeout,
+        int() && >= 500 => ScheduleRefreshError.server,
+        _ => ScheduleRefreshError.unknown,
+      },
+    };
   }
 
   Future<void> refreshLocalCourses() async {

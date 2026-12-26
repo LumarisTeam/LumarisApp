@@ -313,6 +313,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             McSection(
               children: [
                 SchoolSelector(
+                  key: const ValueKey('loginSchool'),
                   selectedSchool: _selectedSchool,
                   schools: schools,
                   onChanged: (school) {
@@ -339,6 +340,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             McFormSection(
               children: [
                 McField.text(
+                  key: const ValueKey('loginUsername'),
                   controller: _usernameController,
                   placeholder: l10n.studentId,
                   prefix: const Icon(CupertinoIcons.person),
@@ -348,6 +350,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       : null,
                 ),
                 McField.password(
+                  key: const ValueKey('loginPassword'),
                   controller: _passwordController,
                   placeholder: l10n.password,
                   prefix: const Icon(CupertinoIcons.lock),
@@ -371,6 +374,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         McCheckbox(
+                          key: const ValueKey('loginAgreement'),
                           value: _hasAcceptedAgreement,
                           semanticLabel:
                               '${l10n.loginAgreementPrefix}《${l10n.userAgreement}》《${l10n.privacyPolicy}》',
@@ -441,6 +445,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
             // Login Button
             McButton.primary(
+              key: const ValueKey('loginSubmit'),
               expand: true,
               onPressed: _hasAcceptedAgreement ? _login : null,
               child: Text(l10n.loginTitle),
@@ -461,6 +466,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         SizedBox(
           width: double.infinity,
           child: McSegmentedControl<LoginMode>(
+            key: const ValueKey('loginMode'),
             proportionalWidth: true,
             groupValue: _loginMode,
             onValueChanged: (mode) {

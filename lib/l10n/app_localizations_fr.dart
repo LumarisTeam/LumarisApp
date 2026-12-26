@@ -1427,6 +1427,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get updateFailed => 'Échec de la mise à jour';
 
   @override
+  String get updateFailedShowingLocal =>
+      'Échec de la mise à jour, données enregistrées affichées';
+
+  @override
   String get linkCopiedToClipboard => 'Lien copié';
 
   @override

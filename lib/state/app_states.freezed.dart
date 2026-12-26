@@ -1219,9 +1219,281 @@ as List<String>,
 }
 
 /// @nodoc
+mixin _$ScheduleRefreshResult {
+
+/// 失败类型；为 null 表示课程来自服务器。
+ ScheduleRefreshError? get error;/// 服务器返回的课程数；失败时为 0，不计入本地缓存。
+ int get courseCount;
+/// Create a copy of ScheduleRefreshResult
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ScheduleRefreshResultCopyWith<ScheduleRefreshResult> get copyWith => _$ScheduleRefreshResultCopyWithImpl<ScheduleRefreshResult>(this as ScheduleRefreshResult, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ScheduleRefreshResult;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduleRefreshResult&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.courseCount, _this.courseCount) || other.courseCount == _this.courseCount));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as ScheduleRefreshResult;
+  return Object.hash(runtimeType,_this.error,_this.courseCount);
+}
+
+@override
+String toString() {
+  final _this = this as ScheduleRefreshResult;
+  return 'ScheduleRefreshResult(error: ${_this.error}, courseCount: ${_this.courseCount})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ScheduleRefreshResultCopyWith<$Res>  {
+  factory $ScheduleRefreshResultCopyWith(ScheduleRefreshResult value, $Res Function(ScheduleRefreshResult) _then) = _$ScheduleRefreshResultCopyWithImpl;
+@useResult
+$Res call({
+ ScheduleRefreshError? error, int courseCount
+});
+
+
+
+
+}
+/// @nodoc
+class _$ScheduleRefreshResultCopyWithImpl<$Res>
+    implements $ScheduleRefreshResultCopyWith<$Res> {
+  _$ScheduleRefreshResultCopyWithImpl(this._self, this._then);
+
+  final ScheduleRefreshResult _self;
+  final $Res Function(ScheduleRefreshResult) _then;
+
+/// Create a copy of ScheduleRefreshResult
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? error = freezed,Object? courseCount = null,}) {
+  return _then(ScheduleRefreshResult(
+error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as ScheduleRefreshError?,courseCount: null == courseCount ? _self.courseCount : courseCount // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ScheduleRefreshResult].
+extension ScheduleRefreshResultPatterns on ScheduleRefreshResult {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ScheduleRefreshResult value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ScheduleRefreshResult() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ScheduleRefreshResult value)  $default,){
+final _that = this;
+switch (_that) {
+case _ScheduleRefreshResult():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ScheduleRefreshResult value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ScheduleRefreshResult() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ScheduleRefreshError? error,  int courseCount)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ScheduleRefreshResult() when $default != null:
+return $default(_that.error,_that.courseCount);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ScheduleRefreshError? error,  int courseCount)  $default,) {final _that = this;
+switch (_that) {
+case _ScheduleRefreshResult():
+return $default(_that.error,_that.courseCount);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ScheduleRefreshError? error,  int courseCount)?  $default,) {final _that = this;
+switch (_that) {
+case _ScheduleRefreshResult() when $default != null:
+return $default(_that.error,_that.courseCount);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _ScheduleRefreshResult implements ScheduleRefreshResult {
+  const _ScheduleRefreshResult({this.error, this.courseCount = 0});
+  
+
+/// 失败类型；为 null 表示课程来自服务器。
+@override final  ScheduleRefreshError? error;
+/// 服务器返回的课程数；失败时为 0，不计入本地缓存。
+@override@JsonKey() final  int courseCount;
+
+/// Create a copy of ScheduleRefreshResult
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ScheduleRefreshResultCopyWith<_ScheduleRefreshResult> get copyWith => __$ScheduleRefreshResultCopyWithImpl<_ScheduleRefreshResult>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScheduleRefreshResult&&(identical(other.error, error) || other.error == error)&&(identical(other.courseCount, courseCount) || other.courseCount == courseCount));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,error,courseCount);
+}
+
+@override
+String toString() {
+    return 'ScheduleRefreshResult(error: $error, courseCount: $courseCount)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ScheduleRefreshResultCopyWith<$Res> implements $ScheduleRefreshResultCopyWith<$Res> {
+  factory _$ScheduleRefreshResultCopyWith(_ScheduleRefreshResult value, $Res Function(_ScheduleRefreshResult) _then) = __$ScheduleRefreshResultCopyWithImpl;
+@override @useResult
+$Res call({
+ ScheduleRefreshError? error, int courseCount
+});
+
+
+
+
+}
+/// @nodoc
+class __$ScheduleRefreshResultCopyWithImpl<$Res>
+    implements _$ScheduleRefreshResultCopyWith<$Res> {
+  __$ScheduleRefreshResultCopyWithImpl(this._self, this._then);
+
+  final _ScheduleRefreshResult _self;
+  final $Res Function(_ScheduleRefreshResult) _then;
+
+/// Create a copy of ScheduleRefreshResult
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? error = freezed,Object? courseCount = null,}) {
+  return _then(_ScheduleRefreshResult(
+error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as ScheduleRefreshError?,courseCount: null == courseCount ? _self.courseCount : courseCount // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$ScheduleState {
 
- List<List<CourseModel>> get allCourses; bool get isLoading; int get maxWeek; int get currentWeek; int get currentPage; double get height; bool get isYanTa; bool get showTomorrow; int get weekNow;
+ List<List<CourseModel>> get allCourses; bool get isLoading; int get maxWeek; int get currentWeek; int get currentPage; double get height; bool get isYanTa; bool get showTomorrow; int get weekNow;/// 最近一次刷新的结果；尚未刷新、刷新中或结果已作废时为 null。
+ ScheduleRefreshResult? get lastRefresh;
 /// Create a copy of ScheduleState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1233,20 +1505,20 @@ $ScheduleStateCopyWith<ScheduleState> get copyWith => _$ScheduleStateCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as ScheduleState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduleState&&const DeepCollectionEquality().equals(other.allCourses, _this.allCourses)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.maxWeek, _this.maxWeek) || other.maxWeek == _this.maxWeek)&&(identical(other.currentWeek, _this.currentWeek) || other.currentWeek == _this.currentWeek)&&(identical(other.currentPage, _this.currentPage) || other.currentPage == _this.currentPage)&&(identical(other.height, _this.height) || other.height == _this.height)&&(identical(other.isYanTa, _this.isYanTa) || other.isYanTa == _this.isYanTa)&&(identical(other.showTomorrow, _this.showTomorrow) || other.showTomorrow == _this.showTomorrow)&&(identical(other.weekNow, _this.weekNow) || other.weekNow == _this.weekNow));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduleState&&const DeepCollectionEquality().equals(other.allCourses, _this.allCourses)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.maxWeek, _this.maxWeek) || other.maxWeek == _this.maxWeek)&&(identical(other.currentWeek, _this.currentWeek) || other.currentWeek == _this.currentWeek)&&(identical(other.currentPage, _this.currentPage) || other.currentPage == _this.currentPage)&&(identical(other.height, _this.height) || other.height == _this.height)&&(identical(other.isYanTa, _this.isYanTa) || other.isYanTa == _this.isYanTa)&&(identical(other.showTomorrow, _this.showTomorrow) || other.showTomorrow == _this.showTomorrow)&&(identical(other.weekNow, _this.weekNow) || other.weekNow == _this.weekNow)&&(identical(other.lastRefresh, _this.lastRefresh) || other.lastRefresh == _this.lastRefresh));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ScheduleState;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.allCourses),_this.isLoading,_this.maxWeek,_this.currentWeek,_this.currentPage,_this.height,_this.isYanTa,_this.showTomorrow,_this.weekNow);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.allCourses),_this.isLoading,_this.maxWeek,_this.currentWeek,_this.currentPage,_this.height,_this.isYanTa,_this.showTomorrow,_this.weekNow,_this.lastRefresh);
 }
 
 @override
 String toString() {
   final _this = this as ScheduleState;
-  return 'ScheduleState(allCourses: ${_this.allCourses}, isLoading: ${_this.isLoading}, maxWeek: ${_this.maxWeek}, currentWeek: ${_this.currentWeek}, currentPage: ${_this.currentPage}, height: ${_this.height}, isYanTa: ${_this.isYanTa}, showTomorrow: ${_this.showTomorrow}, weekNow: ${_this.weekNow})';
+  return 'ScheduleState(allCourses: ${_this.allCourses}, isLoading: ${_this.isLoading}, maxWeek: ${_this.maxWeek}, currentWeek: ${_this.currentWeek}, currentPage: ${_this.currentPage}, height: ${_this.height}, isYanTa: ${_this.isYanTa}, showTomorrow: ${_this.showTomorrow}, weekNow: ${_this.weekNow}, lastRefresh: ${_this.lastRefresh})';
 }
 
 
@@ -1257,11 +1529,11 @@ abstract mixin class $ScheduleStateCopyWith<$Res>  {
   factory $ScheduleStateCopyWith(ScheduleState value, $Res Function(ScheduleState) _then) = _$ScheduleStateCopyWithImpl;
 @useResult
 $Res call({
- List<List<CourseModel>> allCourses, bool isLoading, int maxWeek, int currentWeek, int currentPage, double height, bool isYanTa, bool showTomorrow, int weekNow
+ List<List<CourseModel>> allCourses, bool isLoading, int maxWeek, int currentWeek, int currentPage, double height, bool isYanTa, bool showTomorrow, int weekNow, ScheduleRefreshResult? lastRefresh
 });
 
 
-
+$ScheduleRefreshResultCopyWith<$Res>? get lastRefresh;
 
 }
 /// @nodoc
@@ -1274,7 +1546,7 @@ class _$ScheduleStateCopyWithImpl<$Res>
 
 /// Create a copy of ScheduleState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? allCourses = null,Object? isLoading = null,Object? maxWeek = null,Object? currentWeek = null,Object? currentPage = null,Object? height = null,Object? isYanTa = null,Object? showTomorrow = null,Object? weekNow = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? allCourses = null,Object? isLoading = null,Object? maxWeek = null,Object? currentWeek = null,Object? currentPage = null,Object? height = null,Object? isYanTa = null,Object? showTomorrow = null,Object? weekNow = null,Object? lastRefresh = freezed,}) {
   return _then(ScheduleState(
 allCourses: null == allCourses ? _self.allCourses : allCourses // ignore: cast_nullable_to_non_nullable
 as List<List<CourseModel>>,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
@@ -1285,10 +1557,23 @@ as int,height: null == height ? _self.height : height // ignore: cast_nullable_t
 as double,isYanTa: null == isYanTa ? _self.isYanTa : isYanTa // ignore: cast_nullable_to_non_nullable
 as bool,showTomorrow: null == showTomorrow ? _self.showTomorrow : showTomorrow // ignore: cast_nullable_to_non_nullable
 as bool,weekNow: null == weekNow ? _self.weekNow : weekNow // ignore: cast_nullable_to_non_nullable
-as int,
+as int,lastRefresh: freezed == lastRefresh ? _self.lastRefresh : lastRefresh // ignore: cast_nullable_to_non_nullable
+as ScheduleRefreshResult?,
   ));
 }
+/// Create a copy of ScheduleState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ScheduleRefreshResultCopyWith<$Res>? get lastRefresh {
+    if (_self.lastRefresh == null) {
+    return null;
+  }
 
+  return $ScheduleRefreshResultCopyWith<$Res>(_self.lastRefresh!, (value) {
+    return _then(_self.copyWith(lastRefresh: value));
+  });
+}
 }
 
 
@@ -1370,10 +1655,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<List<CourseModel>> allCourses,  bool isLoading,  int maxWeek,  int currentWeek,  int currentPage,  double height,  bool isYanTa,  bool showTomorrow,  int weekNow)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<List<CourseModel>> allCourses,  bool isLoading,  int maxWeek,  int currentWeek,  int currentPage,  double height,  bool isYanTa,  bool showTomorrow,  int weekNow,  ScheduleRefreshResult? lastRefresh)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScheduleState() when $default != null:
-return $default(_that.allCourses,_that.isLoading,_that.maxWeek,_that.currentWeek,_that.currentPage,_that.height,_that.isYanTa,_that.showTomorrow,_that.weekNow);case _:
+return $default(_that.allCourses,_that.isLoading,_that.maxWeek,_that.currentWeek,_that.currentPage,_that.height,_that.isYanTa,_that.showTomorrow,_that.weekNow,_that.lastRefresh);case _:
   return orElse();
 
 }
@@ -1391,10 +1676,10 @@ return $default(_that.allCourses,_that.isLoading,_that.maxWeek,_that.currentWeek
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<List<CourseModel>> allCourses,  bool isLoading,  int maxWeek,  int currentWeek,  int currentPage,  double height,  bool isYanTa,  bool showTomorrow,  int weekNow)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<List<CourseModel>> allCourses,  bool isLoading,  int maxWeek,  int currentWeek,  int currentPage,  double height,  bool isYanTa,  bool showTomorrow,  int weekNow,  ScheduleRefreshResult? lastRefresh)  $default,) {final _that = this;
 switch (_that) {
 case _ScheduleState():
-return $default(_that.allCourses,_that.isLoading,_that.maxWeek,_that.currentWeek,_that.currentPage,_that.height,_that.isYanTa,_that.showTomorrow,_that.weekNow);case _:
+return $default(_that.allCourses,_that.isLoading,_that.maxWeek,_that.currentWeek,_that.currentPage,_that.height,_that.isYanTa,_that.showTomorrow,_that.weekNow,_that.lastRefresh);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1411,10 +1696,10 @@ return $default(_that.allCourses,_that.isLoading,_that.maxWeek,_that.currentWeek
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<List<CourseModel>> allCourses,  bool isLoading,  int maxWeek,  int currentWeek,  int currentPage,  double height,  bool isYanTa,  bool showTomorrow,  int weekNow)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<List<CourseModel>> allCourses,  bool isLoading,  int maxWeek,  int currentWeek,  int currentPage,  double height,  bool isYanTa,  bool showTomorrow,  int weekNow,  ScheduleRefreshResult? lastRefresh)?  $default,) {final _that = this;
 switch (_that) {
 case _ScheduleState() when $default != null:
-return $default(_that.allCourses,_that.isLoading,_that.maxWeek,_that.currentWeek,_that.currentPage,_that.height,_that.isYanTa,_that.showTomorrow,_that.weekNow);case _:
+return $default(_that.allCourses,_that.isLoading,_that.maxWeek,_that.currentWeek,_that.currentPage,_that.height,_that.isYanTa,_that.showTomorrow,_that.weekNow,_that.lastRefresh);case _:
   return null;
 
 }
@@ -1426,7 +1711,7 @@ return $default(_that.allCourses,_that.isLoading,_that.maxWeek,_that.currentWeek
 
 
 class _ScheduleState implements ScheduleState {
-  const _ScheduleState({ List<List<CourseModel>> allCourses = const <List<CourseModel>>[], this.isLoading = true, this.maxWeek = 0, this.currentWeek = 0, this.currentPage = 0, this.height = 55.0, this.isYanTa = false, this.showTomorrow = false, this.weekNow = 0}): _allCourses = allCourses;
+  const _ScheduleState({ List<List<CourseModel>> allCourses = const <List<CourseModel>>[], this.isLoading = true, this.maxWeek = 0, this.currentWeek = 0, this.currentPage = 0, this.height = 55.0, this.isYanTa = false, this.showTomorrow = false, this.weekNow = 0, this.lastRefresh}): _allCourses = allCourses;
   
 
  final  List<List<CourseModel>> _allCourses;
@@ -1444,6 +1729,8 @@ class _ScheduleState implements ScheduleState {
 @override@JsonKey() final  bool isYanTa;
 @override@JsonKey() final  bool showTomorrow;
 @override@JsonKey() final  int weekNow;
+/// 最近一次刷新的结果；尚未刷新、刷新中或结果已作废时为 null。
+@override final  ScheduleRefreshResult? lastRefresh;
 
 /// Create a copy of ScheduleState
 /// with the given fields replaced by the non-null parameter values.
@@ -1455,18 +1742,18 @@ _$ScheduleStateCopyWith<_ScheduleState> get copyWith => __$ScheduleStateCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScheduleState&&const DeepCollectionEquality().equals(other.allCourses, _allCourses)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.maxWeek, maxWeek) || other.maxWeek == maxWeek)&&(identical(other.currentWeek, currentWeek) || other.currentWeek == currentWeek)&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.height, height) || other.height == height)&&(identical(other.isYanTa, isYanTa) || other.isYanTa == isYanTa)&&(identical(other.showTomorrow, showTomorrow) || other.showTomorrow == showTomorrow)&&(identical(other.weekNow, weekNow) || other.weekNow == weekNow));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScheduleState&&const DeepCollectionEquality().equals(other.allCourses, _allCourses)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.maxWeek, maxWeek) || other.maxWeek == maxWeek)&&(identical(other.currentWeek, currentWeek) || other.currentWeek == currentWeek)&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.height, height) || other.height == height)&&(identical(other.isYanTa, isYanTa) || other.isYanTa == isYanTa)&&(identical(other.showTomorrow, showTomorrow) || other.showTomorrow == showTomorrow)&&(identical(other.weekNow, weekNow) || other.weekNow == weekNow)&&(identical(other.lastRefresh, lastRefresh) || other.lastRefresh == lastRefresh));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_allCourses),isLoading,maxWeek,currentWeek,currentPage,height,isYanTa,showTomorrow,weekNow);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_allCourses),isLoading,maxWeek,currentWeek,currentPage,height,isYanTa,showTomorrow,weekNow,lastRefresh);
 }
 
 @override
 String toString() {
-    return 'ScheduleState(allCourses: $allCourses, isLoading: $isLoading, maxWeek: $maxWeek, currentWeek: $currentWeek, currentPage: $currentPage, height: $height, isYanTa: $isYanTa, showTomorrow: $showTomorrow, weekNow: $weekNow)';
+    return 'ScheduleState(allCourses: $allCourses, isLoading: $isLoading, maxWeek: $maxWeek, currentWeek: $currentWeek, currentPage: $currentPage, height: $height, isYanTa: $isYanTa, showTomorrow: $showTomorrow, weekNow: $weekNow, lastRefresh: $lastRefresh)';
 }
 
 
@@ -1477,11 +1764,11 @@ abstract mixin class _$ScheduleStateCopyWith<$Res> implements $ScheduleStateCopy
   factory _$ScheduleStateCopyWith(_ScheduleState value, $Res Function(_ScheduleState) _then) = __$ScheduleStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<List<CourseModel>> allCourses, bool isLoading, int maxWeek, int currentWeek, int currentPage, double height, bool isYanTa, bool showTomorrow, int weekNow
+ List<List<CourseModel>> allCourses, bool isLoading, int maxWeek, int currentWeek, int currentPage, double height, bool isYanTa, bool showTomorrow, int weekNow, ScheduleRefreshResult? lastRefresh
 });
 
 
-
+@override $ScheduleRefreshResultCopyWith<$Res>? get lastRefresh;
 
 }
 /// @nodoc
@@ -1494,7 +1781,7 @@ class __$ScheduleStateCopyWithImpl<$Res>
 
 /// Create a copy of ScheduleState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? allCourses = null,Object? isLoading = null,Object? maxWeek = null,Object? currentWeek = null,Object? currentPage = null,Object? height = null,Object? isYanTa = null,Object? showTomorrow = null,Object? weekNow = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? allCourses = null,Object? isLoading = null,Object? maxWeek = null,Object? currentWeek = null,Object? currentPage = null,Object? height = null,Object? isYanTa = null,Object? showTomorrow = null,Object? weekNow = null,Object? lastRefresh = freezed,}) {
   return _then(_ScheduleState(
 allCourses: null == allCourses ? _self._allCourses : allCourses // ignore: cast_nullable_to_non_nullable
 as List<List<CourseModel>>,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
@@ -1505,11 +1792,24 @@ as int,height: null == height ? _self.height : height // ignore: cast_nullable_t
 as double,isYanTa: null == isYanTa ? _self.isYanTa : isYanTa // ignore: cast_nullable_to_non_nullable
 as bool,showTomorrow: null == showTomorrow ? _self.showTomorrow : showTomorrow // ignore: cast_nullable_to_non_nullable
 as bool,weekNow: null == weekNow ? _self.weekNow : weekNow // ignore: cast_nullable_to_non_nullable
-as int,
+as int,lastRefresh: freezed == lastRefresh ? _self.lastRefresh : lastRefresh // ignore: cast_nullable_to_non_nullable
+as ScheduleRefreshResult?,
   ));
 }
 
+/// Create a copy of ScheduleState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ScheduleRefreshResultCopyWith<$Res>? get lastRefresh {
+    if (_self.lastRefresh == null) {
+    return null;
+  }
 
+  return $ScheduleRefreshResultCopyWith<$Res>(_self.lastRefresh!, (value) {
+    return _then(_self.copyWith(lastRefresh: value));
+  });
+}
 }
 
 /// @nodoc

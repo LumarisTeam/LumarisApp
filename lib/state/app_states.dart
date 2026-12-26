@@ -123,6 +123,21 @@ abstract class CourseState with _$CourseState {
   }) = _CourseState;
 }
 
+/// 课表刷新失败的类型，不携带账号、地址等请求细节。
+enum ScheduleRefreshError { network, timeout, auth, server, unknown }
+
+/// 一次课表刷新的结果。
+@freezed
+abstract class ScheduleRefreshResult with _$ScheduleRefreshResult {
+  const factory ScheduleRefreshResult({
+    /// 失败类型；为 null 表示课程来自服务器。
+    ScheduleRefreshError? error,
+
+    /// 服务器返回的课程数；失败时为 0，不计入本地缓存。
+    @Default(0) int courseCount,
+  }) = _ScheduleRefreshResult;
+}
+
 @freezed
 abstract class ScheduleState with _$ScheduleState {
   const factory ScheduleState({
@@ -135,6 +150,9 @@ abstract class ScheduleState with _$ScheduleState {
     @Default(false) bool isYanTa,
     @Default(false) bool showTomorrow,
     @Default(0) int weekNow,
+
+    /// 最近一次刷新的结果；尚未刷新、刷新中或结果已作废时为 null。
+    ScheduleRefreshResult? lastRefresh,
   }) = _ScheduleState;
 }
 

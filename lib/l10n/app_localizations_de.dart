@@ -1434,6 +1434,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get updateFailed => 'Aktualisierung fehlgeschlagen';
 
   @override
+  String get updateFailedShowingLocal =>
+      'Aktualisierung fehlgeschlagen, gespeicherte Daten werden angezeigt';
+
+  @override
   String get linkCopiedToClipboard => 'Link kopiert';
 
   @override
