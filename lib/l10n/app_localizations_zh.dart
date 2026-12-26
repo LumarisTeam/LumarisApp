@@ -491,6 +491,68 @@ class AppLocalizationsZh extends AppLocalizations {
   String get completionRate => '完成度';
 
   @override
+  String get programCompletion => '培养方案完成情况';
+
+  @override
+  String creditsRemaining(String value) {
+    return '还需 $value 学分';
+  }
+
+  @override
+  String get creditTargetMet => '学分已达标';
+
+  @override
+  String get creditTargetUnset => '未设置学分要求';
+
+  @override
+  String get earnedRequired => '已修 / 要求';
+
+  @override
+  String get belowTargetOnly => '仅看未达标模块';
+
+  @override
+  String get auditPassed => '通过';
+
+  @override
+  String get auditFailed => '未通过';
+
+  @override
+  String get auditTaking => '在读';
+
+  @override
+  String get auditUnstudied => '未修';
+
+  @override
+  String get auditOuter => '计划外完成情况';
+
+  @override
+  String get auditRequired => '必修';
+
+  @override
+  String get auditElective => '选修';
+
+  @override
+  String get auditTerm => '开课学期';
+
+  @override
+  String get auditActual => '实际完成';
+
+  @override
+  String get auditChildren => '子模块';
+
+  @override
+  String get auditSystem => '系统检查';
+
+  @override
+  String get auditIncomplete => '仅看未完成';
+
+  @override
+  String get auditComplete => '所有模块均已完成';
+
+  @override
+  String get auditUnknown => '待确认';
+
+  @override
   String get itemizedCredits => '分项学分';
 
   @override
@@ -3679,6 +3741,68 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get completionRate => '完成度';
+
+  @override
+  String get programCompletion => '培養方案完成情況';
+
+  @override
+  String creditsRemaining(String value) {
+    return '還需 $value 學分';
+  }
+
+  @override
+  String get creditTargetMet => '學分已達標';
+
+  @override
+  String get creditTargetUnset => '未設定學分要求';
+
+  @override
+  String get earnedRequired => '已修 / 要求';
+
+  @override
+  String get belowTargetOnly => '僅看未達標模組';
+
+  @override
+  String get auditPassed => '通過';
+
+  @override
+  String get auditFailed => '未通過';
+
+  @override
+  String get auditTaking => '在讀';
+
+  @override
+  String get auditUnstudied => '未修';
+
+  @override
+  String get auditOuter => '計畫外完成情況';
+
+  @override
+  String get auditRequired => '必修';
+
+  @override
+  String get auditElective => '選修';
+
+  @override
+  String get auditTerm => '開課學期';
+
+  @override
+  String get auditActual => '實際完成';
+
+  @override
+  String get auditChildren => '子模組';
+
+  @override
+  String get auditSystem => '系統檢查';
+
+  @override
+  String get auditIncomplete => '僅看未完成';
+
+  @override
+  String get auditComplete => '所有模組均已完成';
+
+  @override
+  String get auditUnknown => '待確認';
 
   @override
   String get itemizedCredits => '分項學分';

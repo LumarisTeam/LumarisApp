@@ -351,7 +351,13 @@ class _StudyProgress extends ConsumerWidget {
           for (final InfoModel item in items)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: StudyCreditCard(data: item),
+              child: StudyCreditCard(
+                data: item,
+                onPressed: () => AppRouter.push<void>(
+                  AppRoutes.programCompletion,
+                  extra: item,
+                ),
+              ),
             ),
         ],
       ),

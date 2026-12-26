@@ -480,6 +480,11 @@ class CacheInterceptor extends Interceptor {
   final RequestCache _cache = RequestCache();
   static const String bypassCacheKey = 'bypassCache';
 
+  // 个人审核结果按登录会话获取，不能按公共 URL 存储或回退到过期成绩。
+  bool _canCache(RequestOptions request) =>
+      request.method == 'GET' &&
+      !request.uri.path.toLowerCase().endsWith('/program/modules');
+
   @override
   void onRequest(
     RequestOptions options,
@@ -488,7 +493,7 @@ class CacheInterceptor extends Interceptor {
     final bypassCache = options.extra[bypassCacheKey] == true;
 
     // 只有GET请求才使用缓存
-    if (options.method == 'GET' && !bypassCache && _cache.isInitialized) {
+    if (_canCache(options) && !bypassCache && _cache.isInitialized) {
       try {
         final cachedData = await _cache.get(
           options.uri.toString(),
@@ -520,7 +525,7 @@ class CacheInterceptor extends Interceptor {
   void onResponse(Response response, ResponseInterceptorHandler handler) async {
     // 只有GET请求才缓存
     if (_cache.isInitialized &&
-        response.requestOptions.method == 'GET' &&
+        _canCache(response.requestOptions) &&
         response.statusCode == 200) {
       try {
         await _cache.set(
@@ -547,7 +552,7 @@ class CacheInterceptor extends Interceptor {
         err.type == DioExceptionType.receiveTimeout ||
         err.type == DioExceptionType.connectionError) {
       // 只有GET请求才尝试使用过期缓存
-      if (err.requestOptions.method == 'GET') {
+      if (_canCache(err.requestOptions)) {
         final policy = _cache._getCachePolicyForUrl(
           err.requestOptions.uri.toString(),
         );

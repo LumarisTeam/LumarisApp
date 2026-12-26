@@ -31,6 +31,8 @@ import '../ui/pages/payment_page/payment_qr_page.dart';
 import '../ui/pages/permission_page/permission_page.dart';
 import '../ui/pages/protocol_page/protocol_page.dart';
 import '../ui/pages/profile_page/profile_page.dart';
+import '../features/education/models/info_model.dart';
+import '../ui/pages/program_page/program_completion_page.dart';
 import '../ui/pages/program_page/program_page.dart';
 import '../ui/pages/schedule_list_page/custom_course_manage_page.dart';
 import '../ui/pages/schedule_list_page/html_import_page.dart';
@@ -62,6 +64,7 @@ class AppRoutes {
   static const customCourseManage =
       '/Schedule/ScheduleSetting/CustomCourseManage';
   static const schoolBus = '/SchoolBus';
+  static const programCompletion = '/Profile/ProgramCompletion';
   static const program = '/Profile/Program';
   static const electricity = '/Electricity';
   static const payment = '/Payment';
@@ -230,6 +233,14 @@ class AppRouter {
                 path: AppRoutes.profile,
                 builder: (context, state) => const ProfilePage(),
                 routes: [
+                  _detailRoute(
+                    'ProgramCompletion',
+                    (context, state) => ProgramCompletionPage(
+                      data: state.extra is InfoModel
+                          ? state.extra as InfoModel
+                          : null,
+                    ),
+                  ),
                   _detailRoute(
                     'Program',
                     (context, state) => const ProgramPage(),

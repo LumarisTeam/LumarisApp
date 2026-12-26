@@ -16,14 +16,48 @@ const double _detailRowHeight = 36;
 class StudyCreditCard extends StatelessWidget {
   final InfoModel data;
 
-  const StudyCreditCard({required this.data, super.key});
+  final VoidCallback? onPressed;
+
+  const StudyCreditCard({required this.data, this.onPressed, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return McCard.elevated(
+      onPressed: onPressed,
+      padding: _cardPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StudyCreditHeader(
+            type: data.type,
+            total: data.total,
+            showChevron: onPressed != null,
+          ),
+          if (data.other.isNotEmpty) const SizedBox(height: 12),
+          for (final TotalData credit in data.other) _CreditRow(credit: credit),
+        ],
+      ),
+    );
+  }
+}
+
+class StudyCreditHeader extends StatelessWidget {
+  const StudyCreditHeader({
+    super.key,
+    required this.type,
+    required this.total,
+    this.showChevron = false,
+  });
+
+  final String type;
+  final TotalData total;
+  final bool showChevron;
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final McTheme tokens = context.mc;
-    final TotalData total = data.total;
-    final String module = data.type.trim();
+    final String module = type.trim();
     final String title = module.isEmpty
         ? context.l10n.totalCredits
         : context.l10n.studyCreditTitle(module);
@@ -31,69 +65,63 @@ class StudyCreditCard extends StatelessWidget {
         ? (total.actual / total.full).clamp(0.0, 1.0)
         : 0;
 
-    return McCard.elevated(
-      padding: _cardPadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          CupertinoIcons.book,
-                          size: 20,
-                          color: tokens.primary,
+              Row(
+                children: [
+                  Icon(CupertinoIcons.book, size: 20, color: tokens.primary),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: textTheme.titleMedium?.copyWith(
+                          color: tokens.foreground,
+                          fontSize: 16,
+                          height: 21 / 16,
+                          letterSpacing: 0,
+                          fontWeight: FontWeight.w600,
                         ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              title,
-                              style: textTheme.titleMedium?.copyWith(
-                                color: tokens.foreground,
-                                fontSize: 16,
-                                height: 21 / 16,
-                                letterSpacing: 0,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: 6),
-                    _CreditAmount(credit: total, isTotal: true),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 20),
-              ExcludeSemantics(
-                child: SizedBox.square(
-                  dimension: _progressSize,
-                  child: CircularProgressIndicator(
-                    value: progress,
-                    color: tokens.primary,
-                    backgroundColor: tokens.surfaceSunken,
-                    strokeWidth: 5,
-                    strokeAlign: CircularProgressIndicator.strokeAlignInside,
-                    strokeCap: StrokeCap.round,
-                    trackGap: 0,
-                    padding: EdgeInsets.zero,
                   ),
-                ),
+                  if (showChevron) ...[
+                    const SizedBox(width: 4),
+                    Icon(
+                      CupertinoIcons.chevron_forward,
+                      size: 14,
+                      color: tokens.primary,
+                    ),
+                  ],
+                ],
               ),
+              const SizedBox(height: 6),
+              _CreditAmount(credit: total, isTotal: true),
             ],
           ),
-          if (data.other.isNotEmpty) const SizedBox(height: 12),
-          for (final TotalData credit in data.other) _CreditRow(credit: credit),
-        ],
-      ),
+        ),
+        const SizedBox(width: 20),
+        ExcludeSemantics(
+          child: SizedBox.square(
+            dimension: _progressSize,
+            child: CircularProgressIndicator(
+              value: progress,
+              color: tokens.primary,
+              backgroundColor: McGlass.trackFillOf(context),
+              strokeWidth: 5,
+              strokeAlign: CircularProgressIndicator.strokeAlignInside,
+              strokeCap: StrokeCap.round,
+              trackGap: 0,
+              padding: EdgeInsets.zero,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -263,7 +291,7 @@ class _CreditAmount extends StatelessWidget {
   final bool isTotal;
 
   String _formatCredits(double credits) =>
-      credits.toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '');
+      credits.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
 
   @override
   Widget build(BuildContext context) {

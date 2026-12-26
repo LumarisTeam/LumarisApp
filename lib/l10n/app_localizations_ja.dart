@@ -495,6 +495,68 @@ class AppLocalizationsJa extends AppLocalizations {
   String get completionRate => '完了率';
 
   @override
+  String get programCompletion => '履修計画の進捗';
+
+  @override
+  String creditsRemaining(String value) {
+    return '残り $value 単位';
+  }
+
+  @override
+  String get creditTargetMet => '必要単位を取得済み';
+
+  @override
+  String get creditTargetUnset => '必要単位数の設定なし';
+
+  @override
+  String get earnedRequired => '取得済み / 必要';
+
+  @override
+  String get belowTargetOnly => '未達成の科目群のみ';
+
+  @override
+  String get auditPassed => '合格';
+
+  @override
+  String get auditFailed => '未達成';
+
+  @override
+  String get auditTaking => '履修中';
+
+  @override
+  String get auditUnstudied => '未履修';
+
+  @override
+  String get auditOuter => '計画外の履修状況';
+
+  @override
+  String get auditRequired => '必修';
+
+  @override
+  String get auditElective => '選択';
+
+  @override
+  String get auditTerm => '開講学期';
+
+  @override
+  String get auditActual => '実際の取得単位';
+
+  @override
+  String get auditChildren => 'サブモジュール';
+
+  @override
+  String get auditSystem => 'システム判定';
+
+  @override
+  String get auditIncomplete => '未完了のみ';
+
+  @override
+  String get auditComplete => 'すべての科目群を完了';
+
+  @override
+  String get auditUnknown => '未確認';
+
+  @override
   String get itemizedCredits => '単位内訳';
 
   @override

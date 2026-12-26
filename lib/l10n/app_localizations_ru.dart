@@ -513,6 +513,68 @@ class AppLocalizationsRu extends AppLocalizations {
   String get completionRate => 'Выполнение';
 
   @override
+  String get programCompletion => 'Выполнение учебного плана';
+
+  @override
+  String creditsRemaining(String value) {
+    return 'Осталось кредитов: $value';
+  }
+
+  @override
+  String get creditTargetMet => 'Требование выполнено';
+
+  @override
+  String get creditTargetUnset => 'Требование не задано';
+
+  @override
+  String get earnedRequired => 'Получено / Требуется';
+
+  @override
+  String get belowTargetOnly => 'Только незавершённые модули';
+
+  @override
+  String get auditPassed => 'Зачтено';
+
+  @override
+  String get auditFailed => 'Не зачтено';
+
+  @override
+  String get auditTaking => 'В процессе';
+
+  @override
+  String get auditUnstudied => 'Не изучалось';
+
+  @override
+  String get auditOuter => 'Вне учебного плана';
+
+  @override
+  String get auditRequired => 'Обязательный';
+
+  @override
+  String get auditElective => 'По выбору';
+
+  @override
+  String get auditTerm => 'Семестр';
+
+  @override
+  String get auditActual => 'Получено фактически';
+
+  @override
+  String get auditChildren => 'Подмодули';
+
+  @override
+  String get auditSystem => 'Проверка системы';
+
+  @override
+  String get auditIncomplete => 'Только незавершённые';
+
+  @override
+  String get auditComplete => 'Все модули завершены';
+
+  @override
+  String get auditUnknown => 'Не подтверждено';
+
+  @override
   String get itemizedCredits => 'По предметам';
 
   @override

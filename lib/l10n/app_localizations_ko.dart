@@ -498,6 +498,68 @@ class AppLocalizationsKo extends AppLocalizations {
   String get completionRate => '이수율';
 
   @override
+  String get programCompletion => '교육과정 이수 현황';
+
+  @override
+  String creditsRemaining(String value) {
+    return '$value학점 더 필요';
+  }
+
+  @override
+  String get creditTargetMet => '학점 충족';
+
+  @override
+  String get creditTargetUnset => '필수 학점 미지정';
+
+  @override
+  String get earnedRequired => '이수 / 필요';
+
+  @override
+  String get belowTargetOnly => '미충족 영역만 표시';
+
+  @override
+  String get auditPassed => '이수';
+
+  @override
+  String get auditFailed => '미충족';
+
+  @override
+  String get auditTaking => '수강 중';
+
+  @override
+  String get auditUnstudied => '미수강';
+
+  @override
+  String get auditOuter => '교육과정 외 이수 현황';
+
+  @override
+  String get auditRequired => '필수';
+
+  @override
+  String get auditElective => '선택';
+
+  @override
+  String get auditTerm => '개설 학기';
+
+  @override
+  String get auditActual => '실제 취득 학점';
+
+  @override
+  String get auditChildren => '하위 영역';
+
+  @override
+  String get auditSystem => '시스템 판정';
+
+  @override
+  String get auditIncomplete => '미완료만 표시';
+
+  @override
+  String get auditComplete => '모든 영역 완료';
+
+  @override
+  String get auditUnknown => '미확인';
+
+  @override
   String get itemizedCredits => '항목별 학점';
 
   @override

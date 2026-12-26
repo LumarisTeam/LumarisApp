@@ -1051,6 +1051,126 @@ abstract class AppLocalizations {
   /// **'完成度'**
   String get completionRate;
 
+  /// 培养方案完成情况页面
+  ///
+  /// In zh, this message translates to:
+  /// **'培养方案完成情况'**
+  String get programCompletion;
+
+  /// 剩余学分
+  ///
+  /// In zh, this message translates to:
+  /// **'还需 {value} 学分'**
+  String creditsRemaining(String value);
+
+  /// 培养方案完成情况页面
+  ///
+  /// In zh, this message translates to:
+  /// **'学分已达标'**
+  String get creditTargetMet;
+
+  /// 培养方案完成情况页面
+  ///
+  /// In zh, this message translates to:
+  /// **'未设置学分要求'**
+  String get creditTargetUnset;
+
+  /// 培养方案完成情况页面
+  ///
+  /// In zh, this message translates to:
+  /// **'已修 / 要求'**
+  String get earnedRequired;
+
+  /// 培养方案完成情况页面
+  ///
+  /// In zh, this message translates to:
+  /// **'仅看未达标模块'**
+  String get belowTargetOnly;
+
+  /// 教务培养方案审核结果
+  ///
+  /// In zh, this message translates to:
+  /// **'通过'**
+  String get auditPassed;
+
+  /// 教务培养方案审核结果
+  ///
+  /// In zh, this message translates to:
+  /// **'未通过'**
+  String get auditFailed;
+
+  /// 教务培养方案审核结果
+  ///
+  /// In zh, this message translates to:
+  /// **'在读'**
+  String get auditTaking;
+
+  /// 教务培养方案审核结果
+  ///
+  /// In zh, this message translates to:
+  /// **'未修'**
+  String get auditUnstudied;
+
+  /// 教务培养方案审核结果
+  ///
+  /// In zh, this message translates to:
+  /// **'计划外完成情况'**
+  String get auditOuter;
+
+  /// 教务培养方案审核结果
+  ///
+  /// In zh, this message translates to:
+  /// **'必修'**
+  String get auditRequired;
+
+  /// 教务培养方案审核结果
+  ///
+  /// In zh, this message translates to:
+  /// **'选修'**
+  String get auditElective;
+
+  /// 教务培养方案审核结果
+  ///
+  /// In zh, this message translates to:
+  /// **'开课学期'**
+  String get auditTerm;
+
+  /// 教务培养方案审核结果
+  ///
+  /// In zh, this message translates to:
+  /// **'实际完成'**
+  String get auditActual;
+
+  /// 教务培养方案审核结果
+  ///
+  /// In zh, this message translates to:
+  /// **'子模块'**
+  String get auditChildren;
+
+  /// 教务培养方案审核结果
+  ///
+  /// In zh, this message translates to:
+  /// **'系统检查'**
+  String get auditSystem;
+
+  /// 教务培养方案审核结果
+  ///
+  /// In zh, this message translates to:
+  /// **'仅看未完成'**
+  String get auditIncomplete;
+
+  /// 教务培养方案审核结果
+  ///
+  /// In zh, this message translates to:
+  /// **'所有模块均已完成'**
+  String get auditComplete;
+
+  /// 教务培养方案审核结果
+  ///
+  /// In zh, this message translates to:
+  /// **'待确认'**
+  String get auditUnknown;
+
   ///
   ///
   /// In zh, this message translates to:

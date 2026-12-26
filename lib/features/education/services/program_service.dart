@@ -1,6 +1,7 @@
 import '../../../core/services/network_exception.dart';
 import '../apis/program_api.dart';
 import '../models/edu_api_codes.dart';
+import '../models/program_module.dart';
 import '../models/plan_course.dart';
 import 'education_write_guard.dart';
 
@@ -13,6 +14,15 @@ class ProgramService {
       throw AuthenticationException('请先登录教务系统');
     }
     return session;
+  }
+
+  static Future<List<ProgramModule>> getModules(String type) async {
+    final session = _session();
+    final modules = await ProgramApi.getModules(type);
+    if (!EducationWriteGuard.isCurrent(session)) {
+      throw AuthenticationException('登录状态已变更');
+    }
+    return modules;
   }
 
   static Future<List<PlanCourse>> getProgram({
