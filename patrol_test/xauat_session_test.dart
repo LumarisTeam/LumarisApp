@@ -95,9 +95,13 @@ Future<void> _login(AppDriver app, ProviderContainer container) async {
   final finished = await app.poll(() {
     final formVisible = app.exists(#loginSubmit);
     submitted |= !formVisible;
-    // 表单在加载后重新出现，说明这次登录已经失败。
-    check(!(submitted && formVisible), '教务认证：${_loginError(app)}');
-    return submitted && app.exists(#profileSignedIn);
+    final loggedIn = container.read(userStoreProvider).isLogin;
+    // 加载后表单重新出现且仍未登录，说明这次登录已经失败。登录成功时，
+    // 表单也会在页面退场动画中短暂重现，不能只看表单。
+    if (submitted && formVisible && !loggedIn) {
+      throw StageFailure('教务认证：${_loginError(app)}');
+    }
+    return loggedIn && $(#profileSignedIn).visible;
   }, timeout: const Duration(seconds: 40));
   check(finished, '教务认证：40 秒内没有完成登录');
   await app.waitForRouteTransition();

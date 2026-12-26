@@ -6,10 +6,9 @@
 
 | 内容 | 状态 |
 | --- | --- |
-| 接入步骤 1–9（依赖、Android、应用改动、Key、用例、组件测试） | 已完成 |
-| P0-01、P0-02 | 已在 API 34 模拟器上连续通过三次 |
-| P0-03、P0-04 | 2026-12-27 用后端内置测试账号在 API 34 模拟器上通过一次。未覆盖真实教务系统认证 |
-| 接入步骤 10（iOS） | 未开始，Android 已验收，可以接入 |
+| 接入步骤 1–10 | 已完成 |
+| P0-01、P0-02 | Android（API 34）和 iOS（27.2）模拟器均已连续通过三次 |
+| P0-03、P0-04 | 2026-12-27 用后端内置测试账号在两个平台的模拟器上通过。未覆盖真实教务系统认证 |
 | CI | 已添加 PR 检查（分析和测试），尚未在 GitHub 上运行。Patrol 未接入 CI |
 
 ## 第一阶段验收
@@ -108,14 +107,15 @@ E2E_PASSWORD=""
    - [个人页](../lib/ui/pages/profile_page/profile_page.dart)：profileGuest、profileSignedIn、profileAccountTitle。
    - [登录页](../lib/ui/pages/login_page/login_page.dart)：loginSchool、loginMode、loginUsername、loginPassword、loginAgreement、loginSubmit。
    - loginSchool 加在 SchoolSelector 上，读取 `selectedSchool`。loginMode 加在整个 McSegmentedControl 上，读取 `groupValue` 并断言为 `LoginMode.undergraduate`。不要给分段选项加 Key 或用 KeyedSubtree 包裹：在 iOS 26 上，前者会丢失，后者会让控件退回旧样式。
-   - 退出对话框的按钮和底部导航项不是组件，不能加 Key。给对话框内容加 logoutDialog，确认它出现后，按 `l10n.logout` 查找最后一个匹配的按钮。底部导航在 McBottomBar 范围内按文字查找。
-8. **处理登录和退出时序。** 登录请求上限为 20 秒，后续刷新上限为 10 秒。提交后最多等待 40 秒，检测到明确错误立即失败。登录后用 `SecureStorageService.inspectReadOnly` 检查账号和密码是否已保存，只输出布尔值，不可用时单独报告，即使登录页已关闭也要记录。不要用课表有无课程判断身份。退出时，游客入口会先出现，数据清理随后完成。应用原先在清理后再跳转到个人页，会关掉刚打开的登录页，现已去掉这次跳转，并有组件测试覆盖。
+   - 退出对话框的按钮和底部导航项不是组件，不能加 Key。给对话框内容加 logoutDialog，确认它出现后，按 `l10n.logout` 查找最后一个匹配的按钮。底部导航在 McBottomBar 范围内按文字查找，但不要点击当前已选中的标签：iOS 液态玻璃的选中层会盖住文字，点不到。
+8. **处理登录和退出时序。** 登录请求上限为 20 秒，后续刷新上限为 10 秒。提交后最多等待 40 秒，检测到明确错误立即失败。登录成功时，表单会在页面退场动画中短暂重现，所以只有表单重现且仍未登录才算失败。登录后用 `SecureStorageService.inspectReadOnly` 检查账号和密码是否已保存，只输出布尔值，不可用时单独报告，即使登录页已关闭也要记录。不要用课表有无课程判断身份。退出时，游客入口会先出现，数据清理随后完成。应用原先在清理后再跳转到个人页，会关掉刚打开的登录页，现已去掉这次跳转，并有组件测试覆盖。
 9. **补组件测试。** [login_validation_test.dart](../test/widget/login_validation_test.dart) 覆盖未同意协议时按钮禁用、空表单提示和默认选项。它们是 P0-02 的主要回归手段，Patrol 用例只确认真机流程。
-10. **接入 iOS。** Android 验收后，按 Swift Package Manager 流程新增 RunnerUITests，目标应用为 com.example.iosClubApp，保留 RunnerTests 和 TodayCoursesWidget。
-    - 部署版本与 Runner 一致。关闭所有测试目标的并行执行，RunnerTests 目前是开启的。其余设置按官方说明逐项核对。先用不启动应用的示例用例验收。
-    - 模拟器系统语言固定为英语（美国），应用内语言单独设为中文。Patrol 的 iOS 权限接口不支持中文，在中文系统上会直接报错。
-    - 卸载应用不会清除钥匙串。每次在线用例前后执行 `xcrun simctl erase`，或卸载后执行 `xcrun simctl keychain <udid> reset`。
-    - 复用业务步骤，双平台串行使用测试账号。
+10. **接入 iOS。** 工程使用 Swift Package Manager，已新增 RunnerUITests，RunnerTests 和 TodayCoursesWidget 保留不变。
+    - RunnerUITests 链接 FlutterGeneratedPluginSwiftPackage，配置文件和部署版本与 Runner 一致，关闭脚本沙盒，并在首尾各加一个 xcode_backend 脚本阶段。
+    - Runner scheme 中所有测试目标都已关闭并行执行，否则 Xcode 会自行克隆模拟器。
+    - 模拟器系统语言必须是英语。Patrol 的 iOS 权限接口不支持中文，在中文系统上会直接报错。应用跟随系统显示英文，用例按当前 l10n 查找文本，不受影响。
+    - 每次运行都从基准模拟器克隆一份，用完删除，通知权限和钥匙串随之清除。不用 `simctl erase`，它会把系统语言一起重置。
+    - 目前只支持模拟器。真机只能用 release 模式，并需要为测试目标配置签名。
 
 ## 运行和扩展
 
@@ -123,9 +123,9 @@ xauat_session_test.dart 只包含一个 patrolTest，因为 clearPackageData 会
 
 应用内退出只验证产品行为，不作为清理手段，例如饭卡流水缓存不会随退出删除。进程崩溃时 finally 也不会执行。可靠的清理由外层脚本完成。
 
-使用 [run_patrol.sh](../scripts/run_patrol.sh) 运行，每次一个文件。脚本只接受模拟器，运行前后都恢复 `patrol-clean` 快照，并在结束时删除 .patrol.env。免账号用例运行时若存在 .patrol.env，脚本会拒绝执行。不要使用 `--no-uninstall`。
+使用 [run_patrol.sh](../scripts/run_patrol.sh) 运行，每次一个文件。脚本只接受专用模拟器：Android 在运行前后恢复 `patrol-clean` 快照，iOS 克隆基准模拟器并在结束时删除。两个平台都会在结束时删除 .patrol.env。免账号用例运行时若存在 .patrol.env，脚本会拒绝执行。不要使用 `--no-uninstall`。
 
-首次准备模拟器，已有快照时跳过。`sdkmanager`、`avdmanager` 和 `emulator` 位于 Android SDK 目录下：
+首次准备 Android 模拟器，已有快照时跳过。`sdkmanager`、`avdmanager` 和 `emulator` 位于 Android SDK 目录下：
 
 ```sh
 sdkmanager "system-images;android-34;google_apis;arm64-v8a"
@@ -143,7 +143,17 @@ adb -s emulator-5584 shell "settings put secure autofill_service null; cmd uimod
 adb -s emulator-5584 emu avd snapshot save patrol-clean
 ```
 
-执行顺序：
+首次准备 iOS 基准模拟器。名称必须以 `lumaris-patrol-` 开头，准备好后保持关机：
+
+```sh
+xcrun simctl create lumaris-patrol-base "iPhone 17"
+xcrun simctl bootstatus lumaris-patrol-base -b
+xcrun simctl spawn lumaris-patrol-base defaults write -g AppleLanguages -array en-US
+xcrun simctl spawn lumaris-patrol-base defaults write -g AppleLocale en_US
+xcrun simctl shutdown lumaris-patrol-base
+```
+
+执行顺序，iOS 把 `E2E_DEVICE` 换成 `lumaris-patrol-base`：
 
 ```sh
 export E2E_DEVICE=emulator-5584

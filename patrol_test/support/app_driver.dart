@@ -46,7 +46,8 @@ class AppDriver {
   Future<void> openProfile() => openTab(l10n.profile);
 
   Future<void> openLoginAsGuest() async {
-    await openProfile();
+    // iOS 液态玻璃底栏的选中层会盖住当前标签的文字，已在个人页时不能再点。
+    if (!$(#profileGuest).visible) await openProfile();
     await $(#profileGuest).waitUntilVisible();
     await $(#profileGuest).tap(settlePolicy: SettlePolicy.noSettle);
     await $(#loginSubmit).waitUntilExists();
