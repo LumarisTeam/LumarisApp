@@ -532,10 +532,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get creditTargetUnset => 'Kein Ziel vorgegeben';
 
   @override
-  String get earnedRequired => 'Erreicht / Erforderlich';
+  String get showPasswordLabel => 'Passwort anzeigen';
 
   @override
-  String get belowTargetOnly => 'Nur offene Module';
+  String get hidePasswordLabel => 'Passwort verbergen';
+
+  @override
+  String get creditsEarned => 'Erreicht';
+
+  @override
+  String get creditsNeeded => 'Offen';
+
+  @override
+  String get programFilterAll => 'Alle';
+
+  @override
+  String get programFilterIncomplete => 'Unvollständig';
 
   @override
   String get auditPassed => 'Bestanden';
@@ -569,9 +581,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get auditSystem => 'Systemprüfung';
-
-  @override
-  String get auditIncomplete => 'Nur offene Einträge';
 
   @override
   String get auditComplete => 'Alle Module abgeschlossen';

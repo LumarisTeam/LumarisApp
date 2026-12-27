@@ -1075,17 +1075,41 @@ abstract class AppLocalizations {
   /// **'未设置学分要求'**
   String get creditTargetUnset;
 
-  /// 培养方案完成情况页面
+  /// 密码框显示按钮的朗读文字
   ///
   /// In zh, this message translates to:
-  /// **'已修 / 要求'**
-  String get earnedRequired;
+  /// **'显示密码'**
+  String get showPasswordLabel;
 
-  /// 培养方案完成情况页面
+  /// 密码框隐藏按钮的朗读文字
   ///
   /// In zh, this message translates to:
-  /// **'仅看未达标模块'**
-  String get belowTargetOnly;
+  /// **'隐藏密码'**
+  String get hidePasswordLabel;
+
+  /// 总览图例：已修学分
+  ///
+  /// In zh, this message translates to:
+  /// **'已修'**
+  String get creditsEarned;
+
+  /// 总览图例：还差的学分
+  ///
+  /// In zh, this message translates to:
+  /// **'还需'**
+  String get creditsNeeded;
+
+  /// 模块筛选：全部
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get programFilterAll;
+
+  /// 模块筛选：只看未完成
+  ///
+  /// In zh, this message translates to:
+  /// **'未完成'**
+  String get programFilterIncomplete;
 
   /// 教务培养方案审核结果
   ///
@@ -1152,12 +1176,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'系统检查'**
   String get auditSystem;
-
-  /// 教务培养方案审核结果
-  ///
-  /// In zh, this message translates to:
-  /// **'仅看未完成'**
-  String get auditIncomplete;
 
   /// 教务培养方案审核结果
   ///

@@ -710,7 +710,10 @@ class _ScorePageState extends ConsumerState<ScorePage>
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return SliverPadding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + bottomInset),
-      sliver: SliverToBoxAdapter(child: _buildScoreGroup(scores)),
+      sliver: McSliverSection(
+        itemCount: scores.length,
+        itemBuilder: (context, index) => _buildScoreItem(scores[index]),
+      ),
     );
   }
 

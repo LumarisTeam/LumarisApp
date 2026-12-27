@@ -151,49 +151,57 @@ class _ProgramPageState extends ConsumerState<ProgramPage>
             controller: _tabController,
             children: programState.programs.map((program) {
               final mediaPadding = MediaQuery.paddingOf(context);
-              return ListView(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  mediaPadding.top + 16.0,
-                  16,
-                  mediaPadding.bottom + 16.0,
-                ),
+              return CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                children: [
-                  if (programState.errorMessage.isNotEmpty)
-                    Container(
-                      margin: const EdgeInsets.only(bottom: 16),
-                      padding: const EdgeInsets.all(14),
-                      decoration: ShapeDecoration(
-                        color: colors.warningSoft,
-                        shape: McSmoothCorners.shape(McRadii.panelBorder),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            CupertinoIcons.info_circle,
-                            color: colors.warning,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              l10n.programRefreshFailed,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: colors.secondaryLabel,
+                slivers: [
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      mediaPadding.top + 16.0,
+                      16,
+                      mediaPadding.bottom + 16.0,
+                    ),
+                    sliver: SliverMainAxisGroup(
+                      slivers: [
+                        if (programState.errorMessage.isNotEmpty)
+                          SliverToBoxAdapter(
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 16),
+                              padding: const EdgeInsets.all(14),
+                              decoration: ShapeDecoration(
+                                color: colors.warningSoft,
+                                shape: McSmoothCorners.shape(
+                                  McRadii.panelBorder,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    CupertinoIcons.info_circle,
+                                    color: colors.warning,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.programRefreshFailed,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: colors.secondaryLabel,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  if (program.courses.isNotEmpty)
-                    McSection(
-                      children: [
-                        for (final course in program.courses)
-                          _CourseTile(course: course),
+                        McSliverSection(
+                          itemCount: program.courses.length,
+                          itemBuilder: (context, index) =>
+                              _CourseTile(course: program.courses[index]),
+                        ),
                       ],
                     ),
+                  ),
                 ],
               );
             }).toList(),

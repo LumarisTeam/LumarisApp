@@ -13,6 +13,15 @@ const EdgeInsets _cardPadding = EdgeInsets.fromLTRB(16, 16, 16, 12);
 const double _progressSize = 53;
 const double _detailRowHeight = 36;
 
+/// 学分模块的短名称，卡片和培养方案页面保持一致。
+String studyModuleName(String name) => switch (name) {
+  '通识教育教学模块' => '通识教育',
+  '专业教育教学模块' => '专业教育',
+  '创新创业教育及课外素质教育模块' => '创新创业与课外素质',
+  '集中实践教育教学模块' => '集中实践',
+  _ => name,
+};
+
 class StudyCreditCard extends StatelessWidget {
   final InfoModel data;
 
@@ -243,14 +252,6 @@ class _CreditRow extends StatelessWidget {
 
   final TotalData credit;
 
-  String _displayName(String name) => switch (name) {
-    '通识教育教学模块' => '通识教育',
-    '专业教育教学模块' => '专业教育',
-    '创新创业教育及课外素质教育模块' => '创新创业与课外素质',
-    '集中实践教育教学模块' => '集中实践',
-    _ => name,
-  };
-
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -266,7 +267,7 @@ class _CreditRow extends StatelessWidget {
             overflowSpacing: 4,
             children: [
               Text(
-                _displayName(credit.name),
+                studyModuleName(credit.name),
                 semanticsLabel: credit.name,
                 style: textTheme.bodyLarge?.copyWith(
                   color: context.mc.foreground,

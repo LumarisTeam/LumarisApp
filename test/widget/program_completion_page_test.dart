@@ -8,6 +8,7 @@ import 'package:ios_club_app/features/education/models/program_module.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'package:ios_club_app/ui/components/study_credit_card.dart';
 import 'package:ios_club_app/ui/pages/program_page/program_completion_page.dart';
+import 'package:ios_club_app/ui/pages/program_page/program_module_page.dart';
 import 'package:ios_club_app/ui/theme/app_theme_color.dart';
 
 void main() {
@@ -116,7 +117,9 @@ void main() {
     expect(find.byType(McScrollEdge), findsOneWidget);
     expect(find.byType(McGlassActionGroup), findsNWidgets(2));
     expect(
-      McGlassTheme.isLiquid(tester.element(find.byType(McSwitch))),
+      McGlassTheme.isLiquid(
+        tester.element(find.byType(McSegmentedControl<bool>)),
+      ),
       isTrue,
     );
     await tester.tap(find.byTooltip('刷新数据'));
@@ -126,7 +129,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(McGlassActionGroup), findsNothing);
     expect(
-      McGlassTheme.isLiquid(tester.element(find.byType(McSwitch))),
+      McGlassTheme.isLiquid(
+        tester.element(find.byType(McSegmentedControl<bool>)),
+      ),
       isFalse,
     );
     expect(find.text('主修学分'), findsOneWidget);
@@ -171,28 +176,30 @@ void main() {
     await tester.tap(find.text('主修学分'));
     await tester.pumpAndSettle();
     expect(find.text('培养方案完成情况'), findsOneWidget);
-    expect(find.text('还需 69 学分'), findsOneWidget);
+    expect(find.text('59%'), findsOneWidget);
     expect(find.text('计划外课程'), findsOneWidget);
-    expect(find.textContaining('实际完成 36 学分'), findsOneWidget);
+    expect(find.text('实际完成 36 学分'), findsOneWidget);
     expect(find.text('未设置学分要求'), findsOneWidget);
-    expect(find.text('学分已达标'), findsOneWidget);
-    await tester.tap(find.byType(McSwitch));
+    await tester.tap(find.text('未完成'));
     await tester.pumpAndSettle();
     expect(find.text('实践'), findsNothing);
     expect(find.text('其他'), findsNothing);
-    await tester.tap(find.text('通识教育教学模块'));
+    await tester.tap(find.text('通识教育'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('核心必修'));
-    await tester.pumpAndSettle();
-    expect(find.text('高等数学'), findsOneWidget);
-    expect(find.text('3.5 学分'), findsOneWidget);
+    expect(find.byType(ProgramModulePage), findsOneWidget);
+    expect(find.text('核心必修'), findsOneWidget);
     expect(find.text('在读'), findsOneWidget);
     expect(find.text('未修'), findsOneWidget);
     expect(find.text('系统检查 未修'), findsOneWidget);
     expect(find.text('已修课程'), findsNothing);
-    await tester.tap(find.byType(McSwitch));
+    await tester.tap(find.text('全部'));
     await tester.pumpAndSettle();
     expect(find.text('已修课程'), findsOneWidget);
+    // 没完成的排在前面。
+    expect(
+      tester.getTopLeft(find.text('待修课程')).dy,
+      lessThan(tester.getTopLeft(find.text('已修课程')).dy),
+    );
   });
 
   testWidgets(
@@ -248,7 +255,7 @@ void main() {
       expect(find.text('辅修学分'), findsOneWidget);
       expect(find.text('子模块 0 / 5'), findsOneWidget);
       expect(find.text('学分已达标'), findsNothing);
-      await tester.tap(find.byType(McSwitch));
+      await tester.tap(find.text('未完成'));
       await tester.pumpAndSettle();
       final titles = find.text('专业基础课程-必修');
       expect(titles, findsNWidgets(2));
@@ -290,15 +297,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    for (final title in ['通识教育教学模块', '核心必修']) {
-      await tester.ensureVisible(find.text(title));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(title));
-      await tester.pump();
-    }
-    await tester.ensureVisible(find.text('高等数学'));
+    await tester.ensureVisible(find.text('通识教育'));
     await tester.pumpAndSettle();
-    expect(find.byType(McBadge), findsWidgets);
+    await tester.tap(find.text('通识教育'));
+    await tester.pumpAndSettle();
+    expect(find.text('高等数学'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

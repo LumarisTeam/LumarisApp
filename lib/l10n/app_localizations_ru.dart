@@ -527,10 +527,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get creditTargetUnset => 'Требование не задано';
 
   @override
-  String get earnedRequired => 'Получено / Требуется';
+  String get showPasswordLabel => 'Показать пароль';
 
   @override
-  String get belowTargetOnly => 'Только незавершённые модули';
+  String get hidePasswordLabel => 'Скрыть пароль';
+
+  @override
+  String get creditsEarned => 'Получено';
+
+  @override
+  String get creditsNeeded => 'Осталось';
+
+  @override
+  String get programFilterAll => 'Все';
+
+  @override
+  String get programFilterIncomplete => 'Не завершено';
 
   @override
   String get auditPassed => 'Зачтено';
@@ -564,9 +576,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get auditSystem => 'Проверка системы';
-
-  @override
-  String get auditIncomplete => 'Только незавершённые';
 
   @override
   String get auditComplete => 'Все модули завершены';

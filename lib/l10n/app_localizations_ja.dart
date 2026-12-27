@@ -509,10 +509,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get creditTargetUnset => '必要単位数の設定なし';
 
   @override
-  String get earnedRequired => '取得済み / 必要';
+  String get showPasswordLabel => 'パスワードを表示';
 
   @override
-  String get belowTargetOnly => '未達成の科目群のみ';
+  String get hidePasswordLabel => 'パスワードを隠す';
+
+  @override
+  String get creditsEarned => '取得済み';
+
+  @override
+  String get creditsNeeded => '残り';
+
+  @override
+  String get programFilterAll => 'すべて';
+
+  @override
+  String get programFilterIncomplete => '未完了';
 
   @override
   String get auditPassed => '合格';
@@ -546,9 +558,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get auditSystem => 'システム判定';
-
-  @override
-  String get auditIncomplete => '未完了のみ';
 
   @override
   String get auditComplete => 'すべての科目群を完了';

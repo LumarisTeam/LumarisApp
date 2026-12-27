@@ -534,10 +534,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get creditTargetUnset => 'Aucun objectif fixé';
 
   @override
-  String get earnedRequired => 'Acquis / Requis';
+  String get showPasswordLabel => 'Afficher le mot de passe';
 
   @override
-  String get belowTargetOnly => 'Modules à compléter uniquement';
+  String get hidePasswordLabel => 'Masquer le mot de passe';
+
+  @override
+  String get creditsEarned => 'Acquis';
+
+  @override
+  String get creditsNeeded => 'Restants';
+
+  @override
+  String get programFilterAll => 'Tous';
+
+  @override
+  String get programFilterIncomplete => 'Non terminés';
 
   @override
   String get auditPassed => 'Validé';
@@ -571,9 +583,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get auditSystem => 'Contrôle automatique';
-
-  @override
-  String get auditIncomplete => 'Non terminés uniquement';
 
   @override
   String get auditComplete => 'Tous les modules sont terminés';

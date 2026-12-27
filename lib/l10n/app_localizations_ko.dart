@@ -512,10 +512,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get creditTargetUnset => '필수 학점 미지정';
 
   @override
-  String get earnedRequired => '이수 / 필요';
+  String get showPasswordLabel => '비밀번호 표시';
 
   @override
-  String get belowTargetOnly => '미충족 영역만 표시';
+  String get hidePasswordLabel => '비밀번호 숨기기';
+
+  @override
+  String get creditsEarned => '이수';
+
+  @override
+  String get creditsNeeded => '남은 학점';
+
+  @override
+  String get programFilterAll => '전체';
+
+  @override
+  String get programFilterIncomplete => '미완료';
 
   @override
   String get auditPassed => '이수';
@@ -549,9 +561,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get auditSystem => '시스템 판정';
-
-  @override
-  String get auditIncomplete => '미완료만 표시';
 
   @override
   String get auditComplete => '모든 영역 완료';

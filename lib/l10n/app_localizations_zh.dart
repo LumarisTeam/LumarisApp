@@ -505,10 +505,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creditTargetUnset => '未设置学分要求';
 
   @override
-  String get earnedRequired => '已修 / 要求';
+  String get showPasswordLabel => '显示密码';
 
   @override
-  String get belowTargetOnly => '仅看未达标模块';
+  String get hidePasswordLabel => '隐藏密码';
+
+  @override
+  String get creditsEarned => '已修';
+
+  @override
+  String get creditsNeeded => '还需';
+
+  @override
+  String get programFilterAll => '全部';
+
+  @override
+  String get programFilterIncomplete => '未完成';
 
   @override
   String get auditPassed => '通过';
@@ -542,9 +554,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get auditSystem => '系统检查';
-
-  @override
-  String get auditIncomplete => '仅看未完成';
 
   @override
   String get auditComplete => '所有模块均已完成';
@@ -3760,10 +3769,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get creditTargetUnset => '未設定學分要求';
 
   @override
-  String get earnedRequired => '已修 / 要求';
+  String get showPasswordLabel => '顯示密碼';
 
   @override
-  String get belowTargetOnly => '僅看未達標模組';
+  String get hidePasswordLabel => '隱藏密碼';
+
+  @override
+  String get creditsEarned => '已修';
+
+  @override
+  String get creditsNeeded => '還需';
+
+  @override
+  String get programFilterAll => '全部';
+
+  @override
+  String get programFilterIncomplete => '未完成';
 
   @override
   String get auditPassed => '通過';
@@ -3797,9 +3818,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get auditSystem => '系統檢查';
-
-  @override
-  String get auditIncomplete => '僅看未完成';
 
   @override
   String get auditComplete => '所有模組均已完成';
