@@ -6,13 +6,15 @@
 
 每个学校部署自己的 EduApi，Luminous 由所有学校共用。MCP 密钥格式为 `lum_mcp_<学校代码>.<id>.<secret>`，Luminous 按学校代码查学校表，把密钥交给该校 `website` 对应的 EduApi 校验。日历密钥直接发往学校自己的 EduApi，格式仍为 `lum_cal_<id>.<secret>`。
 
-| 服务 | 变量 | 内容 |
+| 服务 | 配置 | 内容 |
 | --- | --- | --- |
 | EduApi | `SCHOOL_CODE` | 本校在 Luminous 学校表中的代码，留空为 `XAUAT`，格式无效时启动失败。签发过密钥后不要修改，否则已有的 MCP 密钥全部失效 |
-| EduApi | `LUMINOUS_INTERNAL_TOKEN` | 本校的服务凭据，随机生成，至少 32 字符，不含逗号 |
-| Luminous | `LUMINOUS_SCHOOL_TOKENS` | 各校的 `学校代码:服务凭据`，用逗号分隔，例如 `XAUAT:<凭据>,NWPU:<凭据>` |
+| EduApi | `LUMINOUS_INTERNAL_TOKEN` | 本校的服务凭据，随机生成，32 到 256 个可见 ASCII 字符，不含空格 |
+| Luminous | 数据库中的服务凭据 | 与该校 EduApi 的 `LUMINOUS_INTERNAL_TOKEN` 相同，用管理员接口 `PUT /api/v1/admin/schools/<学校代码>/service-token` 写入，请求体为 `{"token": "<凭据>"}` |
 
-每个学校使用不同的服务凭据，通过部署平台的秘密配置注入，禁止提交真实值到仓库。缺失或过短时，对应服务启动时会给出警告，该校的 MCP 个人密钥不可用，其他学校和公开工具不受影响。
+每个学校使用不同的服务凭据，禁止提交真实值到仓库。EduApi 侧缺失或过短时启动会警告，Luminous 侧缺失时在收到该校密钥时写入日志。两种情况都只影响该校的 MCP 个人密钥，其他学校和公开工具正常。
+
+Luminous 侧的凭据修改后立即生效，无需重启，任何接口都不返回原文。凭据在 Luminous 数据库中以明文保存，应限制数据库和备份的访问。更换凭据时 EduApi 需要重启，两边不一致期间该校的 MCP 请求返回 503，用户密钥不受影响。
 
 学校表中的 `website` 必须是 https，带不带 `/v1` 都可以。学校未登记时 Luminous 返回 401；已停用、没有服务凭据或地址不是 https 时返回 503，原因写入日志。
 
@@ -20,7 +22,7 @@ App 目前只对西建大本科账号开放用户密钥。其他学校接入时�
 
 EduApi 另配 `USER_KEYS_DATA_PROTECTION_PATH`，指向用户密钥专用的密钥环目录。目录必须持久化、可写，多实例共用同一目录，并与数据库分开备份和限制访问。生产 compose 已固定为 `/app/user-keys`，使用命名卷 `user-key-ring`。应用原有的密钥环不迁移，旧密文读取时会回退到它。未配置时用户密钥与应用共用密钥环，使用 PostgreSQL 时密钥环与密文在同一个数据库，启动日志会警告。密钥环丢失后无法解密已有密钥，不能通过摘要恢复。
 
-Luminous 的变量可以写在 `.env` 中。旧的 `LUMINOUS_MCP_TOKEN` 已移除，不再保护 `/mcp`。`LUMINOUS_EDUAPI_URL` 和 Luminous 侧的 `LUMINOUS_INTERNAL_TOKEN` 也已移除。仍设置这三项时启动日志会警告。跨服务认证目前使用 HTTPS 和独立服务凭据，内部数据访问使用 30 秒临时授权并重新校验原密钥。生产代理应限制 `/v1/internal/` 的来源。双向 TLS 由部署网络另行配置，本次未增加证书管理。
+旧的 `LUMINOUS_MCP_TOKEN` 已移除，不再保护 `/mcp`。`LUMINOUS_EDUAPI_URL`、`LUMINOUS_SCHOOL_TOKENS` 和 Luminous 侧的 `LUMINOUS_INTERNAL_TOKEN` 也已移除。仍设置这四项时启动日志会警告。跨服务认证目前使用 HTTPS 和独立服务凭据，内部数据访问使用 30 秒临时授权并重新校验原密钥。生产代理应限制 `/v1/internal/` 的来源。双向 TLS 由部署网络另行配置，本次未增加证书管理。
 
 EduApi 启动时应用 `20261226000100_AddUserAccessRecords` 和 `20261226000200_RetainUserKeySecrets` 两个迁移，PostgreSQL 与 SQLite 均可执行。迁移尚未连接生产数据库执行。先部署 EduApi，再部署 Luminous，最后发布 Flutter。
 
