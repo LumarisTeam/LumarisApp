@@ -1,9 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
-    show
-        CupertinoActivityIndicator,
-        CupertinoDatePicker,
-        CupertinoDatePickerMode,
-        CupertinoIcons;
+    show CupertinoDatePicker, CupertinoDatePickerMode, CupertinoIcons;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -149,25 +145,12 @@ class _FilterCard extends StatelessWidget {
       for (final campus in state.campuses)
         McPopoverMenuItem<int>(value: campus.id, label: campus.name),
     ];
-    final String campusName =
-        state.campuses
-            .where((campus) => campus.id == state.campusId)
-            .map((campus) => campus.name)
-            .firstOrNull ??
-        '';
 
     final List<McPopoverMenuItem<int>> buildingItems = [
       McPopoverMenuItem<int>(value: 0, label: l10n.emptyClassroomAny),
       for (final building in state.buildings)
         McPopoverMenuItem<int>(value: building.id, label: building.name),
     ];
-    final String buildingName = state.selectedBuildingId == 0
-        ? l10n.emptyClassroomAny
-        : state.buildings
-                  .where((building) => building.id == state.selectedBuildingId)
-                  .map((building) => building.name)
-                  .firstOrNull ??
-              '';
 
     final List<McPopoverMenuItem<int>> roomTypeItems = [
       McPopoverMenuItem<int>(value: 0, label: l10n.emptyClassroomAny),
@@ -187,18 +170,16 @@ class _FilterCard extends StatelessWidget {
       children: [
         McSection(
           children: [
-            _MenuField(
-              label: l10n.emptyClassroomCampus,
-              value: campusName,
+            McMenuTile<int>(
+              title: Text(l10n.emptyClassroomCampus),
               selectedValue: state.campusId,
               items: campusItems,
               enabled: !state.isLoadingFilters && campusItems.isNotEmpty,
               loading: state.isLoadingFilters,
               onSelected: notifier.selectCampus,
             ),
-            _MenuField(
-              label: l10n.emptyClassroomBuilding,
-              value: buildingName,
+            McMenuTile<int>(
+              title: Text(l10n.emptyClassroomBuilding),
               selectedValue: state.selectedBuildingId,
               items: buildingItems,
               enabled: !state.isLoadingFilters && state.buildings.isNotEmpty,
@@ -272,9 +253,8 @@ class _FilterCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  _MenuField(
-                    label: l10n.emptyClassroomRoomType,
-                    value: roomTypeName,
+                  McMenuTile<int>(
+                    title: Text(l10n.emptyClassroomRoomType),
                     selectedValue: state.selectedRoomTypeId,
                     items: roomTypeItems,
                     enabled:
@@ -402,12 +382,10 @@ class _FieldRow extends StatelessWidget {
     required this.label,
     required this.value,
     required this.icon,
-    this.loading = false,
   });
   final String label;
   final String value;
   final IconData icon;
-  final bool loading;
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -441,10 +419,7 @@ class _FieldRow extends StatelessWidget {
               ),
             ),
           const SizedBox(width: 8),
-          if (loading)
-            const CupertinoActivityIndicator(radius: 8)
-          else
-            Icon(icon, size: 16, color: context.mc.colors.primary),
+          Icon(icon, size: 16, color: context.mc.tertiaryLabel),
         ],
       ),
     );
@@ -503,44 +478,6 @@ class _DisclosureState extends State<_Disclosure> {
       ),
     ],
   );
-}
-
-class _MenuField extends StatelessWidget {
-  const _MenuField({
-    required this.label,
-    required this.value,
-    required this.selectedValue,
-    required this.items,
-    required this.onSelected,
-    this.enabled = true,
-    this.loading = false,
-  });
-
-  final String value;
-  final String label;
-  final int selectedValue;
-  final List<McPopoverMenuItem<int>> items;
-  final ValueChanged<int> onSelected;
-  final bool enabled;
-  final bool loading;
-
-  @override
-  Widget build(BuildContext context) {
-    return McPopoverMenu<int>(
-      items: items,
-      selectedValue: selectedValue,
-      enabled: enabled,
-      matchTriggerWidth: true,
-      offset: const Offset(0, 6),
-      onSelected: onSelected,
-      child: _FieldRow(
-        label: label,
-        value: value,
-        icon: CupertinoIcons.chevron_down,
-        loading: loading,
-      ),
-    );
-  }
 }
 
 Map<String, String> _dayParts(BuildContext context) => {
@@ -702,7 +639,6 @@ class _ResultsSection extends StatelessWidget {
     if (state.authExpired) {
       return McEmpty.retry(
         title: l10n.emptyClassroomSessionExpired,
-        description: '',
         retryLabel: l10n.emptyClassroomGoLogin,
         onRetry: () async {
           final bool? loggedIn = await AppRouter.push<bool>(
@@ -726,7 +662,6 @@ class _ResultsSection extends StatelessWidget {
       };
       return McEmpty.retry(
         title: message,
-        description: '',
         retryLabel: l10n.retry,
         onRetry: state.filterError ? notifier.retryLoadFilters : notifier.retry,
       );
@@ -740,7 +675,6 @@ class _ResultsSection extends StatelessWidget {
         child: McEmpty.placeholder(
           icon: CupertinoIcons.search,
           title: l10n.emptyClassroomNoResult,
-          description: '',
         ),
       );
     }

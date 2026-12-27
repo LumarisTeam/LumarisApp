@@ -144,113 +144,125 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     return Scaffold(
       extendBodyBehindAppBar: isMobile,
       appBar: isMobile ? appBar : null,
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(
-              16,
-              (isMobile
-                      ? mediaPadding.top + kToolbarHeight
-                      : mediaPadding.top) +
+      body: Stack(
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
                   16,
-              16,
-              mediaPadding.bottom + 32,
-            ),
-            children: [
-              _ProfileAccount(
-                key: ValueKey(isLogin ? 'profileSignedIn' : 'profileGuest'),
-                title: isLogin
-                    ? (_username.isEmpty ? l10n.academicAccount : _username)
-                    : l10n.loginEduSystem,
-                subtitle: isLogin ? accountDescription : l10n.guest,
-                isLogin: isLogin,
-                onTap: isLogin ? _logout : _login,
-              ),
-              if (isLogin) ...[
-                const SizedBox(height: 24),
-                McSection(
-                  header: Text(l10n.profileCampusServices),
-                  children: [
-                    _ProfileLink(
-                      CupertinoIcons.bus,
-                      l10n.schoolBus,
-                      AppRoutes.schoolBus,
-                    ),
-                    _ProfileLink(
-                      CupertinoIcons.map,
-                      l10n.campusMap,
-                      AppRoutes.campusMap,
-                    ),
-                    if (!kIsWeb && school?.code.toUpperCase() == 'XAUAT')
-                      _ProfileLink(
-                        CupertinoIcons.rectangle_grid_2x2,
-                        l10n.emptyClassroomTitle,
-                        AppRoutes.emptyClassroom,
-                      ),
-                    _ProfileLink(
-                      CupertinoIcons.creditcard,
-                      l10n.payment,
-                      AppRoutes.payment,
-                    ),
-                    if (!kIsWeb)
-                      _ProfileLink(
-                        CupertinoIcons.bolt,
-                        l10n.electricity,
-                        AppRoutes.electricity,
-                      ),
-                    _ProfileLink(
-                      CupertinoIcons.link,
-                      l10n.campusNavigation,
-                      AppRoutes.link,
-                    ),
-                  ],
+                  (isMobile
+                          ? mediaPadding.top + kToolbarHeight
+                          : mediaPadding.top) +
+                      16,
+                  16,
+                  mediaPadding.bottom + 32,
                 ),
-                const SizedBox(height: 24),
-                McSection(
-                  header: Text(l10n.profileAcademics),
-                  children: [
-                    _ProfileLink(
-                      CupertinoIcons.list_bullet,
-                      l10n.programLabel,
-                      AppRoutes.program,
-                    ),
-                  ],
-                ),
-                if (school?.supports(Feature.studyProgress) ?? true)
-                  _StudyProgress(schoolCode: school?.code),
-              ],
-              const SizedBox(height: 24),
-              McSection(
-                header: Text(l10n.profileSettingsAndSupport),
                 children: [
-                  _ProfileLink(
-                    CupertinoIcons.gear_solid,
-                    l10n.settingsAbout,
-                    AppRoutes.about,
+                  _ProfileAccount(
+                    key: ValueKey(isLogin ? 'profileSignedIn' : 'profileGuest'),
+                    title: isLogin
+                        ? (_username.isEmpty ? l10n.academicAccount : _username)
+                        : l10n.loginEduSystem,
+                    subtitle: isLogin ? accountDescription : l10n.guest,
+                    isLogin: isLogin,
+                    onTap: isLogin ? _logout : _login,
                   ),
-                  _ProfileLink(
-                    CupertinoIcons.link,
-                    l10n.mcpTitle,
-                    AppRoutes.mcp,
-                    l10n.mcpSubtitle,
-                  ),
-                  _ProfileLink(
-                    CupertinoIcons.chat_bubble_text,
-                    l10n.feedback,
-                    AppRoutes.feedback,
-                    l10n.feedbackSubtitle,
-                  ),
-                  _ProfileLink(
-                    CupertinoIcons.question_circle,
-                    l10n.help,
-                    AppRoutes.helper,
+                  if (isLogin) ...[
+                    const SizedBox(height: 24),
+                    McSection(
+                      header: Text(l10n.profileCampusServices),
+                      children: [
+                        _ProfileLink(
+                          CupertinoIcons.bus,
+                          l10n.schoolBus,
+                          AppRoutes.schoolBus,
+                        ),
+                        _ProfileLink(
+                          CupertinoIcons.map,
+                          l10n.campusMap,
+                          AppRoutes.campusMap,
+                        ),
+                        if (!kIsWeb && school?.code.toUpperCase() == 'XAUAT')
+                          _ProfileLink(
+                            CupertinoIcons.rectangle_grid_2x2,
+                            l10n.emptyClassroomTitle,
+                            AppRoutes.emptyClassroom,
+                          ),
+                        _ProfileLink(
+                          CupertinoIcons.creditcard,
+                          l10n.payment,
+                          AppRoutes.payment,
+                        ),
+                        if (!kIsWeb)
+                          _ProfileLink(
+                            CupertinoIcons.bolt,
+                            l10n.electricity,
+                            AppRoutes.electricity,
+                          ),
+                        _ProfileLink(
+                          CupertinoIcons.link,
+                          l10n.campusNavigation,
+                          AppRoutes.link,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    McSection(
+                      header: Text(l10n.profileAcademics),
+                      children: [
+                        _ProfileLink(
+                          CupertinoIcons.list_bullet,
+                          l10n.programLabel,
+                          AppRoutes.program,
+                        ),
+                      ],
+                    ),
+                    if (school?.supports(Feature.studyProgress) ?? true)
+                      _StudyProgress(schoolCode: school?.code),
+                  ],
+                  const SizedBox(height: 24),
+                  McSection(
+                    header: Text(l10n.profileSettingsAndSupport),
+                    children: [
+                      _ProfileLink(
+                        CupertinoIcons.gear_solid,
+                        l10n.settingsAbout,
+                        AppRoutes.about,
+                      ),
+                      _ProfileLink(
+                        CupertinoIcons.link,
+                        l10n.mcpTitle,
+                        AppRoutes.mcp,
+                        l10n.mcpSubtitle,
+                      ),
+                      _ProfileLink(
+                        CupertinoIcons.chat_bubble_text,
+                        l10n.feedback,
+                        AppRoutes.feedback,
+                        l10n.feedbackSubtitle,
+                      ),
+                      _ProfileLink(
+                        CupertinoIcons.question_circle,
+                        l10n.help,
+                        AppRoutes.helper,
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
+          // 平板没有标题栏，滚动时内容会经过状态栏下方。
+          if (!isMobile)
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: McStatusBarBlur(),
+            ),
+        ],
       ),
     );
   }

@@ -206,7 +206,7 @@ Pass at build time: `--dart-define=UPDATE_CHANNEL=appstore`
 ## Widget Development
 
 ### Bottom Sheets
-Every modal bottom sheet must use `showMcBottomSheet` from `package:luamris_ui` — do not call `showModalBottomSheet` directly. Action-menu style pickers use `McActionSheet` / `McActionSheetAction` shown via `showCupertinoModalPopup`, with the sheet's brightness synced to the app theme (`MediaQuery.of(context).copyWith(platformBrightness: context.mc.colors.brightness)`) so it follows the in-app light/dark setting. `showCupertinoModalPopup` is reserved for these action sheets.
+Every modal bottom sheet must use `showMcBottomSheet` from `package:luamris_ui` — do not call `showModalBottomSheet` directly. It avoids the keyboard itself, so do not add `viewInsets` padding. Action menus and pickers use `showMcActionSheet`, which follows the in-app light/dark setting and returns null when dismissed. Fall back to `McActionSheet` via `showCupertinoModalPopup` only for custom rows.
 
 ### Pages and Sections
 Page chrome comes from `luamris_ui`: `McPageScaffold` scrolls content under a `McAppBar` and handles the safe area. Pass `navigationBarStyle: McNavigationBarStyle.compact`, or use `McPageScaffold.builder` when the page brings its own scroll view.
@@ -214,6 +214,7 @@ Page chrome comes from `luamris_ui`: `McPageScaffold` scrolls content under a `M
 Every "title + card of rows" is a `McSection`, which matches SwiftUI's `Section`. Do not hand-draw titles, dividers or indents:
 - Rows are `McListTile`s without their own radius, padding or font sizes. A custom row pads 16 horizontally and wraps its text in `McSeparatorAnchor`.
 - A button on the title line is a `McSectionAction`; explanatory text below the card is `footer`.
+- A row that picks a value from a menu is a `McMenuTile`.
 - Use `McSectionHeader` above content that is not a list, and `McSliverSection` for long lists.
 - Leave 24 between sections.
 

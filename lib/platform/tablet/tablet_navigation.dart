@@ -1,21 +1,18 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// 平板设备导航组件
-///
-/// 特点：
-/// - 使用 NavigationRail 统一平板导航体验
-/// - 复用手机端同一套主导航项
-/// - 保持选中态与配色风格一致
+/// 平板导航：左侧窄栏与手机底栏共用同一组主导航项。
 class TabletNavigation extends StatelessWidget {
-  final List<NavigationDestination> destinations;
+  final List<McBottomBarItem> items;
+
+  /// 当前页面不在 [items] 中（如电费、校车）时，侧栏不选中任何一项。
   final int selectedIndex;
   final ValueChanged<int> onItemSelected;
   final Widget child;
 
   const TabletNavigation({
     super.key,
-    required this.destinations,
+    required this.items,
     required this.selectedIndex,
     required this.onItemSelected,
     required this.child,
@@ -23,58 +20,27 @@ class TabletNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final colors = context.mc.colors;
-
+    final isLtr = Directionality.of(context) == TextDirection.ltr;
     return Scaffold(
-      body: SafeArea(
-        child: Row(
-          children: [
-            NavigationRail(
-              backgroundColor: colors.groupedBackground,
-              selectedIndex: selectedIndex,
-              onDestinationSelected: onItemSelected,
-              labelType: NavigationRailLabelType.all,
-              groupAlignment: 0,
-              useIndicator: true,
-              destinations: destinations.map((destination) {
-                return NavigationRailDestination(
-                  icon: destination.icon,
-                  selectedIcon: destination.selectedIcon,
-                  label: Text(
-                    destination.label,
-                    style: const TextStyle(fontSize: 11, letterSpacing: 0.2),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                );
-              }).toList(),
-              selectedIconTheme: IconThemeData(
-                color: colorScheme.primary,
-                size: 24,
-              ),
-              unselectedIconTheme: IconThemeData(
-                color: colors.secondaryLabel,
-                size: 24,
-              ),
-              selectedLabelTextStyle: TextStyle(
-                color: colorScheme.primary,
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0.2,
-              ),
-              unselectedLabelTextStyle: TextStyle(
-                color: colors.secondaryLabel,
-                fontSize: 11,
-                fontWeight: FontWeight.w400,
-                letterSpacing: 0.2,
-              ),
-              indicatorColor: colorScheme.primary.withValues(alpha: 0.12),
-              indicatorShape: McSmoothCorners.shape(McRadii.navigationBorder),
-              minWidth: 88,
+      body: Row(
+        children: [
+          McNavigationRail(
+            items: items,
+            selectedIndex: selectedIndex < items.length ? selectedIndex : -1,
+            onItemSelected: onItemSelected,
+            enableHaptics: false,
+          ),
+          Expanded(
+            // 侧栏已经占用了这一侧的安全区；另一侧（横屏手机的刘海）在这里避让，
+            // 上下由页面自己处理。
+            child: MediaQuery.removePadding(
+              context: context,
+              removeLeft: isLtr,
+              removeRight: !isLtr,
+              child: SafeArea(top: false, bottom: false, child: child),
             ),
-            Expanded(child: child),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoActivityIndicator, CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:curriculum/warehouse.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -337,31 +336,19 @@ class _WarehouseImportWebViewPageState
 
   Widget _buildBody(AppLocalizations l10n) {
     if (_isPreparing) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CupertinoActivityIndicator(radius: 14),
-            const SizedBox(height: 16),
-            Text(l10n.loading),
-          ],
-        ),
-      );
+      return Center(child: McLoading(message: l10n.loading));
     }
 
     if (_hasPreparationError) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(CupertinoIcons.exclamationmark_circle, size: 40),
-              const SizedBox(height: 12),
-              Text(l10n.warehouseImportFailed, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              McButton.primary(onPressed: _prepare, child: Text(l10n.retry)),
-            ],
+          child: McEmpty.retry(
+            card: false,
+            icon: CupertinoIcons.exclamationmark_circle,
+            title: l10n.warehouseImportFailed,
+            retryLabel: l10n.retry,
+            onRetry: () async => _prepare(),
           ),
         ),
       );

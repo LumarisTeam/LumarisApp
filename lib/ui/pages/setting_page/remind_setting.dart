@@ -78,24 +78,19 @@ class RemindTimeSetting extends ConsumerWidget {
           builder: (context, ref, child) {
             final settings = ref.watch(settingsStoreProvider);
             final settingsStore = ref.read(settingsStoreProvider.notifier);
-            return Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  NumberPicker(
-                    value: settings.remindTime,
-                    minValue: 10,
-                    maxValue: 120,
-                    step: 1,
-                    onChanged: (value) async {
-                      await settingsStore.setRemindTime(value);
-                    },
-                  ),
-                ],
-              ),
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                NumberPicker(
+                  value: settings.remindTime,
+                  minValue: 10,
+                  maxValue: 120,
+                  step: 1,
+                  onChanged: (value) async {
+                    await settingsStore.setRemindTime(value);
+                  },
+                ),
+              ],
             );
           },
         );

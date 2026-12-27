@@ -739,36 +739,13 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
     String Function(int) format,
     ValueChanged<int> select,
   ) {
-    return McPopoverMenu<int>(
-      selectedValue: value,
+    return McMenuTile<int>(
+      title: Text(title),
       items: [
         for (final i in options) McPopoverMenuItem(value: i, label: format(i)),
       ],
+      selectedValue: value,
       onSelected: (i) => setState(() => select(i)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Expanded(child: Text(title, style: const TextStyle(fontSize: 16))),
-            Expanded(
-              child: Text(
-                format(value),
-                textAlign: TextAlign.end,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: context.mc.colors.secondaryLabel,
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Icon(
-              CupertinoIcons.chevron_up_chevron_down,
-              size: 14,
-              color: context.mc.colors.secondaryLabel,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -241,12 +241,10 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
     ];
   }
 
-  List<NavigationDestination> _buildPrimaryNavigationDestinations(
-    BuildContext context,
-  ) {
+  List<McBottomBarItem> _buildPrimaryNavigationItems(BuildContext context) {
     return _buildDestinations(context).take(4).indexed.map((entry) {
       final (int index, SidebarDestination destination) = entry;
-      return NavigationDestination(
+      return McBottomBarItem(
         icon: Icon(switch (index) {
           1 => CupertinoIcons.book,
           3 => CupertinoIcons.person,
@@ -275,7 +273,7 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
     final currentIndex = widget.navigationShell.currentIndex;
     final showBottomNav = currentIndex < 4;
     final destinations = _buildDestinations(context);
-    final primaryDestinations = _buildPrimaryNavigationDestinations(context);
+    final primaryItems = _buildPrimaryNavigationItems(context);
 
     final screenWidth = MediaQuery.of(context).size.width;
     // 判断设备类型
@@ -295,13 +293,11 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
         child: routedChild,
       );
     } else if (isTablet) {
-      // 平板 - 使用 NavigationRail，并与手机端主导航保持一致
+      // 平板 - 使用侧边窄栏，并与手机端主导航保持一致
       shell = TabletNavigation(
-        destinations: primaryDestinations,
+        items: primaryItems,
         selectedIndex: currentIndex,
-        onItemSelected: (int index) {
-          _navigateToMainRoute(index);
-        },
+        onItemSelected: _navigateToMainRoute,
         child: routedChild,
       );
     } else {
@@ -311,14 +307,7 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
         body: routedChild,
         bottomNavigationBar: showBottomNav
             ? McBottomBar(
-                items: [
-                  for (final destination in primaryDestinations)
-                    McBottomBarItem(
-                      icon: destination.icon,
-                      selectedIcon: destination.selectedIcon,
-                      label: destination.label,
-                    ),
-                ],
+                items: primaryItems,
                 selectedIndex: currentIndex,
                 onItemSelected: _navigateToMainRoute,
                 enableHaptics: false,

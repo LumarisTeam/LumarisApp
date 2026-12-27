@@ -278,7 +278,6 @@ class _BusScheduleView extends StatelessWidget {
         else if (hasError && !hasSchedule)
           McEmpty.retry(
             title: status,
-            description: '',
             retryLabel: l10n.retry,
             onRetry: onRefresh,
           )

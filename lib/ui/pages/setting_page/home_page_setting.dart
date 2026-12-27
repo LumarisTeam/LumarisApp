@@ -31,50 +31,15 @@ class HomePageSetting extends ConsumerWidget {
       subtitle: Text(pageNames[settings.pageIndex]),
       showChevron: true,
       onTap: () async {
-        final selected = await showCupertinoModalPopup<int>(
+        final selected = await showMcActionSheet<int>(
           context: context,
-          builder: (popupContext) => MediaQuery(
-            data: MediaQuery.of(
-              popupContext,
-            ).copyWith(platformBrightness: colors.brightness),
-            child: McActionSheet(
-              title: Text(l10n.firstPageOnLaunch),
-              actions: [
-                for (var index = 0; index < pageNames.length; index++)
-                  McActionSheetAction(
-                    onPressed: () => Navigator.of(popupContext).pop(index),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          pageNames[index],
-                          style: TextStyle(
-                            color: index == settings.pageIndex
-                                ? colors.primary
-                                : colors.label,
-                            fontWeight: index == settings.pageIndex
-                                ? FontWeight.w600
-                                : FontWeight.w400,
-                          ),
-                        ),
-                        if (index == settings.pageIndex) ...[
-                          const SizedBox(width: 8),
-                          Icon(
-                            CupertinoIcons.check_mark,
-                            size: 18,
-                            color: colors.primary,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-              ],
-              cancelButton: McActionSheetAction(
-                onPressed: () => Navigator.of(popupContext).pop(),
-                child: Text(l10n.cancel),
-              ),
-            ),
-          ),
+          title: l10n.firstPageOnLaunch,
+          options: [
+            for (final (index, name) in pageNames.indexed)
+              McActionSheetOption(value: index, label: name),
+          ],
+          selectedValue: settings.pageIndex,
+          cancelText: l10n.cancel,
         );
         if (selected != null) {
           await settingsStore.setPageIndex(selected);

@@ -228,7 +228,7 @@ void main() {
           .widget<RefreshIndicator>(find.byType(RefreshIndicator))
           .onRefresh();
       await tester.pump();
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(McLoading), findsOneWidget);
 
       balance.complete(null);
       await refresh;

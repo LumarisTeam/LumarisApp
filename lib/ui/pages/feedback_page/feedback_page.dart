@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:feedback_sdk/feedback_sdk.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
@@ -250,91 +249,16 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
   }
 
   Widget _buildImageGrid(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (var i = 0; i < _images.length; i++) _buildImageThumb(context, i),
-        if (_images.length < _config.maxImageCount) _buildAddTile(context),
-      ],
-    );
-  }
-
-  Widget _buildAddTile(BuildContext context) {
-    final colors = context.mc.colors;
-    return McAnimatedButton(
-      onTap: _pickImages,
-      scaleOnPress: 0.96,
-      child: Container(
-        width: 88,
-        height: 88,
-        decoration: BoxDecoration(
-          color: colors.cardBackground,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colors.separator),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              CupertinoIcons.photo_on_rectangle,
-              color: colors.secondaryLabel,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              context.l10n.feedbackAddImage,
-              style: TextStyle(fontSize: 11, color: colors.secondaryLabel),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildImageThumb(BuildContext context, int index) {
-    return Stack(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Image.memory(
-            _images[index].bytes,
-            width: 88,
-            height: 88,
-            fit: BoxFit.cover,
-          ),
-        ),
-        Positioned(
-          top: 0,
-          right: 0,
-          child: Semantics(
-            button: true,
-            label: '${context.l10n.delete} ${index + 1}',
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => _removeImage(index),
-              child: SizedBox.square(
-                dimension: McSpacing.minTouchTarget,
-                child: Align(
-                  alignment: Alignment.topRight,
-                  child: Container(
-                    margin: const EdgeInsets.all(4),
-                    padding: const EdgeInsets.all(2),
-                    decoration: const BoxDecoration(
-                      color: Colors.black54,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      CupertinoIcons.xmark,
-                      size: 14,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+    final l10n = context.l10n;
+    return McImagePickerGrid(
+      images: [for (final image in _images) MemoryImage(image.bytes)],
+      maxCount: _config.maxImageCount,
+      onAdd: _pickImages,
+      onRemove: _removeImage,
+      addLabel: l10n.feedbackAddImage,
+      addSemanticLabel: l10n.feedbackAddImage,
+      removeSemanticLabel: l10n.delete,
+      enabled: !_submitting,
     );
   }
 }

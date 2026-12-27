@@ -497,38 +497,21 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
   }
 
   Future<void> _showCourseActions(CourseModel course) async {
-    final colors = context.mc.colors;
     final l10n = context.l10n;
-
-    final action = await showCupertinoModalPopup<_CustomCourseAction>(
+    final action = await showMcActionSheet(
       context: context,
-      builder: (popupContext) => MediaQuery(
-        data: MediaQuery.of(
-          popupContext,
-        ).copyWith(platformBrightness: colors.brightness),
-        child: McActionSheet(
-          actions: [
-            McActionSheetAction(
-              onPressed: () =>
-                  Navigator.of(popupContext).pop(_CustomCourseAction.edit),
-              child: Text(
-                l10n.editCourse,
-                style: TextStyle(color: colors.label),
-              ),
-            ),
-            McActionSheetAction(
-              isDestructiveAction: true,
-              onPressed: () =>
-                  Navigator.of(popupContext).pop(_CustomCourseAction.delete),
-              child: Text(l10n.deleteCourse),
-            ),
-          ],
-          cancelButton: McActionSheetAction(
-            onPressed: () => Navigator.of(popupContext).pop(),
-            child: Text(l10n.cancel),
-          ),
+      options: [
+        McActionSheetOption(
+          value: _CustomCourseAction.edit,
+          label: l10n.editCourse,
         ),
-      ),
+        McActionSheetOption(
+          value: _CustomCourseAction.delete,
+          label: l10n.deleteCourse,
+          isDestructive: true,
+        ),
+      ],
+      cancelText: l10n.cancel,
     );
     if (!mounted) return;
 

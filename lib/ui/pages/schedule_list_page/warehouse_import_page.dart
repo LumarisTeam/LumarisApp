@@ -1,5 +1,4 @@
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoActivityIndicator, CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:curriculum/warehouse.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
@@ -65,7 +64,7 @@ class _WarehouseImportPageState extends State<WarehouseImportPage> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return _LoadingState(message: l10n.loadingSchoolList);
+            return Center(child: McLoading(message: l10n.loadingSchoolList));
           }
           if (snapshot.hasError) {
             final error = snapshot.error;
@@ -350,26 +349,6 @@ class _SchoolTile extends StatelessWidget {
   }
 }
 
-class _LoadingState extends StatelessWidget {
-  const _LoadingState({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const CupertinoActivityIndicator(radius: 14),
-          const SizedBox(height: 16),
-          Text(message),
-        ],
-      ),
-    );
-  }
-}
-
 class _ErrorState extends StatelessWidget {
   const _ErrorState({
     required this.message,
@@ -386,15 +365,12 @@ class _ErrorState extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(CupertinoIcons.wifi_slash, size: 40),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            McButton.primary(onPressed: onRetry, child: Text(retryLabel)),
-          ],
+        child: McEmpty.retry(
+          card: false,
+          icon: CupertinoIcons.wifi_slash,
+          title: message,
+          retryLabel: retryLabel,
+          onRetry: () async => onRetry(),
         ),
       ),
     );

@@ -217,64 +217,19 @@ class _ScorePageState extends ConsumerState<ScorePage>
   }
 
   Future<void> _showLabelSettings() async {
-    final brightness = context.mc.colors.brightness;
-    await showCupertinoModalPopup<void>(
+    final l10n = context.l10n;
+    final calendarLabels = await showMcActionSheet<bool>(
       context: context,
-      builder: (popupContext) => MediaQuery(
-        data: MediaQuery.of(
-          popupContext,
-        ).copyWith(platformBrightness: brightness),
-        child: McActionSheet(
-          title: Text(context.l10n.scoreSemesterFormat),
-          actions: [
-            McActionSheetAction(
-              onPressed: () {
-                _setLabelPreference(false);
-                Navigator.of(popupContext).pop();
-              },
-              child: _labelFormatOption(
-                context.l10n.scoreFormatGrade,
-                isSelected: !_calendarLabels,
-              ),
-            ),
-            McActionSheetAction(
-              onPressed: () {
-                _setLabelPreference(true);
-                Navigator.of(popupContext).pop();
-              },
-              child: _labelFormatOption(
-                context.l10n.scoreFormatCalendar,
-                isSelected: _calendarLabels,
-              ),
-            ),
-          ],
-          cancelButton: McActionSheetAction(
-            onPressed: () => Navigator.of(popupContext).pop(),
-            child: Text(context.l10n.cancel),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _labelFormatOption(String label, {required bool isSelected}) {
-    final colors = context.mc.colors;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? colors.primary : colors.label,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-          ),
-        ),
-        if (isSelected) ...[
-          const SizedBox(width: 8),
-          Icon(CupertinoIcons.check_mark, size: 18, color: colors.primary),
-        ],
+      title: l10n.scoreSemesterFormat,
+      options: [
+        McActionSheetOption(value: false, label: l10n.scoreFormatGrade),
+        McActionSheetOption(value: true, label: l10n.scoreFormatCalendar),
       ],
+      selectedValue: _calendarLabels,
+      cancelText: l10n.cancel,
     );
+    if (calendarLabels == null || !mounted) return;
+    _setLabelPreference(calendarLabels);
   }
 
   void _handleFoolishMode() {

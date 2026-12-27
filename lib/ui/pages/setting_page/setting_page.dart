@@ -319,57 +319,20 @@ class _SettingPageState extends ConsumerState<SettingPage> {
   ) async {
     final colors = context.mc.colors;
     final current = settingsStore.themeColor;
-    final selected = await showCupertinoModalPopup<AppThemeColor>(
+    final selected = await showMcActionSheet<AppThemeColor>(
       context: context,
-      builder: (popupContext) => MediaQuery(
-        data: MediaQuery.of(
-          popupContext,
-        ).copyWith(platformBrightness: colors.brightness),
-        child: McActionSheet(
-          title: Text(context.l10n.appThemeColor),
-          actions: [
-            for (final color in AppThemeColor.values)
-              McActionSheetAction(
-                onPressed: () => Navigator.of(popupContext).pop(color),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 20,
-                      height: 20,
-                      decoration: BoxDecoration(
-                        color: color.colorsFor(colors.brightness).primary,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      _themeColorLabel(context, color),
-                      style: TextStyle(
-                        color: color == current ? colors.primary : colors.label,
-                        fontWeight: color == current
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                      ),
-                    ),
-                    if (color == current) ...[
-                      const SizedBox(width: 8),
-                      Icon(
-                        CupertinoIcons.check_mark,
-                        size: 18,
-                        color: colors.primary,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-          ],
-          cancelButton: McActionSheetAction(
-            onPressed: () => Navigator.of(popupContext).pop(),
-            child: Text(context.l10n.cancel),
+      title: context.l10n.appThemeColor,
+      options: [
+        for (final color in AppThemeColor.values)
+          McActionSheetOption(
+            value: color,
+            label: _themeColorLabel(context, color),
+            icon: CupertinoIcons.circle_fill,
+            iconColor: color.colorsFor(colors.brightness).primary,
           ),
-        ),
-      ),
+      ],
+      selectedValue: current,
+      cancelText: context.l10n.cancel,
     );
     if (selected != null) await settingsStore.setThemeColor(selected);
   }
@@ -562,42 +525,21 @@ class _SettingPageState extends ConsumerState<SettingPage> {
 
   Future<WidgetSetupType?> _showWidgetTypePicker(BuildContext context) {
     final l10n = context.l10n;
-    final colors = context.mc.colors;
-    final brightness = colors.brightness;
-
-    return showCupertinoModalPopup<WidgetSetupType>(
+    return showMcActionSheet<WidgetSetupType>(
       context: context,
-      builder: (popupContext) => MediaQuery(
-        data: MediaQuery.of(
-          popupContext,
-        ).copyWith(platformBrightness: brightness),
-        child: McActionSheet(
-          title: Text(l10n.addToDesktop),
-          message: Text(l10n.widgetSetupTitle),
-          actions: [
-            McActionSheetAction(
-              onPressed: () =>
-                  Navigator.of(popupContext).pop(WidgetSetupType.today),
-              child: Text(
-                l10n.todayScheduleLabel,
-                style: TextStyle(color: colors.label),
-              ),
-            ),
-            McActionSheetAction(
-              onPressed: () =>
-                  Navigator.of(popupContext).pop(WidgetSetupType.tomorrow),
-              child: Text(
-                l10n.tomorrowSchedule,
-                style: TextStyle(color: colors.label),
-              ),
-            ),
-          ],
-          cancelButton: McActionSheetAction(
-            onPressed: () => Navigator.of(popupContext).pop(),
-            child: Text(l10n.cancel),
-          ),
+      title: l10n.addToDesktop,
+      message: l10n.widgetSetupTitle,
+      options: [
+        McActionSheetOption(
+          value: WidgetSetupType.today,
+          label: l10n.todayScheduleLabel,
         ),
-      ),
+        McActionSheetOption(
+          value: WidgetSetupType.tomorrow,
+          label: l10n.tomorrowSchedule,
+        ),
+      ],
+      cancelText: l10n.cancel,
     );
   }
 
@@ -788,54 +730,18 @@ class _SettingPageState extends ConsumerState<SettingPage> {
     SettingsStore settingsStore,
   ) async {
     final l10n = context.l10n;
-    final colors = context.mc.colors;
-    final brightness = colors.brightness;
-    final currentMode = settingsStore.themeMode;
-
-    final selected = await showCupertinoModalPopup<ThemeMode>(
+    final selected = await showMcActionSheet<ThemeMode>(
       context: context,
-      builder: (popupContext) => MediaQuery(
-        data: MediaQuery.of(
-          popupContext,
-        ).copyWith(platformBrightness: brightness),
-        child: McActionSheet(
-          title: Text(l10n.appearance),
-          actions: [
-            for (final mode in ThemeMode.values)
-              McActionSheetAction(
-                onPressed: () => Navigator.of(popupContext).pop(mode),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      _themeModeLabel(context, mode),
-                      style: TextStyle(
-                        color: mode == currentMode
-                            ? colors.primary
-                            : colors.label,
-                        fontWeight: mode == currentMode
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                      ),
-                    ),
-                    if (mode == currentMode) ...[
-                      const SizedBox(width: 8),
-                      Icon(
-                        CupertinoIcons.check_mark,
-                        size: 18,
-                        color: colors.primary,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-          ],
-          cancelButton: McActionSheetAction(
-            onPressed: () => Navigator.of(popupContext).pop(),
-            child: Text(l10n.cancel),
+      title: l10n.appearance,
+      options: [
+        for (final mode in ThemeMode.values)
+          McActionSheetOption(
+            value: mode,
+            label: _themeModeLabel(context, mode),
           ),
-        ),
-      ),
+      ],
+      selectedValue: settingsStore.themeMode,
+      cancelText: l10n.cancel,
     );
 
     if (selected != null) {

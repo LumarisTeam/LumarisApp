@@ -248,11 +248,7 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
                   ],
                 )
               else if (electricityState.isLoading)
-                const SizedBox(
-                  width: 36,
-                  height: 36,
-                  child: CircularProgressIndicator(),
-                )
+                const McLoading()
               else
                 Text(
                   l10n.electricityNoData,
@@ -734,42 +730,21 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
 
   Future<void> _showRefreshDialog() async {
     final l10n = context.l10n;
-    final colors = context.mc.colors;
-    final brightness = colors.brightness;
-
-    final action = await showCupertinoModalPopup<_ElectricityAction>(
+    final action = await showMcActionSheet(
       context: context,
-      builder: (popupContext) => MediaQuery(
-        data: MediaQuery.of(
-          popupContext,
-        ).copyWith(platformBrightness: brightness),
-        child: McActionSheet(
-          title: Text(l10n.electricityManagement),
-          message: Text(l10n.chooseAction),
-          actions: [
-            McActionSheetAction(
-              onPressed: () =>
-                  Navigator.of(popupContext).pop(_ElectricityAction.refresh),
-              child: Text(
-                l10n.refreshData,
-                style: TextStyle(color: colors.label),
-              ),
-            ),
-            McActionSheetAction(
-              onPressed: () =>
-                  Navigator.of(popupContext).pop(_ElectricityAction.changeRoom),
-              child: Text(
-                l10n.changeRoom,
-                style: TextStyle(color: colors.label),
-              ),
-            ),
-          ],
-          cancelButton: McActionSheetAction(
-            onPressed: () => Navigator.of(popupContext).pop(),
-            child: Text(l10n.cancel),
-          ),
+      title: l10n.electricityManagement,
+      message: l10n.chooseAction,
+      options: [
+        McActionSheetOption(
+          value: _ElectricityAction.refresh,
+          label: l10n.refreshData,
         ),
-      ),
+        McActionSheetOption(
+          value: _ElectricityAction.changeRoom,
+          label: l10n.changeRoom,
+        ),
+      ],
+      cancelText: l10n.cancel,
     );
     if (!mounted) return;
 

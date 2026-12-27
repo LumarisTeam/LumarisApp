@@ -3,6 +3,7 @@ import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 
+/// [McLoading] with the app's default texts, page padding and an optional card.
 class LoadingStateView extends StatelessWidget {
   final String? title;
   final String? subtitle;
@@ -19,18 +20,15 @@ class LoadingStateView extends StatelessWidget {
     this.padding = const EdgeInsets.all(24),
   });
 
-  String _resolveTitle(BuildContext context) =>
-      title ?? context.l10n.loadingDefaultTitle;
-  String _resolveSubtitle(BuildContext context) =>
-      subtitle ?? context.l10n.loadingDefaultSubtitle;
-
   @override
   Widget build(BuildContext context) {
     final colors = context.mc.colors;
 
-    Widget content = AnimatedSwitcher(
-      duration: McMotion.standard,
-      child: compact ? _buildCompact(context) : _buildFull(context),
+    Widget content = McLoading(
+      key: ValueKey(compact ? 'loading_compact' : 'loading_full'),
+      title: title ?? context.l10n.loadingDefaultTitle,
+      message: subtitle ?? context.l10n.loadingDefaultSubtitle,
+      compact: compact,
     );
 
     if (showCard) {
@@ -48,83 +46,6 @@ class LoadingStateView extends StatelessWidget {
     return Padding(
       padding: padding,
       child: Center(child: content),
-    );
-  }
-
-  Widget _buildFull(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Column(
-      key: const ValueKey('loading_full'),
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const CupertinoActivityIndicator(radius: 16),
-        const SizedBox(height: 24),
-        Text(
-          _resolveTitle(context),
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: colorScheme.onSurface,
-            letterSpacing: -0.5,
-          ),
-        ),
-        if (_resolveSubtitle(context).isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(
-            _resolveSubtitle(context),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurface.withValues(alpha: 0.6), // 提升文字对比度
-              height: 1.4,
-              letterSpacing: -0.2,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildCompact(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Row(
-      key: const ValueKey('loading_compact'),
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const CupertinoActivityIndicator(radius: 10),
-        const SizedBox(width: 14),
-        Flexible(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _resolveTitle(context),
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
-                  letterSpacing: -0.3,
-                ),
-              ),
-              if (_resolveSubtitle(context).isNotEmpty) ...[
-                const SizedBox(height: 2),
-                Text(
-                  _resolveSubtitle(context),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.6),
-                    height: 1.3,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
