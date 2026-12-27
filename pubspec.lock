@@ -1067,11 +1067,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.6.2"
-      resolved-ref: "0db21b0fb4b0d3fec0b82da0fd6989d41b40bc3f"
+      ref: "v0.7.0"
+      resolved-ref: "63d2604a7efc3db985fe7b93ef8fa7742ae9d262"
       url: "https://github.com/LumarisTeam/luamris_ui.git"
     source: git
-    version: "0.6.2"
+    version: "0.7.0"
   matcher:
     dependency: transitive
     description:
