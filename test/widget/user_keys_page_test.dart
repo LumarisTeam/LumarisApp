@@ -172,7 +172,7 @@ void main() {
           await pumpPage(tester, page(calendar: calendar), signedIn: false);
           expect(find.text('登录教务系统'), findsOneWidget);
           expect(find.textContaining('登录西建大本科教务账号后'), findsOneWidget);
-          expect(find.text('创建 MCP 密钥'), findsNothing);
+          expect(find.text('创建密钥'), findsNothing);
           expect(find.text('生成订阅链接'), findsNothing);
           expect(server.requests, isEmpty);
         },
@@ -186,7 +186,7 @@ void main() {
       );
       await pumpPage(tester, page(calendar: false));
       expect(find.textContaining('当前账号暂不支持个人密钥'), findsOneWidget);
-      expect(find.text('创建 MCP 密钥'), findsNothing);
+      expect(find.text('创建密钥'), findsNothing);
       expect(server.requests, isEmpty);
     });
 
@@ -223,25 +223,30 @@ void main() {
       final container = await pumpPage(tester, page(), signedIn: false);
       (container.read(userStoreProvider.notifier) as _User).signIn();
       await tester.pumpAndSettle();
-      expect(find.text('later · 光序 MCP'), findsOneWidget);
+      expect(find.text('later'), findsOneWidget);
     });
   });
 
   group('list', () {
-    testPage(
-      'should_list_both_purposes_and_due_soon_status_in_unified_management',
-      (tester) async {
-        server
-          ..addKey('cal', purpose: 'cal', expiresIn: const Duration(days: 2))
-          ..addKey('mcp', expiresIn: const Duration(days: 2));
-        await pumpPage(tester, page());
-        expect(find.text('用户密钥'), findsOneWidget);
-        expect(find.text('cal · 日历订阅'), findsOneWidget);
-        expect(find.text('mcp · 光序 MCP'), findsOneWidget);
-        expect(find.textContaining('七天内到期'), findsNWidgets(2));
-        expect(server.calls('POST', '/v1/me/keys'), isEmpty);
-      },
-    );
+    testPage('should_list_scopes_and_due_soon_status_in_unified_management', (
+      tester,
+    ) async {
+      server
+        ..addKey(
+          'cal',
+          scopes: ['calendar:read'],
+          expiresIn: const Duration(days: 2),
+        )
+        ..addKey('mcp', expiresIn: const Duration(days: 2));
+      await pumpPage(tester, page());
+      expect(find.text('用户密钥'), findsOneWidget);
+      expect(find.text('cal'), findsOneWidget);
+      expect(find.text('mcp'), findsOneWidget);
+      expect(find.textContaining('日历订阅\n有效'), findsOneWidget);
+      expect(find.textContaining('课程\n有效'), findsOneWidget);
+      expect(find.textContaining('七天内到期'), findsNWidgets(2));
+      expect(server.calls('POST', '/v1/me/keys'), isEmpty);
+    });
 
     testPage('should_show_times_in_local_time', (tester) async {
       final used = DateTime.utc(2026, 12, 26, 23, 30, 15, 123);
@@ -255,7 +260,7 @@ void main() {
     testPage('should_show_empty_state_when_there_are_no_keys', (tester) async {
       await pumpPage(tester, page());
       expect(find.text('还没有授权'), findsOneWidget);
-      expect(find.textContaining('没有可用的共享数据'), findsNothing);
+      expect(find.textContaining('部分已授权的数据还不可用'), findsNothing);
     });
 
     testPage('should_offer_retry_when_list_fails_and_recover', (tester) async {
@@ -270,7 +275,7 @@ void main() {
 
       server.intercept = null;
       await tapText(tester, '重试');
-      expect(find.text('a · 光序 MCP'), findsOneWidget);
+      expect(find.text('a'), findsOneWidget);
       expect(find.text('重试'), findsNothing);
     });
   });
@@ -292,7 +297,7 @@ void main() {
       server.addKey('a');
       final revision = AuthSessionGuard.revision.value;
       await pumpPage(tester, page());
-      expect(find.text('a · 光序 MCP'), findsOneWidget);
+      expect(find.text('a'), findsOneWidget);
       expect(loginAttempts, 1);
       expect(
         server
@@ -326,7 +331,7 @@ void main() {
         );
       };
       await pumpPage(tester, page());
-      expect(find.text('a · 光序 MCP'), findsOneWidget);
+      expect(find.text('a'), findsOneWidget);
       expect(server.calls('POST', '/v1/me/keys/session'), hasLength(2));
       expect(loginAttempts, 0);
     });
@@ -336,23 +341,23 @@ void main() {
     testPage('should_warn_when_active_keys_have_no_data', (tester) async {
       server.addKey('a');
       await pumpPage(tester, page());
-      expect(find.textContaining('没有可用的共享数据'), findsOneWidget);
+      expect(find.textContaining('部分已授权的数据还不可用'), findsOneWidget);
 
       await tapText(tester, '更新共享数据');
       await drainToast(tester);
-      expect(find.textContaining('没有可用的共享数据'), findsNothing);
+      expect(find.textContaining('部分已授权的数据还不可用'), findsNothing);
       expect(find.text('数据有效至'), findsOneWidget);
     });
 
     testPage('should_warn_when_data_has_expired', (tester) async {
       server
         ..addKey('a')
-        ..syncStatus = {
-          'syncedAt': '2026-01-01T00:00:00Z',
-          'expiresAt': '2026-01-31T00:00:00Z',
-        };
+        ..snapshots['courses:read'] = (
+          syncedAt: DateTime.utc(2026),
+          expiresAt: DateTime.utc(2026, 1, 31),
+        );
       await pumpPage(tester, page());
-      expect(find.textContaining('没有可用的共享数据'), findsOneWidget);
+      expect(find.textContaining('部分已授权的数据还不可用'), findsOneWidget);
     });
 
     testPage('should_tolerate_servers_without_the_status_endpoint', (
@@ -365,9 +370,9 @@ void main() {
             ? FakeUserKeyServer.fail(request, 404)
             : null;
       await pumpPage(tester, page());
-      expect(find.text('a · 光序 MCP'), findsOneWidget);
+      expect(find.text('a'), findsOneWidget);
       expect(find.text('重试'), findsNothing);
-      expect(find.text('上次更新'), findsNothing);
+      expect(find.textContaining('上次更新'), findsNothing);
       expect(find.text('更新共享数据'), findsOneWidget);
     });
   });
@@ -466,13 +471,13 @@ void main() {
     testPage('should_reject_names_longer_than_80_utf16_units', (tester) async {
       await pumpPage(tester, page(calendar: true));
       await tapText(tester, '生成订阅链接');
-      await tester.enterText(find.byType(McField), '😀' * 41);
+      await tester.enterText(find.byKey(const ValueKey('key-name')), '😀' * 41);
       await tester.pumpAndSettle();
       expect(find.textContaining('名称最多 80 个字符'), findsOneWidget);
       await tapText(tester, '确认生成');
       expect(creates(), isEmpty);
 
-      await tester.enterText(find.byType(McField), '😀' * 40);
+      await tester.enterText(find.byKey(const ValueKey('key-name')), '😀' * 40);
       await tester.pumpAndSettle();
       await tapText(tester, '确认生成');
       expect(creates(), hasLength(1));
@@ -494,10 +499,157 @@ void main() {
     });
   });
 
+  group('permissions', () {
+    testPage('should_create_key_with_selected_scopes_and_purpose', (
+      tester,
+    ) async {
+      await pumpPage(tester, page(calendar: false));
+      await tapText(tester, '创建密钥');
+      // 日历只能单独使用，不出现在可勾选的列表中；敏感数据有说明。
+      expect(find.byKey(const ValueKey('scope-calendar:read')), findsNothing);
+      expect(find.text('内容较敏感，只交给信任的软件'), findsOneWidget);
+      expect(find.text('以后新增的数据'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('key-purpose')),
+        ' 宿舍电脑的 Claude ',
+      );
+      await tapKey(tester, 'scope-courses:read');
+      await tapKey(tester, 'scope-exams:read');
+      expect(
+        tester
+            .widget<McButton>(find.widgetWithText(McButton, '确认生成'))
+            .onPressed,
+        isNull,
+      );
+      // 座位号依赖考试安排，勾选时一并勾上。
+      await tapKey(tester, 'scope-exams.seat:read');
+      await tapKey(tester, 'scope-scores:read');
+      await tapText(tester, '确认生成');
+
+      final request = server.calls('POST', '/v1/me/keys').single.data as Map;
+      const scopes = ['exams.seat:read', 'exams:read', 'scores:read'];
+      expect(request['scopes'], scopes);
+      expect(request['purpose'], '宿舍电脑的 Claude');
+      expect(server.calls('POST', '/v1/me/sync').single.data['scopes'], scopes);
+      expect(find.text('复制 MCP 配置'), findsOneWidget);
+      await tapText(tester, '完成');
+      expect(
+        find.textContaining('宿舍电脑的 Claude\n考试座位号、考试安排、成绩、绩点和学分'),
+        findsOneWidget,
+      );
+    });
+
+    testPage('should_deselect_seats_when_exams_are_deselected', (tester) async {
+      await pumpPage(tester, page(calendar: false));
+      await tapText(tester, '创建密钥');
+      await tapKey(tester, 'scope-exams.seat:read');
+      await tapKey(tester, 'scope-exams:read');
+      await tapText(tester, '确认生成');
+      expect(server.calls('POST', '/v1/me/keys').single.data['scopes'], [
+        'courses:read',
+      ]);
+    });
+
+    testPage('should_create_key_and_name_data_that_failed_to_sync', (
+      tester,
+    ) async {
+      server.failing.add('exams:read');
+      await pumpPage(tester, page(calendar: false));
+      await tapText(tester, '创建密钥');
+      await tapText(tester, '确认生成');
+      expect(find.text('已生成'), findsOneWidget);
+      await tapText(tester, '完成');
+      expect(find.textContaining('暂时没有更新成功：考试安排'), findsOneWidget);
+      expect(find.text('尚未更新'), findsOneWidget);
+    });
+
+    testPage('should_confirm_before_adding_scopes_and_sync_them', (
+      tester,
+    ) async {
+      server.addKey('a', name: '电脑');
+      await pumpPage(tester, page());
+      await tapKey(tester, 'edit-key-a');
+      await tapKey(tester, 'scope-scores:read');
+      await tapText(tester, '保存修改');
+      expect(find.textContaining('将增加：成绩、绩点和学分'), findsOneWidget);
+      await tapText(tester, '取消');
+      expect(server.calls('PATCH', '/v1/me/keys/a'), isEmpty);
+
+      await tapKey(tester, 'edit-key-a');
+      await tapKey(tester, 'scope-scores:read');
+      await tapText(tester, '保存修改');
+      await tapText(tester, '增加权限');
+      expect(server.calls('PATCH', '/v1/me/keys/a').single.data, {
+        'scopes': ['courses:read', 'scores:read'],
+      });
+      expect(server.calls('POST', '/v1/me/sync'), hasLength(1));
+      expect(server.snapshots.keys, contains('scores:read'));
+      await drainToast(tester);
+    });
+
+    testPage('should_remove_scopes_without_confirmation_or_sync', (
+      tester,
+    ) async {
+      server.addKey('a', scopes: ['courses:read', 'scores:read']);
+      await pumpPage(tester, page());
+      await tapKey(tester, 'edit-key-a');
+      await tapKey(tester, 'scope-scores:read');
+      await tapText(tester, '保存修改');
+      expect(server.calls('PATCH', '/v1/me/keys/a').single.data, {
+        'scopes': ['courses:read'],
+      });
+      expect(server.calls('POST', '/v1/me/sync'), isEmpty);
+      expect(find.text('密钥已更新'), findsOneWidget);
+      await drainToast(tester);
+    });
+
+    testPage('should_only_edit_notes_of_calendar_and_revoked_keys', (
+      tester,
+    ) async {
+      server
+        ..addKey('cal', scopes: ['calendar:read'])
+        ..addKey('old');
+      server.keys.last['revokedAt'] = '2026-12-26T00:00:00Z';
+      await pumpPage(tester, page());
+      for (final id in ['cal', 'old']) {
+        await tapKey(tester, 'edit-key-$id');
+        expect(find.text('可以读取的数据'), findsNothing);
+        await tester.enterText(
+          find.byKey(const ValueKey('key-purpose')),
+          '备注 $id',
+        );
+        await tester.pumpAndSettle();
+        await tapText(tester, '保存修改');
+        expect(server.calls('PATCH', '/v1/me/keys/$id').single.data, {
+          'purpose': '备注 $id',
+        });
+        await drainToast(tester);
+      }
+    });
+
+    testPage('should_send_nothing_when_nothing_changed', (tester) async {
+      server.addKey('a');
+      await pumpPage(tester, page());
+      await tapKey(tester, 'edit-key-a');
+      await tapText(tester, '保存修改');
+      expect(server.calls('PATCH', '/v1/me/keys/a'), isEmpty);
+    });
+
+    testPage('should_show_error_when_scopes_cannot_be_loaded', (tester) async {
+      server.intercept = (request) => request.path == '/v1/me/keys/scopes'
+          ? FakeUserKeyServer.fail(request, 500)
+          : null;
+      await pumpPage(tester, page(calendar: false));
+      await tapText(tester, '创建密钥');
+      expect(find.text('确认生成'), findsNothing);
+      expect(find.text('重试'), findsOneWidget);
+    });
+  });
+
   group('details', () {
     testPage('should_retrieve_show_and_copy_original_key', (tester) async {
       server.addKey('same', name: '电脑');
-      const secret = 'lum_mcp_same.fake';
+      const secret = 'lum_key_XAUAT.same.fake';
       await pumpPage(tester, page());
       await tapKey(tester, 'view-key-same');
       expect(server.requests.where((r) => r.path.endsWith('/reveal')), [
@@ -542,7 +694,7 @@ void main() {
         await tapKey(tester, 'view-key-a');
         await tapText(tester, '测试连接');
         expect(tester.takeException(), isNull);
-        expect(probe.tokens, ['lum_mcp_a.fake']);
+        expect(probe.tokens, ['lum_key_XAUAT.a.fake']);
         expect(
           find.textContaining(failure == null ? '连接成功' : '鉴权失败'),
           findsOneWidget,
@@ -553,14 +705,14 @@ void main() {
     testPage('should_copy_calendar_link_with_the_same_original_key', (
       tester,
     ) async {
-      server.addKey('same', purpose: 'cal');
+      server.addKey('same', scopes: ['calendar:read']);
       await pumpPage(tester, page());
       await tapKey(tester, 'view-key-same');
       await tapText(tester, '复制订阅链接');
       final link = Uri.parse(copied!);
       expect(link.origin, 'https://xauatapi.xauat.site');
       expect(link.path, '/v1/calendar/feed.ics');
-      expect(link.queryParameters['token'], 'lum_cal_same.fake');
+      expect(link.queryParameters['token'], 'lum_key_XAUAT.same.fake');
       expect(find.text('复制 MCP 配置'), findsNothing);
       await drainToast(tester);
     });
@@ -583,7 +735,7 @@ void main() {
             () => tester.binding.defaultBinaryMessenger
                 .setMockMethodCallHandler(channel, null),
           );
-          server.addKey('same', purpose: 'cal');
+          server.addKey('same', scopes: ['calendar:read']);
           await pumpPage(tester, page());
           await tapKey(tester, 'view-key-same');
           expect(find.textContaining('通过URL添加'), findsNothing);
@@ -603,7 +755,7 @@ void main() {
       'should_explain_legacy_digest_only_key_without_creating_replacement',
       (tester) async {
         server
-          ..addKey('old', purpose: 'cal')
+          ..addKey('old', scopes: ['calendar:read'])
           ..intercept = (request) => request.path.endsWith('/reveal')
               ? FakeUserKeyServer.fail(request, 410, 'secret_not_retained')
               : null;
@@ -666,8 +818,8 @@ void main() {
       server.addKey('after');
       AuthSessionGuard.notifyIdentityChanged();
       await tester.pumpAndSettle();
-      expect(find.text('before · 光序 MCP'), findsNothing);
-      expect(find.text('after · 光序 MCP'), findsOneWidget);
+      expect(find.text('before'), findsNothing);
+      expect(find.text('after'), findsOneWidget);
     });
 
     testPage('should_keep_stacked_pages_when_identity_changes', (tester) async {
@@ -685,7 +837,7 @@ void main() {
       );
       await tester.tap(find.text('home'));
       await tester.pumpAndSettle();
-      await tapText(tester, '创建 MCP 密钥');
+      await tapText(tester, '创建密钥');
       expect(find.byType(UserKeysPage, skipOffstage: false), findsNWidgets(2));
       await tapKey(tester, 'view-key-a');
       expect(find.text('用户密钥详情'), findsOneWidget);
@@ -727,7 +879,10 @@ void main() {
         await tapKey(tester, 'revoke-key-a');
         await tapText(tester, 'Zugriff widerrufen');
         expect(find.textContaining('weiterhin aktiv'), findsOneWidget);
-        await tapText(tester, 'MCP-Schlüssel erstellen');
+        await tapText(tester, 'Schlüssel erstellen');
+        await tapKey(tester, 'scope-exams.seat:read');
+        await tapText(tester, 'Abbrechen');
+        await tapKey(tester, 'edit-key-a');
         await tapText(tester, 'Abbrechen');
         await tapKey(tester, 'view-key-a');
         await tapText(tester, 'Verbindung testen');

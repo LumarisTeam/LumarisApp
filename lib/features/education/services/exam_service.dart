@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'auth_service.dart';
 import '../apis/exam_api.dart';
+import '../../user_keys/shared_data_refresh.dart';
 
 class ExamService {
   static Future<void> getExam({
@@ -30,6 +31,7 @@ class ExamService {
       );
       final prefs = PrefsService.instance;
       await prefs.setString(PrefsKeys.EXAM_DATA, jsonEncode(response.toJson()));
+      SharedDataRefresh.exams();
     } catch (e, stackTrace) {
       AppLogger.error('获取考试信息失败', error: e, stackTrace: stackTrace);
     }
@@ -59,6 +61,7 @@ class ExamService {
     );
     if (result.$1 && result.$2 != null) {
       await _updateCache(prefs, result.$2!, now);
+      SharedDataRefresh.exams();
     }
 
     return result.$3;

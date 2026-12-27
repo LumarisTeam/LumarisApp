@@ -3219,16 +3219,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accessKeysMcp => 'Lumaris MCP';
 
   @override
-  String get accessKeysCreate => 'MCP-Schlüssel erstellen';
+  String get accessKeysCreate => 'Schlüssel erstellen';
 
   @override
   String get accessKeysName => 'Name';
 
   @override
-  String get accessKeysCourses => 'Kurse lesen';
+  String get accessKeysCourses => 'Kurse';
 
   @override
-  String get accessKeysExams => 'Prüfungen lesen';
+  String get accessKeysExams => 'Prüfungen';
 
   @override
   String get accessKeysCalendarConsent =>
@@ -3269,7 +3269,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get accessKeysMcpIntro =>
-      'Mit eigenen Schlüsseln können MCP-Clients Ihre synchronisierten Kurse oder Prüfungen lesen.';
+      'Erstellen Sie für jeden MCP-Client einen eigenen Schlüssel und wählen Sie, welche Daten er lesen darf.';
 
   @override
   String get accessKeysError =>
@@ -3402,7 +3402,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get accessKeysPublicHint =>
-      'Öffentliche Informationen zu Hochschule und App sind ohne Schlüssel abrufbar. Für eigene Kurse und Prüfungen brauchen Sie einen Schlüssel aus dem Abschnitt oben.';
+      'Öffentliche Informationen zu Hochschule und App sind ohne Schlüssel verfügbar. Für Ihre eigenen Daten brauchen Sie einen Schlüssel aus dem Abschnitt oben.';
 
   @override
   String get accessKeysSharedData => 'Geteilte Daten';
@@ -3418,7 +3418,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get accessKeysDataMissing =>
-      'Es sind keine geteilten Daten verfügbar. Kalender und MCP können Kurse und Prüfungen derzeit nicht lesen. Bitte aktualisieren Sie die geteilten Daten.';
+      'Einige freigegebene Daten sind noch nicht verfügbar. Kalender oder MCP können sie derzeit nicht lesen. Bitte aktualisieren Sie die geteilten Daten.';
 
   @override
   String get accessKeysSyncDone => 'Geteilte Daten aktualisiert';
@@ -3458,4 +3458,59 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get accessKeysNameTooLong =>
       'Höchstens 80 Zeichen. Ein Emoji kann als mehrere zählen.';
+
+  @override
+  String get accessKeysPurpose => 'Verwendungszweck (optional)';
+
+  @override
+  String get accessKeysPurposeHint =>
+      'Zum Beispiel „Claude auf meinem Laptop“. Nur eine Notiz für Sie, ohne Einfluss auf den Zugriff.';
+
+  @override
+  String get accessKeysPurposeTooLong => 'Höchstens 200 Zeichen.';
+
+  @override
+  String get accessKeysPermissions => 'Daten, die dieser Schlüssel lesen darf';
+
+  @override
+  String get accessKeysExamSeats => 'Sitzplatznummern bei Prüfungen';
+
+  @override
+  String get accessKeysScores => 'Noten, GPA und Leistungspunkte';
+
+  @override
+  String get accessKeysProgress => 'Studienfortschritt';
+
+  @override
+  String get accessKeysProgram => 'Kurse des Studienplans';
+
+  @override
+  String get accessKeysSensitive =>
+      'Sensibel. Nur an vertrauenswürdige Software weitergeben.';
+
+  @override
+  String get accessKeysEdit => 'Schlüssel bearbeiten';
+
+  @override
+  String get accessKeysEditSave => 'Änderungen speichern';
+
+  @override
+  String get accessKeysEdited => 'Schlüssel aktualisiert';
+
+  @override
+  String get accessKeysAddPermissions => 'Berechtigungen hinzufügen';
+
+  @override
+  String get accessKeysInactive =>
+      'Dieser Schlüssel ist widerrufen oder abgelaufen. Seine Berechtigungen lassen sich nicht mehr ändern.';
+
+  @override
+  String accessKeysAddPermissionsHint(String names) {
+    return 'Neu hinzu kommt: $names. Jede Software, die diesen Schlüssel bereits hat, kann diese Daten lesen.';
+  }
+
+  @override
+  String accessKeysSyncPartial(String names) {
+    return 'Nicht aktualisiert: $names. Andere Daten sind nicht betroffen. Versuchen Sie es später erneut.';
+  }
 }

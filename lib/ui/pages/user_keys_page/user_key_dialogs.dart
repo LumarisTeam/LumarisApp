@@ -6,63 +6,105 @@ import '../../../core/extensions/localization_extensions.dart';
 import '../../../features/mcp/services/mcp_config_generator.dart';
 import '../../../features/mcp/services/mcp_probe_service.dart';
 import '../../../features/user_keys/user_key_check_row.dart';
+import '../../../features/user_keys/user_key_scope.dart';
 import 'mcp_connection.dart';
 
-/// 创建密钥时用户确认的内容。
-typedef UserKeyDraft = ({String name, List<String> scopes, bool saveCopy});
+/// 创建或修改密钥时用户确认的内容。
+typedef UserKeyDraft = ({
+  String name,
+  String purpose,
+  List<String> scopes,
+  bool saveCopy,
+});
 
-/// 创建密钥的表单，确认后以 [UserKeyDraft] 关闭弹窗。
-class UserKeyCreateForm extends StatefulWidget {
-  const UserKeyCreateForm({
+/// 创建或修改密钥的表单，确认后以 [UserKeyDraft] 关闭弹窗。
+///
+/// [scopes] 为空时权限固定，用于日历订阅。
+class UserKeyForm extends StatefulWidget {
+  const UserKeyForm({
     super.key,
     required this.calendar,
-    required this.canSaveCopy,
+    this.scopes = const [],
+    this.canSaveCopy = false,
+    this.editing,
   });
 
   final bool calendar;
+  final List<UserKeyScope> scopes;
   final bool canSaveCopy;
 
+  /// 正在修改的密钥；为 null 时是创建。
+  final Map<String, dynamic>? editing;
+
   @override
-  State<UserKeyCreateForm> createState() => _UserKeyCreateFormState();
+  State<UserKeyForm> createState() => _UserKeyFormState();
 }
 
-class _UserKeyCreateFormState extends State<UserKeyCreateForm> {
+class _UserKeyFormState extends State<UserKeyForm> {
   /// 与服务端一致，按 UTF-16 长度计算。
   static const int _maxNameLength = 80;
+  static const int _maxPurposeLength = 200;
 
   TextEditingController? _name;
-  bool _course = true;
-  bool _exam = true;
+  late final TextEditingController _purpose = TextEditingController(
+    text: widget.editing?['purpose'] as String? ?? '',
+  );
+  late Set<String> _selected = _initialScopes();
   bool _saveCopy = false;
+
+  Set<String> _initialScopes() {
+    if (widget.editing case final key?) return userKeyScopes(key).toSet();
+    if (widget.calendar) return {UserKeyScope.calendar};
+    // 默认只勾选最常用的两项，其余由用户主动选择。
+    return {
+      for (final scope in widget.scopes)
+        if (scope.scope == UserKeyScope.courses ||
+            scope.scope == UserKeyScope.exams)
+          scope.scope,
+    };
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _name ??= TextEditingController(
-      text: widget.calendar ? context.l10n.accessKeysCalendar : 'MCP',
+      text:
+          widget.editing?['name'] as String? ??
+          (widget.calendar ? context.l10n.accessKeysCalendar : 'MCP'),
     );
   }
 
   @override
   void dispose() {
     _name?.dispose();
+    _purpose.dispose();
     super.dispose();
   }
+
+  void _submit() => Navigator.of(context).pop<UserKeyDraft>((
+    name: _name!.text.trim(),
+    purpose: _purpose.text.trim(),
+    scopes: _selected.toList()..sort(),
+    saveCopy: _saveCopy,
+  ));
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final creating = widget.editing == null;
     final name = _name!.text.trim();
     final valid =
         name.isNotEmpty &&
         name.length <= _maxNameLength &&
-        (widget.calendar || _course || _exam);
+        _purpose.text.trim().length <= _maxPurposeLength &&
+        _selected.isNotEmpty;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         McField.text(
+          key: const ValueKey('key-name'),
           controller: _name,
           label: l10n.accessKeysName,
           onChanged: (_) => setState(() {}),
@@ -71,17 +113,38 @@ class _UserKeyCreateFormState extends State<UserKeyCreateForm> {
               : null,
         ),
         const SizedBox(height: 8),
-        if (!widget.calendar) ...[
-          UserKeyCheckRow(
-            label: l10n.accessKeysCourses,
-            value: _course,
-            onChanged: (value) => setState(() => _course = value),
+        McField.text(
+          key: const ValueKey('key-purpose'),
+          controller: _purpose,
+          label: l10n.accessKeysPurpose,
+          onChanged: (_) => setState(() {}),
+          validator: (value) => (value ?? '').trim().length > _maxPurposeLength
+              ? l10n.accessKeysPurposeTooLong
+              : null,
+        ),
+        Text(l10n.accessKeysPurposeHint, style: McTextStyles.footnote(context)),
+        const SizedBox(height: 12),
+        if (widget.scopes.isNotEmpty) ...[
+          Text(
+            l10n.accessKeysPermissions,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
-          UserKeyCheckRow(
-            label: l10n.accessKeysExams,
-            value: _exam,
-            onChanged: (value) => setState(() => _exam = value),
-          ),
+          for (final scope in widget.scopes)
+            UserKeyCheckRow(
+              key: ValueKey('scope-${scope.scope}'),
+              label: scope.label(l10n),
+              hint: scope.sensitive ? l10n.accessKeysSensitive : null,
+              value: _selected.contains(scope.scope),
+              onChanged: (value) => setState(
+                () => _selected = UserKeyScope.toggle(
+                  widget.scopes,
+                  _selected,
+                  scope,
+                  value,
+                ),
+              ),
+            ),
+          const SizedBox(height: 8),
         ],
         if (widget.canSaveCopy)
           UserKeyCheckRow(
@@ -90,26 +153,22 @@ class _UserKeyCreateFormState extends State<UserKeyCreateForm> {
             value: _saveCopy,
             onChanged: (value) => setState(() => _saveCopy = value),
           ),
-        const SizedBox(height: 8),
-        Text(
-          widget.calendar
-              ? l10n.accessKeysCalendarConsent
-              : l10n.accessKeysMcpConsent,
-          style: McTextStyles.footnote(context),
-        ),
+        if (creating) ...[
+          const SizedBox(height: 8),
+          Text(
+            widget.calendar
+                ? l10n.accessKeysCalendarConsent
+                : l10n.accessKeysMcpConsent,
+            style: McTextStyles.footnote(context),
+          ),
+        ],
         const SizedBox(height: 18),
         McButton.primary(
           expand: true,
-          onPressed: valid
-              ? () => Navigator.of(context).pop<UserKeyDraft>((
-                  name: name,
-                  scopes: widget.calendar
-                      ? const ['calendar:read']
-                      : [if (_course) 'courses:read', if (_exam) 'exams:read'],
-                  saveCopy: _saveCopy,
-                ))
-              : null,
-          child: Text(l10n.accessKeysGenerate),
+          onPressed: valid ? _submit : null,
+          child: Text(
+            creating ? l10n.accessKeysGenerate : l10n.accessKeysEditSave,
+          ),
         ),
         const SizedBox(height: 10),
         McButton.secondary(
@@ -128,6 +187,7 @@ class UserKeySecretView extends StatefulWidget {
     super.key,
     required this.token,
     required this.origin,
+    required this.calendar,
     required this.onCopy,
     this.name,
     this.status,
@@ -137,6 +197,9 @@ class UserKeySecretView extends StatefulWidget {
 
   final String token;
   final String origin;
+
+  /// 日历订阅显示链接，其余显示 MCP 配置。
+  final bool calendar;
   final void Function(String text, String message) onCopy;
   final String? name;
 
@@ -153,8 +216,6 @@ class _UserKeySecretViewState extends State<UserKeySecretView> {
   bool _visible = false;
   bool _showGuide = false;
   String? _launchError;
-
-  bool get _calendar => widget.token.startsWith('lum_cal_');
 
   Uri get _feed => Uri.parse(widget.origin).replace(
     path: '/v1/calendar/feed.ics',
@@ -221,7 +282,7 @@ class _UserKeySecretViewState extends State<UserKeySecretView> {
           child: Text(l10n.accessKeysCopySecret),
         ),
         gap,
-        if (_calendar) ...[
+        if (widget.calendar) ...[
           McButton.secondary(
             expand: true,
             onPressed: _openCalendar,

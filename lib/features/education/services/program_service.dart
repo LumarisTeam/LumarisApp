@@ -3,6 +3,7 @@ import '../apis/program_api.dart';
 import '../models/edu_api_codes.dart';
 import '../models/program_module.dart';
 import '../models/plan_course.dart';
+import '../../user_keys/shared_data_refresh.dart';
 import 'education_write_guard.dart';
 
 class ProgramService {
@@ -22,6 +23,7 @@ class ProgramService {
     if (!EducationWriteGuard.isCurrent(session)) {
       throw AuthenticationException('登录状态已变更');
     }
+    SharedDataRefresh.progress();
     return modules;
   }
 
@@ -36,6 +38,7 @@ class ProgramService {
     if (!EducationWriteGuard.isCurrent(session)) {
       throw AuthenticationException('登录状态已变更');
     }
+    SharedDataRefresh.program();
     return courses;
   }
 
@@ -60,7 +63,9 @@ class ProgramService {
     if (!EducationWriteGuard.isCurrent(session)) {
       throw AuthenticationException('登录状态已变更');
     }
-    if (groups.isEmpty) {
+    if (groups.isNotEmpty) {
+      SharedDataRefresh.program();
+    } else {
       final courses = await getProgram(forceRefresh: forceRefresh);
       if (!EducationWriteGuard.isCurrent(session)) {
         throw AuthenticationException('登录状态已变更');

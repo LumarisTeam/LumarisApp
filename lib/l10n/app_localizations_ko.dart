@@ -3080,16 +3080,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get accessKeysMcp => 'Lumaris MCP';
 
   @override
-  String get accessKeysCreate => 'MCP 키 만들기';
+  String get accessKeysCreate => '키 만들기';
 
   @override
   String get accessKeysName => '이름';
 
   @override
-  String get accessKeysCourses => '강의 읽기';
+  String get accessKeysCourses => '강의';
 
   @override
-  String get accessKeysExams => '시험 읽기';
+  String get accessKeysExams => '시험';
 
   @override
   String get accessKeysCalendarConsent =>
@@ -3129,8 +3129,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '동기화된 강의와 시험을 캘린더에서 구독합니다. 먼저 구독 링크를 만드세요.';
 
   @override
-  String get accessKeysMcpIntro =>
-      '클라이언트별로 키를 만들어 MCP 클라이언트가 동기화된 강의나 시험을 읽게 할 수 있습니다.';
+  String get accessKeysMcpIntro => 'MCP 클라이언트마다 키를 따로 만들고 읽을 수 있는 데이터를 선택하세요.';
 
   @override
   String get accessKeysError =>
@@ -3258,7 +3257,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get accessKeysPublicHint =>
-      '학교와 앱의 공개 정보는 키 없이 조회할 수 있습니다. 내 강의와 시험을 읽으려면 위의 키가 필요합니다.';
+      '학교와 앱의 공개 정보는 키 없이 조회할 수 있습니다. 개인 데이터를 읽으려면 위의 키가 필요합니다.';
 
   @override
   String get accessKeysSharedData => '공유 데이터';
@@ -3274,7 +3273,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get accessKeysDataMissing =>
-      '사용할 수 있는 공유 데이터가 없어 캘린더와 MCP에서 강의와 시험을 읽을 수 없습니다. 공유 데이터를 업데이트하세요.';
+      '허용한 데이터 중 일부를 아직 사용할 수 없어 캘린더나 MCP에서 읽을 수 없습니다. 공유 데이터를 업데이트하세요.';
 
   @override
   String get accessKeysSyncDone => '공유 데이터를 업데이트했습니다';
@@ -3313,4 +3312,57 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get accessKeysNameTooLong => '최대 80자입니다. 이모지는 여러 글자로 계산될 수 있습니다.';
+
+  @override
+  String get accessKeysPurpose => '용도(선택)';
+
+  @override
+  String get accessKeysPurposeHint =>
+      '예: “내 노트북의 Claude”. 본인이 알아보기 위한 메모이며 권한에는 영향이 없습니다.';
+
+  @override
+  String get accessKeysPurposeTooLong => '최대 200자입니다.';
+
+  @override
+  String get accessKeysPermissions => '이 키로 읽을 수 있는 데이터';
+
+  @override
+  String get accessKeysExamSeats => '시험 좌석 번호';
+
+  @override
+  String get accessKeysScores => '성적, 평점, 학점';
+
+  @override
+  String get accessKeysProgress => '학업 진도';
+
+  @override
+  String get accessKeysProgram => '교육과정 과목';
+
+  @override
+  String get accessKeysSensitive => '민감한 내용입니다. 신뢰하는 소프트웨어에만 허용하세요.';
+
+  @override
+  String get accessKeysEdit => '키 수정';
+
+  @override
+  String get accessKeysEditSave => '변경 저장';
+
+  @override
+  String get accessKeysEdited => '키를 업데이트했습니다';
+
+  @override
+  String get accessKeysAddPermissions => '권한 추가';
+
+  @override
+  String get accessKeysInactive => '취소되었거나 만료된 키의 권한은 변경할 수 없습니다.';
+
+  @override
+  String accessKeysAddPermissionsHint(String names) {
+    return '추가: $names. 이 키를 이미 가진 모든 소프트웨어가 추가된 데이터를 읽을 수 있습니다.';
+  }
+
+  @override
+  String accessKeysSyncPartial(String names) {
+    return '업데이트하지 못했습니다: $names. 다른 데이터에는 영향이 없습니다. 나중에 다시 시도하세요.';
+  }
 }

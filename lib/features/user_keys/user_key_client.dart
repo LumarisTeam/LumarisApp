@@ -5,6 +5,7 @@ import '../education/services/auth_service.dart';
 import '../education/services/auth_session_guard.dart';
 import '../education/services/edu_http_client_manager.dart';
 import '../education/services/login_mode_service.dart';
+import 'user_key_scope.dart';
 
 /// 等待期间账号或学校已变化，结果必须丢弃。
 class UserKeyAccountChanged implements Exception {
@@ -16,10 +17,11 @@ class SchoolSessionUnavailable implements Exception {
   const SchoolSessionUnavailable();
 }
 
-/// 最近一次共享数据快照的时间；两项都为空表示没有可用快照。
+/// 一项已授权数据最近一次快照的时间；两项都为空表示没有可用快照。
 class UserKeySyncStatus {
-  const UserKeySyncStatus({this.syncedAt, this.expiresAt});
+  const UserKeySyncStatus({required this.scope, this.syncedAt, this.expiresAt});
 
+  final String scope;
   final DateTime? syncedAt;
   final DateTime? expiresAt;
 
@@ -101,28 +103,61 @@ class UserKeyClient {
     ];
   }
 
-  Future<void> sync() => _withSchoolCookie(
-    (cookie) => _authorized(
-      () => _dio.post<dynamic>(
-        '/v1/me/sync',
-        data: {'cookie': cookie},
-        options: Options(headers: {'xauat': cookie}),
-      ),
+  /// 本校可以授予的权限。
+  Future<List<UserKeyScope>> scopes() async {
+    final response = await _authorized(
+      () => _dio.get<List<dynamic>>('/v1/me/keys/scopes'),
+    );
+    return [
+      for (final item in response.data!)
+        UserKeyScope.fromJson(Map<String, dynamic>.from(item as Map)),
+    ];
+  }
+
+  /// 更新有效密钥已授权的数据，[scopes] 是即将创建的密钥还需要的权限，
+  /// [only] 不为空时只更新已授权数据中的这几项。
+  ///
+  /// 返回没有更新成功的权限；全部失败时抛出异常。
+  Future<List<String>> sync({List<String>? scopes, List<String>? only}) async {
+    final response = await _withSchoolCookie(
+      (cookie) => _authorized(() => _postSync(cookie, scopes, only)),
+    );
+    return [
+      for (final item in response.data!['scopes'] as List<dynamic>)
+        if ((item as Map)['error'] != null) item['scope'] as String,
+    ];
+  }
+
+  Future<Response<Map<String, dynamic>>> _postSync(
+    String cookie,
+    List<String>? scopes,
+    List<String>? only,
+  ) => _dio.post<Map<String, dynamic>>(
+    '/v1/me/sync',
+    data: {'cookie': cookie, 'scopes': ?scopes, 'only': ?only},
+    options: Options(
+      headers: {'xauat': cookie},
+      // 首次同步要逐个学期抓取成绩。
+      receiveTimeout: const Duration(seconds: 90),
     ),
   );
 
-  /// 快照状态；旧服务端没有这个接口，或暂时读取失败时返回 null。
-  Future<UserKeySyncStatus?> syncStatus() async {
+  /// 有效密钥需要的各项数据的快照状态；暂时读取失败时返回 null。
+  Future<List<UserKeySyncStatus>?> syncStatus() async {
     try {
       final response = await _authorized(
         () => _dio.get<Map<String, dynamic>>('/v1/me/sync'),
       );
-      DateTime? time(String key) =>
-          DateTime.tryParse(response.data![key] as String? ?? '');
-      return UserKeySyncStatus(
-        syncedAt: time('syncedAt'),
-        expiresAt: time('expiresAt'),
-      );
+      DateTime? time(Object? value) =>
+          DateTime.tryParse(value as String? ?? '');
+      return [
+        for (final item in response.data!['scopes'] as List<dynamic>)
+          UserKeySyncStatus(
+            scope: (item as Map)['scope'] as String,
+            syncedAt: time(item['syncedAt']),
+            expiresAt: time(item['expiresAt']),
+          ),
+      ];
     } on UserKeyAccountChanged {
       rethrow;
     } catch (_) {
@@ -136,6 +171,10 @@ class UserKeyClient {
     );
     return response.data!;
   }
+
+  /// 只修改 [changes] 中的字段，密钥原文不变。
+  Future<void> updateKey(String id, Map<String, dynamic> changes) =>
+      _authorized(() => _dio.patch<dynamic>('/v1/me/keys/$id', data: changes));
 
   Future<String> reveal(String id) async {
     final response = await _authorized(

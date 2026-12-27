@@ -3181,16 +3181,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accessKeysMcp => 'Lumaris MCP';
 
   @override
-  String get accessKeysCreate => 'Создать ключ MCP';
+  String get accessKeysCreate => 'Создать ключ';
 
   @override
   String get accessKeysName => 'Название';
 
   @override
-  String get accessKeysCourses => 'Чтение расписания';
+  String get accessKeysCourses => 'Расписание';
 
   @override
-  String get accessKeysExams => 'Чтение экзаменов';
+  String get accessKeysExams => 'Экзамены';
 
   @override
   String get accessKeysCalendarConsent =>
@@ -3231,7 +3231,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get accessKeysMcpIntro =>
-      'Создайте отдельные ключи, чтобы клиенты MCP могли читать синхронизированные занятия и экзамены.';
+      'Создайте отдельный ключ для каждого клиента MCP и выберите, какие данные он может читать.';
 
   @override
   String get accessKeysError =>
@@ -3364,7 +3364,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get accessKeysPublicHint =>
-      'Общедоступные сведения о вузе и приложении доступны без ключа. Для чтения своих занятий и экзаменов нужен ключ из раздела выше.';
+      'Общедоступные сведения о вузе и приложении доступны без ключа. Для чтения личных данных нужен ключ из раздела выше.';
 
   @override
   String get accessKeysSharedData => 'Общие данные';
@@ -3380,7 +3380,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get accessKeysDataMissing =>
-      'Общих данных нет, поэтому календарь и MCP не могут прочитать занятия и экзамены. Обновите общие данные.';
+      'Часть разрешённых данных пока недоступна, поэтому календарь или MCP не могут их прочитать. Обновите общие данные.';
 
   @override
   String get accessKeysSyncDone => 'Общие данные обновлены';
@@ -3420,4 +3420,59 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get accessKeysNameTooLong =>
       'Не более 80 символов. Эмодзи может считаться за несколько.';
+
+  @override
+  String get accessKeysPurpose => 'Назначение (необязательно)';
+
+  @override
+  String get accessKeysPurposeHint =>
+      'Например, «Claude на моём ноутбуке». Это заметка для вас, на доступ она не влияет.';
+
+  @override
+  String get accessKeysPurposeTooLong => 'Не более 200 символов.';
+
+  @override
+  String get accessKeysPermissions => 'Данные, доступные по этому ключу';
+
+  @override
+  String get accessKeysExamSeats => 'Номера мест на экзаменах';
+
+  @override
+  String get accessKeysScores => 'Оценки, GPA и кредиты';
+
+  @override
+  String get accessKeysProgress => 'Учебный прогресс';
+
+  @override
+  String get accessKeysProgram => 'Курсы учебного плана';
+
+  @override
+  String get accessKeysSensitive =>
+      'Личные данные. Открывайте их только программам, которым доверяете.';
+
+  @override
+  String get accessKeysEdit => 'Изменить ключ';
+
+  @override
+  String get accessKeysEditSave => 'Сохранить';
+
+  @override
+  String get accessKeysEdited => 'Ключ обновлён';
+
+  @override
+  String get accessKeysAddPermissions => 'Добавить доступ';
+
+  @override
+  String get accessKeysInactive =>
+      'Ключ отозван или истёк, его доступ больше нельзя изменить.';
+
+  @override
+  String accessKeysAddPermissionsHint(String names) {
+    return 'Будет добавлено: $names. Эти данные смогут прочитать все программы, у которых уже есть этот ключ.';
+  }
+
+  @override
+  String accessKeysSyncPartial(String names) {
+    return 'Не удалось обновить: $names. Остальные данные не затронуты. Повторите позже.';
+  }
 }

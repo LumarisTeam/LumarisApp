@@ -23,7 +23,25 @@ class FakeUserKeyServer {
   /// 返回非空值时代替默认应答；可返回 [Response] 或 [DioException]。
   Object? Function(RequestOptions request)? intercept;
 
-  Object? syncStatus = {'syncedAt': null, 'expiresAt': null};
+  /// 每项数据的快照；[failing] 中的数据同步时报错。
+  final Map<String, ({DateTime syncedAt, DateTime expiresAt})> snapshots = {};
+  final Set<String> failing = {};
+
+  static const List<Map<String, Object?>> catalog = [
+    {'scope': 'courses:read', 'name': '课程'},
+    {'scope': 'exams:read', 'name': '考试安排'},
+    {'scope': 'exams.seat:read', 'name': '考试座位号', 'requires': 'exams:read'},
+    {'scope': 'calendar:read', 'name': '日历订阅', 'exclusive': true},
+    {'scope': 'scores:read', 'name': '成绩', 'sensitive': true},
+    {'scope': 'future:read', 'name': '以后新增的数据'},
+  ];
+
+  Iterable<String> get _activeScopes => {
+    for (final key in keys)
+      if (key['revokedAt'] == null)
+        for (final scope in key['scopes'] as List)
+          if (scope != 'exams.seat:read') scope as String,
+  };
   int _sessions = 0;
 
   Dio client([String? origin]) {
@@ -46,7 +64,8 @@ class FakeUserKeyServer {
 
   void addKey(
     String id, {
-    String purpose = 'mcp',
+    List<String> scopes = const ['courses:read'],
+    String purpose = '',
     String? name,
     Duration expiresIn = const Duration(days: 90),
     DateTime? lastUsedAt,
@@ -54,6 +73,7 @@ class FakeUserKeyServer {
     'id': id,
     'name': name ?? id,
     'purpose': purpose,
+    'scopes': scopes,
     'revokedAt': null,
     'expiresAt': DateTime.now().toUtc().add(expiresIn).toIso8601String(),
     'lastUsedAt': lastUsedAt?.toUtc().toIso8601String(),
@@ -106,19 +126,55 @@ class FakeUserKeyServer {
     if (path == '/v1/me/sync') {
       if (request.method == 'POST') {
         final now = DateTime.now().toUtc();
-        syncStatus = {
-          'syncedAt': now.toIso8601String(),
-          'expiresAt': now.add(const Duration(days: 30)).toIso8601String(),
+        final requested = (request.data as Map)['scopes'] as List? ?? const [];
+        final only = (request.data as Map)['only'] as List?;
+        final scopes = {
+          ..._activeScopes.where((scope) => only?.contains(scope) ?? true),
+          ...requested.cast<String>(),
         };
+        for (final scope in scopes.difference(failing)) {
+          snapshots[scope] = (
+            syncedAt: now,
+            expiresAt: now.add(const Duration(days: 30)),
+          );
+        }
+        return ok(request, <String, dynamic>{
+          'scopes': [
+            for (final scope in scopes)
+              {
+                'scope': scope,
+                'error': failing.contains(scope)
+                    ? 'upstream_unavailable'
+                    : null,
+              },
+          ],
+        });
       }
-      return ok(request, Map<String, dynamic>.from(syncStatus! as Map));
+      return ok(request, <String, dynamic>{
+        'scopes': [
+          for (final scope in _activeScopes)
+            {
+              'scope': scope,
+              'syncedAt': snapshots[scope]?.syncedAt.toIso8601String(),
+              'expiresAt': snapshots[scope]?.expiresAt.toIso8601String(),
+            },
+        ],
+      });
+    }
+    if (path == '/v1/me/keys/scopes') {
+      return ok(request, <dynamic>[...catalog]);
     }
     if (path == '/v1/me/keys' && request.method == 'POST') {
-      final purpose = (request.data as Map)['purpose'] as String;
-      addKey('created', purpose: purpose);
+      final data = request.data as Map;
+      addKey(
+        'created',
+        name: data['name'] as String,
+        purpose: data['purpose'] as String,
+        scopes: data['scopes'] as List<String>,
+      );
       return ok(request, <String, dynamic>{
         'key': {'id': 'created'},
-        'token': 'lum_${purpose}_created.fake',
+        'token': 'lum_key_XAUAT.created.fake',
         'replayed': false,
       });
     }
@@ -126,13 +182,15 @@ class FakeUserKeyServer {
     final id = path.split('/')[4];
     final key = keys.where((key) => key['id'] == id).firstOrNull;
     if (key == null) return fail(request, 404);
+    if (request.method == 'PATCH') {
+      key.addAll(Map<String, dynamic>.from(request.data as Map));
+      return ok(request, key);
+    }
     if (request.method == 'DELETE') {
       key['revokedAt'] = DateTime.now().toUtc().toIso8601String();
       return ok(request, null);
     }
-    return ok(request, <String, dynamic>{
-      'token': 'lum_${key['purpose']}_$id.fake',
-    });
+    return ok(request, <String, dynamic>{'token': 'lum_key_XAUAT.$id.fake'});
   }
 }
 

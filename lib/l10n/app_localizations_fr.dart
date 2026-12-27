@@ -3208,16 +3208,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accessKeysMcp => 'Lumaris MCP';
 
   @override
-  String get accessKeysCreate => 'Créer une clé MCP';
+  String get accessKeysCreate => 'Créer une clé';
 
   @override
   String get accessKeysName => 'Nom';
 
   @override
-  String get accessKeysCourses => 'Lire les cours';
+  String get accessKeysCourses => 'Cours';
 
   @override
-  String get accessKeysExams => 'Lire les examens';
+  String get accessKeysExams => 'Examens';
 
   @override
   String get accessKeysCalendarConsent =>
@@ -3258,7 +3258,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accessKeysMcpIntro =>
-      'Créez des clés distinctes pour que vos clients MCP lisent vos cours ou examens synchronisés.';
+      'Créez une clé distincte pour chaque client MCP et choisissez les données qu’il peut lire.';
 
   @override
   String get accessKeysError =>
@@ -3392,7 +3392,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accessKeysPublicHint =>
-      'Les informations publiques sur l’établissement et l’application sont accessibles sans clé. Vos cours et examens nécessitent une clé de la section ci-dessus.';
+      'Les informations publiques sur l’université et l’app sont accessibles sans clé. Vos données personnelles nécessitent une clé de la section ci-dessus.';
 
   @override
   String get accessKeysSharedData => 'Données partagées';
@@ -3408,7 +3408,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accessKeysDataMissing =>
-      'Aucune donnée partagée n’est disponible : le calendrier et MCP ne peuvent pas lire vos cours et examens. Mettez les données à jour.';
+      'Certaines données autorisées ne sont pas encore disponibles : le calendrier ou MCP ne peut pas les lire. Mettez les données à jour.';
 
   @override
   String get accessKeysSyncDone => 'Données partagées mises à jour';
@@ -3448,4 +3448,59 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get accessKeysNameTooLong =>
       '80 caractères au maximum. Un emoji peut compter pour plusieurs.';
+
+  @override
+  String get accessKeysPurpose => 'Usage (facultatif)';
+
+  @override
+  String get accessKeysPurposeHint =>
+      'Par exemple « Claude sur mon portable ». Simple note pour vous, sans effet sur les accès.';
+
+  @override
+  String get accessKeysPurposeTooLong => '200 caractères au maximum.';
+
+  @override
+  String get accessKeysPermissions => 'Données accessibles avec cette clé';
+
+  @override
+  String get accessKeysExamSeats => 'Numéros de place aux examens';
+
+  @override
+  String get accessKeysScores => 'Notes, GPA et crédits';
+
+  @override
+  String get accessKeysProgress => 'Progression des études';
+
+  @override
+  String get accessKeysProgram => 'Cours du programme d’études';
+
+  @override
+  String get accessKeysSensitive =>
+      'Sensible. À ne confier qu’à un logiciel de confiance.';
+
+  @override
+  String get accessKeysEdit => 'Modifier la clé';
+
+  @override
+  String get accessKeysEditSave => 'Enregistrer';
+
+  @override
+  String get accessKeysEdited => 'Clé mise à jour';
+
+  @override
+  String get accessKeysAddPermissions => 'Ajouter des accès';
+
+  @override
+  String get accessKeysInactive =>
+      'Cette clé est révoquée ou expirée ; ses accès ne peuvent plus être modifiés.';
+
+  @override
+  String accessKeysAddPermissionsHint(String names) {
+    return 'Ajout : $names. Tout logiciel qui possède déjà cette clé pourra lire ces données.';
+  }
+
+  @override
+  String accessKeysSyncPartial(String names) {
+    return 'Mise à jour impossible : $names. Les autres données ne sont pas affectées. Réessayez plus tard.';
+  }
 }
