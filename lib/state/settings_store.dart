@@ -1,3 +1,4 @@
+import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
@@ -77,6 +78,8 @@ final importSchoolListProvider = FutureProvider<List<School>>((ref) async {
 class SettingsStore extends Notifier<SettingsState> {
   @override
   SettingsState build() {
+    // 组件库自带的触觉反馈也要跟随设置。
+    listenSelf((_, next) => McHaptics.enabled = next.enableHapticFeedback);
     final initialState = _readSettings();
     return initialState;
   }

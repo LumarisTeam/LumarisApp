@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/models/tile_configuration.dart';
-import 'package:ios_club_app/core/utils/platform_utils.dart';
 import 'package:ios_club_app/features/system/tile_service.dart';
 import 'package:ios_club_app/state/app_states.dart';
+import 'package:luamris_ui/luamris_ui.dart' show McHaptics;
 
 import '../core/utils/app_logger.dart';
 import '../features/actions/action_executor.dart';
@@ -186,9 +185,7 @@ class TileEditNotifier extends Notifier<TileEditState> {
     } else {
       state = state.copyWith(isEditMode: true);
 
-      if (PlatformUtils.isIOS || PlatformUtils.isAndroid) {
-        await HapticFeedback.mediumImpact();
-      }
+      await McHaptics.medium();
 
       _resetInactivityTimer();
     }
@@ -225,9 +222,7 @@ class TileEditNotifier extends Notifier<TileEditState> {
       state = state.copyWith(config: state.config.toggleVisibility(tileId));
       if (!state.isEditMode) await _saveConfiguration();
 
-      if (PlatformUtils.isIOS || PlatformUtils.isAndroid) {
-        await HapticFeedback.selectionClick();
-      }
+      await McHaptics.selection();
 
       _resetInactivityTimer();
     } catch (_) {

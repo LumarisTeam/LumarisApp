@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luamris_ui/luamris_ui.dart';
@@ -44,7 +43,7 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
       columns,
     );
     if (target == _preview) return;
-    if (_preview != null) HapticFeedback.selectionClick();
+    if (_preview != null) McHaptics.selection();
     setState(() {
       _resizing = action.id;
       _preview = target;

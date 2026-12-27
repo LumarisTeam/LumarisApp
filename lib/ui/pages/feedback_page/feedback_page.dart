@@ -304,20 +304,32 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
           ),
         ),
         Positioned(
-          top: 4,
-          right: 4,
-          child: GestureDetector(
-            onTap: () => _removeImage(index),
-            child: Container(
-              padding: const EdgeInsets.all(2),
-              decoration: const BoxDecoration(
-                color: Colors.black54,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                CupertinoIcons.xmark,
-                size: 14,
-                color: Colors.white,
+          top: 0,
+          right: 0,
+          child: Semantics(
+            button: true,
+            label: '${context.l10n.delete} ${index + 1}',
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _removeImage(index),
+              child: SizedBox.square(
+                dimension: McSpacing.minTouchTarget,
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: Container(
+                    margin: const EdgeInsets.all(4),
+                    padding: const EdgeInsets.all(2),
+                    decoration: const BoxDecoration(
+                      color: Colors.black54,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      CupertinoIcons.xmark,
+                      size: 14,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

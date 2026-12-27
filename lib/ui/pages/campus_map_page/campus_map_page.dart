@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/state/user_store.dart';
@@ -89,7 +89,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
 
   void _moveToLocation(LatLng loc, {double zoom = 17.5}) {
     _mapController.move(loc, zoom.clamp(_minMapZoom, _maxMapZoom));
-    HapticFeedback.lightImpact();
+    McHaptics.light();
   }
 
   void _zoomBy(double delta) {
@@ -98,7 +98,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
       _maxMapZoom,
     );
     _mapController.move(_mapController.camera.center, nextZoom);
-    HapticFeedback.lightImpact();
+    McHaptics.light();
   }
 
   /// Keeps the on-screen compass in sync with the camera rotation.
@@ -124,7 +124,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
 
   /// Rotates the map back so that north is up, along the shortest path.
   void _resetNorth() {
-    HapticFeedback.lightImpact();
+    McHaptics.light();
     final from = _mapRotation.value;
     final delta = shortestRotationToNorth(from);
     if (delta.abs() < 0.5) return;
@@ -167,11 +167,19 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
     if (mounted) setState(() => _selectedPOI = null);
   }
 
+  Widget _buildTileLayer() => TileLayer(
+    urlTemplate:
+        'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',
+    subdomains: const ['1', '2', '3', '4'],
+    maxZoom: _maxMapZoom,
+    maxNativeZoom: _maxNativeTileZoom,
+  );
+
   void _toggleSidebar() {
     setState(() {
       _isSidebarOpen = !_isSidebarOpen;
     });
-    HapticFeedback.mediumImpact();
+    McHaptics.medium();
   }
 
   /// 返回地图入口页。
@@ -179,7 +187,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
   /// 地图通常由个人中心以 push 方式打开，直接 pop 即可；若是深链直达、
   /// 没有可回退的页面，则退回地图入口所在的分支，避免用户被困在页面里。
   void _handleBack() {
-    HapticFeedback.lightImpact();
+    McHaptics.light();
     if (AppRouter.router.canPop()) {
       AppRouter.pop();
       return;
@@ -266,32 +274,25 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
                     },
                   ),
                   children: [
-                    TileLayer(
-                      urlTemplate:
-                          'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',
-                      subdomains: const ['1', '2', '3', '4'],
-                      maxZoom: _maxMapZoom,
-                      maxNativeZoom: _maxNativeTileZoom,
-                      tileBuilder: isDarkMode
-                          ? (context, tileWidget, tile) {
-                              return ColorFiltered(
-                                colorFilter: const ColorFilter.matrix(<double>[
-                                  -1, 0, 0, 0, 255, // R
-                                  0, -1, 0, 0, 255, // G
-                                  0, 0, -1, 0, 255, // B
-                                  0, 0, 0, 1, 0, // A
-                                ]),
-                                child: ColorFiltered(
-                                  colorFilter: ColorFilter.mode(
-                                    colors.primary.withValues(alpha: 0.05),
-                                    BlendMode.colorBurn,
-                                  ),
-                                  child: tileWidget,
-                                ),
-                              );
-                            }
-                          : null,
-                    ),
+                    // 滤镜套在整个图层上，不再每个瓦片各合成两次。
+                    if (isDarkMode)
+                      ColorFiltered(
+                        colorFilter: const ColorFilter.matrix(<double>[
+                          -1, 0, 0, 0, 255, // R
+                          0, -1, 0, 0, 255, // G
+                          0, 0, -1, 0, 255, // B
+                          0, 0, 0, 1, 0, // A
+                        ]),
+                        child: ColorFiltered(
+                          colorFilter: ColorFilter.mode(
+                            colors.primary.withValues(alpha: 0.05),
+                            BlendMode.colorBurn,
+                          ),
+                          child: _buildTileLayer(),
+                        ),
+                      )
+                    else
+                      _buildTileLayer(),
                     MarkerLayer(
                       markers: [
                         ...filteredPOIs.map(

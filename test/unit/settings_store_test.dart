@@ -1,3 +1,4 @@
+import 'package:luamris_ui/luamris_ui.dart' show McHaptics;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +42,14 @@ void main() {
       expect(settingsStore.customBackgroundImage, '');
       expect(settingsStore.schoolId, School.defaultCode);
       expect(settingsStore.currentSchool?.code, School.defaultCode);
+    });
+
+    test('should apply the haptic setting to the ui kit', () async {
+      addTearDown(() => McHaptics.enabled = true);
+      final settingsStore = store();
+      expect(McHaptics.enabled, isFalse);
+      await settingsStore.setEnableHapticFeedback(true);
+      expect(McHaptics.enabled, isTrue);
     });
 
     test('should persist and reload the selected theme color', () async {

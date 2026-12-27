@@ -354,6 +354,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   controller: _passwordController,
                   placeholder: l10n.password,
                   prefix: const Icon(CupertinoIcons.lock),
+                  showPasswordTooltip: l10n.showPasswordLabel,
+                  hidePasswordTooltip: l10n.hidePasswordLabel,
                   textInputAction: TextInputAction.done,
                   autofillHints: PlatformUtils.isMobile
                       ? const [AutofillHints.password]
