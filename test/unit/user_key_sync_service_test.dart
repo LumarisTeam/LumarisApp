@@ -8,6 +8,7 @@ import 'package:ios_club_app/features/education/services/auth_service.dart';
 import 'package:ios_club_app/features/education/services/auth_session_guard.dart';
 import 'package:ios_club_app/features/education/services/user_key_sync_service.dart';
 import 'package:ios_club_app/features/user_keys/key_expiry_reminders.dart';
+import 'package:ios_club_app/features/user_keys/shared_data_refresh.dart';
 import 'package:ios_club_app/features/user_keys/user_key_auto_sync.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/state/user_store.dart';
@@ -21,6 +22,12 @@ class _RecordingSync extends UserKeySyncService {
   Future<void> syncIfAuthorized(UserData user, {bool force = false}) async {
     calls.add((user.studentId, force));
   }
+
+  final List<Set<String>> refreshed = [];
+
+  @override
+  Future<void> syncRefreshed(UserData user, Set<String> scopes) async =>
+      refreshed.add(scopes);
 }
 
 void main() {
@@ -103,6 +110,20 @@ void main() {
     expect(syncs(), hasLength(2));
   });
 
+  test('should_wait_an_hour_when_only_some_data_was_updated', () async {
+    server
+      ..addKey('a', scopes: ['courses:read', 'scores:read'])
+      ..failing.add('scores:read');
+    await service().syncIfAuthorized(user);
+    now = now.add(const Duration(minutes: 59));
+    await service().syncIfAuthorized(user);
+    expect(syncs(), hasLength(1));
+
+    now = now.add(const Duration(minutes: 2));
+    await service().syncIfAuthorized(user);
+    expect(syncs(), hasLength(2));
+  });
+
   test('should_not_wait_forever_when_the_clock_moves_back', () async {
     server.addKey('a');
     await service().syncIfAuthorized(user);
@@ -126,6 +147,84 @@ void main() {
       sync.syncIfAuthorized(user, force: true),
     ]);
     expect(syncs(), hasLength(1));
+  });
+
+  group('after a refresh', () {
+    const both = {'courses:read', 'calendar:read'};
+
+    test('should_update_only_refreshed_data_that_is_authorized', () async {
+      server.addKey('a', scopes: ['courses:read', 'scores:read']);
+      final sync = service();
+      await sync.syncIfAuthorized(user);
+      final listed = server.calls('GET', '/v1/me/keys').length;
+      await sync.syncRefreshed(user, both);
+      expect(syncs(), hasLength(2));
+      expect(server.calls('POST', '/v1/me/sync').last.data['only'], [
+        'courses:read',
+      ]);
+      // 不需要再查一次密钥列表，也不推迟下一次定期同步。
+      expect(server.calls('GET', '/v1/me/keys'), hasLength(listed));
+      now = now.add(const Duration(hours: 7));
+      await sync.syncIfAuthorized(user);
+      expect(syncs(), hasLength(3));
+    });
+
+    test('should_send_nothing_when_refreshed_data_is_not_authorized', () async {
+      await service().syncRefreshed(user, both);
+      expect(server.requests, isEmpty);
+
+      server.addKey('a', scopes: ['scores:read']);
+      final sync = service();
+      await sync.syncIfAuthorized(user);
+      final sent = server.requests.length;
+      await sync.syncRefreshed(user, both);
+      await sync.syncRefreshed(UserData(studentId: '999', cookie: 'x'), {
+        'scores:read',
+      });
+      expect(server.requests, hasLength(sent));
+    });
+
+    test('should_limit_repeated_refreshes_of_the_same_data', () async {
+      server.addKey('a', scopes: ['courses:read', 'scores:read']);
+      final sync = service();
+      await sync.syncIfAuthorized(user);
+      await sync.syncRefreshed(user, both);
+      await sync.syncRefreshed(user, both);
+      expect(syncs(), hasLength(2));
+      await sync.syncRefreshed(user, {'scores:read'});
+      expect(syncs(), hasLength(3));
+      now = now.add(const Duration(minutes: 11));
+      await sync.syncRefreshed(user, both);
+      expect(syncs(), hasLength(4));
+    });
+
+    test('should_follow_the_latest_key_list', () async {
+      final sync = service();
+      server.addKey('a', scopes: ['courses:read']);
+      await sync.rememberKeys(user, server.keys);
+      await sync.syncRefreshed(user, both);
+      expect(syncs(), hasLength(1));
+      // 只记住权限不算同步过，定期同步照常进行。
+      await sync.syncIfAuthorized(user);
+      expect(syncs(), hasLength(2));
+
+      server.keys.single['revokedAt'] = '2026-12-26T00:00:00Z';
+      await sync.rememberKeys(user, server.keys);
+      now = now.add(const Duration(minutes: 11));
+      await sync.syncRefreshed(user, both);
+      expect(syncs(), hasLength(2));
+    });
+
+    test('should_ignore_failures', () async {
+      server.addKey('a');
+      final sync = service();
+      await sync.syncIfAuthorized(user);
+      server.intercept = (request) => request.path == '/v1/me/sync'
+          ? FakeUserKeyServer.fail(request, 503, 'upstream_unavailable')
+          : null;
+      await sync.syncRefreshed(user, both);
+      expect(syncs(), hasLength(2));
+    });
   });
 
   test('should_stop_without_recording_when_the_account_changes', () async {
@@ -243,6 +342,30 @@ void main() {
   });
 
   group('auto sync', () {
+    testWidgets('should_merge_refreshes_into_one_update', (tester) async {
+      final sync = _RecordingSync();
+      final container = ProviderContainer(
+        overrides: [userKeySyncServiceProvider.overrideWithValue(sync)],
+      );
+      container.read(userStoreProvider);
+      await tester.pump();
+      container.read(userKeyAutoSyncProvider).start();
+
+      SharedDataRefresh.courses();
+      await tester.pump(const Duration(seconds: 2));
+      SharedDataRefresh.exams();
+      expect(sync.refreshed, isEmpty);
+      await tester.pump(UserKeyAutoSync.mergeDelay);
+      expect(sync.refreshed, [
+        {'courses:read', 'calendar:read', 'exams:read'},
+      ]);
+
+      SharedDataRefresh.scores();
+      container.dispose();
+      await tester.pump(UserKeyAutoSync.mergeDelay);
+      expect(sync.refreshed, hasLength(1));
+    });
+
     test(
       'should_run_on_start_renewal_and_resume_but_not_when_signed_out',
       () async {

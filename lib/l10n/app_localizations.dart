@@ -5949,7 +5949,7 @@ abstract class AppLocalizations {
   /// User access key management accessKeysCreate
   ///
   /// In zh, this message translates to:
-  /// **'创建 MCP 密钥'**
+  /// **'创建密钥'**
   String get accessKeysCreate;
 
   /// User access key management accessKeysName
@@ -5961,13 +5961,13 @@ abstract class AppLocalizations {
   /// User access key management accessKeysCourses
   ///
   /// In zh, this message translates to:
-  /// **'读取课程'**
+  /// **'课程'**
   String get accessKeysCourses;
 
   /// User access key management accessKeysExams
   ///
   /// In zh, this message translates to:
-  /// **'读取考试'**
+  /// **'考试安排'**
   String get accessKeysExams;
 
   /// User access key management accessKeysCalendarConsent
@@ -6039,7 +6039,7 @@ abstract class AppLocalizations {
   /// User access key management accessKeysMcpIntro
   ///
   /// In zh, this message translates to:
-  /// **'创建独立密钥，让 MCP 客户端读取已同步的课程或考试。'**
+  /// **'为每个 MCP 客户端创建独立密钥，并勾选它可以读取的数据。'**
   String get accessKeysMcpIntro;
 
   /// User access key management accessKeysError
@@ -6273,7 +6273,7 @@ abstract class AppLocalizations {
   /// User key management
   ///
   /// In zh, this message translates to:
-  /// **'不带密钥也能查询学校和 App 的公开信息。读取个人课程和考试需要上方的密钥。'**
+  /// **'不带密钥也能查询学校和 App 的公开信息。读取个人数据需要上方的密钥。'**
   String get accessKeysPublicHint;
 
   /// User key management
@@ -6303,7 +6303,7 @@ abstract class AppLocalizations {
   /// User key management
   ///
   /// In zh, this message translates to:
-  /// **'没有可用的共享数据，日历和 MCP 暂时读不到课程与考试。请更新共享数据。'**
+  /// **'部分已授权的数据还不可用，日历或 MCP 暂时读不到。请更新共享数据。'**
   String get accessKeysDataMissing;
 
   /// User key management
@@ -6365,6 +6365,102 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'名称最多 80 个字符，一个表情可能占多个字符'**
   String get accessKeysNameTooLong;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'用途（选填）'**
+  String get accessKeysPurpose;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'例如「宿舍电脑的 Claude」。只方便自己辨认，不影响权限。'**
+  String get accessKeysPurposeHint;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'用途最多 200 个字符'**
+  String get accessKeysPurposeTooLong;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'可以读取的数据'**
+  String get accessKeysPermissions;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'考试座位号'**
+  String get accessKeysExamSeats;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'成绩、绩点和学分'**
+  String get accessKeysScores;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'学业进度'**
+  String get accessKeysProgress;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'培养方案课程'**
+  String get accessKeysProgram;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'内容较敏感，只交给信任的软件'**
+  String get accessKeysSensitive;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'修改密钥'**
+  String get accessKeysEdit;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'保存修改'**
+  String get accessKeysEditSave;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'密钥已更新'**
+  String get accessKeysEdited;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'增加权限'**
+  String get accessKeysAddPermissions;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'密钥已撤销或过期，不能再修改权限。'**
+  String get accessKeysInactive;
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'将增加：{names}。所有已经拿到这把密钥的软件都能读取新增的数据。'**
+  String accessKeysAddPermissionsHint(String names);
+
+  /// User key management
+  ///
+  /// In zh, this message translates to:
+  /// **'这些数据暂时没有更新成功：{names}。其他数据不受影响，可以稍后再试。'**
+  String accessKeysSyncPartial(String names);
 }
 
 class _AppLocalizationsDelegate

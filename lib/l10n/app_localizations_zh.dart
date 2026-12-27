@@ -3053,16 +3053,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accessKeysMcp => '光序 MCP';
 
   @override
-  String get accessKeysCreate => '创建 MCP 密钥';
+  String get accessKeysCreate => '创建密钥';
 
   @override
   String get accessKeysName => '名称';
 
   @override
-  String get accessKeysCourses => '读取课程';
+  String get accessKeysCourses => '课程';
 
   @override
-  String get accessKeysExams => '读取考试';
+  String get accessKeysExams => '考试安排';
 
   @override
   String get accessKeysCalendarConsent =>
@@ -3099,7 +3099,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accessKeysCalendarIntro => '订阅已同步的课程和考试。请先主动生成订阅链接。';
 
   @override
-  String get accessKeysMcpIntro => '创建独立密钥，让 MCP 客户端读取已同步的课程或考试。';
+  String get accessKeysMcpIntro => '为每个 MCP 客户端创建独立密钥，并勾选它可以读取的数据。';
 
   @override
   String get accessKeysError => '操作失败，请确认已登录西建大本科账号，并检查网络后重试。若创建超时，请先刷新列表。';
@@ -3219,7 +3219,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accessKeysUnsupported => '当前账号暂不支持个人密钥，目前只支持西安建筑科技大学本科教务账号。';
 
   @override
-  String get accessKeysPublicHint => '不带密钥也能查询学校和 App 的公开信息。读取个人课程和考试需要上方的密钥。';
+  String get accessKeysPublicHint => '不带密钥也能查询学校和 App 的公开信息。读取个人数据需要上方的密钥。';
 
   @override
   String get accessKeysSharedData => '共享数据';
@@ -3234,7 +3234,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accessKeysDataExpires => '数据有效至';
 
   @override
-  String get accessKeysDataMissing => '没有可用的共享数据，日历和 MCP 暂时读不到课程与考试。请更新共享数据。';
+  String get accessKeysDataMissing => '部分已授权的数据还不可用，日历或 MCP 暂时读不到。请更新共享数据。';
 
   @override
   String get accessKeysSyncDone => '共享数据已更新';
@@ -3267,6 +3267,58 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get accessKeysNameTooLong => '名称最多 80 个字符，一个表情可能占多个字符';
+
+  @override
+  String get accessKeysPurpose => '用途（选填）';
+
+  @override
+  String get accessKeysPurposeHint => '例如「宿舍电脑的 Claude」。只方便自己辨认，不影响权限。';
+
+  @override
+  String get accessKeysPurposeTooLong => '用途最多 200 个字符';
+
+  @override
+  String get accessKeysPermissions => '可以读取的数据';
+
+  @override
+  String get accessKeysExamSeats => '考试座位号';
+
+  @override
+  String get accessKeysScores => '成绩、绩点和学分';
+
+  @override
+  String get accessKeysProgress => '学业进度';
+
+  @override
+  String get accessKeysProgram => '培养方案课程';
+
+  @override
+  String get accessKeysSensitive => '内容较敏感，只交给信任的软件';
+
+  @override
+  String get accessKeysEdit => '修改密钥';
+
+  @override
+  String get accessKeysEditSave => '保存修改';
+
+  @override
+  String get accessKeysEdited => '密钥已更新';
+
+  @override
+  String get accessKeysAddPermissions => '增加权限';
+
+  @override
+  String get accessKeysInactive => '密钥已撤销或过期，不能再修改权限。';
+
+  @override
+  String accessKeysAddPermissionsHint(String names) {
+    return '将增加：$names。所有已经拿到这把密钥的软件都能读取新增的数据。';
+  }
+
+  @override
+  String accessKeysSyncPartial(String names) {
+    return '这些数据暂时没有更新成功：$names。其他数据不受影响，可以稍后再试。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6318,16 +6370,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get accessKeysMcp => '光序 MCP';
 
   @override
-  String get accessKeysCreate => '建立 MCP 金鑰';
+  String get accessKeysCreate => '建立金鑰';
 
   @override
   String get accessKeysName => '名稱';
 
   @override
-  String get accessKeysCourses => '讀取課程';
+  String get accessKeysCourses => '課程';
 
   @override
-  String get accessKeysExams => '讀取考試';
+  String get accessKeysExams => '考試安排';
 
   @override
   String get accessKeysCalendarConsent =>
@@ -6364,7 +6416,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get accessKeysCalendarIntro => '訂閱已同步的課程和考試。請先產生訂閱連結。';
 
   @override
-  String get accessKeysMcpIntro => '建立獨立金鑰，讓 MCP 用戶端讀取已同步的課程或考試。';
+  String get accessKeysMcpIntro => '為每個 MCP 用戶端建立獨立金鑰，並勾選它可以讀取的資料。';
 
   @override
   String get accessKeysError => '操作失敗，請確認已登入西建大本科帳號，並檢查網路後重試。若建立逾時，請先重新整理清單。';
@@ -6484,7 +6536,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get accessKeysUnsupported => '目前帳號暫不支援個人金鑰，僅支援西安建築科技大學本科教務帳號。';
 
   @override
-  String get accessKeysPublicHint => '不帶金鑰也能查詢學校和 App 的公開資訊。讀取個人課程和考試需要上方的金鑰。';
+  String get accessKeysPublicHint => '不帶金鑰也能查詢學校和 App 的公開資訊。讀取個人資料需要上方的金鑰。';
 
   @override
   String get accessKeysSharedData => '共享資料';
@@ -6499,7 +6551,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get accessKeysDataExpires => '資料有效至';
 
   @override
-  String get accessKeysDataMissing => '沒有可用的共享資料，日曆和 MCP 暫時讀不到課程與考試。請更新共享資料。';
+  String get accessKeysDataMissing => '部分已授權的資料還不可用，日曆或 MCP 暫時讀不到。請更新共享資料。';
 
   @override
   String get accessKeysSyncDone => '共享資料已更新';
@@ -6532,4 +6584,56 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get accessKeysNameTooLong => '名稱最多 80 個字元，一個表情可能占多個字元';
+
+  @override
+  String get accessKeysPurpose => '用途（選填）';
+
+  @override
+  String get accessKeysPurposeHint => '例如「宿舍電腦的 Claude」。只方便自己辨認，不影響權限。';
+
+  @override
+  String get accessKeysPurposeTooLong => '用途最多 200 個字元';
+
+  @override
+  String get accessKeysPermissions => '可以讀取的資料';
+
+  @override
+  String get accessKeysExamSeats => '考試座位號';
+
+  @override
+  String get accessKeysScores => '成績、績點和學分';
+
+  @override
+  String get accessKeysProgress => '學業進度';
+
+  @override
+  String get accessKeysProgram => '培養方案課程';
+
+  @override
+  String get accessKeysSensitive => '內容較敏感，只交給信任的軟體';
+
+  @override
+  String get accessKeysEdit => '修改金鑰';
+
+  @override
+  String get accessKeysEditSave => '儲存修改';
+
+  @override
+  String get accessKeysEdited => '金鑰已更新';
+
+  @override
+  String get accessKeysAddPermissions => '增加權限';
+
+  @override
+  String get accessKeysInactive => '金鑰已撤銷或過期，不能再修改權限。';
+
+  @override
+  String accessKeysAddPermissionsHint(String names) {
+    return '將增加：$names。所有已經拿到這把金鑰的軟體都能讀取新增的資料。';
+  }
+
+  @override
+  String accessKeysSyncPartial(String names) {
+    return '這些資料暫時沒有更新成功：$names。其他資料不受影響，可以稍後再試。';
+  }
 }

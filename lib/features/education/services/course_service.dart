@@ -22,6 +22,7 @@ import '../models/edu_fetch_models.dart';
 import 'edu_http_client_manager.dart';
 import 'edu_time_service.dart';
 import 'education_write_guard.dart';
+import '../../user_keys/shared_data_refresh.dart';
 
 class CourseService {
   static final Map<String, Future<CourseRoundSnapshot>> _inFlightSnapshots =
@@ -196,6 +197,7 @@ class CourseService {
         AppLogger.info('课程远端响应已过期（会话或学校已切换），丢弃写入');
         return const <CourseModel>[];
       }
+      SharedDataRefresh.courses();
       return courses;
     } catch (e, stackTrace) {
       AppLogger.error('获取课程信息失败', error: e, stackTrace: stackTrace);
@@ -556,6 +558,7 @@ class CourseService {
         );
       }
 
+      SharedDataRefresh.courses();
       // 远端成功后直接基于内存结果构造快照，避免回读 Hive 与重复解析 IGNORE_DATA。
       final customCourses = _readCustomCoursesFromPrefs();
       return _buildSnapshot(

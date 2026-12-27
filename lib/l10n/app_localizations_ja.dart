@@ -3072,16 +3072,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accessKeysMcp => 'Lumaris MCP';
 
   @override
-  String get accessKeysCreate => 'MCP キーを作成';
+  String get accessKeysCreate => 'キーを作成';
 
   @override
   String get accessKeysName => '名前';
 
   @override
-  String get accessKeysCourses => '時間割を読み取る';
+  String get accessKeysCourses => '時間割';
 
   @override
-  String get accessKeysExams => '試験を読み取る';
+  String get accessKeysExams => '試験';
 
   @override
   String get accessKeysCalendarConsent =>
@@ -3121,8 +3121,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '同期済みの授業と試験をカレンダーで購読できます。まず購読リンクを作成してください。';
 
   @override
-  String get accessKeysMcpIntro =>
-      'クライアントごとにキーを作成し、同期済みの授業や試験を MCP クライアントから読み取れるようにします。';
+  String get accessKeysMcpIntro => 'MCP クライアントごとにキーを作成し、読み取れるデータを選びます。';
 
   @override
   String get accessKeysError =>
@@ -3250,7 +3249,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get accessKeysPublicHint =>
-      '学校とアプリの公開情報はキーなしで照会できます。自分の授業や試験を読み取るには、上のキーが必要です。';
+      '学校とアプリの公開情報はキーなしで利用できます。個人データの読み取りには上のキーが必要です。';
 
   @override
   String get accessKeysSharedData => '共有データ';
@@ -3266,7 +3265,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get accessKeysDataMissing =>
-      '利用できる共有データがないため、カレンダーと MCP は授業や試験を読み取れません。共有データを更新してください。';
+      '許可したデータの一部がまだ利用できず、カレンダーや MCP から読み取れません。共有データを更新してください。';
 
   @override
   String get accessKeysSyncDone => '共有データを更新しました';
@@ -3305,4 +3304,57 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get accessKeysNameTooLong => '80 文字以内で入力してください。絵文字は複数文字と数えることがあります。';
+
+  @override
+  String get accessKeysPurpose => '用途（任意）';
+
+  @override
+  String get accessKeysPurposeHint =>
+      '例：「ノート PC の Claude」。自分用のメモで、アクセス範囲には影響しません。';
+
+  @override
+  String get accessKeysPurposeTooLong => '200 文字以内で入力してください。';
+
+  @override
+  String get accessKeysPermissions => 'このキーで読み取れるデータ';
+
+  @override
+  String get accessKeysExamSeats => '試験の座席番号';
+
+  @override
+  String get accessKeysScores => '成績・GPA・単位';
+
+  @override
+  String get accessKeysProgress => '学習の進捗';
+
+  @override
+  String get accessKeysProgram => 'カリキュラムの科目';
+
+  @override
+  String get accessKeysSensitive => '機密性の高い内容です。信頼できるソフトにのみ許可してください。';
+
+  @override
+  String get accessKeysEdit => 'キーを編集';
+
+  @override
+  String get accessKeysEditSave => '変更を保存';
+
+  @override
+  String get accessKeysEdited => 'キーを更新しました';
+
+  @override
+  String get accessKeysAddPermissions => '権限を追加';
+
+  @override
+  String get accessKeysInactive => 'このキーは取り消し済みか期限切れのため、権限を変更できません。';
+
+  @override
+  String accessKeysAddPermissionsHint(String names) {
+    return '追加：$names。このキーをすでに持つすべてのソフトが、追加したデータを読み取れるようになります。';
+  }
+
+  @override
+  String accessKeysSyncPartial(String names) {
+    return '更新できませんでした：$names。ほかのデータに影響はありません。後でもう一度お試しください。';
+  }
 }

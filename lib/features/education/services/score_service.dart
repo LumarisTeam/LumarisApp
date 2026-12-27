@@ -12,6 +12,7 @@ import '../models/semester_model.dart';
 import '../models/user_data.dart';
 import 'auth_service.dart';
 import 'auth_session_guard.dart';
+import '../../user_keys/shared_data_refresh.dart';
 
 class ScoreService {
   static final Map<(int, String), Future<List<ScoreList>>> _scoreRequests = {};
@@ -215,6 +216,7 @@ class ScoreService {
     final mergedScoresList = sortScores(mergedScores.values.toList());
     if (fetchedAny) {
       await scoreRepo.saveScores(mergedScoresList);
+      SharedDataRefresh.scores();
     }
     if (stoppedError != null) throw stoppedError;
 

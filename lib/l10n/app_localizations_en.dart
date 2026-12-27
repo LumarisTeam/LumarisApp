@@ -3176,16 +3176,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accessKeysMcp => 'Luminous MCP';
 
   @override
-  String get accessKeysCreate => 'Create MCP key';
+  String get accessKeysCreate => 'Create key';
 
   @override
   String get accessKeysName => 'Name';
 
   @override
-  String get accessKeysCourses => 'Read courses';
+  String get accessKeysCourses => 'Courses';
 
   @override
-  String get accessKeysExams => 'Read exams';
+  String get accessKeysExams => 'Exams';
 
   @override
   String get accessKeysCalendarConsent =>
@@ -3226,7 +3226,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accessKeysMcpIntro =>
-      'Create separate keys for MCP clients to read synced courses or exams.';
+      'Create a separate key for each MCP client and choose which data it can read.';
 
   @override
   String get accessKeysError =>
@@ -3358,7 +3358,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accessKeysPublicHint =>
-      'Public school and app information works without a key. Reading your courses and exams requires a key from the section above.';
+      'Public school and app information works without a key. Reading your own data requires a key from the section above.';
 
   @override
   String get accessKeysSharedData => 'Shared data';
@@ -3374,7 +3374,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accessKeysDataMissing =>
-      'No shared data is available, so calendars and MCP cannot read your courses or exams. Update shared data now.';
+      'Some authorized data is not available yet, so calendars or MCP cannot read it. Update shared data now.';
 
   @override
   String get accessKeysSyncDone => 'Shared data updated';
@@ -3414,4 +3414,59 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accessKeysNameTooLong =>
       'Use up to 80 characters. An emoji may count as several.';
+
+  @override
+  String get accessKeysPurpose => 'Purpose (optional)';
+
+  @override
+  String get accessKeysPurposeHint =>
+      'For example “Claude on my laptop”. Only a note for yourself; it does not affect access.';
+
+  @override
+  String get accessKeysPurposeTooLong => 'Use up to 200 characters.';
+
+  @override
+  String get accessKeysPermissions => 'Data this key can read';
+
+  @override
+  String get accessKeysExamSeats => 'Exam seat numbers';
+
+  @override
+  String get accessKeysScores => 'Grades, GPA and credits';
+
+  @override
+  String get accessKeysProgress => 'Study progress';
+
+  @override
+  String get accessKeysProgram => 'Curriculum courses';
+
+  @override
+  String get accessKeysSensitive =>
+      'Sensitive. Share only with software you trust.';
+
+  @override
+  String get accessKeysEdit => 'Edit key';
+
+  @override
+  String get accessKeysEditSave => 'Save changes';
+
+  @override
+  String get accessKeysEdited => 'Key updated';
+
+  @override
+  String get accessKeysAddPermissions => 'Add permissions';
+
+  @override
+  String get accessKeysInactive =>
+      'This key is revoked or expired, so its permissions can no longer be changed.';
+
+  @override
+  String accessKeysAddPermissionsHint(String names) {
+    return 'This adds: $names. Every program that already has this key will be able to read it.';
+  }
+
+  @override
+  String accessKeysSyncPartial(String names) {
+    return 'Could not update: $names. Other data is not affected. Try again later.';
+  }
 }

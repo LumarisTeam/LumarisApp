@@ -16,6 +16,7 @@ import '../../../features/mcp/services/mcp_probe_service.dart';
 import '../../../features/user_keys/key_expiry_reminders.dart';
 import '../../../features/user_keys/user_key_client.dart';
 import '../../../features/user_keys/user_key_copy_store.dart';
+import '../../../features/user_keys/user_key_scope.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routes/router.dart';
 import '../../../state/user_store.dart';
@@ -66,7 +67,10 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
 
   /// 未加载成功时为 null，与「没有密钥」区分。
   List<Map<String, dynamic>>? _allKeys;
-  UserKeySyncStatus? _syncStatus;
+  List<UserKeySyncStatus>? _syncStatus;
+
+  /// 服务端的权限目录，首次创建或修改时读取。
+  List<UserKeyScope>? _scopes;
   _PendingCreation? _pending;
   bool _busy = false;
   bool _needsLogin = false;
@@ -108,6 +112,7 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     setState(() {
       _allKeys = null;
       _syncStatus = null;
+      _scopes = null;
       _pending = null;
       _busy = false;
       _needsLogin = false;
@@ -197,6 +202,7 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
       'upstream_unavailable' => l.accessKeysUpstreamUnavailable,
       'sync_required' => l.accessKeysSyncRequired,
       'idempotency_conflict' => l.accessKeysCreateConflict,
+      'key_inactive' => l.accessKeysInactive,
       _ => null,
     };
     if (known != null) return known;
@@ -215,6 +221,10 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     final keys = await client.keys();
     if (!mounted) return;
     setState(() => _allKeys = keys);
+    final user = ref.read(userStoreProvider).userData;
+    if (user != null) {
+      unawaited(ref.read(userKeySyncServiceProvider).rememberKeys(user, keys));
+    }
     unawaited(_reconcileReminders(client, keys));
     final status = await client.syncStatus();
     if (mounted) setState(() => _syncStatus = status);
@@ -252,33 +262,69 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
   }
 
   Future<void> _sync() async {
+    var failed = const <String>[];
     final synced = await _run((client) async {
-      await client.sync();
+      failed = await client.sync();
       final status = await client.syncStatus();
       if (mounted) setState(() => _syncStatus = status);
     });
     if (!synced || !mounted) return;
-    _recordSync();
+    _recordSync(failed);
+    if (failed.isNotEmpty) return;
     McFeedback.showSuccess(context, message: l.accessKeysSyncDone);
   }
 
-  void _recordSync() {
+  /// 记录同步时间，并说明 [failed] 中没有更新成功的数据。
+  void _recordSync(List<String> failed) {
     final user = ref.read(userStoreProvider).userData;
     if (user != null) {
-      ref.read(userKeySyncServiceProvider).recordSuccess(user);
+      ref
+          .read(userKeySyncServiceProvider)
+          .recordSuccess(user, partial: failed.isNotEmpty);
     }
+    if (failed.isNotEmpty) {
+      setState(() => _error = l.accessKeysSyncPartial(_labels(failed)));
+    }
+  }
+
+  String _labels(Iterable<String> scopes) => scopes
+      .map(
+        (scope) =>
+            _scopes
+                ?.where((item) => item.scope == scope)
+                .firstOrNull
+                ?.label(l) ??
+            UserKeyScope.labelOf(l, scope),
+      )
+      .join(l.localeName.startsWith(RegExp('zh|ja')) ? '、' : ', ');
+
+  /// 可以勾选的权限；读取失败时页面显示错误并返回 null。
+  Future<List<UserKeyScope>?> _selectableScopes() async {
+    if (_scopes == null) {
+      await _run((client) async {
+        final scopes = await client.scopes();
+        if (mounted) setState(() => _scopes = scopes);
+      });
+    }
+    return _scopes?.where((scope) => !scope.exclusive).toList();
   }
 
   Future<void> _create() async {
     final generation = _generation;
     final calendar = widget.calendar == true;
     final canSaveCopy = await UserKeyCopyStore.supported();
-    if (!mounted || generation != _generation) return;
+    final scopes = calendar
+        ? const <UserKeyScope>[]
+        : await _selectableScopes();
+    if (scopes == null || !mounted || generation != _generation) return;
 
     final draft = await _openDialog<UserKeyDraft>(
       title: calendar ? l.accessKeysGenerateLink : l.accessKeysCreate,
-      content: (_) =>
-          UserKeyCreateForm(calendar: calendar, canSaveCopy: canSaveCopy),
+      content: (_) => UserKeyForm(
+        calendar: calendar,
+        scopes: scopes,
+        canSaveCopy: canSaveCopy,
+      ),
     );
     if (draft == null || !mounted || generation != _generation) return;
 
@@ -287,7 +333,7 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
       saveCopy: draft.saveCopy,
       request: {
         'name': draft.name,
-        'purpose': calendar ? 'cal' : 'mcp',
+        'purpose': draft.purpose,
         'scopes': draft.scopes,
         'expiresInDays': calendar ? 365 : 90,
         'operationId': List.generate(
@@ -303,13 +349,14 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     final pending = _pending;
     if (pending == null) return;
     final generation = _generation;
+    final scopes = pending.request['scopes'] as List<String>;
     ({String token, bool savedCopy})? created;
 
     await _run((client) async {
       if (!pending.synced) {
-        await client.sync();
+        final failed = await client.sync(scopes: scopes);
         pending.synced = true;
-        if (mounted) _recordSync();
+        if (mounted) _recordSync(failed);
       }
       final result = await _createKey(client, pending);
       if (!mounted) return;
@@ -331,7 +378,11 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     // 弹窗显示期间就刷新列表和到期提醒，用户随时可以离开。
     final reload = _reloadKeepingError();
     if (created case final created?) {
-      await _showSecret(created.token, savedCopy: created.savedCopy);
+      await _showSecret(
+        created.token,
+        calendar: scopes.contains(UserKeyScope.calendar),
+        savedCopy: created.savedCopy,
+      );
     }
     await reload;
   }
@@ -346,7 +397,7 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     } on DioException catch (error) {
       if (UserKeyClient.errorCode(error) != 'sync_required') rethrow;
       pending.synced = false;
-      await client.sync();
+      await client.sync(scopes: pending.request['scopes'] as List<String>);
       pending.synced = true;
       return client.createKey(pending.request);
     }
@@ -381,6 +432,7 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
 
   Future<void> _showSecret(
     String token, {
+    required bool calendar,
     bool savedCopy = false,
     Map<String, dynamic>? metadata,
   }) => _openDialog<void>(
@@ -388,6 +440,7 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     content: (_) => UserKeySecretView(
       token: token,
       origin: _client!.origin,
+      calendar: calendar,
       name: metadata?['name'] as String?,
       status: metadata == null || isUserKeyActive(metadata, DateTime.now())
           ? null
@@ -421,7 +474,7 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
       }
     });
     if (token == null || !mounted || generation != _generation) return;
-    await _showSecret(token!, metadata: key);
+    await _showSecret(token!, calendar: isCalendarKey(key), metadata: key);
   }
 
   Future<String?> _readLocalCopy(UserKeyClient client, String id) async {
@@ -437,6 +490,69 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
       // 保留服务端返回的说明。
       return null;
     }
+  }
+
+  Future<void> _edit(Map<String, dynamic> key) async {
+    final generation = _generation;
+    bool gone() => !mounted || generation != _generation;
+    // 日历密钥的权限固定，失效的密钥也不能再改权限。
+    final fixed = isCalendarKey(key) || !isUserKeyActive(key, DateTime.now());
+    final scopes = fixed ? const <UserKeyScope>[] : await _selectableScopes();
+    if (scopes == null || gone()) return;
+
+    final draft = await _openDialog<UserKeyDraft>(
+      title: l.accessKeysEdit,
+      content: (_) => UserKeyForm(
+        calendar: isCalendarKey(key),
+        scopes: scopes,
+        editing: key,
+      ),
+    );
+    if (draft == null || gone()) return;
+
+    final before = userKeyScopes(key).toSet();
+    final after = draft.scopes.toSet();
+    final added = after.difference(before);
+    final changes = <String, dynamic>{
+      if (draft.name != key['name']) 'name': draft.name,
+      if (draft.purpose != (key['purpose'] ?? '')) 'purpose': draft.purpose,
+      if (added.isNotEmpty || before.length != after.length)
+        'scopes': draft.scopes,
+    };
+    if (changes.isEmpty) return;
+    if (added.isNotEmpty) {
+      final confirmed = await _openDialog<bool>(
+        title: l.accessKeysAddPermissions,
+        content: (context) => Text(
+          l.accessKeysAddPermissionsHint(_labels(added)),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 15),
+        ),
+        actions: [
+          McDialogAction(label: l.cancel, value: false),
+          McDialogAction(
+            label: l.accessKeysAddPermissions,
+            value: true,
+            isDefaultAction: true,
+          ),
+        ],
+      );
+      if (confirmed != true || gone()) return;
+    }
+
+    var failed = const <String>[];
+    final updated = await _run((client) async {
+      await client.updateKey(key['id'] as String, changes);
+      // 新增的数据还没有快照，立即抓取一次。
+      if (added.isEmpty) return;
+      failed = await client.sync();
+      if (mounted) _recordSync(failed);
+    });
+    if (gone()) return;
+    await _reloadKeepingError();
+    if (!updated || failed.isNotEmpty) return;
+    if (!mounted || generation != _generation) return;
+    McFeedback.showSuccess(context, message: l.accessKeysEdited);
   }
 
   Future<void> _revoke(Map<String, dynamic> key) async {
@@ -650,13 +766,9 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
   );
 
   Widget _buildKeys() {
-    final purpose = switch (widget.calendar) {
-      null => null,
-      true => 'cal',
-      false => 'mcp',
-    };
+    final calendar = widget.calendar;
     final keys = _allKeys
-        ?.where((key) => purpose == null || key['purpose'] == purpose)
+        ?.where((key) => calendar == null || isCalendarKey(key) == calendar)
         .toList();
     return McSection(
       header: Text(l.accessKeysPersonal),
@@ -691,15 +803,15 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
           now,
         );
     final lastUsed = key['lastUsedAt'];
-    final purpose = key['purpose'] == 'cal'
-        ? l.accessKeysCalendar
-        : l.accessKeysMcp;
+    final purpose = key['purpose'] as String? ?? '';
     final reveal = _busy ? null : () => _reveal(key);
 
     return McListTile(
-      title: Text('${key['name']} · $purpose'),
+      title: Text(key['name'] as String),
       subtitle: Text(
         [
+          if (purpose.isNotEmpty) purpose,
+          _labels(userKeyScopes(key)),
           _statusOf(key),
           if (dueSoon) l.accessKeysExpiringSoon,
           '${l.accessKeysExpires} ${_formatTime(key['expiresAt'])}',
@@ -716,6 +828,12 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
             icon: CupertinoIcons.eye,
             label: l.accessKeysViewCopy,
             onPressed: reveal,
+          ),
+          _buildIconAction(
+            key: ValueKey('edit-key-${key['id']}'),
+            icon: CupertinoIcons.pencil,
+            label: l.accessKeysEdit,
+            onPressed: _busy ? null : () => _edit(key),
           ),
           _buildIconAction(
             key: ValueKey('revoke-key-${key['id']}'),
@@ -783,19 +901,17 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
 
   Widget _buildSharedData() {
     final now = DateTime.now();
-    final status = _syncStatus;
-    // 没有有效授权时服务端不保留快照，属于正常情况。
-    final missing =
-        status != null &&
-        !status.usableAt(now) &&
-        (_allKeys?.any((key) => isUserKeyActive(key, now)) ?? false);
-    final syncedAt = status?.syncedAt;
-    final expiresAt = status?.expiresAt;
+    final statuses = _syncStatus ?? const [];
+    // 最早到期的一项决定何时必须再次同步。
+    final expiresAt = statuses
+        .map((status) => status.expiresAt)
+        .nonNulls
+        .fold<DateTime?>(null, (a, b) => a == null || b.isBefore(a) ? b : a);
 
     return McSection(
       header: Text(l.accessKeysSharedData),
       children: [
-        if (missing)
+        if (statuses.any((status) => !status.usableAt(now)))
           McListTile(
             leading: Icon(
               CupertinoIcons.exclamationmark_triangle_fill,
@@ -804,12 +920,14 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
             title: Text(l.accessKeysDataMissing),
             titleTextStyle: const TextStyle(fontSize: 15),
           ),
-        if (status != null)
+        for (final status in statuses)
           McListTile(
-            title: Text(l.accessKeysLastSynced),
-            trailing: Text(
-              syncedAt == null ? l.accessKeysNotSynced : _formatTime(syncedAt),
-              textAlign: TextAlign.end,
+            title: Text(_labels([status.scope])),
+            subtitle: Text(
+              status.syncedAt == null
+                  ? l.accessKeysNotSynced
+                  : '${l.accessKeysLastSynced} '
+                        '${_formatTime(status.syncedAt)}',
             ),
           ),
         if (expiresAt != null)

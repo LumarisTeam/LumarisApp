@@ -124,9 +124,9 @@ EduApi 在教务登录或 MFA 验证成功且学生身份解析成功后，可�
 
 ## 存储与校验
 
-- 密钥形式为 `lum_mcp_<学校代码>.<id>.<secret>` 与 `lum_cal_<id>.<secret>`。学校代码仅供 Luminous 找到签发方，不作为身份依据。ID 随机且公开，`secret` 用安全随机源独立生成 32 字节并做 Base64URL 编码。前缀方便识别，权限由数据库决定。
+- 密钥形式为 `lum_key_<学校代码>.<id>.<secret>`。学校代码仅供 Luminous 找到签发方，不作为身份依据。ID 随机且公开，`secret` 用安全随机源独立生成 32 字节并做 Base64URL 编码。前缀方便识别，权限由数据库决定。
 - `user_access_keys` 保存 `id, subject_id, name, purpose, scopes, secret_digest, created_at, expires_at, revoked_at, last_used_at`。只保存完整随机密钥的 SHA-256 摘要，按 ID 查找后以固定时间比较。授权管理会话和短期内部凭证使用独立命名空间与失效机制。参见 [OWASP 随机令牌建议](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)。
-- 用途和权限在签发后固定，扩大权限必须重新确认。对使用请求按 IP、密钥和主体限流。每次读取前检查用途、撤销状态、到期时间与权限，首版不缓存成功授权。审计只记密钥 ID、动作、时间和结果。最近使用时间可合并写入，避免日历轮询增加写负载。
+- 权限由用户勾选，签发后可以修改，扩大权限必须重新确认。用途只是用户填写的说明。日历权限写在链接中，只能单独使用。对使用请求按 IP、密钥和主体限流。每次读取前检查用途、撤销状态、到期时间与权限，首版不缓存成功授权。审计只记密钥 ID、动作、时间和结果。最近使用时间可合并写入，避免日历轮询增加写负载。
 
 ## 发布与验收
 
