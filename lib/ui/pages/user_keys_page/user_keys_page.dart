@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/services.dart';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:luamris_ui/luamris_ui.dart';
@@ -17,6 +18,7 @@ import '../../../features/user_keys/key_expiry_reminders.dart';
 import '../../../features/user_keys/user_key_client.dart';
 import '../../../features/user_keys/user_key_copy_store.dart';
 import '../../../features/user_keys/user_key_scope.dart';
+import '../../../features/user_keys/user_key_session.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routes/router.dart';
 import '../../../state/user_store.dart';
@@ -60,27 +62,35 @@ class UserKeysPage extends ConsumerStatefulWidget {
 
 class _UserKeysPageState extends ConsumerState<UserKeysPage> {
   final Set<ModalRoute<Object?>> _dialogs = {};
-  UserKeyClient? _client;
+  late final UserKeySessions _sessions;
 
   /// 账号变化时递增，使之前的操作不再影响界面。
   int _generation = 0;
 
-  /// 未加载成功时为 null，与「没有密钥」区分。
-  List<Map<String, dynamic>>? _allKeys;
-  List<UserKeySyncStatus>? _syncStatus;
-
-  /// 服务端的权限目录，首次创建或修改时读取。
-  List<UserKeyScope>? _scopes;
+  /// 每次刷新时递增，只有最近一次刷新可以更新加载和错误状态。
+  int _loads = 0;
+  int _actions = 0;
   _PendingCreation? _pending;
+
+  /// 正在刷新列表。已有的列表此时仍可操作。
+  bool _loading = false;
+
+  /// 正在执行用户发起的操作，此时不接受其他操作。
   bool _busy = false;
   bool _needsLogin = false;
   String? _error;
 
   AppLocalizations get l => AppLocalizations.of(context);
 
+  /// 未加载成功过时为 null，与「没有密钥」区分。
+  List<Map<String, dynamic>>? get _allKeys => _sessions.current?.keys;
+  List<UserKeySyncStatus>? get _syncStatus => _sessions.current?.syncStatus;
+  List<UserKeyScope>? get _scopes => _sessions.current?.scopes;
+
   @override
   void initState() {
     super.initState();
+    _sessions = ref.read(userKeySessionsProvider)..addListener(_dataChanged);
     AuthSessionGuard.revision.addListener(_identityChanged);
     _loadAfterFrame();
   }
@@ -88,7 +98,7 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
   @override
   void dispose() {
     AuthSessionGuard.revision.removeListener(_identityChanged);
-    _client?.close();
+    _sessions.removeListener(_dataChanged);
     // 页面销毁时不能同步改动导航栈，等这一帧结束再收起含有原文的弹窗。
     final dialogs = _dialogs.toList();
     if (dialogs.isNotEmpty) {
@@ -96,6 +106,8 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     }
     super.dispose();
   }
+
+  void _dataChanged() => setState(() {});
 
   void _loadAfterFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -106,14 +118,10 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
   /// 只收起本页打开的弹窗，不动其他页面，然后按新的身份重新加载。
   void _identityChanged() {
     _generation++;
-    _client?.close();
-    _client = null;
     _close(_dialogs.toList());
     setState(() {
-      _allKeys = null;
-      _syncStatus = null;
-      _scopes = null;
       _pending = null;
+      _loading = false;
       _busy = false;
       _needsLogin = false;
       _error = null;
@@ -162,10 +170,11 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
 
   /// 执行一次操作并维护忙碌与错误状态，返回是否成功。
   Future<bool> _run(
-    Future<void> Function(UserKeyClient client) action, {
+    Future<void> Function(UserKeySession session) action, {
     String Function(Object error)? describe,
   }) async {
     if (_busy || !_isSupported) return false;
+    _actions++;
     final generation = _generation;
     bool current() => mounted && generation == _generation;
     setState(() {
@@ -174,10 +183,7 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
       _error = null;
     });
     try {
-      final client = _client ??= UserKeyClient.create(
-        dioFactory: widget.clientFactory,
-      );
-      await action(client..allowRenewal());
+      await action(_openSession());
       return current();
     } on UserKeyAccountChanged {
       return false;
@@ -193,6 +199,9 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
       if (current()) setState(() => _busy = false);
     }
   }
+
+  UserKeySession _openSession() =>
+      _sessions.open(dioFactory: widget.clientFactory)..client.allowRenewal();
 
   String _describe(Object error) {
     if (error is SchoolSessionUnavailable) return l.accessKeysSessionExpired;
@@ -217,30 +226,43 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
   bool get _isSupported =>
       ref.read(userStoreProvider).isLogin && UserKeyClient.isSupportedAccount;
 
-  Future<void> _load() => _run((client) async {
-    final keys = await client.keys();
-    if (!mounted) return;
-    setState(() => _allKeys = keys);
-    final user = ref.read(userStoreProvider).userData;
-    if (user != null) {
-      unawaited(ref.read(userKeySyncServiceProvider).rememberKeys(user, keys));
-    }
-    unawaited(_reconcileReminders(client, keys));
-    final status = await client.syncStatus();
-    if (mounted) setState(() => _syncStatus = status);
-  });
-
-  /// 重新加载，但保留操作本身的错误提示。
-  Future<void> _reloadKeepingError() async {
+  /// 写请求后重新核对列表，保留操作本身的错误提示。
+  Future<void> _load({bool afterMutation = false}) async {
+    if (!_isSupported) return;
     final generation = _generation;
-    final error = _error;
-    final needsLogin = _needsLogin;
-    await _load();
-    if (error == null || !mounted || generation != _generation) return;
+    final load = ++_loads;
+    final action = _actions;
+    bool current() => mounted && generation == _generation && load == _loads;
     setState(() {
-      _error = error;
-      _needsLogin = needsLogin;
+      _loading = true;
+      if (afterMutation) return;
+      _needsLogin = false;
+      _error = null;
     });
+    try {
+      final session = _openSession();
+      await session.refresh(afterMutation: afterMutation);
+      final keys = session.keys;
+      if (!current() || keys == null) return;
+      final user = ref.read(userStoreProvider).userData;
+      if (user != null) {
+        unawaited(
+          ref.read(userKeySyncServiceProvider).rememberKeys(user, keys),
+        );
+      }
+      unawaited(_reconcileReminders(session.client, keys));
+    } on UserKeyAccountChanged {
+      // 身份变化后会重新加载。
+    } catch (error) {
+      // 较早发出的后台刷新不能覆盖用户刚刚执行操作的结果。
+      if (!current() || action != _actions || _error != null) return;
+      setState(() {
+        _needsLogin = error is SchoolSessionUnavailable;
+        _error = _describe(error);
+      });
+    } finally {
+      if (current()) setState(() => _loading = false);
+    }
   }
 
   /// 在后台核对本机提醒。离开页面不影响排期，只有账号变化才会中止。
@@ -263,10 +285,9 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
 
   Future<void> _sync() async {
     var failed = const <String>[];
-    final synced = await _run((client) async {
-      failed = await client.sync();
-      final status = await client.syncStatus();
-      if (mounted) setState(() => _syncStatus = status);
+    final synced = await _run((session) async {
+      failed = await session.client.sync();
+      unawaited(session.refreshStatus());
     });
     if (!synced || !mounted) return;
     _recordSync(failed);
@@ -301,9 +322,8 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
   /// 可以勾选的权限；读取失败时页面显示错误并返回 null。
   Future<List<UserKeyScope>?> _selectableScopes() async {
     if (_scopes == null) {
-      await _run((client) async {
-        final scopes = await client.scopes();
-        if (mounted) setState(() => _scopes = scopes);
+      await _run((session) async {
+        session.scopes = await session.client.scopes();
       });
     }
     return _scopes?.where((scope) => !scope.exclusive).toList();
@@ -313,6 +333,7 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     final generation = _generation;
     final calendar = widget.calendar == true;
     final canSaveCopy = await UserKeyCopyStore.supported();
+    if (!mounted || generation != _generation) return;
     final scopes = calendar
         ? const <UserKeyScope>[]
         : await _selectableScopes();
@@ -352,14 +373,23 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     final scopes = pending.request['scopes'] as List<String>;
     ({String token, bool savedCopy})? created;
 
-    await _run((client) async {
+    await _run((session) async {
+      final client = session.client;
       if (!pending.synced) {
         final failed = await client.sync(scopes: scopes);
+        // 会话由各页面共用，离开页面不会中断请求；此时不能再创建用户看不到的密钥。
+        if (!mounted ||
+            generation != _generation ||
+            ModalRoute.isCurrentOf(context) == false) {
+          return;
+        }
         pending.synced = true;
-        if (mounted) _recordSync(failed);
+        _recordSync(failed);
       }
       final result = await _createKey(client, pending);
-      if (!mounted) return;
+      final key = result['key'] as Map<String, dynamic>;
+      session.patchKey(key['id'] as String, key);
+      if (!mounted || generation != _generation) return;
       _pending = null;
       final token = result['token'] as String?;
       if (token == null) {
@@ -369,14 +399,13 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
       created = (
         token: token,
         savedCopy:
-            pending.saveCopy &&
-            await _saveCopy(client, (result['key'] as Map)['id'], token),
+            pending.saveCopy && await _saveCopy(client, key['id'], token),
       );
     }, describe: _describeCreation);
     if (!mounted || generation != _generation) return;
 
     // 弹窗显示期间就刷新列表和到期提醒，用户随时可以离开。
-    final reload = _reloadKeepingError();
+    final reload = _load(afterMutation: true);
     if (created case final created?) {
       await _showSecret(
         created.token,
@@ -398,6 +427,11 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
       if (UserKeyClient.errorCode(error) != 'sync_required') rethrow;
       pending.synced = false;
       await client.sync(scopes: pending.request['scopes'] as List<String>);
+      if (!mounted ||
+          !client.isCurrent ||
+          ModalRoute.isCurrentOf(context) == false) {
+        rethrow;
+      }
       pending.synced = true;
       return client.createKey(pending.request);
     }
@@ -435,22 +469,27 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     required bool calendar,
     bool savedCopy = false,
     Map<String, dynamic>? metadata,
-  }) => _openDialog<void>(
-    title: metadata == null ? l.accessKeysReady : l.accessKeysDetails,
-    content: (_) => UserKeySecretView(
-      token: token,
-      origin: _client!.origin,
-      calendar: calendar,
-      name: metadata?['name'] as String?,
-      status: metadata == null || isUserKeyActive(metadata, DateTime.now())
-          ? null
-          : _statusOf(metadata),
-      savedCopy: savedCopy,
-      probeService: widget.probeService,
-      onCopy: _copy,
-    ),
-    actions: [McDialogAction(label: l.accessKeysDone, isDefaultAction: true)],
-  );
+  }) {
+    // 等待原文期间可能已返回上一页，不能把弹窗显示在其他页面上。
+    if (ModalRoute.isCurrentOf(context) == false) return Future.value();
+    final origin = _sessions.current!.client.origin;
+    return _openDialog<void>(
+      title: metadata == null ? l.accessKeysReady : l.accessKeysDetails,
+      content: (_) => UserKeySecretView(
+        token: token,
+        origin: origin,
+        calendar: calendar,
+        name: metadata?['name'] as String?,
+        status: metadata == null || isUserKeyActive(metadata, DateTime.now())
+            ? null
+            : _statusOf(metadata),
+        savedCopy: savedCopy,
+        probeService: widget.probeService,
+        onCopy: _copy,
+      ),
+      actions: [McDialogAction(label: l.accessKeysDone, isDefaultAction: true)],
+    );
+  }
 
   Future<void> _copy(String text, String message) async {
     await Clipboard.setData(ClipboardData(text: text));
@@ -461,7 +500,8 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     final generation = _generation;
     final id = key['id'] as String;
     String? token;
-    await _run((client) async {
+    await _run((session) async {
+      final client = session.client;
       try {
         token = await client.reveal(id);
       } on DioException catch (error) {
@@ -541,15 +581,17 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     }
 
     var failed = const <String>[];
-    final updated = await _run((client) async {
-      await client.updateKey(key['id'] as String, changes);
+    final updated = await _run((session) async {
+      final client = session.client;
+      final id = key['id'] as String;
+      session.patchKey(id, await client.updateKey(id, changes));
       // 新增的数据还没有快照，立即抓取一次。
       if (added.isEmpty) return;
       failed = await client.sync();
       if (mounted) _recordSync(failed);
     });
     if (gone()) return;
-    await _reloadKeepingError();
+    await _load(afterMutation: true);
     if (!updated || failed.isNotEmpty) return;
     if (!mounted || generation != _generation) return;
     McFeedback.showSuccess(context, message: l.accessKeysEdited);
@@ -577,8 +619,14 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
 
     final id = key['id'] as String;
     final failure = l.accessKeysRevokeFailed(key['name'] as String);
-    final revoked = await _run((client) async {
+    final revoked = await _run((session) async {
+      final client = session.client;
       await client.revoke(id);
+      session.patchKey(id, {
+        'revokedAt': DateTime.now().toUtc().toIso8601String(),
+      });
+      // 只有移动端会保存本机副本，其他平台无需打开安全存储。
+      if (!UserKeyCopyStore.isPlatformSupported) return;
       try {
         await UserKeyCopyStore.remove(client.origin, client.subject!, id);
       } catch (error) {
@@ -588,8 +636,14 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     }, describe: (error) => '$failure\n${_describe(error)}');
     if (!mounted || generation != _generation) return;
 
-    await _reloadKeepingError();
-    if (revoked || !mounted || generation != _generation) return;
+    final action = _actions;
+    await _load(afterMutation: true);
+    if (revoked ||
+        !mounted ||
+        generation != _generation ||
+        action != _actions) {
+      return;
+    }
     // 请求超时但服务端已经撤销时，以刷新后的列表为准。
     final latest = _allKeys?.where((item) => item['id'] == id).firstOrNull;
     if (latest?['revokedAt'] != null) setState(() => _error = null);
@@ -732,7 +786,10 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
       ),
       _needsLogin
           ? _buildTextAction(l.loginEduSystem, _login)
-          : _buildTextAction(l.accessKeysRetry, _busy ? null : _load),
+          : _buildTextAction(
+              l.accessKeysRetry,
+              _busy || _loading ? null : _load,
+            ),
     ],
   );
 
@@ -775,14 +832,14 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
       trailing: McSectionAction(
         icon: CupertinoIcons.arrow_2_circlepath,
         label: l.accessKeysRefresh,
-        loading: _busy,
+        loading: _busy || _loading,
         onPressed: _load,
       ),
       footer: Text(l.accessKeysLogoutHint),
       children: [
         if (keys == null)
           McListTile(
-            title: Text(_busy ? l.accessKeysLoading : l.accessKeysNotLoaded),
+            title: Text(_loading ? l.accessKeysLoading : l.accessKeysNotLoaded),
             enabled: false,
           )
         else if (keys.isEmpty)

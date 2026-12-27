@@ -23,9 +23,15 @@ class FakeUserKeyServer {
   /// 返回非空值时代替默认应答；可返回 [Response] 或 [DioException]。
   Object? Function(RequestOptions request)? intercept;
 
+  /// 返回的 Future 完成后才应答，用于模拟较慢的请求。应答内容在此之前就已确定。
+  Future<void>? Function(RequestOptions request)? hold;
+
   /// 每项数据的快照；[failing] 中的数据同步时报错。
   final Map<String, ({DateTime syncedAt, DateTime expiresAt})> snapshots = {};
   final Set<String> failing = {};
+
+  /// 建立会话时能否一并返回列表。较早的服务端不支持，会忽略这个参数。
+  bool supportsOverview = true;
 
   static const List<Map<String, Object?>> catalog = [
     {'scope': 'courses:read', 'name': '课程'},
@@ -42,15 +48,39 @@ class FakeUserKeyServer {
         for (final scope in key['scopes'] as List)
           if (scope != 'exams.seat:read') scope as String,
   };
+
+  Map<String, dynamic> get _status => {
+    'scopes': [
+      for (final scope in _activeScopes)
+        {
+          'scope': scope,
+          'syncedAt': snapshots[scope]?.syncedAt.toIso8601String(),
+          'expiresAt': snapshots[scope]?.expiresAt.toIso8601String(),
+        },
+    ],
+  };
+
+  // 请求挂起时，后续的 PATCH 或 DELETE 不能改变已经生成的响应。
+  List<Map<String, dynamic>> get _listedKeys => [
+    for (final key in keys) Map<String, dynamic>.of(key),
+  ];
+
+  Map<String, dynamic> get _overview => {
+    'keys': _listedKeys,
+    'sync': _status,
+    'scopes': catalog,
+  };
+
   int _sessions = 0;
 
   Dio client([String? origin]) {
     final dio = Dio(BaseOptions(baseUrl: origin ?? 'https://example.test'));
     dio.interceptors.add(
       InterceptorsWrapper(
-        onRequest: (request, handler) {
+        onRequest: (request, handler) async {
           requests.add(request);
           final answer = intercept?.call(request) ?? _answer(request);
+          if (hold?.call(request) case final pending?) await pending;
           if (answer is DioException) return handler.reject(answer);
           handler.resolve(answer as Response);
         },
@@ -121,6 +151,8 @@ class FakeUserKeyServer {
             .toUtc()
             .add(const Duration(minutes: 10))
             .toIso8601String(),
+        if (supportsOverview && (request.data as Map)['overview'] == true)
+          'overview': _overview,
       });
     }
     if (path == '/v1/me/sync') {
@@ -150,16 +182,7 @@ class FakeUserKeyServer {
           ],
         });
       }
-      return ok(request, <String, dynamic>{
-        'scopes': [
-          for (final scope in _activeScopes)
-            {
-              'scope': scope,
-              'syncedAt': snapshots[scope]?.syncedAt.toIso8601String(),
-              'expiresAt': snapshots[scope]?.expiresAt.toIso8601String(),
-            },
-        ],
-      });
+      return ok(request, _status);
     }
     if (path == '/v1/me/keys/scopes') {
       return ok(request, <dynamic>[...catalog]);
@@ -173,18 +196,24 @@ class FakeUserKeyServer {
         scopes: data['scopes'] as List<String>,
       );
       return ok(request, <String, dynamic>{
-        'key': {'id': 'created'},
+        'key': Map<String, dynamic>.of(keys.last),
         'token': 'lum_key_XAUAT.created.fake',
         'replayed': false,
       });
     }
-    if (path == '/v1/me/keys') return ok(request, <dynamic>[...keys]);
+    if (path == '/v1/me/keys') {
+      final overview = request.queryParameters['overview'] == true;
+      return ok(
+        request,
+        supportsOverview && overview ? _overview : _listedKeys,
+      );
+    }
     final id = path.split('/')[4];
     final key = keys.where((key) => key['id'] == id).firstOrNull;
     if (key == null) return fail(request, 404);
     if (request.method == 'PATCH') {
       key.addAll(Map<String, dynamic>.from(request.data as Map));
-      return ok(request, key);
+      return ok(request, Map<String, dynamic>.of(key));
     }
     if (request.method == 'DELETE') {
       key['revokedAt'] = DateTime.now().toUtc().toIso8601String();

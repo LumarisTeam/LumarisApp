@@ -8,11 +8,12 @@ import '../../../core/utils/app_logger.dart';
 import '../../user_keys/key_expiry_reminders.dart';
 import '../../user_keys/user_key_client.dart';
 import '../../user_keys/user_key_scope.dart';
+import '../../user_keys/user_key_session.dart';
 import '../models/user_data.dart';
 import 'auth_session_guard.dart';
 
 final userKeySyncServiceProvider = Provider<UserKeySyncService>(
-  (ref) => UserKeySyncService(),
+  (ref) => UserKeySyncService(sessions: ref.watch(userKeySessionsProvider)),
 );
 
 /// 为已有授权更新共享数据，并核对到期提醒。
@@ -21,9 +22,11 @@ final userKeySyncServiceProvider = Provider<UserKeySyncService>(
 class UserKeySyncService {
   UserKeySyncService({
     this.clientFactory,
+    UserKeySessions? sessions,
     KeyExpiryReminderService? reminders,
     DateTime Function()? now,
-  }) : _reminders = reminders ?? KeyExpiryReminderService.device,
+  }) : _sessions = sessions,
+       _reminders = reminders ?? KeyExpiryReminderService.device,
        _now = now ?? DateTime.now;
 
   static const String throttleKey = 'user_key_sync_throttle';
@@ -37,6 +40,7 @@ class UserKeySyncService {
   static const Duration refreshInterval = Duration(minutes: 10);
 
   final Dio Function(String origin)? clientFactory;
+  final UserKeySessions? _sessions;
   final KeyExpiryReminderService _reminders;
   final DateTime Function() _now;
   (int, Future<void>)? _running;
@@ -85,22 +89,19 @@ class UserKeySyncService {
       _refreshedAt['$account|$scope'] = now;
     }
 
-    final client = UserKeyClient.create(dioFactory: clientFactory);
-    void cancel() {
-      if (!client.isCurrent) client.close();
-    }
-
-    AuthSessionGuard.revision.addListener(cancel);
+    final sessions = _sessions ?? UserKeySessions();
     try {
-      await client.sync(only: due);
+      final session = sessions.open(dioFactory: clientFactory);
+      session.client.allowRenewal();
+      await session.client.sync(only: due);
+      sessions.refreshVisibleStatus(session);
     } on UserKeyAccountChanged {
       // 账号已变化，结果作废。
     } catch (error) {
       // 定期同步会再次更新，这里不重试。
       AppLogger.warning('共享数据随刷新更新失败: ${error.runtimeType}');
     } finally {
-      AuthSessionGuard.revision.removeListener(cancel);
-      client.close();
+      if (_sessions == null) sessions.dispose();
     }
   }
 
@@ -123,14 +124,14 @@ class UserKeySyncService {
   }
 
   Future<void> _sync(UserData user) async {
-    final client = UserKeyClient.create(dioFactory: clientFactory);
-    void cancel() {
-      if (!client.isCurrent) client.close();
-    }
-
-    AuthSessionGuard.revision.addListener(cancel);
+    final sessions = _sessions ?? UserKeySessions();
     try {
-      final keys = await client.keys();
+      final session = sessions.open(dioFactory: clientFactory);
+      final client = session.client;
+      client.allowRenewal();
+      await session.refresh(includeStatus: false);
+      final keys = session.keys;
+      if (!client.isCurrent || keys == null) return;
       try {
         await _reminders.reconcile(
           client.origin,
@@ -141,12 +142,16 @@ class UserKeySyncService {
       } catch (_) {
         // 本机提醒失败不影响共享数据更新。
       }
-      if (!client.isCurrent) return;
+      if (!client.isCurrent || !identical(keys, session.keys)) return;
       await rememberKeys(user, keys);
+      if (!client.isCurrent) return;
       final now = _now();
-      final failed = keys.any((key) => isUserKeyActive(key, now))
-          ? await client.sync()
-          : const <String>[];
+      var failed = const <String>[];
+      if (keys.any((key) => isUserKeyActive(key, now))) {
+        failed = await client.sync();
+        if (!client.isCurrent) return;
+        sessions.refreshVisibleStatus(session);
+      }
       await recordSuccess(user, partial: failed.isNotEmpty);
     } on UserKeyAccountChanged {
       // 账号已变化，不为旧账号记录结果。
@@ -155,8 +160,7 @@ class UserKeySyncService {
       AppLogger.warning('共享数据自动更新失败: ${error.runtimeType}');
       await _record(user, failureBackoff);
     } finally {
-      AuthSessionGuard.revision.removeListener(cancel);
-      client.close();
+      if (_sessions == null) sessions.dispose();
     }
   }
 

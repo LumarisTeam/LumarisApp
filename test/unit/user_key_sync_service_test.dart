@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,8 @@ import 'package:ios_club_app/features/education/services/user_key_sync_service.d
 import 'package:ios_club_app/features/user_keys/key_expiry_reminders.dart';
 import 'package:ios_club_app/features/user_keys/shared_data_refresh.dart';
 import 'package:ios_club_app/features/user_keys/user_key_auto_sync.dart';
+import 'package:ios_club_app/features/user_keys/user_key_client.dart';
+import 'package:ios_club_app/features/user_keys/user_key_session.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/state/user_store.dart';
 
@@ -227,22 +231,150 @@ void main() {
     });
   });
 
-  test('should_stop_without_recording_when_the_account_changes', () async {
-    server
-      ..addKey('a')
-      ..intercept = (request) {
-        if (request.path == '/v1/me/keys') {
-          AuthSessionGuard.notifyIdentityChanged();
-        }
-        return null;
-      };
+  for (final path in ['/v1/me/keys/session', '/v1/me/keys']) {
+    test('should_stop_when_the_account_changes_during_$path', () async {
+      server
+        ..supportsOverview = false
+        ..addKey('a')
+        ..intercept = (request) {
+          if (request.path == path) AuthSessionGuard.notifyIdentityChanged();
+          return null;
+        };
+      await service().syncIfAuthorized(user);
+      expect(syncs(), isEmpty);
+      expect(transport.values, isEmpty);
+      expect(
+        PrefsService.instance.getString(UserKeySyncService.throttleKey),
+        isNull,
+      );
+    });
+  }
+
+  test('should_list_keys_and_open_the_session_in_one_request', () async {
+    server.addKey('a');
     await service().syncIfAuthorized(user);
-    expect(syncs(), isEmpty);
-    expect(transport.values, isEmpty);
-    expect(
-      PrefsService.instance.getString(UserKeySyncService.throttleKey),
-      isNull,
+    expect(server.requests.map((r) => '${r.method} ${r.path}'), [
+      'POST /v1/me/keys/session',
+      'POST /v1/me/sync',
+    ]);
+  });
+
+  group('shared management session', () {
+    late UserKeySessions sessions;
+    late UserKeySession session;
+
+    setUp(() {
+      sessions = UserKeySessions();
+      session = sessions.open(dioFactory: server.client);
+    });
+    tearDown(() => sessions.dispose());
+
+    test(
+      'should_share_refresh_with_auto_sync_and_cache_only_metadata',
+      () async {
+        server.addKey('a');
+        final extra = {
+          'token': 'test',
+          'digest': 'test',
+          'protectedSecret': 'test',
+          'payload': 'test',
+        };
+        server.keys.single.addAll(extra);
+        final sync = UserKeySyncService(
+          sessions: sessions,
+          reminders: KeyExpiryReminderService(transport),
+        ).syncIfAuthorized(user);
+        await session.refresh();
+        await sync;
+        expect(server.requests.map((r) => r.path), [
+          '/v1/me/keys/session',
+          '/v1/me/sync',
+        ]);
+        expect(
+          session.keys!.single.keys.toSet().intersection(extra.keys.toSet()),
+          isEmpty,
+        );
+        session.patchKey('a', {...extra, 'name': 'updated'});
+        expect(session.keys!.single['name'], 'updated');
+        expect(
+          session.keys!.single.keys.toSet().intersection(extra.keys.toSet()),
+          isEmpty,
+        );
+        await sessions.open().refresh();
+        expect(server.requests.last.queryParameters['overview'], true);
+        expect(server.calls('POST', '/v1/me/keys/session'), hasLength(1));
+        expect(server.calls('GET', '/v1/me/sync'), isEmpty);
+      },
     );
+
+    test('should_refresh_visible_status_after_background_sync', () async {
+      server.addKey('a');
+      final updated = Completer<void>();
+      sessions.addListener(() {
+        if (session.syncStatus?.single.syncedAt != null &&
+            !updated.isCompleted) {
+          updated.complete();
+        }
+      });
+      await UserKeySyncService(
+        sessions: sessions,
+        reminders: KeyExpiryReminderService(transport),
+      ).syncIfAuthorized(user);
+      await updated.future.timeout(const Duration(seconds: 2));
+      expect(server.calls('GET', '/v1/me/sync'), hasLength(1));
+      expect(session.syncStatus!.single.usableAt(now), isTrue);
+    });
+
+    test(
+      'should_reuse_the_catalog_if_creation_starts_during_first_load',
+      () async {
+        final initial = session.refresh();
+        final catalog = await session.client.scopes();
+        await initial;
+        expect(server.requests.single.path, '/v1/me/keys/session');
+        expect(catalog, same(session.scopes));
+      },
+    );
+
+    test(
+      'should_load_legacy_status_when_page_joins_background_refresh',
+      () async {
+        server
+          ..supportsOverview = false
+          ..addKey('a');
+        final background = session.refresh(includeStatus: false);
+        final page = session.refresh();
+        await Future.wait([background, page]);
+        await Future<void>.delayed(Duration.zero);
+        expect(server.calls('GET', '/v1/me/keys'), hasLength(1));
+        expect(server.calls('GET', '/v1/me/sync'), hasLength(1));
+        expect(session.syncStatus!.single.scope, 'courses:read');
+      },
+    );
+
+    test('should_drop_delayed_results_when_switching_accounts', () async {
+      server.addKey('before');
+      await session.refresh();
+      final sent = Completer<void>();
+      final release = Completer<void>();
+      server.hold = (request) {
+        sent.complete();
+        return release.future;
+      };
+      final old = session.refresh();
+      await sent.future;
+      AuthSessionGuard.notifyIdentityChanged();
+      expect(sessions.current, isNull);
+      expect(session.client.isCurrent, isFalse);
+      server.hold = null;
+      server.keys.clear();
+      server.addKey('after');
+      await sessions.open(dioFactory: server.client).refresh();
+      release.complete();
+      await expectLater(old, throwsA(isA<UserKeyAccountChanged>()));
+      expect(sessions.current!.keys!.single['id'], 'after');
+      expect(server.calls('POST', '/v1/me/keys/session'), hasLength(2));
+    });
   });
 
   test('should_renew_a_stale_session_before_the_first_request', () async {

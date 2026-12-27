@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButton;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoButton, CupertinoIcons;
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -266,7 +267,7 @@ void main() {
     testPage('should_offer_retry_when_list_fails_and_recover', (tester) async {
       server
         ..addKey('a')
-        ..intercept = (request) => request.path == '/v1/me/keys'
+        ..intercept = (request) => request.path == '/v1/me/keys/session'
             ? FakeUserKeyServer.fail(request, 500)
             : null;
       await pumpPage(tester, page());
@@ -277,6 +278,172 @@ void main() {
       await tapText(tester, '重试');
       expect(find.text('a'), findsOneWidget);
       expect(find.text('重试'), findsNothing);
+    });
+  });
+
+  group('loading', () {
+    bool canReveal(WidgetTester tester, String id) =>
+        tester
+            .widget<CupertinoButton>(find.byKey(ValueKey('view-key-$id')))
+            .onPressed !=
+        null;
+
+    testPage('should_open_the_page_with_a_single_request', (tester) async {
+      server.addKey('a');
+      await pumpPage(tester, page(calendar: false));
+      expect(server.requests.single.path, '/v1/me/keys/session');
+      expect(canReveal(tester, 'a'), isTrue);
+      expect(find.textContaining('部分已授权的数据还不可用'), findsOneWidget);
+
+      // 权限目录也已取回，打开表单不再等待。
+      await tapText(tester, '创建密钥');
+      expect(find.text('确认生成'), findsOneWidget);
+      expect(server.requests, hasLength(1));
+    });
+
+    testPage('should_fall_back_when_refresh_hits_an_older_server', (
+      tester,
+    ) async {
+      server.addKey('a');
+      await pumpPage(tester, page());
+      server
+        ..supportsOverview = false
+        ..addKey('b');
+      await tester.tap(find.byIcon(CupertinoIcons.arrow_2_circlepath));
+      await tester.pumpAndSettle();
+      expect(server.calls('GET', '/v1/me/keys'), hasLength(1));
+      expect(server.calls('GET', '/v1/me/sync'), hasLength(1));
+      expect(canReveal(tester, 'b'), isTrue);
+    });
+
+    testPage('should_enable_keys_before_the_status_arrives', (tester) async {
+      final status = Completer<void>();
+      server
+        ..supportsOverview = false
+        ..addKey('a')
+        ..hold = (request) =>
+            request.path == '/v1/me/sync' ? status.future : null;
+      await pumpPage(tester, page());
+      expect(canReveal(tester, 'a'), isTrue);
+      expect(find.text('尚未更新'), findsNothing);
+      await tapKey(tester, 'view-key-a');
+      expect(find.text('用户密钥详情'), findsOneWidget);
+
+      status.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('尚未更新'), findsOneWidget);
+    });
+
+    testPage('should_show_the_last_list_while_refreshing_on_reopen', (
+      tester,
+    ) async {
+      server.addKey('a');
+      await pumpPage(
+        tester,
+        Builder(
+          builder: (context) => CupertinoButton(
+            onPressed: () => Navigator.of(
+              context,
+            ).push(McPageRoute<void>(builder: (_) => page())),
+            child: const Text('home'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('home'));
+      await tester.pumpAndSettle();
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+
+      final refresh = Completer<void>();
+      server
+        ..addKey('b')
+        ..hold = (request) =>
+            request.path == '/v1/me/keys' ? refresh.future : null;
+      await tester.tap(find.text('home'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('a'), findsOneWidget);
+      expect(find.text('b'), findsNothing);
+      expect(canReveal(tester, 'a'), isTrue);
+
+      refresh.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('b'), findsOneWidget);
+      expect(server.calls('POST', '/v1/me/keys/session'), hasLength(1));
+    });
+
+    for (final timedOut in [false, true]) {
+      testPage('should_ignore_old_list_when_revoked_with_timeout_$timedOut', (
+        tester,
+      ) async {
+        server.addKey('a');
+        if (timedOut) {
+          server.intercept = (request) {
+            if (request.method != 'DELETE') return null;
+            server.keys.single['revokedAt'] = '2026-12-26T00:00:00Z';
+            return FakeUserKeyServer.timeout(request);
+          };
+        }
+        await pumpPage(tester, page());
+        final late = Completer<void>();
+        server.hold = (request) =>
+            request.path == '/v1/me/keys' ? late.future : null;
+        // 这次刷新在撤销之前发出，之后才返回。
+        await tester.tap(find.byIcon(CupertinoIcons.arrow_2_circlepath));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(server.calls('GET', '/v1/me/keys'), hasLength(1));
+        server.hold = null;
+        await tester.tap(find.byKey(const ValueKey('revoke-key-a')));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.tap(find.text('撤销授权').last);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(server.keys.single['revokedAt'], isNotNull);
+
+        late.complete();
+        await tester.pumpAndSettle();
+        expect(find.textContaining('已撤销'), findsOneWidget);
+        expect(find.textContaining('仍然有效'), findsNothing);
+        expect(server.calls('GET', '/v1/me/keys'), hasLength(2));
+      });
+    }
+
+    testPage('should_not_create_a_key_after_leaving_during_sync', (
+      tester,
+    ) async {
+      final sync = Completer<void>();
+      server.hold = (request) =>
+          request.path == '/v1/me/sync' ? sync.future : null;
+      await pumpPage(
+        tester,
+        Builder(
+          builder: (context) => CupertinoButton(
+            onPressed: () => Navigator.of(
+              context,
+            ).push(McPageRoute<void>(builder: (_) => page(calendar: false))),
+            child: const Text('home'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('home'));
+      await tester.pumpAndSettle();
+      await tapText(tester, '创建密钥');
+      final confirm = find.text('确认生成');
+      await Scrollable.ensureVisible(tester.element(confirm), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(confirm);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(server.calls('POST', '/v1/me/sync'), hasLength(1));
+
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(UserKeysPage), findsNothing);
+      sync.complete();
+      await tester.pumpAndSettle();
+      expect(server.calls('POST', '/v1/me/keys'), isEmpty);
     });
   });
 
@@ -319,19 +486,18 @@ void main() {
     testPage('should_open_a_new_session_when_management_session_expired', (
       tester,
     ) async {
-      server.addKey('a');
-      bool rejected = false;
-      server.intercept = (request) {
-        if (request.path != '/v1/me/keys' || rejected) return null;
-        rejected = true;
-        return FakeUserKeyServer.fail(
-          request,
-          401,
-          'management_session_expired',
-        );
-      };
+      // 列表和快照状态同时读取，都被拒绝时也只重建一次。
+      final rejected = <String>{};
+      server
+        ..supportsOverview = false
+        ..addKey('a')
+        ..intercept = (request) =>
+            request.method == 'GET' && rejected.add(request.path)
+            ? FakeUserKeyServer.fail(request, 401, 'management_session_expired')
+            : null;
       await pumpPage(tester, page());
       expect(find.text('a'), findsOneWidget);
+      expect(rejected, {'/v1/me/keys', '/v1/me/sync'});
       expect(server.calls('POST', '/v1/me/keys/session'), hasLength(2));
       expect(loginAttempts, 0);
     });
@@ -365,11 +531,13 @@ void main() {
     ) async {
       server
         ..addKey('a')
+        ..supportsOverview = false
         ..intercept = (request) =>
             request.path == '/v1/me/sync' && request.method == 'GET'
             ? FakeUserKeyServer.fail(request, 404)
             : null;
       await pumpPage(tester, page());
+      expect(server.calls('GET', '/v1/me/sync'), hasLength(1));
       expect(find.text('a'), findsOneWidget);
       expect(find.text('重试'), findsNothing);
       expect(find.textContaining('上次更新'), findsNothing);
@@ -636,9 +804,11 @@ void main() {
     });
 
     testPage('should_show_error_when_scopes_cannot_be_loaded', (tester) async {
-      server.intercept = (request) => request.path == '/v1/me/keys/scopes'
-          ? FakeUserKeyServer.fail(request, 500)
-          : null;
+      server
+        ..supportsOverview = false
+        ..intercept = (request) => request.path == '/v1/me/keys/scopes'
+            ? FakeUserKeyServer.fail(request, 500)
+            : null;
       await pumpPage(tester, page(calendar: false));
       await tapText(tester, '创建密钥');
       expect(find.text('确认生成'), findsNothing);
@@ -784,7 +954,7 @@ void main() {
             : null;
       await pumpPage(tester, page());
       await revoke(tester);
-      expect(server.calls('GET', '/v1/me/keys'), hasLength(2));
+      expect(server.calls('GET', '/v1/me/keys'), hasLength(1));
       expect(find.textContaining('「泄露的链接」仍然有效'), findsOneWidget);
 
       server.intercept = null;
