@@ -30,7 +30,9 @@ class ProgramModule {
   TotalData get credit => TotalData(
     name: name,
     full: requiredCredits,
-    actual: (passedCredits ?? 0).clamp(0.0, requiredCredits).toDouble(),
+    actual: (passedCredits ?? 0)
+        .clamp(0.0, requiredCredits > 0 ? requiredCredits : 0.0)
+        .toDouble(),
   );
 
   bool get incomplete =>

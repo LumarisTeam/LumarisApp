@@ -298,7 +298,7 @@ class AppRouter {
                       ),
                       _detailRoute(
                         'Mcp',
-                        (context, state) => const UserKeysPage(calendar: false),
+                        (context, state) => const UserKeysPage(mcp: true),
                       ),
                       _detailRoute(
                         'Permissions',

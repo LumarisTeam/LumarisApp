@@ -344,6 +344,50 @@ class _UserKeySecretViewState extends State<UserKeySecretView> {
             probeService: widget.probeService,
           ),
         ],
+        const SizedBox(height: 18),
+        McButton.primary(
+          expand: true,
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.accessKeysDone),
+        ),
+      ],
+    );
+  }
+}
+
+/// 执行前的确认，确认后以 true 关闭弹窗。
+class UserKeyConfirmation extends StatelessWidget {
+  const UserKeyConfirmation({
+    super.key,
+    required this.message,
+    required this.action,
+    this.destructive = false,
+  });
+
+  final String message;
+  final String action;
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = destructive ? McButton.danger : McButton.primary;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(message, style: const TextStyle(fontSize: 15)),
+        const SizedBox(height: 18),
+        button(
+          expand: true,
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(action),
+        ),
+        const SizedBox(height: 10),
+        McButton.secondary(
+          expand: true,
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(context.l10n.cancel),
+        ),
       ],
     );
   }

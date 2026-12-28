@@ -72,7 +72,7 @@ void main() {
     expect(buildMatchedRoute(context, AppRoutes.link), isA<LinkPage>());
     expect(
       buildMatchedRoute(context, AppRoutes.mcp),
-      isA<UserKeysPage>().having((page) => page.calendar, 'calendar', isFalse),
+      isA<UserKeysPage>().having((page) => page.mcp, 'mcp', isTrue),
     );
     expect(
       buildMatchedRoute(context, AppRoutes.permissions),

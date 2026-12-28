@@ -49,7 +49,7 @@ class _ProgramCompletionPageState extends ConsumerState<ProgramCompletionPage> {
     }
     final provider = programModulesProvider(plan.type.trim());
     final modules = ref.watch(provider);
-    final roots = modules.value ?? const <ProgramModule>[];
+    final roots = modules.valueOrNull ?? const <ProgramModule>[];
     final root = ProgramModule.forPlan(roots, plan);
     // 审核结果比学籍学分更细；拿不到时退回学籍学分。
     final audit = root?.passedCredits == null ? null : root;

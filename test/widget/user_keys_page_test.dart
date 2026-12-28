@@ -23,6 +23,7 @@ import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'package:ios_club_app/state/app_states.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/state/user_store.dart';
+import 'package:ios_club_app/ui/pages/user_keys_page/user_key_sheets.dart';
 import 'package:ios_club_app/ui/pages/user_keys_page/user_keys_page.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,12 +103,25 @@ void main() {
 
   tearDown(resetSignInForTest);
 
-  UserKeysPage page({bool? calendar, McpProbeService? probe}) => UserKeysPage(
-    calendar: calendar,
-    clientFactory: server.client,
-    probeService: probe ?? _FakeProbe(_probeSuccess),
-    reminders: KeyExpiryReminderService(transport),
-  );
+  /// 日历订阅没有单独的页面，放在与课表设置页相同的滚动容器里。
+  Widget page({bool? calendar, McpProbeService? probe}) => calendar == true
+      ? Scaffold(
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: UserKeysPanel(
+              calendar: true,
+              clientFactory: server.client,
+              probeService: probe ?? _FakeProbe(_probeSuccess),
+              reminders: KeyExpiryReminderService(transport),
+            ),
+          ),
+        )
+      : UserKeysPage(
+          mcp: calendar == false,
+          clientFactory: server.client,
+          probeService: probe ?? _FakeProbe(_probeSuccess),
+          reminders: KeyExpiryReminderService(transport),
+        );
 
   /// 与应用相同的 material_ui 根组件，不提供旧版 Material 祖先。
   Future<ProviderContainer> pumpPage(
@@ -667,6 +681,87 @@ void main() {
     });
   });
 
+  group('calendar section', () {
+    testPage('should_create_and_list_links_in_place', (tester) async {
+      await pumpPage(tester, page(calendar: true));
+      expect(find.byType(McSection), findsOneWidget);
+      expect(find.textContaining('请先主动生成订阅链接'), findsOneWidget);
+      expect(find.text('更新共享数据'), findsNothing);
+
+      await tapText(tester, '生成订阅链接');
+      expect(find.byKey(const ValueKey('scope-courses:read')), findsNothing);
+      await tapText(tester, '确认生成');
+      expect(server.calls('POST', '/v1/me/keys').single.data['scopes'], [
+        'calendar:read',
+      ]);
+      expect(find.text('复制订阅链接'), findsOneWidget);
+      await tapText(tester, '完成');
+
+      expect(find.byKey(const ValueKey('view-key-created')), findsOneWidget);
+      expect(find.byType(McSection), findsOneWidget);
+      expect(find.textContaining('请先主动生成订阅链接'), findsNothing);
+      expect(find.textContaining('上次更新'), findsOneWidget);
+    });
+
+    testPage('should_only_list_calendar_links_that_are_not_revoked', (
+      tester,
+    ) async {
+      server
+        ..addKey('mcp')
+        ..addKey('phone', scopes: ['calendar:read'])
+        ..addKey('old', scopes: ['calendar:read']);
+      server.keys.last['revokedAt'] = '2026-12-26T00:00:00Z';
+      await pumpPage(tester, page(calendar: true));
+      expect(find.text('phone'), findsOneWidget);
+      expect(find.text('mcp'), findsNothing);
+      expect(find.text('old'), findsNothing);
+    });
+
+    testPage('should_keep_manual_sync_when_status_cannot_be_loaded', (
+      tester,
+    ) async {
+      server
+        ..addKey('phone', scopes: ['calendar:read'])
+        ..supportsOverview = false
+        ..intercept = (request) =>
+            request.path == '/v1/me/sync' && request.method == 'GET'
+            ? FakeUserKeyServer.fail(request, 404)
+            : null;
+      await pumpPage(tester, page(calendar: true));
+      expect(server.calls('GET', '/v1/me/sync'), hasLength(1));
+      await tapText(tester, '更新共享数据');
+      expect(server.calls('POST', '/v1/me/sync'), hasLength(1));
+      expect(find.text('更新共享数据'), findsOneWidget);
+      await drainToast(tester);
+    });
+
+    testPage('should_generate_link_from_management_without_leaving_it', (
+      tester,
+    ) async {
+      await pumpPage(tester, page());
+      await tapText(tester, '生成订阅链接');
+      expect(find.byType(UserKeysPanel, skipOffstage: false), findsOneWidget);
+      await tapText(tester, '确认生成');
+      expect(server.calls('POST', '/v1/me/keys').single.data['scopes'], [
+        'calendar:read',
+      ]);
+      expect(find.text('复制订阅链接'), findsOneWidget);
+    });
+
+    testPage('should_cancel_revocation_when_sheet_is_dismissed', (
+      tester,
+    ) async {
+      server.addKey('a', scopes: ['calendar:read']);
+      await pumpPage(tester, page(calendar: true));
+      await tapKey(tester, 'revoke-key-a');
+      expect(find.textContaining('此密钥将停止提供数据'), findsOneWidget);
+      await tester.tapAt(const Offset(4, 4));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('此密钥将停止提供数据'), findsNothing);
+      expect(server.calls('DELETE', '/v1/me/keys/a'), isEmpty);
+    });
+  });
+
   group('permissions', () {
     testPage('should_create_key_with_selected_scopes_and_purpose', (
       tester,
@@ -853,7 +948,7 @@ void main() {
     });
 
     for (final failure in [null, McpProbeFailure.unauthorized]) {
-      testPage('should_show_connection_result_in_dialog_$failure', (
+      testPage('should_show_connection_result_in_details_$failure', (
         tester,
       ) async {
         server.addKey('a');
@@ -1057,6 +1152,42 @@ void main() {
         await tapKey(tester, 'view-key-a');
         await tapText(tester, 'Verbindung testen');
         await tapText(tester, 'Fertig');
+        expect(tester.takeException(), isNull);
+      });
+
+      testPage('should_fit_calendar_section_at_${size.width}_scale_$scale', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = size;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        server.addKey('a', scopes: ['calendar:read']);
+        await pumpPage(
+          tester,
+          page(calendar: true),
+          locale: const Locale('de'),
+        );
+        await tapKey(tester, 'view-key-a');
+        await tapText(tester, 'Fertig');
+        await tapKey(tester, 'edit-key-a');
+        final sheet = find.byType(UserKeyForm);
+        // 手机上贴着屏幕底部，平板和桌面居中。
+        expect(
+          size.height - tester.getBottomLeft(sheet).dy,
+          size.width < 600 ? lessThan(60) : greaterThan(60),
+        );
+        // 键盘弹出时表单仍可填写和保存。
+        tester.view.viewInsets = FakeViewPadding(bottom: size.height * 0.4);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const ValueKey('key-purpose')), 'x');
+        await tester.pumpAndSettle();
+        await tapText(tester, 'Änderungen speichern');
+        expect(server.calls('PATCH', '/v1/me/keys/a').single.data, {
+          'purpose': 'x',
+        });
+        await drainToast(tester);
         expect(tester.takeException(), isNull);
       });
     }

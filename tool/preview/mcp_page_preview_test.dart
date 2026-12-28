@@ -255,7 +255,7 @@ Future<void> _pumpPage(
         home: RepaintBoundary(
           key: key,
           child: UserKeysPage(
-            calendar: false,
+            mcp: true,
             clientFactory: server.client,
             probeService: _FakeProbeService(_probeResult),
             reminders: KeyExpiryReminderService(FakeExpiryTransport()),

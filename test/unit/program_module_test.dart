@@ -65,4 +65,14 @@ void main() {
     expect(unset.fraction, 0);
     expect(unset.belowTarget, isFalse);
   });
+
+  test('should_not_throw_when_required_credits_is_negative', () {
+    final module = ProgramModule.fromJson({
+      'name': '异常模块',
+      'requiredCredits': -1,
+      'passedCredits': 2,
+    });
+    expect(module.credit.actual, 0);
+    expect(module.credit.full, -1);
+  });
 }

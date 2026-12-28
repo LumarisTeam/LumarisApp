@@ -304,4 +304,47 @@ void main() {
     expect(find.text('高等数学'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('should_fallback_and_retry_when_modules_request_fails', (
+    tester,
+  ) async {
+    int attempts = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          programModulesProvider('主修').overrideWith((ref) async {
+            attempts++;
+            if (attempts == 1) {
+              throw Exception('network timeout');
+            }
+            return [root];
+          }),
+        ],
+        child: MaterialApp(
+          theme: AppThemeColor.blue.materialTheme(Brightness.light),
+          locale: const Locale('zh'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          home: ProgramCompletionPage(data: plan),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('主修学分'), findsOneWidget);
+    expect(find.text('通识教育'), findsOneWidget);
+    expect(find.text('加载失败'), findsOneWidget);
+    expect(find.text('重试'), findsOneWidget);
+
+    await tester.tap(find.text('重试'));
+    await tester.pumpAndSettle();
+
+    expect(attempts, 2);
+    expect(find.text('加载失败'), findsNothing);
+    expect(find.text('计划外课程'), findsOneWidget);
+  });
 }

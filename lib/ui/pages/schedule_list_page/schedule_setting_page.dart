@@ -100,7 +100,7 @@ class _ScheduleSettingPageState extends ConsumerState<ScheduleSettingPage>
           spacing: 24,
           children: [
             if (!isDesktop && canSyncCalendar)
-              _buildCalendarSection(context, colors),
+              const UserKeysPanel(calendar: true),
             if (canEdit) _buildManagementSection(context, colors),
             if (_ignores.isNotEmpty) _buildIgnoreCourseSection(context),
           ],
@@ -108,23 +108,6 @@ class _ScheduleSettingPageState extends ConsumerState<ScheduleSettingPage>
       ),
     );
   }
-
-  Widget _buildCalendarSection(BuildContext context, McColors colors) =>
-      McSection(
-        header: Text(context.l10n.calendarSubscription),
-        children: [
-          McListTile(
-            leading: Icon(CupertinoIcons.calendar, color: colors.primary),
-            title: Text(context.l10n.calendarSubscription),
-            showChevron: true,
-            onTap: () => Navigator.of(context).push(
-              McPageRoute<void>(
-                builder: (_) => const UserKeysPage(calendar: true),
-              ),
-            ),
-          ),
-        ],
-      );
 
   Widget _buildManagementSection(BuildContext context, McColors colors) {
     final l10n = context.l10n;

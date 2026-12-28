@@ -664,7 +664,7 @@ packages:
     source: hosted
     version: "14.0.2"
   geolocator_android:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
       name: geolocator_android
       sha256: "179c3cb66dfa674fc9ccbf2be872a02658724d1c067634e2c427cf6df7df901a"
@@ -1066,11 +1066,9 @@ packages:
   luamris_ui:
     dependency: "direct main"
     description:
-      path: "."
-      ref: "v0.7.0"
-      resolved-ref: "63d2604a7efc3db985fe7b93ef8fa7742ae9d262"
-      url: "https://github.com/LumarisTeam/luamris_ui.git"
-    source: git
+      path: "../luamris_ui"
+      relative: true
+    source: path
     version: "0.7.0"
   matcher:
     dependency: transitive
@@ -1281,7 +1279,7 @@ packages:
     source: hosted
     version: "2.3.1"
   path_provider_foundation:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
       name: path_provider_foundation
       sha256: "6d13aece7b3f5c5a9731eaf553ff9dcbc2eff41087fd2df587fd0fed9a3eb0c4"
@@ -2102,4 +2100,4 @@ packages:
     version: "2.1.1"
 sdks:
   dart: ">=3.13.0 <4.0.0"
-  flutter: ">=3.47.7"
+  flutter: ">=3.47.0"

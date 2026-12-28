@@ -14,6 +14,7 @@ import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'package:ios_club_app/state/course_store.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/ui/pages/schedule_list_page/schedule_setting_page.dart';
+import 'package:ios_club_app/ui/pages/user_keys_page/user_keys_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 测试环境没有安全存储插件，不装 handler 的话密码那一次读取会一直挂着，
@@ -96,6 +97,21 @@ void main() {
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('should_show_calendar_subscription_in_place_on_mobile', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    final panel = tester.widget<UserKeysPanel>(find.byType(UserKeysPanel));
+    expect(panel.calendar, isTrue);
+    expect(find.text('日历订阅'), findsOneWidget);
+    expect(find.text('登录教务系统'), findsOneWidget);
+  }, variant: TargetPlatformVariant.mobile());
+
+  testWidgets('should_hide_calendar_subscription_on_desktop', (tester) async {
+    await pumpPage(tester);
+    expect(find.byType(UserKeysPanel), findsNothing);
+  }, variant: TargetPlatformVariant.desktop());
 
   testWidgets('should_ignore_course_when_toggled_on', (tester) async {
     await pumpPage(tester);

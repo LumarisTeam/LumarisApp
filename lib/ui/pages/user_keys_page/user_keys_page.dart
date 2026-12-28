@@ -22,8 +22,9 @@ import '../../../features/user_keys/user_key_session.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routes/router.dart';
 import '../../../state/user_store.dart';
+import '../../components/modal_components.dart';
 import 'mcp_connection.dart';
-import 'user_key_dialogs.dart';
+import 'user_key_sheets.dart';
 
 /// 尚未得到服务端确认的创建请求。
 class _PendingCreation {
@@ -36,12 +37,86 @@ class _PendingCreation {
   bool synced = false;
 }
 
-/// 用户密钥管理。密钥原文只存在于本页打开的弹窗中。
+/// 用户密钥管理页。
 ///
-/// [calendar] 为空时显示全部授权；为 false 时是 MCP 页，服务地址、公开配置和
-/// 连接测试对所有人开放，只有个人密钥部分需要受支持的账号。
-class UserKeysPage extends ConsumerStatefulWidget {
+/// [mcp] 为 true 时是 MCP 页，服务地址、公开配置和连接测试对所有人开放，
+/// 只有个人密钥部分需要受支持的账号；否则管理全部授权。
+class UserKeysPage extends StatelessWidget {
   const UserKeysPage({
+    super.key,
+    this.mcp = false,
+    this.clientFactory,
+    this.probeService,
+    this.reminders,
+  });
+
+  final bool mcp;
+
+  /// 以下三项供测试注入。
+  final Dio Function(String origin)? clientFactory;
+  final McpProbeService? probeService;
+  final KeyExpiryReminderService? reminders;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    void copy(String text) =>
+        _copyToClipboard(context, text, l.copiedToClipboard);
+
+    return McPageScaffold(
+      title: mcp ? l.accessKeysMcp : l.accessKeysManage,
+      navigationBarStyle: McNavigationBarStyle.compact,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 24,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              mcp ? l.accessKeysMcpIntro : l.accessKeysManageIntro,
+              style: McTextStyles.footnote(context),
+            ),
+          ),
+          if (mcp) McpServerSection(onCopy: copy),
+          UserKeysPanel(
+            calendar: mcp ? false : null,
+            clientFactory: clientFactory,
+            probeService: probeService,
+            reminders: reminders,
+          ),
+          if (mcp) ...[
+            McpPublicConfigSection(onCopy: copy),
+            McSection(
+              header: Text(l.mcpConnectionSection),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: McpConnectionTest(probeService: probeService),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+Future<void> _copyToClipboard(
+  BuildContext context,
+  String text,
+  String message,
+) async {
+  await Clipboard.setData(ClipboardData(text: text));
+  if (context.mounted) McFeedback.showSuccess(context, message: message);
+}
+
+/// 个人密钥的列表与操作，嵌在页面里使用。密钥原文只存在于这里打开的底部弹窗中。
+///
+/// [calendar] 为空时管理全部授权，为 false 时只管理 MCP 密钥；为 true 时只管理
+/// 日历订阅，并收成一个分组，供课表设置页使用。
+class UserKeysPanel extends ConsumerStatefulWidget {
+  const UserKeysPanel({
     super.key,
     this.calendar,
     this.clientFactory,
@@ -57,11 +132,11 @@ class UserKeysPage extends ConsumerStatefulWidget {
   final KeyExpiryReminderService? reminders;
 
   @override
-  ConsumerState<UserKeysPage> createState() => _UserKeysPageState();
+  ConsumerState<UserKeysPanel> createState() => _UserKeysPanelState();
 }
 
-class _UserKeysPageState extends ConsumerState<UserKeysPage> {
-  final Set<ModalRoute<Object?>> _dialogs = {};
+class _UserKeysPanelState extends ConsumerState<UserKeysPanel> {
+  final Set<ModalRoute<Object?>> _sheets = {};
   late final UserKeySessions _sessions;
 
   /// 账号变化时递增，使之前的操作不再影响界面。
@@ -100,9 +175,9 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     AuthSessionGuard.revision.removeListener(_identityChanged);
     _sessions.removeListener(_dataChanged);
     // 页面销毁时不能同步改动导航栈，等这一帧结束再收起含有原文的弹窗。
-    final dialogs = _dialogs.toList();
-    if (dialogs.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _close(dialogs));
+    final sheets = _sheets.toList();
+    if (sheets.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _close(sheets));
     }
     super.dispose();
   }
@@ -115,10 +190,10 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     });
   }
 
-  /// 只收起本页打开的弹窗，不动其他页面，然后按新的身份重新加载。
+  /// 只收起这里打开的弹窗，不动其他页面，然后按新的身份重新加载。
   void _identityChanged() {
     _generation++;
-    _close(_dialogs.toList());
+    _close(_sheets.toList());
     setState(() {
       _pending = null;
       _loading = false;
@@ -129,44 +204,70 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     _loadAfterFrame();
   }
 
-  static void _close(List<ModalRoute<Object?>> dialogs) {
-    for (final route in dialogs) {
+  static void _close(List<ModalRoute<Object?>> sheets) {
+    for (final route in sheets) {
       if (route.isActive) route.navigator?.removeRoute(route);
     }
   }
 
-  Future<T?> _openDialog<T>({
+  Future<T?> _openSheet<T>({
     required String title,
     required WidgetBuilder content,
-    List<McDialogAction<T>> actions = const [],
   }) async {
     final generation = _generation;
     ModalRoute<Object?>? opened;
     try {
-      return await showMcDialog<T>(
+      return await showMcBottomSheet<T>(
         context: context,
-        title: title,
-        actions: actions,
-        content: Builder(
-          builder: (context) {
-            if (opened == null && ModalRoute.of(context) != null) {
-              final route = opened = ModalRoute.of(context)!;
-              _dialogs.add(route);
-              // 弹窗显示之前账号就已变化。
-              if (!mounted || generation != _generation) {
-                WidgetsBinding.instance.addPostFrameCallback(
-                  (_) => _close([route]),
-                );
-              }
-            }
-            return content(context);
-          },
+        scrollable: true,
+        // 平板和桌面没有顶部拖动条，需要自己留出间距。
+        contentPadding: EdgeInsets.fromLTRB(
+          20,
+          McResponsive.isPhone(context) ? 4 : 24,
+          20,
+          24,
         ),
+        builder: (context) {
+          if (opened == null && ModalRoute.of(context) != null) {
+            final route = opened = ModalRoute.of(context)!;
+            _sheets.add(route);
+            // 弹窗显示之前账号就已变化。
+            if (!mounted || generation != _generation) {
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => _close([route]),
+              );
+            }
+          }
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ModalHeader(title: title),
+              content(context),
+            ],
+          );
+        },
       );
     } finally {
-      _dialogs.remove(opened);
+      _sheets.remove(opened);
     }
   }
+
+  /// 说明后果并请用户确认，关闭弹窗等同于取消。
+  Future<bool> _confirm({
+    required String action,
+    required String message,
+    bool destructive = false,
+  }) async =>
+      await _openSheet<bool>(
+        title: action,
+        content: (_) => UserKeyConfirmation(
+          message: message,
+          action: action,
+          destructive: destructive,
+        ),
+      ) ??
+      false;
 
   /// 执行一次操作并维护忙碌与错误状态，返回是否成功。
   Future<bool> _run(
@@ -329,9 +430,8 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     return _scopes?.where((scope) => !scope.exclusive).toList();
   }
 
-  Future<void> _create() async {
+  Future<void> _create({required bool calendar}) async {
     final generation = _generation;
-    final calendar = widget.calendar == true;
     final canSaveCopy = await UserKeyCopyStore.supported();
     if (!mounted || generation != _generation) return;
     final scopes = calendar
@@ -339,7 +439,7 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
         : await _selectableScopes();
     if (scopes == null || !mounted || generation != _generation) return;
 
-    final draft = await _openDialog<UserKeyDraft>(
+    final draft = await _openSheet<UserKeyDraft>(
       title: calendar ? l.accessKeysGenerateLink : l.accessKeysCreate,
       content: (_) => UserKeyForm(
         calendar: calendar,
@@ -473,7 +573,7 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     // 等待原文期间可能已返回上一页，不能把弹窗显示在其他页面上。
     if (ModalRoute.isCurrentOf(context) == false) return Future.value();
     final origin = _sessions.current!.client.origin;
-    return _openDialog<void>(
+    return _openSheet<void>(
       title: metadata == null ? l.accessKeysReady : l.accessKeysDetails,
       content: (_) => UserKeySecretView(
         token: token,
@@ -485,15 +585,9 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
             : _statusOf(metadata),
         savedCopy: savedCopy,
         probeService: widget.probeService,
-        onCopy: _copy,
+        onCopy: (text, message) => _copyToClipboard(context, text, message),
       ),
-      actions: [McDialogAction(label: l.accessKeysDone, isDefaultAction: true)],
     );
-  }
-
-  Future<void> _copy(String text, String message) async {
-    await Clipboard.setData(ClipboardData(text: text));
-    if (mounted) McFeedback.showSuccess(context, message: message);
   }
 
   Future<void> _reveal(Map<String, dynamic> key) async {
@@ -540,7 +634,7 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     final scopes = fixed ? const <UserKeyScope>[] : await _selectableScopes();
     if (scopes == null || gone()) return;
 
-    final draft = await _openDialog<UserKeyDraft>(
+    final draft = await _openSheet<UserKeyDraft>(
       title: l.accessKeysEdit,
       content: (_) => UserKeyForm(
         calendar: isCalendarKey(key),
@@ -561,23 +655,11 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     };
     if (changes.isEmpty) return;
     if (added.isNotEmpty) {
-      final confirmed = await _openDialog<bool>(
-        title: l.accessKeysAddPermissions,
-        content: (context) => Text(
-          l.accessKeysAddPermissionsHint(_labels(added)),
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 15),
-        ),
-        actions: [
-          McDialogAction(label: l.cancel, value: false),
-          McDialogAction(
-            label: l.accessKeysAddPermissions,
-            value: true,
-            isDefaultAction: true,
-          ),
-        ],
+      final confirmed = await _confirm(
+        action: l.accessKeysAddPermissions,
+        message: l.accessKeysAddPermissionsHint(_labels(added)),
       );
-      if (confirmed != true || gone()) return;
+      if (!confirmed || gone()) return;
     }
 
     var failed = const <String>[];
@@ -599,23 +681,12 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
 
   Future<void> _revoke(Map<String, dynamic> key) async {
     final generation = _generation;
-    final confirmed = await _openDialog<bool>(
-      title: l.accessKeysRevoke,
-      content: (context) => Text(
-        '${key['name']}\n${l.accessKeysRevokeHint}',
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 15),
-      ),
-      actions: [
-        McDialogAction(label: l.cancel, value: false),
-        McDialogAction(
-          label: l.accessKeysRevoke,
-          value: true,
-          isDestructiveAction: true,
-        ),
-      ],
+    final confirmed = await _confirm(
+      action: l.accessKeysRevoke,
+      message: '${key['name']}\n${l.accessKeysRevokeHint}',
+      destructive: true,
     );
-    if (confirmed != true || !mounted || generation != _generation) return;
+    if (!confirmed || !mounted || generation != _generation) return;
 
     final id = key['id'] as String;
     final failure = l.accessKeysRevokeFailed(key['name'] as String);
@@ -654,11 +725,11 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     extra: {'isOnlyLoginMember': false},
   );
 
-  Future<void> _openCreatePage({required bool calendar}) async {
+  Future<void> _openMcpPage() async {
     await Navigator.of(context).push(
       McPageRoute<void>(
         builder: (_) => UserKeysPage(
-          calendar: calendar,
+          mcp: true,
           clientFactory: widget.clientFactory,
           probeService: widget.probeService,
           reminders: widget.reminders,
@@ -693,133 +764,157 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
       if (next && _allKeys == null) _loadAfterFrame();
     });
 
-    final mcp = widget.calendar == false;
-    return McPageScaffold(
-      title: switch (widget.calendar) {
-        null => l.accessKeysManage,
-        true => l.accessKeysCalendar,
-        false => l.accessKeysMcp,
-      },
-      navigationBarStyle: McNavigationBarStyle.compact,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 24,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(switch (widget.calendar) {
-              null => l.accessKeysManageIntro,
-              true => l.accessKeysCalendarIntro,
-              false => l.accessKeysMcpIntro,
-            }, style: McTextStyles.footnote(context)),
-          ),
-          if (mcp) McpServerSection(onCopy: _copyPublic),
-          ..._buildPersonal(signedIn: signedIn),
-          if (mcp) ...[
-            McpPublicConfigSection(onCopy: _copyPublic),
+    if (widget.calendar == true) return _buildCalendar(signedIn: signedIn);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 24,
+      children: [
+        if (!signedIn)
+          McSection(
+            header: Text(l.accessKeysPersonal),
+            footer: Text(l.accessKeysSignInHint),
+            children: [_buildLogin()],
+          )
+        else if (!UserKeyClient.isSupportedAccount)
+          McSection(
+            header: Text(l.accessKeysPersonal),
+            children: [_buildUnsupported()],
+          )
+        else ...[
+          if (_error != null) McSection(children: _buildError()),
+          if (_pending != null)
             McSection(
-              header: Text(l.mcpConnectionSection),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: McpConnectionTest(probeService: widget.probeService),
-                ),
-              ],
+              footer: Text(l.accessKeysPendingHint),
+              children: _buildPending(),
             ),
-          ],
+          _buildKeys(),
+          _buildActions(),
+          _buildSharedData(),
         ],
-      ),
+      ],
     );
   }
 
-  void _copyPublic(String text) => _copy(text, l.copiedToClipboard);
-
-  List<Widget> _buildPersonal({required bool signedIn}) {
+  /// 日历订阅只占一个分组，已撤销的链接留在「用户密钥」页查看。
+  Widget _buildCalendar({required bool signedIn}) {
+    final header = Text(l.calendarSubscription);
     if (!signedIn) {
-      return [
-        McSection(
-          header: Text(l.accessKeysPersonal),
-          footer: Text(l.accessKeysSignInHint),
-          children: [
-            McListTile(
-              leading: const Icon(CupertinoIcons.person_crop_circle),
-              title: Text(l.loginEduSystem),
-              showChevron: true,
-              onTap: _login,
-            ),
-          ],
-        ),
-      ];
+      return McSection(
+        header: header,
+        footer: Text('${l.accessKeysCalendarIntro}\n${l.accessKeysSignInHint}'),
+        children: [_buildLogin()],
+      );
     }
     if (!UserKeyClient.isSupportedAccount) {
-      return [
-        McSection(
-          header: Text(l.accessKeysPersonal),
-          children: [
-            McListTile(
-              leading: const Icon(CupertinoIcons.info_circle),
-              title: Text(l.accessKeysUnsupported),
-              titleTextStyle: const TextStyle(fontSize: 15),
-            ),
-          ],
-        ),
-      ];
+      return McSection(header: header, children: [_buildUnsupported()]);
     }
-    return [
-      if (_error != null) _buildError(),
-      if (_pending != null) _buildPending(),
-      _buildKeys(),
-      _buildActions(),
-      _buildSharedData(),
-    ];
+
+    final keys = _allKeys
+        ?.where((key) => isCalendarKey(key) && key['revokedAt'] == null)
+        .toList();
+    final now = DateTime.now();
+    final status = _syncStatus
+        ?.where((status) => status.scope == UserKeyScope.calendar)
+        .firstOrNull;
+    return McSection(
+      header: header,
+      trailing: _buildRefresh(),
+      footer: Text(
+        _pending != null
+            ? l.accessKeysPendingHint
+            : keys == null || keys.isEmpty
+            ? l.accessKeysCalendarIntro
+            : l.accessKeysLogoutHint,
+      ),
+      children: [
+        if (_error != null) ..._buildError(),
+        if (_pending != null) ..._buildPending(),
+        if (keys == null)
+          _buildNotLoaded()
+        else
+          for (final key in keys) _buildKey(key),
+        if (status != null && !status.usableAt(now)) _buildDataMissing(),
+        _buildTextAction(
+          l.accessKeysGenerateLink,
+          _canCreate ? () => _create(calendar: true) : null,
+        ),
+        // 状态读取失败时仍可手动更新。
+        if (status != null ||
+            (keys?.any((key) => isUserKeyActive(key, now)) ?? false))
+          _buildTextAction(
+            l.accessKeysSync,
+            _busy ? null : _sync,
+            subtitle: status == null ? null : _syncedAt(status),
+          ),
+      ],
+    );
   }
 
-  Widget _buildError() => McSection(
-    children: [
-      McListTile(
-        leading: Icon(
-          CupertinoIcons.exclamationmark_circle_fill,
-          color: context.mc.colors.danger,
-        ),
-        title: Text(_error!),
-        titleTextStyle: const TextStyle(fontSize: 15),
-      ),
-      _needsLogin
-          ? _buildTextAction(l.loginEduSystem, _login)
-          : _buildTextAction(
-              l.accessKeysRetry,
-              _busy || _loading ? null : _load,
-            ),
-    ],
+  Widget _buildLogin() => McListTile(
+    leading: const Icon(CupertinoIcons.person_crop_circle),
+    title: Text(l.loginEduSystem),
+    showChevron: true,
+    onTap: _login,
   );
 
-  Widget _buildPending() => McSection(
-    footer: Text(l.accessKeysPendingHint),
-    children: [
-      _buildTextAction(
-        l.accessKeysRetryCreation,
-        _busy ? null : _submitPending,
-      ),
-      _buildTextAction(
-        l.accessKeysDiscardCreation,
-        _busy
-            ? null
-            : () {
-                setState(() => _pending = null);
-                // 请求可能已经生效，刷新后用户能在列表里看到。
-                _load();
-              },
-      ),
-    ],
+  Widget _buildUnsupported() => McListTile(
+    leading: const Icon(CupertinoIcons.info_circle),
+    title: Text(l.accessKeysUnsupported),
+    titleTextStyle: const TextStyle(fontSize: 15),
   );
 
-  Widget _buildTextAction(String label, VoidCallback? onTap) => McListTile(
+  List<Widget> _buildError() => [
+    McListTile(
+      leading: Icon(
+        CupertinoIcons.exclamationmark_circle_fill,
+        color: context.mc.colors.danger,
+      ),
+      title: Text(_error!),
+      titleTextStyle: const TextStyle(fontSize: 15),
+    ),
+    _needsLogin
+        ? _buildTextAction(l.loginEduSystem, _login)
+        : _buildTextAction(l.accessKeysRetry, _busy || _loading ? null : _load),
+  ];
+
+  List<Widget> _buildPending() => [
+    _buildTextAction(l.accessKeysRetryCreation, _busy ? null : _submitPending),
+    _buildTextAction(
+      l.accessKeysDiscardCreation,
+      _busy
+          ? null
+          : () {
+              setState(() => _pending = null);
+              // 请求可能已经生效，刷新后用户能在列表里看到。
+              _load();
+            },
+    ),
+  ];
+
+  Widget _buildTextAction(
+    String label,
+    VoidCallback? onTap, {
+    String? subtitle,
+  }) => McListTile(
     title: Text(label),
+    subtitle: subtitle == null ? null : Text(subtitle),
     enabled: onTap != null,
     titleTextStyle: onTap == null
         ? null
         : TextStyle(color: context.mc.colors.primary),
     onTap: onTap,
+  );
+
+  Widget _buildRefresh() => McSectionAction(
+    icon: CupertinoIcons.arrow_2_circlepath,
+    label: l.accessKeysRefresh,
+    loading: _busy || _loading,
+    onPressed: _load,
+  );
+
+  Widget _buildNotLoaded() => McListTile(
+    title: Text(_loading ? l.accessKeysLoading : l.accessKeysNotLoaded),
+    enabled: false,
   );
 
   Widget _buildKeys() {
@@ -829,19 +924,11 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
         .toList();
     return McSection(
       header: Text(l.accessKeysPersonal),
-      trailing: McSectionAction(
-        icon: CupertinoIcons.arrow_2_circlepath,
-        label: l.accessKeysRefresh,
-        loading: _busy || _loading,
-        onPressed: _load,
-      ),
+      trailing: _buildRefresh(),
       footer: Text(l.accessKeysLogoutHint),
       children: [
         if (keys == null)
-          McListTile(
-            title: Text(_loading ? l.accessKeysLoading : l.accessKeysNotLoaded),
-            enabled: false,
-          )
+          _buildNotLoaded()
         else if (keys.isEmpty)
           McListTile(title: Text(l.accessKeysEmpty), enabled: false)
         else
@@ -868,7 +955,7 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
       subtitle: Text(
         [
           if (purpose.isNotEmpty) purpose,
-          _labels(userKeyScopes(key)),
+          if (widget.calendar != true) _labels(userKeyScopes(key)),
           _statusOf(key),
           if (dueSoon) l.accessKeysExpiringSoon,
           '${l.accessKeysExpires} ${_formatTime(key['expiresAt'])}',
@@ -927,34 +1014,45 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
     ),
   );
 
+  bool get _canCreate => !_busy && _pending == null;
+
   Widget _buildActions() {
-    final enabled = !_busy && _pending == null;
+    final all = widget.calendar == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
       children: [
         McButton.primary(
           expand: true,
-          onPressed: !enabled
+          onPressed: !_canCreate
               ? null
-              : widget.calendar == null
-              ? () => _openCreatePage(calendar: false)
-              : _create,
-          child: Text(
-            widget.calendar == true
-                ? l.accessKeysGenerateLink
-                : l.accessKeysCreate,
-          ),
+              : all
+              ? _openMcpPage
+              : () => _create(calendar: false),
+          child: Text(l.accessKeysCreate),
         ),
-        if (widget.calendar == null)
+        if (all)
           McButton.secondary(
             expand: true,
-            onPressed: enabled ? () => _openCreatePage(calendar: true) : null,
+            onPressed: _canCreate ? () => _create(calendar: true) : null,
             child: Text(l.accessKeysGenerateLink),
           ),
       ],
     );
   }
+
+  Widget _buildDataMissing() => McListTile(
+    leading: Icon(
+      CupertinoIcons.exclamationmark_triangle_fill,
+      color: context.mc.colors.warning,
+    ),
+    title: Text(l.accessKeysDataMissing),
+    titleTextStyle: const TextStyle(fontSize: 15),
+  );
+
+  String _syncedAt(UserKeySyncStatus status) => status.syncedAt == null
+      ? l.accessKeysNotSynced
+      : '${l.accessKeysLastSynced} ${_formatTime(status.syncedAt)}';
 
   Widget _buildSharedData() {
     final now = DateTime.now();
@@ -969,23 +1067,11 @@ class _UserKeysPageState extends ConsumerState<UserKeysPage> {
       header: Text(l.accessKeysSharedData),
       children: [
         if (statuses.any((status) => !status.usableAt(now)))
-          McListTile(
-            leading: Icon(
-              CupertinoIcons.exclamationmark_triangle_fill,
-              color: context.mc.colors.warning,
-            ),
-            title: Text(l.accessKeysDataMissing),
-            titleTextStyle: const TextStyle(fontSize: 15),
-          ),
+          _buildDataMissing(),
         for (final status in statuses)
           McListTile(
             title: Text(_labels([status.scope])),
-            subtitle: Text(
-              status.syncedAt == null
-                  ? l.accessKeysNotSynced
-                  : '${l.accessKeysLastSynced} '
-                        '${_formatTime(status.syncedAt)}',
-            ),
+            subtitle: Text(_syncedAt(status)),
           ),
         if (expiresAt != null)
           McListTile(
