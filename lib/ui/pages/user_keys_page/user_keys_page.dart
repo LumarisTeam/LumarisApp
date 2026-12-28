@@ -34,7 +34,7 @@ class _PendingCreation {
   final Map<String, dynamic> request;
   final bool saveCopy;
 
-  /// 本次创建需要的共享数据是否已同步。
+  /// 本次创建需要的授权数据是否已同步。
   bool synced = false;
 }
 

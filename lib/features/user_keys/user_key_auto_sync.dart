@@ -15,7 +15,7 @@ final userKeyAutoSyncProvider = Provider<UserKeyAutoSync>((ref) {
   return autoSync;
 });
 
-/// 在应用启动、回到前台和静默续登后触发一次受节流的共享数据更新，
+/// 在应用启动、回到前台和静默续登后触发一次受节流的授权数据更新，
 /// 并在 App 刷新课表、成绩等数据后更新对应的几项。
 class UserKeyAutoSync {
   UserKeyAutoSync(this._ref);

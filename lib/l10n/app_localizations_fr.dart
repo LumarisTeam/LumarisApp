@@ -3301,9 +3301,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accessKeysGenerateLink => 'Générer un lien d’abonnement';
 
   @override
-  String get accessKeysSync => 'Mettre à jour les données partagées';
-
-  @override
   String get accessKeysLogoutHint =>
       'Après la déconnexion, les accès calendrier et MCP restent actifs. Reconnectez-vous avec le même compte pour les gérer.';
 
@@ -3405,25 +3402,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get accessKeysPublicHint =>
       'Les informations publiques sur l’université et l’app sont accessibles sans clé. Vos données personnelles nécessitent une clé de la section ci-dessus.';
-
-  @override
-  String get accessKeysSharedData => 'Données partagées';
-
-  @override
-  String get accessKeysLastSynced => 'Dernière mise à jour';
-
-  @override
-  String get accessKeysNotSynced => 'Pas encore mises à jour';
-
-  @override
-  String get accessKeysDataExpires => 'Données valables jusqu’au';
-
-  @override
-  String get accessKeysDataMissing =>
-      'Certaines données autorisées ne sont pas encore disponibles : le calendrier ou MCP ne peut pas les lire. Mettez les données à jour.';
-
-  @override
-  String get accessKeysSyncDone => 'Données partagées mises à jour';
 
   @override
   String accessKeysRevokeFailed(String name) {

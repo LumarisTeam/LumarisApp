@@ -3225,7 +3225,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accessKeysCalendarIntro =>
-      'Subscribe to synced courses and exams. Generate a link to begin.';
+      'Subscribe to courses and exams. Generate a link to begin.';
 
   @override
   String get accessKeysMcpIntro =>
@@ -3258,9 +3258,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accessKeysGenerateLink => 'Generate subscription link';
-
-  @override
-  String get accessKeysSync => 'Update shared data';
 
   @override
   String get accessKeysLogoutHint =>
@@ -3364,25 +3361,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Public school and app information works without a key. Reading your own data requires a key from the section above.';
 
   @override
-  String get accessKeysSharedData => 'Shared data';
-
-  @override
-  String get accessKeysLastSynced => 'Last updated';
-
-  @override
-  String get accessKeysNotSynced => 'Not updated yet';
-
-  @override
-  String get accessKeysDataExpires => 'Data valid until';
-
-  @override
-  String get accessKeysDataMissing =>
-      'Some authorized data is not available yet, so calendars or MCP cannot read it. Update shared data now.';
-
-  @override
-  String get accessKeysSyncDone => 'Shared data updated';
-
-  @override
   String accessKeysRevokeFailed(String name) {
     return 'Could not revoke “$name”. It is still active.';
   }
@@ -3393,11 +3371,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accessKeysUpstreamUnavailable =>
-      'The school system is unavailable right now. Try again later. Data already shared is not affected.';
+      'The school system is unavailable right now. Try again later. Existing data is not affected.';
 
   @override
   String get accessKeysSyncRequired =>
-      'Shared data has expired, so nothing was created. Retry and the app will update it first.';
+      'The school data needed to create this key is temporarily unavailable, so nothing was created. Retry and the app will fetch it first.';
 
   @override
   String get accessKeysCreateConflict =>

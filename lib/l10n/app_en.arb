@@ -1076,7 +1076,7 @@
   "accessKeysDone": "Done",
   "accessKeysRevoke": "Revoke authorization",
   "accessKeysRevokeHint": "This key will stop serving data. Other authorizations remain active.",
-  "accessKeysCalendarIntro": "Subscribe to synced courses and exams. Generate a link to begin.",
+  "accessKeysCalendarIntro": "Subscribe to courses and exams. Generate a link to begin.",
   "accessKeysMcpIntro": "Create a separate key for each MCP client and choose which data it can read.",
   "accessKeysError": "Operation failed. Sign in with an XAUAT undergraduate account and check your connection. After a creation timeout, refresh the list first.",
   "accessKeysRetry": "Retry",
@@ -1087,7 +1087,6 @@
   "accessKeysLastUsed": "Last used",
   "accessKeysNever": "Never",
   "accessKeysGenerateLink": "Generate subscription link",
-  "accessKeysSync": "Update shared data",
   "accessKeysLogoutHint": "Signing out keeps calendar and MCP authorizations active. Sign in to the same account to manage them.",
   "@accessKeysCalendar": {
     "description": "User access key management accessKeysCalendar"
@@ -1169,9 +1168,6 @@
   },
   "@accessKeysGenerateLink": {
     "description": "User access key management accessKeysGenerateLink"
-  },
-  "@accessKeysSync": {
-    "description": "User access key management accessKeysSync"
   },
   "@accessKeysLogoutHint": {
     "description": "User access key management accessKeysLogoutHint"
@@ -1272,25 +1268,13 @@
   "@accessKeysUnsupported": {"description": "User key management"},
   "accessKeysPublicHint": "Public school and app information works without a key. Reading your own data requires a key from the section above.",
   "@accessKeysPublicHint": {"description": "User key management"},
-  "accessKeysSharedData": "Shared data",
-  "@accessKeysSharedData": {"description": "User key management"},
-  "accessKeysLastSynced": "Last updated",
-  "@accessKeysLastSynced": {"description": "User key management"},
-  "accessKeysNotSynced": "Not updated yet",
-  "@accessKeysNotSynced": {"description": "User key management"},
-  "accessKeysDataExpires": "Data valid until",
-  "@accessKeysDataExpires": {"description": "User key management"},
-  "accessKeysDataMissing": "Some authorized data is not available yet, so calendars or MCP cannot read it. Update shared data now.",
-  "@accessKeysDataMissing": {"description": "User key management"},
-  "accessKeysSyncDone": "Shared data updated",
-  "@accessKeysSyncDone": {"description": "User key management"},
   "accessKeysRevokeFailed": "Could not revoke “{name}”. It is still active.",
   "@accessKeysRevokeFailed": {"description": "User key management", "placeholders": {"name": {"type": "String"}}},
   "accessKeysSessionExpired": "Your school session has expired and automatic sign-in failed. Please sign in again.",
   "@accessKeysSessionExpired": {"description": "User key management"},
-  "accessKeysUpstreamUnavailable": "The school system is unavailable right now. Try again later. Data already shared is not affected.",
+  "accessKeysUpstreamUnavailable": "The school system is unavailable right now. Try again later. Existing data is not affected.",
   "@accessKeysUpstreamUnavailable": {"description": "User key management"},
-  "accessKeysSyncRequired": "Shared data has expired, so nothing was created. Retry and the app will update it first.",
+  "accessKeysSyncRequired": "The school data needed to create this key is temporarily unavailable, so nothing was created. Retry and the app will fetch it first.",
   "@accessKeysSyncRequired": {"description": "User key management"},
   "accessKeysCreateConflict": "This creation conflicts with an earlier request and was cancelled. Check the list, then create again.",
   "@accessKeysCreateConflict": {"description": "User key management"},

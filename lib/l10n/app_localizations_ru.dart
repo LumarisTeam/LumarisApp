@@ -3274,9 +3274,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accessKeysGenerateLink => 'Создать ссылку подписки';
 
   @override
-  String get accessKeysSync => 'Обновить общие данные';
-
-  @override
   String get accessKeysLogoutHint =>
       'После выхода доступы календаря и MCP продолжают действовать. Чтобы управлять ими, войдите с той же учётной записью.';
 
@@ -3377,25 +3374,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get accessKeysPublicHint =>
       'Общедоступные сведения о вузе и приложении доступны без ключа. Для чтения личных данных нужен ключ из раздела выше.';
-
-  @override
-  String get accessKeysSharedData => 'Общие данные';
-
-  @override
-  String get accessKeysLastSynced => 'Последнее обновление';
-
-  @override
-  String get accessKeysNotSynced => 'Ещё не обновлялись';
-
-  @override
-  String get accessKeysDataExpires => 'Данные действительны до';
-
-  @override
-  String get accessKeysDataMissing =>
-      'Часть разрешённых данных пока недоступна, поэтому календарь или MCP не могут их прочитать. Обновите общие данные.';
-
-  @override
-  String get accessKeysSyncDone => 'Общие данные обновлены';
 
   @override
   String accessKeysRevokeFailed(String name) {

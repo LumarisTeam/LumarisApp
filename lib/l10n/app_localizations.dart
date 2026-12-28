@@ -6039,7 +6039,7 @@ abstract class AppLocalizations {
   /// User access key management accessKeysCalendarIntro
   ///
   /// In zh, this message translates to:
-  /// **'订阅已同步的课程和考试。请先主动生成订阅链接。'**
+  /// **'订阅课程和考试。请先生成订阅链接。'**
   String get accessKeysCalendarIntro;
 
   /// User access key management accessKeysMcpIntro
@@ -6101,12 +6101,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'生成订阅链接'**
   String get accessKeysGenerateLink;
-
-  /// User access key management accessKeysSync
-  ///
-  /// In zh, this message translates to:
-  /// **'更新共享数据'**
-  String get accessKeysSync;
 
   /// User access key management accessKeysLogoutHint
   ///
@@ -6285,42 +6279,6 @@ abstract class AppLocalizations {
   /// User key management
   ///
   /// In zh, this message translates to:
-  /// **'共享数据'**
-  String get accessKeysSharedData;
-
-  /// User key management
-  ///
-  /// In zh, this message translates to:
-  /// **'上次更新'**
-  String get accessKeysLastSynced;
-
-  /// User key management
-  ///
-  /// In zh, this message translates to:
-  /// **'尚未更新'**
-  String get accessKeysNotSynced;
-
-  /// User key management
-  ///
-  /// In zh, this message translates to:
-  /// **'数据有效至'**
-  String get accessKeysDataExpires;
-
-  /// User key management
-  ///
-  /// In zh, this message translates to:
-  /// **'部分已授权的数据还不可用，日历或 MCP 暂时读不到。请更新共享数据。'**
-  String get accessKeysDataMissing;
-
-  /// User key management
-  ///
-  /// In zh, this message translates to:
-  /// **'共享数据已更新'**
-  String get accessKeysSyncDone;
-
-  /// User key management
-  ///
-  /// In zh, this message translates to:
   /// **'撤销失败，「{name}」仍然有效。'**
   String accessKeysRevokeFailed(String name);
 
@@ -6333,13 +6291,13 @@ abstract class AppLocalizations {
   /// User key management
   ///
   /// In zh, this message translates to:
-  /// **'学校系统暂时无法访问，请稍后再试。已共享的数据不受影响。'**
+  /// **'学校系统暂时无法访问，请稍后再试。已有数据不受影响。'**
   String get accessKeysUpstreamUnavailable;
 
   /// User key management
   ///
   /// In zh, this message translates to:
-  /// **'共享数据已失效，创建没有完成。请重试，App 会先更新数据。'**
+  /// **'创建所需的教务数据暂时不可用，密钥没有生成。请重试，App 会先获取数据。'**
   String get accessKeysSyncRequired;
 
   /// User key management

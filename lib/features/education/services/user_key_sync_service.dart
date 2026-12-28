@@ -16,7 +16,7 @@ final userKeySyncServiceProvider = Provider<UserKeySyncService>(
   (ref) => UserKeySyncService(sessions: ref.watch(userKeySessionsProvider)),
 );
 
-/// 为已有授权更新共享数据，并核对到期提醒。
+/// 为已有授权更新数据，并核对到期提醒。
 ///
 /// 从不创建密钥，也不保存教务凭据；失败只记录退避时间，不影响登录和界面。
 class UserKeySyncService {
@@ -99,7 +99,7 @@ class UserKeySyncService {
       // 账号已变化，结果作废。
     } catch (error) {
       // 定期同步会再次更新，这里不重试。
-      AppLogger.warning('共享数据随刷新更新失败: ${error.runtimeType}');
+      AppLogger.warning('授权数据随刷新更新失败: ${error.runtimeType}');
     } finally {
       if (_sessions == null) sessions.dispose();
     }
@@ -140,7 +140,7 @@ class UserKeySyncService {
           isCurrent: () => client.isCurrent,
         );
       } catch (_) {
-        // 本机提醒失败不影响共享数据更新。
+        // 本机提醒失败不影响授权数据更新。
       }
       if (!client.isCurrent || !identical(keys, session.keys)) return;
       await rememberKeys(user, keys);
@@ -157,7 +157,7 @@ class UserKeySyncService {
       // 账号已变化，不为旧账号记录结果。
     } catch (error) {
       // 不输出异常内容，避免把请求中的会话写进日志。
-      AppLogger.warning('共享数据自动更新失败: ${error.runtimeType}');
+      AppLogger.warning('授权数据自动更新失败: ${error.runtimeType}');
       await _record(user, failureBackoff);
     } finally {
       if (_sessions == null) sessions.dispose();
@@ -200,7 +200,7 @@ class UserKeySyncService {
     try {
       await PrefsService.instance.setString(throttleKey, jsonEncode(data));
     } catch (error) {
-      AppLogger.warning('记录共享数据更新时间失败', error: error);
+      AppLogger.warning('记录授权数据更新时间失败', error: error);
     }
   }
 }

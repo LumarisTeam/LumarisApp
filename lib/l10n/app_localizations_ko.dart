@@ -3172,9 +3172,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get accessKeysGenerateLink => '구독 링크 만들기';
 
   @override
-  String get accessKeysSync => '공유 데이터 업데이트';
-
-  @override
   String get accessKeysLogoutHint =>
       '로그아웃해도 캘린더와 MCP 권한은 계속 유효합니다. 같은 계정으로 로그인하면 관리할 수 있습니다.';
 
@@ -3270,25 +3267,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get accessKeysPublicHint =>
       '학교와 앱의 공개 정보는 키 없이 조회할 수 있습니다. 개인 데이터를 읽으려면 위의 키가 필요합니다.';
-
-  @override
-  String get accessKeysSharedData => '공유 데이터';
-
-  @override
-  String get accessKeysLastSynced => '마지막 업데이트';
-
-  @override
-  String get accessKeysNotSynced => '아직 업데이트 안 됨';
-
-  @override
-  String get accessKeysDataExpires => '데이터 유효 기한';
-
-  @override
-  String get accessKeysDataMissing =>
-      '허용한 데이터 중 일부를 아직 사용할 수 없어 캘린더나 MCP에서 읽을 수 없습니다. 공유 데이터를 업데이트하세요.';
-
-  @override
-  String get accessKeysSyncDone => '공유 데이터를 업데이트했습니다';
 
   @override
   String accessKeysRevokeFailed(String name) {

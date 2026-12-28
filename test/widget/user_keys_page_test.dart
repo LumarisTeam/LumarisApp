@@ -691,7 +691,7 @@ void main() {
     testPage('should_create_and_list_links_in_place', (tester) async {
       await pumpPage(tester, page(calendar: true));
       expect(find.byType(McSection), findsOneWidget);
-      expect(find.textContaining('请先主动生成订阅链接'), findsOneWidget);
+      expect(find.textContaining('请先生成订阅链接'), findsOneWidget);
       expect(find.text('更新共享数据'), findsNothing);
 
       await tapKey(tester, 'generate-subscription-link');
@@ -705,7 +705,7 @@ void main() {
 
       expect(find.byKey(const ValueKey('view-key-created')), findsOneWidget);
       expect(find.byType(McSection), findsOneWidget);
-      expect(find.textContaining('请先主动生成订阅链接'), findsNothing);
+      expect(find.textContaining('请先生成订阅链接'), findsNothing);
       expect(find.text('更新共享数据'), findsNothing);
     });
 

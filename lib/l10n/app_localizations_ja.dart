@@ -3155,9 +3155,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accessKeysGenerateLink => '購読リンクを作成';
 
   @override
-  String get accessKeysSync => '共有データを更新';
-
-  @override
   String get accessKeysLogoutHint =>
       'ログアウトしても、カレンダーと MCP のアクセスは有効なままです。同じアカウントでログインすると管理できます。';
 
@@ -3253,25 +3250,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get accessKeysPublicHint =>
       '学校とアプリの公開情報はキーなしで利用できます。個人データの読み取りには上のキーが必要です。';
-
-  @override
-  String get accessKeysSharedData => '共有データ';
-
-  @override
-  String get accessKeysLastSynced => '最終更新';
-
-  @override
-  String get accessKeysNotSynced => '未更新';
-
-  @override
-  String get accessKeysDataExpires => 'データの有効期限';
-
-  @override
-  String get accessKeysDataMissing =>
-      '許可したデータの一部がまだ利用できず、カレンダーや MCP から読み取れません。共有データを更新してください。';
-
-  @override
-  String get accessKeysSyncDone => '共有データを更新しました';
 
   @override
   String accessKeysRevokeFailed(String name) {

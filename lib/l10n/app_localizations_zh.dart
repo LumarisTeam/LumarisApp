@@ -3099,7 +3099,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accessKeysRevokeHint => '撤销后，此密钥将停止提供数据。其他授权继续有效。';
 
   @override
-  String get accessKeysCalendarIntro => '订阅已同步的课程和考试。请先主动生成订阅链接。';
+  String get accessKeysCalendarIntro => '订阅课程和考试。请先生成订阅链接。';
 
   @override
   String get accessKeysMcpIntro => '为每个 MCP 客户端创建独立密钥，并勾选它可以读取的数据。';
@@ -3130,9 +3130,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get accessKeysGenerateLink => '生成订阅链接';
-
-  @override
-  String get accessKeysSync => '更新共享数据';
 
   @override
   String get accessKeysLogoutHint => '退出登录后，已配置的日历和 MCP 继续有效。重新登录同一账号可管理原有授权。';
@@ -3225,24 +3222,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accessKeysPublicHint => '不带密钥也能查询学校和 App 的公开信息。读取个人数据需要上方的密钥。';
 
   @override
-  String get accessKeysSharedData => '共享数据';
-
-  @override
-  String get accessKeysLastSynced => '上次更新';
-
-  @override
-  String get accessKeysNotSynced => '尚未更新';
-
-  @override
-  String get accessKeysDataExpires => '数据有效至';
-
-  @override
-  String get accessKeysDataMissing => '部分已授权的数据还不可用，日历或 MCP 暂时读不到。请更新共享数据。';
-
-  @override
-  String get accessKeysSyncDone => '共享数据已更新';
-
-  @override
   String accessKeysRevokeFailed(String name) {
     return '撤销失败，「$name」仍然有效。';
   }
@@ -3251,10 +3230,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accessKeysSessionExpired => '学校登录已失效，自动登录没有成功。请重新登录后再试。';
 
   @override
-  String get accessKeysUpstreamUnavailable => '学校系统暂时无法访问，请稍后再试。已共享的数据不受影响。';
+  String get accessKeysUpstreamUnavailable => '学校系统暂时无法访问，请稍后再试。已有数据不受影响。';
 
   @override
-  String get accessKeysSyncRequired => '共享数据已失效，创建没有完成。请重试，App 会先更新数据。';
+  String get accessKeysSyncRequired => '创建所需的教务数据暂时不可用，密钥没有生成。请重试，App 会先获取数据。';
 
   @override
   String get accessKeysCreateConflict => '这次创建与之前的请求冲突，已经取消。请查看列表后重新创建。';
@@ -6419,7 +6398,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get accessKeysRevokeHint => '撤銷後，此金鑰將停止提供資料。其他授權繼續有效。';
 
   @override
-  String get accessKeysCalendarIntro => '訂閱已同步的課程和考試。請先產生訂閱連結。';
+  String get accessKeysCalendarIntro => '訂閱課程和考試。請先產生訂閱連結。';
 
   @override
   String get accessKeysMcpIntro => '為每個 MCP 用戶端建立獨立金鑰，並勾選它可以讀取的資料。';
@@ -6450,9 +6429,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get accessKeysGenerateLink => '產生訂閱連結';
-
-  @override
-  String get accessKeysSync => '更新共享資料';
 
   @override
   String get accessKeysLogoutHint => '退出登入後，已設定的日曆和 MCP 繼續有效。重新登入同一帳號可管理原有授權。';
@@ -6545,24 +6521,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get accessKeysPublicHint => '不帶金鑰也能查詢學校和 App 的公開資訊。讀取個人資料需要上方的金鑰。';
 
   @override
-  String get accessKeysSharedData => '共享資料';
-
-  @override
-  String get accessKeysLastSynced => '上次更新';
-
-  @override
-  String get accessKeysNotSynced => '尚未更新';
-
-  @override
-  String get accessKeysDataExpires => '資料有效至';
-
-  @override
-  String get accessKeysDataMissing => '部分已授權的資料還不可用，日曆或 MCP 暫時讀不到。請更新共享資料。';
-
-  @override
-  String get accessKeysSyncDone => '共享資料已更新';
-
-  @override
   String accessKeysRevokeFailed(String name) {
     return '撤銷失敗，「$name」仍然有效。';
   }
@@ -6574,7 +6532,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get accessKeysUpstreamUnavailable => '學校系統暫時無法存取，請稍後再試。已共享的資料不受影響。';
 
   @override
-  String get accessKeysSyncRequired => '共享資料已失效，建立沒有完成。請重試，App 會先更新資料。';
+  String get accessKeysSyncRequired => '建立所需的教務資料暫時不可用，金鑰沒有產生。請重試，App 會先取得資料。';
 
   @override
   String get accessKeysCreateConflict => '這次建立與之前的請求衝突，已經取消。請查看清單後重新建立。';
