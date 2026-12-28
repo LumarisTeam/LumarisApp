@@ -1071,6 +1071,7 @@
   "accessKeysCopyLink": "複製訂閱連結",
   "accessKeysCopyConfig": "複製 MCP 設定",
   "accessKeysOpenCalendar": "加入系統日曆",
+  "accessKeysImport": "匯入",
   "accessKeysDone": "完成",
   "accessKeysRevoke": "撤銷授權",
   "accessKeysRevokeHint": "撤銷後，此金鑰將停止提供資料。其他授權繼續有效。",

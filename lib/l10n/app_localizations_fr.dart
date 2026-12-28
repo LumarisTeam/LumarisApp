@@ -3252,6 +3252,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accessKeysOpenCalendar => 'Ajouter au calendrier';
 
   @override
+  String get accessKeysImport => 'Importer';
+
+  @override
   String get accessKeysDone => 'Terminé';
 
   @override

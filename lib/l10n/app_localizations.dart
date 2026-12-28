@@ -6012,6 +6012,12 @@ abstract class AppLocalizations {
   /// **'添加到系统日历'**
   String get accessKeysOpenCalendar;
 
+  /// 日历订阅链接右侧的导入按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'导入'**
+  String get accessKeysImport;
+
   /// User access key management accessKeysDone
   ///
   /// In zh, this message translates to:

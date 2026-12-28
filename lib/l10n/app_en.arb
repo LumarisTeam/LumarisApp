@@ -1072,6 +1072,7 @@
   "accessKeysCopyLink": "Copy subscription link",
   "accessKeysCopyConfig": "Copy MCP configuration",
   "accessKeysOpenCalendar": "Add to calendar",
+  "accessKeysImport": "Import",
   "accessKeysDone": "Done",
   "accessKeysRevoke": "Revoke authorization",
   "accessKeysRevokeHint": "This key will stop serving data. Other authorizations remain active.",

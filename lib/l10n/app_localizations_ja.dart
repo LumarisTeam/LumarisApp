@@ -3107,6 +3107,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accessKeysOpenCalendar => 'カレンダーに追加';
 
   @override
+  String get accessKeysImport => 'インポート';
+
+  @override
   String get accessKeysDone => '完了';
 
   @override

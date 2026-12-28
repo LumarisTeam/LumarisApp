@@ -3211,6 +3211,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accessKeysOpenCalendar => 'Add to calendar';
 
   @override
+  String get accessKeysImport => 'Import';
+
+  @override
   String get accessKeysDone => 'Done';
 
   @override

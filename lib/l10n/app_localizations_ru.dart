@@ -3225,6 +3225,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accessKeysOpenCalendar => 'Добавить в календарь';
 
   @override
+  String get accessKeysImport => 'Импортировать';
+
+  @override
   String get accessKeysDone => 'Готово';
 
   @override

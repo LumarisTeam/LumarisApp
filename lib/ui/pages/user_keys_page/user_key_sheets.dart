@@ -9,6 +9,11 @@ import '../../../features/user_keys/user_key_check_row.dart';
 import '../../../features/user_keys/user_key_scope.dart';
 import 'mcp_connection.dart';
 
+/// 日历订阅地址；密钥就是查询串中的凭证。
+Uri calendarFeedUri(String origin, String token) => Uri.parse(
+  origin,
+).replace(path: '/v1/calendar/feed.ics', queryParameters: {'token': token});
+
 /// 创建或修改密钥时用户确认的内容。
 typedef UserKeyDraft = ({
   String name,
@@ -193,6 +198,8 @@ class UserKeySecretView extends StatefulWidget {
     this.status,
     this.savedCopy = false,
     this.probeService,
+    this.showGuide = false,
+    this.launchError,
   });
 
   final String token;
@@ -208,19 +215,20 @@ class UserKeySecretView extends StatefulWidget {
   final bool savedCopy;
   final McpProbeService? probeService;
 
+  /// 直接展开手动导入步骤，并说明之前打开日历失败。
+  final bool showGuide;
+  final String? launchError;
+
   @override
   State<UserKeySecretView> createState() => _UserKeySecretViewState();
 }
 
 class _UserKeySecretViewState extends State<UserKeySecretView> {
   bool _visible = false;
-  bool _showGuide = false;
-  String? _launchError;
+  late bool _showGuide = widget.showGuide || widget.launchError != null;
+  late String? _launchError = widget.launchError;
 
-  Uri get _feed => Uri.parse(widget.origin).replace(
-    path: '/v1/calendar/feed.ics',
-    queryParameters: {'token': widget.token},
-  );
+  Uri get _feed => calendarFeedUri(widget.origin, widget.token);
 
   Future<void> _openCalendar() async {
     final l10n = context.l10n;

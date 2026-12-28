@@ -3263,6 +3263,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accessKeysOpenCalendar => 'Zum Kalender hinzufügen';
 
   @override
+  String get accessKeysImport => 'Importieren';
+
+  @override
   String get accessKeysDone => 'Fertig';
 
   @override

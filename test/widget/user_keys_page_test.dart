@@ -188,7 +188,10 @@ void main() {
           expect(find.text('登录教务系统'), findsOneWidget);
           expect(find.textContaining('登录西建大本科教务账号后'), findsOneWidget);
           expect(find.text('创建密钥'), findsNothing);
-          expect(find.text('生成订阅链接'), findsNothing);
+          expect(
+            find.byKey(const ValueKey('generate-subscription-link')),
+            findsNothing,
+          );
           expect(server.requests, isEmpty);
         },
       );
@@ -307,7 +310,7 @@ void main() {
       await pumpPage(tester, page(calendar: false));
       expect(server.requests.single.path, '/v1/me/keys/session');
       expect(canReveal(tester, 'a'), isTrue);
-      expect(find.textContaining('部分已授权的数据还不可用'), findsOneWidget);
+      expect(find.textContaining('部分已授权的数据还不可用'), findsNothing);
 
       // 权限目录也已取回，打开表单不再等待。
       await tapText(tester, '创建密钥');
@@ -345,7 +348,8 @@ void main() {
 
       status.complete();
       await tester.pumpAndSettle();
-      expect(find.text('尚未更新'), findsOneWidget);
+      expect(find.text('尚未更新'), findsNothing);
+      expect(find.text('共享数据'), findsNothing);
     });
 
     testPage('should_show_the_last_list_while_refreshing_on_reopen', (
@@ -518,18 +522,19 @@ void main() {
   });
 
   group('shared data', () {
-    testPage('should_warn_when_active_keys_have_no_data', (tester) async {
+    testPage('should_not_show_shared_data_status_or_sync_action', (
+      tester,
+    ) async {
       server.addKey('a');
       await pumpPage(tester, page());
-      expect(find.textContaining('部分已授权的数据还不可用'), findsOneWidget);
-
-      await tapText(tester, '更新共享数据');
-      await drainToast(tester);
+      expect(find.text('共享数据'), findsNothing);
       expect(find.textContaining('部分已授权的数据还不可用'), findsNothing);
-      expect(find.text('数据有效至'), findsOneWidget);
+      expect(find.text('更新共享数据'), findsNothing);
+      expect(find.text('数据有效至'), findsNothing);
+      expect(server.calls('POST', '/v1/me/sync'), isEmpty);
     });
 
-    testPage('should_warn_when_data_has_expired', (tester) async {
+    testPage('should_not_warn_when_data_has_expired', (tester) async {
       server
         ..addKey('a')
         ..snapshots['courses:read'] = (
@@ -537,7 +542,8 @@ void main() {
           expiresAt: DateTime.utc(2026, 1, 31),
         );
       await pumpPage(tester, page());
-      expect(find.textContaining('部分已授权的数据还不可用'), findsOneWidget);
+      expect(find.textContaining('部分已授权的数据还不可用'), findsNothing);
+      expect(find.text('更新共享数据'), findsNothing);
     });
 
     testPage('should_tolerate_servers_without_the_status_endpoint', (
@@ -555,13 +561,13 @@ void main() {
       expect(find.text('a'), findsOneWidget);
       expect(find.text('重试'), findsNothing);
       expect(find.textContaining('上次更新'), findsNothing);
-      expect(find.text('更新共享数据'), findsOneWidget);
+      expect(find.text('更新共享数据'), findsNothing);
     });
   });
 
   group('creation', () {
     Future<void> create(WidgetTester tester) async {
-      await tapText(tester, '生成订阅链接');
+      await tapKey(tester, 'generate-subscription-link');
       await tapText(tester, '确认生成');
     }
 
@@ -646,13 +652,13 @@ void main() {
       await create(tester);
       await tapText(tester, '放弃这次创建');
       expect(find.text('重试同一次创建'), findsNothing);
-      await tapText(tester, '生成订阅链接');
+      await tapKey(tester, 'generate-subscription-link');
       expect(find.text('确认生成'), findsOneWidget);
     });
 
     testPage('should_reject_names_longer_than_80_utf16_units', (tester) async {
       await pumpPage(tester, page(calendar: true));
-      await tapText(tester, '生成订阅链接');
+      await tapKey(tester, 'generate-subscription-link');
       await tester.enterText(find.byKey(const ValueKey('key-name')), '😀' * 41);
       await tester.pumpAndSettle();
       expect(find.textContaining('名称最多 80 个字符'), findsOneWidget);
@@ -688,7 +694,7 @@ void main() {
       expect(find.textContaining('请先主动生成订阅链接'), findsOneWidget);
       expect(find.text('更新共享数据'), findsNothing);
 
-      await tapText(tester, '生成订阅链接');
+      await tapKey(tester, 'generate-subscription-link');
       expect(find.byKey(const ValueKey('scope-courses:read')), findsNothing);
       await tapText(tester, '确认生成');
       expect(server.calls('POST', '/v1/me/keys').single.data['scopes'], [
@@ -700,7 +706,7 @@ void main() {
       expect(find.byKey(const ValueKey('view-key-created')), findsOneWidget);
       expect(find.byType(McSection), findsOneWidget);
       expect(find.textContaining('请先主动生成订阅链接'), findsNothing);
-      expect(find.textContaining('上次更新'), findsOneWidget);
+      expect(find.text('更新共享数据'), findsNothing);
     });
 
     testPage('should_only_list_calendar_links_that_are_not_revoked', (
@@ -712,12 +718,105 @@ void main() {
         ..addKey('old', scopes: ['calendar:read']);
       server.keys.last['revokedAt'] = '2026-12-26T00:00:00Z';
       await pumpPage(tester, page(calendar: true));
-      expect(find.text('phone'), findsOneWidget);
+      // 订阅链接与用户密钥各一行。
+      expect(find.text('phone'), findsNWidgets(2));
+      expect(find.byKey(const ValueKey('calendar-link-phone')), findsOneWidget);
+      expect(find.byKey(const ValueKey('view-key-phone')), findsOneWidget);
       expect(find.text('mcp'), findsNothing);
       expect(find.text('old'), findsNothing);
     });
 
-    testPage('should_keep_manual_sync_when_status_cannot_be_loaded', (
+    testPage('should_place_links_keys_and_actions_in_order', (tester) async {
+      server.addKey('phone', name: '手机日历', scopes: ['calendar:read']);
+      await pumpPage(tester, page(calendar: true));
+
+      final link = find.byKey(const ValueKey('calendar-link-phone'));
+      final import = find.byKey(const ValueKey('import-key-phone'));
+      final keyRow = find.byKey(const ValueKey('view-key-phone'));
+      final generate = find.byKey(const ValueKey('generate-subscription-link'));
+      final refresh = find.byIcon(CupertinoIcons.arrow_2_circlepath);
+
+      expect(link, findsOneWidget);
+      expect(import, findsOneWidget);
+      expect(find.text('订阅链接'), findsOneWidget);
+      expect(keyRow, findsOneWidget);
+      expect(find.text('更新共享数据'), findsNothing);
+      expect(generate, findsOneWidget);
+      final action = tester.widget<McSectionAction>(generate);
+      expect(action.icon, CupertinoIcons.add);
+      expect(action.label, '生成订阅链接');
+      expect(refresh, findsOneWidget);
+
+      // 链接在最上，下面是用户密钥。
+      expect(
+        tester.getTopLeft(link).dy,
+        lessThan(tester.getTopLeft(keyRow).dy),
+      );
+      // 导入按钮位于链接行右侧。
+      expect(
+        tester.getTopRight(import).dx,
+        greaterThan(tester.getTopLeft(link).dx),
+      );
+      // 生成订阅链接与刷新在同一行右侧。
+      expect(
+        (tester.getCenter(generate).dy - tester.getCenter(refresh).dy).abs(),
+        lessThan(4),
+      );
+    });
+
+    testPage('should_import_calendar_link_directly_from_row', (tester) async {
+      const channel = MethodChannel('plugins.flutter.io/url_launcher');
+      final launched = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        launched.add((call.arguments as Map)['url'] as String);
+        return true;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      server.addKey('phone', name: '手机日历', scopes: ['calendar:read']);
+      await pumpPage(tester, page(calendar: true));
+
+      await tapKey(tester, 'import-key-phone');
+
+      final link = Uri.parse(launched.single);
+      expect(link.scheme, 'webcal');
+      expect(link.path, '/v1/calendar/feed.ics');
+      expect(link.queryParameters['token'], 'lum_key_XAUAT.phone.fake');
+      expect(find.text('用户密钥详情'), findsNothing);
+    });
+
+    testPage('should_show_manual_import_guide_when_import_cannot_open', (
+      tester,
+    ) async {
+      const channel = MethodChannel('plugins.flutter.io/url_launcher');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        (call) async => false,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      server.addKey('phone', name: '手机日历', scopes: ['calendar:read']);
+      await pumpPage(tester, page(calendar: true));
+
+      await tapKey(tester, 'import-key-phone');
+
+      expect(find.text('用户密钥详情'), findsOneWidget);
+      expect(find.text('没有找到日历应用，请手动导入'), findsOneWidget);
+      expect(find.textContaining('通过URL添加'), findsOneWidget);
+      expect(find.text('复制订阅链接'), findsOneWidget);
+    });
+
+    testPage('should_not_show_manual_sync_when_status_cannot_be_loaded', (
       tester,
     ) async {
       server
@@ -729,10 +828,8 @@ void main() {
             : null;
       await pumpPage(tester, page(calendar: true));
       expect(server.calls('GET', '/v1/me/sync'), hasLength(1));
-      await tapText(tester, '更新共享数据');
-      expect(server.calls('POST', '/v1/me/sync'), hasLength(1));
-      expect(find.text('更新共享数据'), findsOneWidget);
-      await drainToast(tester);
+      expect(find.text('更新共享数据'), findsNothing);
+      expect(server.calls('POST', '/v1/me/sync'), isEmpty);
     });
 
     testPage('should_generate_link_from_management_without_leaving_it', (
@@ -823,7 +920,7 @@ void main() {
       expect(find.text('已生成'), findsOneWidget);
       await tapText(tester, '完成');
       expect(find.textContaining('暂时没有更新成功：考试安排'), findsOneWidget);
-      expect(find.text('尚未更新'), findsOneWidget);
+      expect(find.text('尚未更新'), findsNothing);
     });
 
     testPage('should_confirm_before_adding_scopes_and_sync_them', (

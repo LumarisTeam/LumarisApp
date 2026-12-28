@@ -1069,6 +1069,7 @@
   "accessKeysCopyLink": "Copier le lien d’abonnement",
   "accessKeysCopyConfig": "Copier la configuration MCP",
   "accessKeysOpenCalendar": "Ajouter au calendrier",
+  "accessKeysImport": "Importer",
   "accessKeysDone": "Terminé",
   "accessKeysRevoke": "Révoquer l’accès",
   "accessKeysRevokeHint": "Cette clé ne fournira plus de données. Les autres accès restent actifs.",

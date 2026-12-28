@@ -1072,6 +1072,7 @@
   "accessKeysCopyLink": "購読リンクをコピー",
   "accessKeysCopyConfig": "MCP 設定をコピー",
   "accessKeysOpenCalendar": "カレンダーに追加",
+  "accessKeysImport": "インポート",
   "accessKeysDone": "完了",
   "accessKeysRevoke": "アクセスを取り消す",
   "accessKeysRevokeHint": "取り消すと、このキーではデータを取得できなくなります。他のアクセスは引き続き有効です。",

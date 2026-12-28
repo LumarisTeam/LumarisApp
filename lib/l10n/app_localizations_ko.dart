@@ -3124,6 +3124,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get accessKeysOpenCalendar => '캘린더에 추가';
 
   @override
+  String get accessKeysImport => '가져오기';
+
+  @override
   String get accessKeysDone => '완료';
 
   @override

@@ -1068,6 +1068,7 @@
   "accessKeysCopyLink": "Копировать ссылку подписки",
   "accessKeysCopyConfig": "Копировать конфигурацию MCP",
   "accessKeysOpenCalendar": "Добавить в календарь",
+  "accessKeysImport": "Импортировать",
   "accessKeysDone": "Готово",
   "accessKeysRevoke": "Отозвать доступ",
   "accessKeysRevokeHint": "После отзыва этот ключ перестанет выдавать данные. Остальные доступы продолжат действовать.",

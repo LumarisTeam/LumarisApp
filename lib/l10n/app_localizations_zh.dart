@@ -3087,6 +3087,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accessKeysOpenCalendar => '添加到系统日历';
 
   @override
+  String get accessKeysImport => '导入';
+
+  @override
   String get accessKeysDone => '完成';
 
   @override
@@ -6402,6 +6405,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get accessKeysOpenCalendar => '加入系統日曆';
+
+  @override
+  String get accessKeysImport => '匯入';
 
   @override
   String get accessKeysDone => '完成';

@@ -2347,6 +2347,8 @@
   "accessKeysCopyLink": "复制订阅链接",
   "accessKeysCopyConfig": "复制 MCP 配置",
   "accessKeysOpenCalendar": "添加到系统日历",
+  "accessKeysImport": "导入",
+  "@accessKeysImport": {"description": "日历订阅链接右侧的导入按钮"},
   "accessKeysDone": "完成",
   "accessKeysRevoke": "撤销授权",
   "accessKeysRevokeHint": "撤销后，此密钥将停止提供数据。其他授权继续有效。",
