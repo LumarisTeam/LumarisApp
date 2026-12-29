@@ -4,26 +4,28 @@
 
 ## 手动运行
 
-打开独立测试仓的 **Actions → 光序 · DeepSeek 测试 → Run workflow**，保留默认分支，只需选择测试模式。
+打开独立测试仓的 **Actions → 光序 · DeepSeek 测试 → Run workflow**，保留默认分支，选择测试档位、按需填写指定页面，并勾选是否加入登录后测试。
 
-| 模式 | 设备 | 身份 |
-| --- | --- | --- |
-| 快速测试（默认） | 1 台 Android，中文、深色、高对比度、200% 字号 | 游客 |
-| 完整测试 | 4 台 Android 和 2 台 iOS，覆盖中文小屏、深色、德语、平板、iPhone SE 和英文 iPad | 游客 |
-| 登录测试 | 中文小屏 Android 和 iPhone SE | 后端内置测试账号 |
+| 档位 | 设备 | 游客模式（默认） | 勾选「加入登录后测试」 |
+| --- | --- | --- | --- |
+| 快速测试（默认） | 1 台 Android（中文、深色、高对比度、200% 字号） | 必填 `target_pages`，定向测试指定页面（30 步） | 先自动登录，再定向测试指定页面（35 步） |
+| UI 测试 | 4 台 Android + 2 台 iOS（中文小屏、深色大字、德语、平板、iPhone SE、英文 iPad） | 多设备 UI 视觉与兼容性检查（30 步/台） | 登录后全设备检查真实数据界面的视觉与兼容性（40 步/台） |
+| 完整测试 | 同上 6 台设备 | 游客全功能与 UI 整体探索（45 步/台） | 登录后全覆盖整体测试（基础功能 + 校园工具/地图 + 教务功能；60 步/台） |
 
-工作流固定读取 `LumarisTeam/LumarisApp` 的 `master` 分支，使用 [.fvmrc](../.fvmrc) 指定的 Flutter 版本和 `--dart-define=UPDATE_CHANNEL=appstore`，构建 Android Debug APK 和 iOS 模拟器应用。模型为 `deepseek-flash`，Claude Code 通过 [DeepSeek 兼容接口](https://api-docs.deepseek.com/zh-cn/guides/anthropic_api/) 驱动测试。三种模式都会产生模型用量。
+工作流固定读取 `LumarisTeam/LumarisApp` 的 `master` 分支，使用 [.fvmrc](../.fvmrc) 指定的 Flutter 版本和 `--dart-define=UPDATE_CHANNEL=appstore`，构建 Android Debug APK 和 iOS 模拟器应用。模型为 `deepseek-flash`，Claude Code 通过 [DeepSeek 兼容接口](https://api-docs.deepseek.com/zh-cn/guides/anthropic_api/) 驱动测试。三种档位都会产生模型用量。
 
 ## 独立测试仓配置
 
 使用已适配的本地副本，参照该目录的 `LUMARIS.md`。确认 `origin` 指向独立测试仓后，运行 `./setup.sh` 初始化报告密钥，并在目标仓配置 `ARTIFACT_PASSPHRASE` 和 `LLM_API_KEY`（DeepSeek）。把生成的 `results_public.pem` 公钥和项目文件推送到测试仓默认分支。私钥只保存在本机。
 
-登录测试另需 Secret `TEST_ACCOUNT`，使用[后端内置测试账号](patrol-test-plan.md#账号和日志)。登录测试会校验公开学校目录，再由模型完成登录。截图、控件信息和登录准备所需的凭据会发给模型服务，禁止使用真实学生账号。游客任务不会传入测试账号。
+勾选登录后测试另需 Secret `TEST_ACCOUNT`，使用[后端内置测试账号](patrol-test-plan.md#账号和日志)。登录后测试会校验公开学校目录，再由登录准备阶段完成登录并删除临时凭据。截图、控件信息和登录准备所需的凭据会发给模型服务，禁止使用真实学生账号。游客任务不会传入测试账号。
 
 命令行也可从独立测试仓运行以下命令。多远程仓时，先用 `gh repo set-default OWNER/REPO` 选定测试仓。
 
 ~~~sh
-gh workflow run agent-testers.yml -f mode=快速测试
+gh workflow run agent-testers.yml -f mode=快速测试 -f target_pages="课表页、设置-多语言"
+gh workflow run agent-testers.yml -f mode="UI 测试"
+gh workflow run agent-testers.yml -f mode=完整测试 -f include_login=true
 gh run list --workflow agent-testers.yml --limit 5
 ~~~
 
