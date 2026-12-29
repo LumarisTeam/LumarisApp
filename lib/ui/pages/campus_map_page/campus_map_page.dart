@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoIcons, CupertinoSearchTextField;
 import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
@@ -347,7 +348,6 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
                     left: 16,
                     right: 16,
                     child: _buildFloatingTopPanel(
-                      mapState,
                       colors,
                       filteredPOIs,
                       showBackButton: showBackButton,
@@ -541,29 +541,28 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
     );
   }
 
-  Widget _searchField(String placeholder) => McSearchField(
-    controller: _searchController,
-    placeholder: placeholder,
-    onChanged: (value) =>
-        ref.read(mapNotifierProvider.notifier).updateSearchQuery(value),
-  );
+  void _onSearchChanged(String value) =>
+      ref.read(mapNotifierProvider.notifier).updateSearchQuery(value);
 
   Widget _buildFloatingTopPanel(
-    MapState mapState,
     McColors colors,
     List<CampusPOI> filteredPOIs, {
     required bool showBackButton,
   }) {
     final l10n = context.l10n;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         MapGlassPanel(
-          radius: 27,
+          radius: 24,
           blurSigma: 12,
           density: McGlassDensity.thick,
           child: Container(
-            height: 54,
-            padding: const EdgeInsets.symmetric(horizontal: McSpacing.md),
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: EdgeInsets.only(
+              left: showBackButton ? 6 : McSpacing.md,
+              right: McSpacing.sm,
+            ),
             child: Row(
               children: [
                 if (showBackButton) ...[
@@ -591,60 +590,64 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
                     color: colors.separator.withValues(alpha: 0.2),
                   ),
                 ],
-                Expanded(child: _searchField(l10n.searchLocation)),
-                const SizedBox(width: McSpacing.xs),
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: colors.primarySoft,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    CupertinoIcons.map_fill,
-                    color: colors.primary,
-                    size: 20,
+                Expanded(
+                  child: CupertinoSearchTextField(
+                    controller: _searchController,
+                    placeholder: l10n.searchLocation,
+                    onChanged: _onSearchChanged,
+                    backgroundColor: Colors.transparent,
+                    prefixInsets: EdgeInsetsDirectional.zero,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: McSpacing.xs,
+                      vertical: McSpacing.sm,
+                    ),
+                    style: TextStyle(color: colors.label, fontSize: 16),
+                    placeholderStyle: TextStyle(
+                      color: colors.secondaryLabel,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: McSpacing.sm),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          child: Row(
-            children: filteredPOIs.map((poi) {
-              final isSelected = _selectedPOI == poi;
-              return Padding(
-                padding: const EdgeInsets.only(right: McSpacing.xs),
-                child: FilterChip(
-                  label: Text(poi.name),
-                  selected: isSelected,
-                  onSelected: (_) => _onPOITap(poi, showDetails: true),
-                  backgroundColor: colors.cardOverlay,
-                  selectedColor: colors.primarySoft,
-                  labelStyle: McTextStyles.footnote(context).copyWith(
-                    color: isSelected ? colors.primary : colors.label,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  ),
-                  shape: McSmoothCorners.shape(
-                    BorderRadius.circular(100),
+        if (filteredPOIs.isNotEmpty)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: filteredPOIs.map((poi) {
+                final isSelected = _selectedPOI == poi;
+                return Padding(
+                  padding: const EdgeInsets.only(right: McSpacing.xs),
+                  child: FilterChip(
+                    label: Text(poi.name),
+                    selected: isSelected,
+                    onSelected: (_) => _onPOITap(poi, showDetails: true),
+                    backgroundColor: colors.cardOverlay,
+                    selectedColor: colors.primarySoft,
+                    labelStyle: McTextStyles.footnote(context).copyWith(
+                      color: isSelected ? colors.primary : colors.label,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.w500,
+                    ),
+                    shape: const StadiumBorder(),
                     side: BorderSide(
                       color: isSelected
                           ? colors.primary
-                          : colors.separator.withValues(alpha: 0.1),
-                      width: 1,
+                          : colors.separator.withValues(alpha: 0.2),
+                      width: 0.5,
                     ),
+                    showCheckmark: false,
+                    elevation: 0,
+                    pressElevation: 0,
                   ),
-                  showCheckmark: false,
-                  elevation: 0,
-                  pressElevation: 0,
-                ),
-              );
-            }).toList(),
+                );
+              }).toList(),
+            ),
           ),
-        ),
       ],
     );
   }
@@ -763,7 +766,13 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [_searchField(l10n.search)],
+              children: [
+                McSearchField(
+                  controller: _searchController,
+                  placeholder: l10n.search,
+                  onChanged: _onSearchChanged,
+                ),
+              ],
             ),
           ),
           Padding(

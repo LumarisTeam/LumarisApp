@@ -1,7 +1,8 @@
 import 'package:luamris_ui/luamris_ui.dart';
 import 'dart:io';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoIcons, CupertinoSearchTextField;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:hive_ce/hive_ce.dart';
@@ -238,11 +239,34 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
+  testWidgets('should_keep_search_below_island_when_top_insets_change', (tester) async {
+    tester.view.padding = tester.view.viewPadding = const FakeViewPadding(top: 20, bottom: 34);
+    await pumpPhoneMap(tester);
+    final search = find.byType(CupertinoSearchTextField);
+    expect(tester.getTopLeft(search).dy, greaterThanOrEqualTo(59));
+
+    tester.view.viewPadding = const FakeViewPadding(top: 62, bottom: 34);
+    await tester.pump();
+    expect(tester.getTopLeft(search).dy, closeTo(74, 1));
+
+    tester.view.padding = tester.view.viewPadding = const FakeViewPadding(top: 20);
+    await tester.pump();
+    expect(tester.getTopLeft(search).dy, closeTo(32, 1));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('should_update_map_query_when_typing_and_clearing_search', (
     tester,
   ) async {
     await pumpPhoneMap(tester);
-    final search = find.byType(McSearchField);
+    tester.view.physicalSize = const Size(320, 700);
+    await tester.pump();
+    final search = find.byType(CupertinoSearchTextField);
+    expect(
+      tester.widget<CupertinoSearchTextField>(search).backgroundColor,
+      Colors.transparent,
+    );
+    expect(tester.getSize(search).width, greaterThan(250));
+    expect(tester.takeException(), isNull);
     final container = ProviderScope.containerOf(
       tester.element(search),
       listen: false,
