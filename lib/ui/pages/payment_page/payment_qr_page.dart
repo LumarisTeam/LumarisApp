@@ -10,7 +10,6 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../core/extensions/localization_extensions.dart';
 import '../../../features/system/screen_capture_protection.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../routes/router.dart';
 import '../../../state/payment_store.dart';
 
 /// 校园卡离线支付码。
@@ -18,9 +17,8 @@ import '../../../state/payment_store.dart';
 /// 支付码有时效，页面打开期间每 50 秒自动重新获取一次；App 退到后台时
 /// 暂停计时，回到前台立即刷新，避免把已失效的码留在屏幕上。
 class PaymentQrPage extends ConsumerStatefulWidget {
-  const PaymentQrPage({super.key, this.fromPaymentTile = false, this.onClose});
+  const PaymentQrPage({super.key, this.onClose});
 
-  final bool fromPaymentTile;
   final VoidCallback? onClose;
 
   @override
@@ -179,32 +177,6 @@ class _PaymentQrPageState extends ConsumerState<PaymentQrPage>
           tooltip: l10n.refreshData,
         ),
       ],
-      bottomNavigationBar: widget.fromPaymentTile && _isForeground
-          ? SafeArea(
-              top: false,
-              minimum: const EdgeInsets.fromLTRB(
-                McSpacing.xl,
-                McSpacing.xs,
-                McSpacing.xl,
-                McSpacing.sm,
-              ),
-              child: Align(
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 360),
-                  child: McButton.secondary(
-                    onPressed: () => ref
-                        .read(appRouterProvider)
-                        .replace<void>(AppRoutes.payment),
-                    child: Text(
-                      l10n.returnToPaymentPage,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-              ),
-            )
-          : null,
       bodyBuilder: (context, mediaPadding) => !_isForeground
           ? const SizedBox.shrink()
           : SafeArea(

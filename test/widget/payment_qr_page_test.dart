@@ -1,30 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:ios_club_app/features/education/models/payment_qr_code.dart';
 import 'package:ios_club_app/features/system/screen_capture_protection.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
-import 'package:ios_club_app/routes/router.dart';
-import 'package:ios_club_app/state/app_states.dart';
 import 'package:ios_club_app/state/payment_store.dart';
 import 'package:ios_club_app/ui/pages/payment_page/payment_qr_page.dart';
-import 'package:ios_club_app/ui/components/tiles/payment_tile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-
-class _TilePaymentStore extends PaymentStore {
-  @override
-  PaymentState build() => const PaymentState(
-    isLoading: false,
-    hasData: true,
-    openQrCodeFromTile: true,
-  );
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -207,99 +193,6 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
-
-  testWidgets(
-    'should_open_card_details_when_return_button_is_tapped_from_tile',
-    (tester) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(393, 852);
-      tester.view.padding = const FakeViewPadding(bottom: 34);
-      addTearDown(tester.view.reset);
-      final router = GoRouter(
-        initialLocation: '/',
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (_, _) => const Scaffold(
-              body: SizedBox(width: 180, height: 180, child: PaymentTile()),
-            ),
-          ),
-          GoRoute(
-            path: AppRoutes.paymentQrCode,
-            builder: (_, _) => const PaymentQrPage(fromPaymentTile: true),
-          ),
-          GoRoute(
-            path: AppRoutes.payment,
-            builder: (_, _) => const Scaffold(body: Text('饭卡详情')),
-          ),
-        ],
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            appRouterProvider.overrideWithValue(router),
-            paymentStoreProvider.overrideWith(_TilePaymentStore.new),
-            paymentStudentIdReaderProvider.overrideWithValue(
-              () async => 'student-1',
-            ),
-            paymentPasswordReaderProvider.overrideWithValue(() async => 'pw'),
-            paymentQrFetcherProvider.overrideWithValue(
-              (_, _) async => PaymentQrCode(
-                data: Uint8List.fromList([1, 2, 3]),
-                mode: PaymentQrCode.offlineMode,
-              ),
-            ),
-          ],
-          child: MaterialApp.router(
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: const TextScaler.linear(2)),
-              child: child!,
-            ),
-            routerConfig: router,
-            locale: const Locale('zh'),
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              ...GlobalMaterialLocalizations.delegates,
-            ],
-            supportedLocales: AppLocalizations.supportedLocales,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(PaymentTile));
-      await tester.pumpAndSettle();
-      expect(
-        GoRouterState.of(
-          tester.element(find.byType(PaymentQrPage)),
-        ).uri.queryParameters['from'],
-        'tile',
-      );
-      final returnButton = find.widgetWithText(CupertinoButton, '返回到饭卡页面');
-      expect(returnButton, findsOneWidget);
-      expect(find.text('饭卡'), findsNothing);
-      expect(tester.getSize(returnButton).height, greaterThanOrEqualTo(44));
-      expect(tester.getBottomRight(returnButton).dy, lessThanOrEqualTo(818));
-      expect(
-        tester.getTopLeft(returnButton).dy,
-        greaterThan(tester.getBottomLeft(find.byType(QrImageView)).dy),
-      );
-
-      await tester.tap(returnButton);
-      await tester.pumpAndSettle();
-      expect(find.text('饭卡详情'), findsOneWidget);
-      expect(find.byType(PaymentQrPage), findsNothing);
-      expect(protectionCalls, ['preventScreenshotOn', 'preventScreenshotOff']);
-
-      router.pop();
-      await tester.pumpAndSettle();
-      expect(find.byType(PaymentTile), findsOneWidget);
-      expect(find.byType(PaymentQrPage), findsNothing);
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-  );
 }
 
 Widget _qrApp({

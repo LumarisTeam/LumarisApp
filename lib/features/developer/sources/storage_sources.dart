@@ -359,7 +359,6 @@ const Set<String> _knownPrefKeys = <String>{
   PrefsKeys.TILE_CONFIGURATIONS,
   PrefsKeys.PAYMENT_NUM,
   PrefsKeys.PAYMENT_PASSWORD,
-  PrefsKeys.PAYMENT_TILE_OPEN_QR_CODE,
   PrefsKeys.UPDATE_IGNORED,
   PrefsKeys.PAGE_DATA,
   PrefsKeys.ENABLE_HAPTIC_FEEDBACK,

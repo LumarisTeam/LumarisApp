@@ -11,7 +11,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:ios_club_app/core/models/tile_configuration.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/features/actions/action_executor.dart';
 import 'package:ios_club_app/features/actions/app_action.dart';
@@ -22,7 +21,6 @@ import 'package:ios_club_app/state/payment_store.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/state/school_store.dart';
 import 'package:ios_club_app/state/settings_store.dart';
-import 'package:ios_club_app/state/tile_edit_notifier.dart';
 import 'package:ios_club_app/state/tile_store_providers.dart';
 import 'package:ios_club_app/ui/pages/payment_page/payment_page.dart';
 import 'package:ios_club_app/ui/pages/setting_page/action_page.dart';
@@ -286,67 +284,7 @@ void main() {
       await tester.pumpAndSettle();
       final tileSwitch = find.byType(CupertinoSwitch).first;
       expect(tester.widget<CupertinoSwitch>(tileSwitch).value, visible);
-      expect(find.text('进入磁贴直接展示支付码'), visible ? findsOneWidget : findsNothing);
       expect(store.isShowTile, visible);
     }
-  });
-
-  testWidgets('should_show_qr_shortcut_setting_when_payment_tile_is_enabled', (
-    tester,
-  ) async {
-    _configurePhone(tester);
-    final container = ProviderContainer(
-      overrides: [
-        tileStoreAutoLoadProvider.overrideWithValue(false),
-        paymentStoreProvider.overrideWith(_PaymentStore.new),
-        schoolStoreProvider.overrideWith(_SchoolStore.new),
-        tileAdderProvider.overrideWithValue((_) async {}),
-        tileRemoverProvider.overrideWithValue((_) async {}),
-        tileConfigurationReaderProvider.overrideWithValue(
-          () async => TileConfigurationList.defaultConfig(),
-        ),
-        tileConfigurationWriterProvider.overrideWithValue((_) async {}),
-        availableTilesReaderProvider.overrideWithValue(() => const ['饭卡']),
-      ],
-    );
-    addTearDown(container.dispose);
-    await tester.pumpWidget(_app(container, const PaymentPage()));
-    await tester.pumpAndSettle();
-    expect(find.text('进入磁贴直接展示支付码'), findsNothing);
-
-    final tileSwitch = find.byType(CupertinoSwitch).first;
-    await tester.ensureVisible(tileSwitch);
-    await tester.tap(tileSwitch);
-    await tester.pumpAndSettle();
-    expect(find.text('进入磁贴直接展示支付码'), findsOneWidget);
-
-    final qrSwitch = find.byType(CupertinoSwitch).last;
-    expect(tester.widget<CupertinoSwitch>(qrSwitch).value, isFalse);
-    await tester.ensureVisible(qrSwitch);
-    await tester.tap(qrSwitch);
-    await tester.pumpAndSettle();
-    expect(container.read(paymentStoreProvider).openQrCodeFromTile, isTrue);
-    expect(
-      PrefsService.instance.getBool(PrefsKeys.PAYMENT_TILE_OPEN_QR_CODE),
-      isTrue,
-    );
-    await _savePreview(tester, 'payment-tile-settings');
-
-    await tester.ensureVisible(tileSwitch);
-    await tester.tap(tileSwitch);
-    await tester.pumpAndSettle();
-    expect(find.text('进入磁贴直接展示支付码'), findsNothing);
-
-    // 隐藏后重新开启磁贴，保留用户选过的直达行为。
-    await tester.tap(tileSwitch);
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<CupertinoSwitch>(find.byType(CupertinoSwitch).last).value,
-      isTrue,
-    );
-
-    container.invalidate(paymentStoreProvider);
-    expect(container.read(paymentStoreProvider).openQrCodeFromTile, isTrue);
-    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

@@ -47,13 +47,7 @@ class PaymentTile extends ConsumerWidget {
           : hasData
           ? colors.label
           : colors.secondaryLabel,
-      onTap: () => ref
-          .read(appRouterProvider)
-          .push(
-            payment.openQrCodeFromTile
-                ? '${AppRoutes.paymentQrCode}?from=tile'
-                : AppRoutes.payment,
-          ),
+      onTap: () => ref.read(appRouterProvider).push(AppRoutes.payment),
     );
   }
 }

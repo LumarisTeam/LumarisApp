@@ -112,11 +112,7 @@ class PaymentStore extends Notifier<PaymentState> {
     if (ref.read(tileStoreAutoLoadProvider)) {
       Future<void>.microtask(loadData);
     }
-    return PaymentState(
-      openQrCodeFromTile:
-          PrefsService.instance.getBool(PrefsKeys.PAYMENT_TILE_OPEN_QR_CODE) ??
-          false,
-    );
+    return const PaymentState();
   }
 
   bool get isLoading => state.isLoading;
@@ -194,14 +190,6 @@ class PaymentStore extends Notifier<PaymentState> {
     );
     state = state.copyWith(password: normalizedPassword);
     return success;
-  }
-
-  Future<void> setOpenQrCodeFromTile(bool value) async {
-    await PrefsService.instance.setBool(
-      PrefsKeys.PAYMENT_TILE_OPEN_QR_CODE,
-      value,
-    );
-    state = state.copyWith(openQrCodeFromTile: value);
   }
 
   Future<void> toggleTileShow(bool value) async {

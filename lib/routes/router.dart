@@ -373,10 +373,7 @@ class AppRouter {
                 routes: [
                   _detailRoute(
                     'QrCode',
-                    (context, state) => PaymentQrPage(
-                      fromPaymentTile:
-                          state.uri.queryParameters['from'] == 'tile',
-                    ),
+                    (context, state) => const PaymentQrPage(),
                   ),
                 ],
               ),

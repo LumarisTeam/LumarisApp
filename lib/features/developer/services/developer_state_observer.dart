@@ -165,7 +165,6 @@ Map<String, Object?> _serializeStateRaw(String key, Object? value) {
             .toList(growable: false),
         'totalRecharge': state.totalRecharge,
         'isShowTile': state.isShowTile,
-        'openQrCodeFromTile': state.openQrCodeFromTile,
         'password': state.password.isEmpty
             ? ''
             : DeveloperRedactor.credentialMask,

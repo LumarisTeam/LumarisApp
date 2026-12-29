@@ -2109,7 +2109,7 @@ as List<ElectricData>,
 /// @nodoc
 mixin _$PaymentState {
 
- bool get isLoading; bool get hasData; String get errorMessage; List<PaymentModel> get records; double get totalRecharge; bool get isShowTile; bool get openQrCodeFromTile; String get password;
+ bool get isLoading; bool get hasData; String get errorMessage; List<PaymentModel> get records; double get totalRecharge; bool get isShowTile; String get password;
 /// Create a copy of PaymentState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2121,20 +2121,20 @@ $PaymentStateCopyWith<PaymentState> get copyWith => _$PaymentStateCopyWithImpl<P
 @override
 bool operator ==(Object other) {
   final _this = this as PaymentState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentState&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.hasData, _this.hasData) || other.hasData == _this.hasData)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage)&&const DeepCollectionEquality().equals(other.records, _this.records)&&(identical(other.totalRecharge, _this.totalRecharge) || other.totalRecharge == _this.totalRecharge)&&(identical(other.isShowTile, _this.isShowTile) || other.isShowTile == _this.isShowTile)&&(identical(other.openQrCodeFromTile, _this.openQrCodeFromTile) || other.openQrCodeFromTile == _this.openQrCodeFromTile)&&(identical(other.password, _this.password) || other.password == _this.password));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentState&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.hasData, _this.hasData) || other.hasData == _this.hasData)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage)&&const DeepCollectionEquality().equals(other.records, _this.records)&&(identical(other.totalRecharge, _this.totalRecharge) || other.totalRecharge == _this.totalRecharge)&&(identical(other.isShowTile, _this.isShowTile) || other.isShowTile == _this.isShowTile)&&(identical(other.password, _this.password) || other.password == _this.password));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PaymentState;
-  return Object.hash(runtimeType,_this.isLoading,_this.hasData,_this.errorMessage,const DeepCollectionEquality().hash(_this.records),_this.totalRecharge,_this.isShowTile,_this.openQrCodeFromTile,_this.password);
+  return Object.hash(runtimeType,_this.isLoading,_this.hasData,_this.errorMessage,const DeepCollectionEquality().hash(_this.records),_this.totalRecharge,_this.isShowTile,_this.password);
 }
 
 @override
 String toString() {
   final _this = this as PaymentState;
-  return 'PaymentState(isLoading: ${_this.isLoading}, hasData: ${_this.hasData}, errorMessage: ${_this.errorMessage}, records: ${_this.records}, totalRecharge: ${_this.totalRecharge}, isShowTile: ${_this.isShowTile}, openQrCodeFromTile: ${_this.openQrCodeFromTile}, password: ${_this.password})';
+  return 'PaymentState(isLoading: ${_this.isLoading}, hasData: ${_this.hasData}, errorMessage: ${_this.errorMessage}, records: ${_this.records}, totalRecharge: ${_this.totalRecharge}, isShowTile: ${_this.isShowTile}, password: ${_this.password})';
 }
 
 
@@ -2145,7 +2145,7 @@ abstract mixin class $PaymentStateCopyWith<$Res>  {
   factory $PaymentStateCopyWith(PaymentState value, $Res Function(PaymentState) _then) = _$PaymentStateCopyWithImpl;
 @useResult
 $Res call({
- bool isLoading, bool hasData, String errorMessage, List<PaymentModel> records, double totalRecharge, bool isShowTile, bool openQrCodeFromTile, String password
+ bool isLoading, bool hasData, String errorMessage, List<PaymentModel> records, double totalRecharge, bool isShowTile, String password
 });
 
 
@@ -2162,7 +2162,7 @@ class _$PaymentStateCopyWithImpl<$Res>
 
 /// Create a copy of PaymentState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isLoading = null,Object? hasData = null,Object? errorMessage = null,Object? records = null,Object? totalRecharge = null,Object? isShowTile = null,Object? openQrCodeFromTile = null,Object? password = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? isLoading = null,Object? hasData = null,Object? errorMessage = null,Object? records = null,Object? totalRecharge = null,Object? isShowTile = null,Object? password = null,}) {
   return _then(PaymentState(
 isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
 as bool,hasData: null == hasData ? _self.hasData : hasData // ignore: cast_nullable_to_non_nullable
@@ -2170,7 +2170,6 @@ as bool,errorMessage: null == errorMessage ? _self.errorMessage : errorMessage /
 as String,records: null == records ? _self.records : records // ignore: cast_nullable_to_non_nullable
 as List<PaymentModel>,totalRecharge: null == totalRecharge ? _self.totalRecharge : totalRecharge // ignore: cast_nullable_to_non_nullable
 as double,isShowTile: null == isShowTile ? _self.isShowTile : isShowTile // ignore: cast_nullable_to_non_nullable
-as bool,openQrCodeFromTile: null == openQrCodeFromTile ? _self.openQrCodeFromTile : openQrCodeFromTile // ignore: cast_nullable_to_non_nullable
 as bool,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
 as String,
   ));
@@ -2257,10 +2256,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isLoading,  bool hasData,  String errorMessage,  List<PaymentModel> records,  double totalRecharge,  bool isShowTile,  bool openQrCodeFromTile,  String password)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isLoading,  bool hasData,  String errorMessage,  List<PaymentModel> records,  double totalRecharge,  bool isShowTile,  String password)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PaymentState() when $default != null:
-return $default(_that.isLoading,_that.hasData,_that.errorMessage,_that.records,_that.totalRecharge,_that.isShowTile,_that.openQrCodeFromTile,_that.password);case _:
+return $default(_that.isLoading,_that.hasData,_that.errorMessage,_that.records,_that.totalRecharge,_that.isShowTile,_that.password);case _:
   return orElse();
 
 }
@@ -2278,10 +2277,10 @@ return $default(_that.isLoading,_that.hasData,_that.errorMessage,_that.records,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isLoading,  bool hasData,  String errorMessage,  List<PaymentModel> records,  double totalRecharge,  bool isShowTile,  bool openQrCodeFromTile,  String password)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isLoading,  bool hasData,  String errorMessage,  List<PaymentModel> records,  double totalRecharge,  bool isShowTile,  String password)  $default,) {final _that = this;
 switch (_that) {
 case _PaymentState():
-return $default(_that.isLoading,_that.hasData,_that.errorMessage,_that.records,_that.totalRecharge,_that.isShowTile,_that.openQrCodeFromTile,_that.password);case _:
+return $default(_that.isLoading,_that.hasData,_that.errorMessage,_that.records,_that.totalRecharge,_that.isShowTile,_that.password);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2298,10 +2297,10 @@ return $default(_that.isLoading,_that.hasData,_that.errorMessage,_that.records,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isLoading,  bool hasData,  String errorMessage,  List<PaymentModel> records,  double totalRecharge,  bool isShowTile,  bool openQrCodeFromTile,  String password)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isLoading,  bool hasData,  String errorMessage,  List<PaymentModel> records,  double totalRecharge,  bool isShowTile,  String password)?  $default,) {final _that = this;
 switch (_that) {
 case _PaymentState() when $default != null:
-return $default(_that.isLoading,_that.hasData,_that.errorMessage,_that.records,_that.totalRecharge,_that.isShowTile,_that.openQrCodeFromTile,_that.password);case _:
+return $default(_that.isLoading,_that.hasData,_that.errorMessage,_that.records,_that.totalRecharge,_that.isShowTile,_that.password);case _:
   return null;
 
 }
@@ -2313,7 +2312,7 @@ return $default(_that.isLoading,_that.hasData,_that.errorMessage,_that.records,_
 
 
 class _PaymentState implements PaymentState {
-  const _PaymentState({this.isLoading = true, this.hasData = false, this.errorMessage = '',  List<PaymentModel> records = const <PaymentModel>[], this.totalRecharge = 0.0, this.isShowTile = false, this.openQrCodeFromTile = false, this.password = ''}): _records = records;
+  const _PaymentState({this.isLoading = true, this.hasData = false, this.errorMessage = '',  List<PaymentModel> records = const <PaymentModel>[], this.totalRecharge = 0.0, this.isShowTile = false, this.password = ''}): _records = records;
   
 
 @override@JsonKey() final  bool isLoading;
@@ -2328,7 +2327,6 @@ class _PaymentState implements PaymentState {
 
 @override@JsonKey() final  double totalRecharge;
 @override@JsonKey() final  bool isShowTile;
-@override@JsonKey() final  bool openQrCodeFromTile;
 @override@JsonKey() final  String password;
 
 /// Create a copy of PaymentState
@@ -2341,18 +2339,18 @@ _$PaymentStateCopyWith<_PaymentState> get copyWith => __$PaymentStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentState&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.hasData, hasData) || other.hasData == hasData)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&const DeepCollectionEquality().equals(other.records, _records)&&(identical(other.totalRecharge, totalRecharge) || other.totalRecharge == totalRecharge)&&(identical(other.isShowTile, isShowTile) || other.isShowTile == isShowTile)&&(identical(other.openQrCodeFromTile, openQrCodeFromTile) || other.openQrCodeFromTile == openQrCodeFromTile)&&(identical(other.password, password) || other.password == password));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentState&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.hasData, hasData) || other.hasData == hasData)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&const DeepCollectionEquality().equals(other.records, _records)&&(identical(other.totalRecharge, totalRecharge) || other.totalRecharge == totalRecharge)&&(identical(other.isShowTile, isShowTile) || other.isShowTile == isShowTile)&&(identical(other.password, password) || other.password == password));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,isLoading,hasData,errorMessage,const DeepCollectionEquality().hash(_records),totalRecharge,isShowTile,openQrCodeFromTile,password);
+    return Object.hash(runtimeType,isLoading,hasData,errorMessage,const DeepCollectionEquality().hash(_records),totalRecharge,isShowTile,password);
 }
 
 @override
 String toString() {
-    return 'PaymentState(isLoading: $isLoading, hasData: $hasData, errorMessage: $errorMessage, records: $records, totalRecharge: $totalRecharge, isShowTile: $isShowTile, openQrCodeFromTile: $openQrCodeFromTile, password: $password)';
+    return 'PaymentState(isLoading: $isLoading, hasData: $hasData, errorMessage: $errorMessage, records: $records, totalRecharge: $totalRecharge, isShowTile: $isShowTile, password: $password)';
 }
 
 
@@ -2363,7 +2361,7 @@ abstract mixin class _$PaymentStateCopyWith<$Res> implements $PaymentStateCopyWi
   factory _$PaymentStateCopyWith(_PaymentState value, $Res Function(_PaymentState) _then) = __$PaymentStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool isLoading, bool hasData, String errorMessage, List<PaymentModel> records, double totalRecharge, bool isShowTile, bool openQrCodeFromTile, String password
+ bool isLoading, bool hasData, String errorMessage, List<PaymentModel> records, double totalRecharge, bool isShowTile, String password
 });
 
 
@@ -2380,7 +2378,7 @@ class __$PaymentStateCopyWithImpl<$Res>
 
 /// Create a copy of PaymentState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isLoading = null,Object? hasData = null,Object? errorMessage = null,Object? records = null,Object? totalRecharge = null,Object? isShowTile = null,Object? openQrCodeFromTile = null,Object? password = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? isLoading = null,Object? hasData = null,Object? errorMessage = null,Object? records = null,Object? totalRecharge = null,Object? isShowTile = null,Object? password = null,}) {
   return _then(_PaymentState(
 isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
 as bool,hasData: null == hasData ? _self.hasData : hasData // ignore: cast_nullable_to_non_nullable
@@ -2388,7 +2386,6 @@ as bool,errorMessage: null == errorMessage ? _self.errorMessage : errorMessage /
 as String,records: null == records ? _self._records : records // ignore: cast_nullable_to_non_nullable
 as List<PaymentModel>,totalRecharge: null == totalRecharge ? _self.totalRecharge : totalRecharge // ignore: cast_nullable_to_non_nullable
 as double,isShowTile: null == isShowTile ? _self.isShowTile : isShowTile // ignore: cast_nullable_to_non_nullable
-as bool,openQrCodeFromTile: null == openQrCodeFromTile ? _self.openQrCodeFromTile : openQrCodeFromTile // ignore: cast_nullable_to_non_nullable
 as bool,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
 as String,
   ));

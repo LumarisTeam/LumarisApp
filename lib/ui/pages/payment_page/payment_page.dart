@@ -371,16 +371,6 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
             onChanged: (value) => controller.toggleTileShow(value),
           ),
         ),
-        if (payment.isShowTile)
-          McListTile(
-            leading: Icon(CupertinoIcons.qrcode, color: colors.primary),
-            title: Text(l10n.paymentTileOpenQrCode),
-            subtitle: Text(l10n.paymentTileOpenQrCodeSubtitle),
-            trailing: McSwitch(
-              value: payment.openQrCodeFromTile,
-              onChanged: controller.setOpenQrCodeFromTile,
-            ),
-          ),
       ],
     );
   }

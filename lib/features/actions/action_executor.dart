@@ -4,7 +4,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/utils/app_logger.dart';
 import '../../routes/router.dart';
-import '../../state/payment_store.dart';
 import '../../state/school_store.dart';
 import '../../state/user_store.dart';
 import 'action_settings.dart';
@@ -121,13 +120,7 @@ class ActionExecutor {
         onNavigated?.call();
         return embedded ? ActionResult.browser : ActionResult.opened;
       }
-      final tileQr =
-          source == ActionSource.home &&
-          id == 'payment' &&
-          ref.read(paymentStoreProvider).openQrCodeFromTile;
-      final route = tileQr
-          ? '${AppRoutes.paymentQrCode}?from=tile'
-          : action.route!;
+      final route = action.route!;
       if (source != ActionSource.home &&
           (router.state.uri.path == route ||
               (id == 'payment.qrcode' &&
