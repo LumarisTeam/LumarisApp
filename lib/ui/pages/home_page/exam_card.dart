@@ -127,7 +127,10 @@ class _ExamCardState extends State<ExamCard> {
     if (errorMessage != null) {
       return [
         Padding(
-          padding: const EdgeInsets.all(McSpacing.lg),
+          padding: const EdgeInsets.symmetric(
+            horizontal: McSpacing.lg,
+            vertical: McSpacing.xxl + McSpacing.lg,
+          ),
           child: McEmpty.placeholder(
             card: false,
             title: isNetworkError ? l10n.networkError : l10n.loadFailed,
@@ -143,7 +146,10 @@ class _ExamCardState extends State<ExamCard> {
     if (examItems.isEmpty) {
       return [
         Padding(
-          padding: const EdgeInsets.all(McSpacing.lg),
+          padding: const EdgeInsets.symmetric(
+            horizontal: McSpacing.lg,
+            vertical: McSpacing.xxl + McSpacing.lg,
+          ),
           child: McEmpty.placeholder(
             card: false,
             title: l10n.empty,

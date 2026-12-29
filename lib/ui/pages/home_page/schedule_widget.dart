@@ -150,16 +150,25 @@ class _ScheduleWidgetState extends ConsumerState<ScheduleWidget> {
                               ),
                             ),
                           )
-                        : ScheduleImportEmptyState(
-                            onImport: () =>
-                                context.push<bool>(AppRoutes.htmlImport),
+                        : Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: McSpacing.md,
+                              vertical: McSpacing.xxl + McSpacing.md,
+                            ),
+                            child: ScheduleImportEmptyState(
+                              onImport: () =>
+                                  context.push<bool>(AppRoutes.htmlImport),
+                            ),
                           ),
                   );
                 }
 
                 if (todayCourses.isEmpty) {
                   return McCard.elevated(
-                    padding: const EdgeInsets.all(McSpacing.md),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: McSpacing.md,
+                      vertical: McSpacing.xxl + McSpacing.md,
+                    ),
                     child: McEmpty.placeholder(
                       card: false,
                       title: l10n.noCourseToday,
