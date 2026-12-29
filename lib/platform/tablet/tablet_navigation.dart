@@ -21,8 +21,8 @@ class TabletNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLtr = Directionality.of(context) == TextDirection.ltr;
-    return Scaffold(
-      body: Row(
+    return McPageScaffold.builder(
+      bodyBuilder: (context, safePadding) => Row(
         children: [
           McNavigationRail(
             items: items,

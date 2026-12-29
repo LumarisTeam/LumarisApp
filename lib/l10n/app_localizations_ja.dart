@@ -1173,12 +1173,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get graduateSystemHint => '大学院システムは現在、ログインと時間割のみに対応しています。';
 
   @override
-  String get loadingDefaultTitle => 'データ同期中';
-
-  @override
-  String get loadingDefaultSubtitle => '低速ネットワークでは数秒かかる場合があります';
-
-  @override
   String get errorOccurred => 'エラーが発生しました';
 
   @override

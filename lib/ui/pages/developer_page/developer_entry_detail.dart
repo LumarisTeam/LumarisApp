@@ -181,7 +181,7 @@ class _DeveloperEntryDetailViewState
                     size: 18,
                     color: statusColor,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: McSpacing.xs),
                   Expanded(
                     child: Text(
                       entry.name,
@@ -192,7 +192,7 @@ class _DeveloperEntryDetailViewState
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: McSpacing.xs),
               Wrap(
                 spacing: 10,
                 runSpacing: 4,
@@ -200,74 +200,74 @@ class _DeveloperEntryDetailViewState
                   Text(
                     '${l10n.developerStatus}: '
                     '${developerStatusLabel(l10n, entry.status)}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colors.secondaryLabel,
-                    ),
+                    style: McTextStyles.label(
+                      context,
+                    ).copyWith(color: colors.secondaryLabel),
                   ),
                   Text(
                     '${l10n.developerSensitivity}: '
                     '${developerSensitivityLabel(l10n, entry.sensitivity)}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colors.secondaryLabel,
-                    ),
+                    style: McTextStyles.label(
+                      context,
+                    ).copyWith(color: colors.secondaryLabel),
                   ),
                   if (entry.type != null)
                     Text(
                       '${l10n.developerType}: ${entry.type}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.secondaryLabel,
-                      ),
+                      style: McTextStyles.label(
+                        context,
+                      ).copyWith(color: colors.secondaryLabel),
                     ),
                   Text(
                     '${l10n.developerCollectedAt}: '
                     '${formatDeveloperTimestamp(entry.collectedAt)}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colors.secondaryLabel,
-                    ),
+                    style: McTextStyles.label(
+                      context,
+                    ).copyWith(color: colors.secondaryLabel),
                   ),
                   if (entry.updatedAt != null)
                     Text(
                       '${l10n.developerUpdatedAt}: '
                       '${formatDeveloperTimestamp(entry.updatedAt)}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.secondaryLabel,
-                      ),
+                      style: McTextStyles.label(
+                        context,
+                      ).copyWith(color: colors.secondaryLabel),
                     ),
                   if (entry.key != null)
                     Text(
                       '${l10n.developerKey}: ${entry.key}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.secondaryLabel,
-                      ),
+                      style: McTextStyles.label(
+                        context,
+                      ).copyWith(color: colors.secondaryLabel),
                     ),
                 ],
               ),
               if (entry.truncated) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: McSpacing.xs),
                 Text(
                   '${l10n.developerTruncated} · '
                   '${l10n.developerTruncatedDetail('${entry.originalSize ?? entry.sizeBytes}', '${entry.originalCount ?? entry.itemCount ?? '—'}')}',
-                  style: TextStyle(fontSize: 12, color: colors.warning),
+                  style: McTextStyles.label(
+                    context,
+                  ).copyWith(color: colors.warning),
                 ),
               ],
               if (entry.errorMessage != null) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: McSpacing.xs),
                 Text(
                   '${l10n.developerError}: ${entry.errorMessage}',
-                  style: TextStyle(fontSize: 12, color: colors.danger),
+                  style: McTextStyles.label(
+                    context,
+                  ).copyWith(color: colors.danger),
                 ),
               ],
               if (entry.credentialKey != null) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: McSpacing.xs),
                 Text(
                   l10n.developerCredentialMetadataOnly,
-                  style: TextStyle(fontSize: 12, color: colors.warning),
+                  style: McTextStyles.label(
+                    context,
+                  ).copyWith(color: colors.warning),
                 ),
               ],
               const SizedBox(height: 10),
@@ -301,7 +301,7 @@ class _DeveloperEntryDetailViewState
           ),
         ),
         if (_revealedCredential != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: McSpacing.sm),
           McCard.elevated(
             key: const ValueKey('developer_credential_revealed'),
             padding: const EdgeInsets.all(14),
@@ -310,11 +310,9 @@ class _DeveloperEntryDetailViewState
               children: [
                 Text(
                   l10n.developerRevealCredential,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: colors.danger,
-                  ),
+                  style: McTextStyles.label(
+                    context,
+                  ).copyWith(fontWeight: FontWeight.w600, color: colors.danger),
                 ),
                 const SizedBox(height: 6),
                 SelectableText(_revealedCredential!),
@@ -322,7 +320,7 @@ class _DeveloperEntryDetailViewState
             ),
           ),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: McSpacing.sm),
         McSegmentedControl<_DetailTab>(
           key: const ValueKey('developer_detail_tabs'),
           groupValue: _tab,
@@ -335,7 +333,7 @@ class _DeveloperEntryDetailViewState
             _DetailTab.raw: Text(l10n.developerRawTab),
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: McSpacing.sm),
         if (entry.value == null && entry.status == DeveloperReadStatus.empty)
           McEmpty.placeholder(
             icon: CupertinoIcons.tray,
@@ -428,22 +426,20 @@ class _DeferredTextViewState extends State<_DeferredTextView> {
           child: SizedBox(
             width: 20,
             height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: McLoading(compact: true),
           ),
         ),
       );
     }
     return McCard.flat(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(McSpacing.sm),
       child: SizedBox(
         width: double.infinity,
         child: SelectableText(
           text,
-          style: const TextStyle(
-            fontFamily: 'monospace',
-            fontSize: 12.5,
-            height: 1.4,
-          ),
+          style: McTextStyles.footnote(
+            context,
+          ).copyWith(fontFamily: 'monospace', height: 1.4),
         ),
       ),
     );
@@ -472,7 +468,10 @@ class _DeveloperTreeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return McCard.flat(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+      padding: const EdgeInsets.symmetric(
+        vertical: 6,
+        horizontal: McSpacing.xxs,
+      ),
       child: _DeveloperTreeRow(
         label: entry.name,
         value: entry.value,
@@ -590,8 +589,7 @@ class _DeveloperTreeRowState extends State<_DeveloperTreeRow> {
                 if (widget.label.isNotEmpty)
                   Text(
                     '${widget.label}: ',
-                    style: TextStyle(
-                      fontSize: 12.5,
+                    style: McTextStyles.footnote(context).copyWith(
                       fontWeight: FontWeight.w600,
                       color: colors.secondaryLabel,
                     ),
@@ -599,8 +597,7 @@ class _DeveloperTreeRowState extends State<_DeveloperTreeRow> {
                 SelectableText(
                   shown,
                   key: ValueKey('developer_tree_value_${widget.pointer}'),
-                  style: TextStyle(
-                    fontSize: 12.5,
+                  style: McTextStyles.footnote(context).copyWith(
                     color: isRevealed ? colors.primary : colors.foreground,
                   ),
                 ),
@@ -623,7 +620,7 @@ class _DeveloperTreeRowState extends State<_DeveloperTreeRow> {
                     : () => widget.onReveal(widget.pointer),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
+                    horizontal: McSpacing.xxs,
                     vertical: 2,
                   ),
                   child: Text(
@@ -633,7 +630,7 @@ class _DeveloperTreeRowState extends State<_DeveloperTreeRow> {
                 ),
               ),
             ),
-          const SizedBox(width: 8),
+          const SizedBox(width: McSpacing.xs),
           _copyButton(widget.value, widget.pointer, l10n.developerCopyField),
         ],
       ),
@@ -691,13 +688,12 @@ class _DeveloperTreeRowState extends State<_DeveloperTreeRow> {
                           size: 14,
                           color: colors.secondaryLabel,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: McSpacing.xxs),
                         if (widget.label.isNotEmpty)
                           Flexible(
                             child: Text(
                               '${widget.label} ($count)',
-                              style: TextStyle(
-                                fontSize: 12.5,
+                              style: McTextStyles.footnote(context).copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: colors.secondaryLabel,
                               ),
@@ -708,7 +704,7 @@ class _DeveloperTreeRowState extends State<_DeveloperTreeRow> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: McSpacing.xs),
               _copyButton(value, widget.pointer, l10n.developerCopyField),
             ],
           ),

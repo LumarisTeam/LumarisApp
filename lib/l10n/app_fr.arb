@@ -403,8 +403,6 @@
   "apiMfaMethodUnsupported": "La méthode d'authentification sélectionnée n'est pas prise en charge pour cette application.",
   "apiMfaUnavailable": "L'authentification secondaire est temporairement indisponible. Veuillez réessayer plus tard.",
 
-  "loadingDefaultTitle": "Synchronisation",
-  "loadingDefaultSubtitle": "Peut prendre quelques secondes sur un réseau lent",
   "errorOccurred": "Une erreur est survenue",
   "retry": "Réessayer",
   "loadFailed": "Échec du chargement",

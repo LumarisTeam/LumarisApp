@@ -164,63 +164,53 @@ class _PermissionPageState extends State<PermissionPage>
         .where((spec) => _isGranted(_statuses[spec.permission]))
         .length;
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: McAppBar(
-        title: l10n.permissionManagement,
-        actions: [
-          IconButton(
-            onPressed: _refreshing ? null : _refreshStatuses,
-            tooltip: l10n.permissionRefresh,
-            icon: _refreshing
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CupertinoActivityIndicator(radius: 9),
+    return McPageScaffold.builder(
+      title: l10n.permissionManagement,
+      actions: [
+        IconButton(
+          onPressed: _refreshing ? null : _refreshStatuses,
+          tooltip: l10n.permissionRefresh,
+          icon: _refreshing
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: McLoading(compact: true),
+                )
+              : const Icon(CupertinoIcons.arrow_clockwise),
+        ),
+      ],
+      bodyBuilder: (context, safePadding) => SingleChildScrollView(
+        padding:
+            safePadding +
+            const EdgeInsets.symmetric(
+              horizontal: McSpacing.md,
+              vertical: McSpacing.xl,
+            ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (specs.isEmpty)
+                  McEmpty.placeholder(
+                    icon: CupertinoIcons.checkmark_shield,
+                    title: l10n.permissionNotSupported,
+                    description: l10n.permissionNotSupportedContent,
                   )
-                : const Icon(CupertinoIcons.arrow_clockwise),
+                else ...[
+                  _buildSummaryCard(
+                    context,
+                    grantedCount: grantedCount,
+                    total: specs.length,
+                  ),
+                  const SizedBox(height: McSpacing.xl),
+                  _buildPermissionSection(context, specs),
+                ],
+              ],
+            ),
           ),
-        ],
-      ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final horizontalPadding = constraints.maxWidth > 600 ? 32.0 : 16.0;
-          final mediaPadding = MediaQuery.paddingOf(context);
-
-          return SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              horizontalPadding,
-              mediaPadding.top + 24,
-              horizontalPadding,
-              mediaPadding.bottom + 24,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 600),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (specs.isEmpty)
-                      McEmpty.placeholder(
-                        icon: CupertinoIcons.checkmark_shield,
-                        title: l10n.permissionNotSupported,
-                        description: l10n.permissionNotSupportedContent,
-                      )
-                    else ...[
-                      _buildSummaryCard(
-                        context,
-                        grantedCount: grantedCount,
-                        total: specs.length,
-                      ),
-                      const SizedBox(height: 24),
-                      _buildPermissionSection(context, specs),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
+        ),
       ),
     );
   }
@@ -279,7 +269,7 @@ class _PermissionPageState extends State<PermissionPage>
     final allGranted = grantedCount == total;
 
     return McCard.elevated(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(McSpacing.md),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -307,20 +297,16 @@ class _PermissionPageState extends State<PermissionPage>
                   allGranted
                       ? l10n.permissionAllGranted
                       : l10n.permissionSummary(grantedCount, total),
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: colors.label,
-                  ),
+                  style: McTextStyles.navTitle(
+                    context,
+                  ).copyWith(fontWeight: FontWeight.w600, color: colors.label),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   l10n.permissionIntro,
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.4,
-                    color: colors.secondaryLabel,
-                  ),
+                  style: McTextStyles.footnote(
+                    context,
+                  ).copyWith(height: 1.4, color: colors.secondaryLabel),
                 ),
               ],
             ),
@@ -388,7 +374,7 @@ class _PermissionPageState extends State<PermissionPage>
       title: Text(spec.title),
       subtitle: Text(spec.description),
       trailing: requesting
-          ? const CupertinoActivityIndicator(radius: 9)
+          ? const McLoading(compact: true)
           : _buildStatusBadge(context, status),
       onTap: _loading || requesting
           ? null
@@ -398,7 +384,7 @@ class _PermissionPageState extends State<PermissionPage>
 
   Widget _buildStatusBadge(BuildContext context, PermissionStatus? status) {
     if (status == null) {
-      return const CupertinoActivityIndicator(radius: 9);
+      return const McLoading(compact: true);
     }
 
     final l10n = context.l10n;

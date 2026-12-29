@@ -6,7 +6,6 @@ import 'package:flutter/services.dart' show TextInput;
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/features/basic/models/school.dart';
 import 'package:ios_club_app/features/education/models/login_mode.dart';
@@ -22,7 +21,6 @@ import 'package:ios_club_app/state/prefs_keys.dart';
 import 'package:ios_club_app/state/settings_store.dart';
 import 'package:ios_club_app/state/user_store.dart';
 import 'package:ios_club_app/ui/components/school_selector.dart';
-import 'package:ios_club_app/ui/components/loading_state_view.dart';
 import 'package:ios_club_app/ui/components/optimized_image.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
@@ -256,204 +254,194 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ref.watch(schoolListProvider).valueOrNull ?? School.fallbackList;
 
     if (_isLoading) {
-      return Scaffold(
-        body: Center(
-          child: LoadingStateView(
-            title: l10n.loggingIn,
-            subtitle: l10n.loggingInSubtitle,
+      return McPageScaffold.builder(
+        bodyBuilder: (context, mediaPadding) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(McSpacing.xl),
+            child: McLoading(
+              title: l10n.loggingIn,
+              message: l10n.loggingInSubtitle,
+            ),
           ),
         ),
       );
     }
 
-    return Scaffold(
-      appBar: McAppBar(
-        translucent: false,
-        onBackPressed: () => AppRouter.pop(),
-      ),
-      extendBodyBehindAppBar: true,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const SizedBox(height: 20),
-            // Logo
-            McSmoothCorners.clip(
-              borderRadius: McRadii.tileBorder,
-              child: LazyLoadImage.assets(
-                'assets/icon.webp',
-                width: 100,
-                height: 100,
-              ),
-            ),
-            const SizedBox(height: 24),
-            // Title
-            Text(
-              l10n.loginTitle,
-              style: const TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.5,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.loginSubtitle,
-              style: TextStyle(
-                fontSize: 16,
-                color: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
-              ),
-            ),
-            const SizedBox(height: 40),
+    return McPageScaffold(
+      navigationBarStyle: McNavigationBarStyle.compact,
+      onBackPressed: () => AppRouter.pop(),
 
-            // School Selector
-            McSection(
-              children: [
-                SchoolSelector(
-                  key: const ValueKey('loginSchool'),
-                  selectedSchool: _selectedSchool,
-                  schools: schools,
-                  onChanged: (school) {
-                    setState(() {
-                      _selectedSchool = school;
-                      if (school.code.toUpperCase() != School.defaultCode) {
-                        // 其它学校没有研究生系统，切走后强制回到本科生
-                        _loginMode = LoginMode.undergraduate;
-                      }
-                    });
-                  },
-                ),
-              ],
+      padding: const EdgeInsets.all(McSpacing.xl),
+      maxContentWidth: 600,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const SizedBox(height: McSpacing.lg),
+          // Logo
+          McSmoothCorners.clip(
+            borderRadius: McRadii.tileBorder,
+            child: LazyLoadImage.assets(
+              'assets/icon.webp',
+              width: 100,
+              height: 100,
             ),
+          ),
+          const SizedBox(height: McSpacing.xl),
+          // Title
+          Text(
+            l10n.loginTitle,
+            style: McTextStyles.title(
+              context,
+            ).copyWith(fontWeight: FontWeight.bold, letterSpacing: 0.5),
+          ),
+          const SizedBox(height: McSpacing.xs),
+          Text(
+            l10n.loginSubtitle,
+            style: McTextStyles.callout(
+              context,
+            ).copyWith(color: colors.secondaryLabel),
+          ),
+          const SizedBox(height: 40),
 
-            const SizedBox(height: 24),
-
-            if (_supportsGraduateMode) ...[
-              _buildLoginModeSelector(context, l10n),
-              const SizedBox(height: 24),
+          // School Selector
+          McSection(
+            children: [
+              SchoolSelector(
+                key: const ValueKey('loginSchool'),
+                selectedSchool: _selectedSchool,
+                schools: schools,
+                onChanged: (school) {
+                  setState(() {
+                    _selectedSchool = school;
+                    if (school.code.toUpperCase() != School.defaultCode) {
+                      // 其它学校没有研究生系统，切走后强制回到本科生
+                      _loginMode = LoginMode.undergraduate;
+                    }
+                  });
+                },
+              ),
             ],
+          ),
 
-            // Grouped Inputs
-            McFormSection(
-              children: [
-                McField.text(
-                  key: const ValueKey('loginUsername'),
-                  controller: _usernameController,
-                  placeholder: l10n.studentId,
-                  prefix: const Icon(CupertinoIcons.person),
-                  textInputAction: TextInputAction.next,
-                  autofillHints: PlatformUtils.isMobile
-                      ? const [AutofillHints.username]
-                      : null,
-                ),
-                McField.password(
-                  key: const ValueKey('loginPassword'),
-                  controller: _passwordController,
-                  placeholder: l10n.password,
-                  prefix: const Icon(CupertinoIcons.lock),
-                  showPasswordTooltip: l10n.showPasswordLabel,
-                  hidePasswordTooltip: l10n.hidePasswordLabel,
-                  textInputAction: TextInputAction.done,
-                  autofillHints: PlatformUtils.isMobile
-                      ? const [AutofillHints.password]
-                      : null,
-                ),
-              ],
-            ),
+          const SizedBox(height: McSpacing.xl),
 
-            const SizedBox(height: 16),
+          if (_supportsGraduateMode) ...[
+            _buildLoginModeSelector(context, l10n),
+            const SizedBox(height: McSpacing.xl),
+          ],
 
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        McCheckbox(
-                          key: const ValueKey('loginAgreement'),
-                          value: _hasAcceptedAgreement,
-                          semanticLabel:
-                              '${l10n.loginAgreementPrefix}《${l10n.userAgreement}》《${l10n.privacyPolicy}》',
-                          onChanged: (v) =>
-                              setState(() => _hasAcceptedAgreement = v),
-                        ),
-                        Expanded(
-                          child: RichText(
-                            text: TextSpan(
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
-                                    ?.color
-                                    ?.withValues(alpha: 0.6),
+          // Grouped Inputs
+          McFormSection(
+            children: [
+              McField.text(
+                key: const ValueKey('loginUsername'),
+                controller: _usernameController,
+                placeholder: l10n.studentId,
+                prefix: const Icon(CupertinoIcons.person),
+                textInputAction: TextInputAction.next,
+                autofillHints: PlatformUtils.isMobile
+                    ? const [AutofillHints.username]
+                    : null,
+              ),
+              McField.password(
+                key: const ValueKey('loginPassword'),
+                controller: _passwordController,
+                placeholder: l10n.password,
+                prefix: const Icon(CupertinoIcons.lock),
+                showPasswordTooltip: l10n.showPasswordLabel,
+                hidePasswordTooltip: l10n.hidePasswordLabel,
+                textInputAction: TextInputAction.done,
+                autofillHints: PlatformUtils.isMobile
+                    ? const [AutofillHints.password]
+                    : null,
+              ),
+            ],
+          ),
+
+          const SizedBox(height: McSpacing.md),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: McSpacing.xxs,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      McCheckbox(
+                        key: const ValueKey('loginAgreement'),
+                        value: _hasAcceptedAgreement,
+                        semanticLabel:
+                            '${l10n.loginAgreementPrefix}《${l10n.userAgreement}》《${l10n.privacyPolicy}》',
+                        onChanged: (v) =>
+                            setState(() => _hasAcceptedAgreement = v),
+                      ),
+                      Expanded(
+                        child: RichText(
+                          text: TextSpan(
+                            style: McTextStyles.footnote(context),
+                            children: [
+                              TextSpan(text: l10n.loginAgreementPrefix),
+                              TextSpan(
+                                text: '《${l10n.userAgreement}》',
+                                style: TextStyle(color: colors.primary),
+                                recognizer: TapGestureRecognizer()
+                                  ..onTap = () =>
+                                      AppRouter.push(AppRoutes.userAgreement),
                               ),
-                              children: [
-                                TextSpan(text: l10n.loginAgreementPrefix),
-                                TextSpan(
-                                  text: '《${l10n.userAgreement}》',
-                                  style: TextStyle(color: colors.primary),
-                                  recognizer: TapGestureRecognizer()
-                                    ..onTap = () =>
-                                        AppRouter.push(AppRoutes.userAgreement),
-                                ),
-                                const TextSpan(text: ' 和 '),
-                                TextSpan(
-                                  text: '《${l10n.privacyPolicy}》',
-                                  style: TextStyle(color: colors.primary),
-                                  recognizer: TapGestureRecognizer()
-                                    ..onTap = () =>
-                                        AppRouter.push(AppRoutes.privacyPolicy),
-                                ),
-                              ],
-                            ),
+                              const TextSpan(text: ' 和 '),
+                              TextSpan(
+                                text: '《${l10n.privacyPolicy}》',
+                                style: TextStyle(color: colors.primary),
+                                recognizer: TapGestureRecognizer()
+                                  ..onTap = () =>
+                                      AppRouter.push(AppRoutes.privacyPolicy),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-                if (_supportsGraduateMode &&
-                    _loginMode == LoginMode.undergraduate)
-                  McButton.ghost(
-                    size: McButtonSize.small,
-                    // 触控区域至少 44pt。
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 14,
-                    ),
-                    onPressed: () async {
-                      const url =
-                          'https://swjw.xauat.edu.cn/security-center/password-reset/identity-check-form';
-                      if (await canLaunchUrl(Uri.parse(url))) {
-                        await launchUrl(
-                          Uri.parse(url),
-                          mode: LaunchMode.externalApplication,
-                        );
-                      }
-                    },
-                    child: Text(l10n.forgotPassword),
+              ),
+              if (_supportsGraduateMode &&
+                  _loginMode == LoginMode.undergraduate)
+                McButton.ghost(
+                  size: McButtonSize.small,
+                  // 触控区域至少 44pt。
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: McSpacing.sm,
+                    vertical: 14,
                   ),
-              ],
-            ),
+                  onPressed: () async {
+                    const url =
+                        'https://swjw.xauat.edu.cn/security-center/password-reset/identity-check-form';
+                    if (await canLaunchUrl(Uri.parse(url))) {
+                      await launchUrl(
+                        Uri.parse(url),
+                        mode: LaunchMode.externalApplication,
+                      );
+                    }
+                  },
+                  child: Text(l10n.forgotPassword),
+                ),
+            ],
+          ),
 
-            const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
 
-            // Login Button
-            McButton.primary(
-              key: const ValueKey('loginSubmit'),
-              expand: true,
-              onPressed: _hasAcceptedAgreement ? _login : null,
-              child: Text(l10n.loginTitle),
-            ),
-          ],
-        ),
+          // Login Button
+          McButton.primary(
+            key: const ValueKey('loginSubmit'),
+            expand: true,
+            onPressed: _hasAcceptedAgreement ? _login : null,
+            child: Text(l10n.loginTitle),
+          ),
+        ],
       ),
     );
   }
@@ -490,16 +478,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ),
         ),
         if (_loginMode == LoginMode.graduate) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: McSpacing.xs),
           Text(
             l10n.graduateSystemHint,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
-            ),
+            style: McTextStyles.footnote(context),
           ),
         ],
       ],
@@ -509,10 +492,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget _buildLoginModeSegment(String label, LoginMode mode) {
     return Text(
       label,
-      style: TextStyle(
-        fontSize: 14,
-        fontWeight: _loginMode == mode ? FontWeight.w600 : null,
-      ),
+      style: McTextStyles.muted(
+        context,
+      ).copyWith(fontWeight: _loginMode == mode ? FontWeight.w600 : null),
     );
   }
 }

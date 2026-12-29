@@ -4,7 +4,6 @@ import 'package:luamris_ui/luamris_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/state/tile_edit_notifier.dart';
-import 'package:ios_club_app/ui/components/empty_widget.dart';
 
 import '../../../features/actions/action_executor.dart';
 import '../../../features/actions/action_settings.dart';
@@ -77,12 +76,18 @@ class EmptyTilesMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return McCard.elevated(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      margin: const EdgeInsets.fromLTRB(
+        McSpacing.md,
+        0,
+        McSpacing.md,
+        McSpacing.xl,
+      ),
       padding: EdgeInsets.zero,
-      child: EmptyWidget(
+      child: McEmpty.placeholder(
+        card: false,
         title: l10n.noShortcuts,
         icon: CupertinoIcons.square_grid_2x2,
-        subtitle: l10n.addInEditMode,
+        description: l10n.addInEditMode,
       ),
     );
   }
@@ -104,7 +109,12 @@ class AvailableTilesList extends ConsumerWidget {
         .toList();
     if (hidden.isEmpty) return const SizedBox.shrink();
     return McSection(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      margin: const EdgeInsets.fromLTRB(
+        McSpacing.md,
+        0,
+        McSpacing.md,
+        McSpacing.xl,
+      ),
       children: [
         McListTile(
           leading: Icon(CupertinoIcons.add, color: context.mc.colors.success),

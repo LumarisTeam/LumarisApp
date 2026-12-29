@@ -119,7 +119,7 @@ class _UserKeyFormState extends State<UserKeyForm> {
               ? l10n.accessKeysNameTooLong
               : null,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: McSpacing.xs),
         McField.text(
           key: const ValueKey('key-purpose'),
           controller: _purpose,
@@ -130,11 +130,13 @@ class _UserKeyFormState extends State<UserKeyForm> {
               : null,
         ),
         Text(l10n.accessKeysPurposeHint, style: McTextStyles.footnote(context)),
-        const SizedBox(height: 12),
+        const SizedBox(height: McSpacing.sm),
         if (widget.scopes.isNotEmpty) ...[
           Text(
             l10n.accessKeysPermissions,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            style: McTextStyles.subhead(
+              context,
+            ).copyWith(fontWeight: FontWeight.w600),
           ),
           for (final scope in widget.scopes)
             UserKeyCheckRow(
@@ -151,7 +153,7 @@ class _UserKeyFormState extends State<UserKeyForm> {
                 ),
               ),
             ),
-          const SizedBox(height: 8),
+          const SizedBox(height: McSpacing.xs),
         ],
         if (widget.canSaveCopy)
           UserKeyCheckRow(
@@ -161,7 +163,7 @@ class _UserKeyFormState extends State<UserKeyForm> {
             onChanged: (value) => setState(() => _saveCopy = value),
           ),
         if (creating) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: McSpacing.xs),
           Text(
             widget.calendar
                 ? l10n.accessKeysCalendarConsent
@@ -268,11 +270,9 @@ class _UserKeySecretViewState extends State<UserKeySecretView> {
         SelectableText(
           _visible ? widget.token : '••••••••••••••••',
           key: const ValueKey('key-secret-value'),
-          style: TextStyle(
-            fontFamily: 'monospace',
-            fontSize: 13,
-            color: colors.label,
-          ),
+          style: McTextStyles.footnote(
+            context,
+          ).copyWith(fontFamily: 'monospace', color: colors.label),
         ),
         McButton.ghost(
           onPressed: () => setState(() => _visible = !_visible),
@@ -379,7 +379,7 @@ class UserKeyConfirmation extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(message, style: const TextStyle(fontSize: 15)),
+        Text(message, style: McTextStyles.subhead(context)),
         const SizedBox(height: 18),
         button(
           expand: true,

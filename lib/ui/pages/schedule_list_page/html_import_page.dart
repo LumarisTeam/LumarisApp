@@ -77,125 +77,126 @@ class _HtmlImportPageState extends ConsumerState<HtmlImportPage> {
     final canImport =
         _selectedUrl != null || _urlController.text.trim().isNotEmpty;
 
-    return Scaffold(
-      appBar: McAppBar(title: l10n.htmlImport),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                McSection(
-                  header: Text(l10n.selectSchool),
-                  children: [
-                    McListTile(
-                      leading: Icon(
-                        CupertinoIcons.compass,
-                        color: colors.primary,
+    return McPageScaffold.builder(
+      title: l10n.htmlImport,
+      bodyBuilder: (context, mediaPadding) => SafeArea(
+        bottom: false,
+        left: false,
+        right: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(McSpacing.md),
+                children: [
+                  McSection(
+                    header: Text(l10n.selectSchool),
+                    children: [
+                      McListTile(
+                        leading: Icon(
+                          CupertinoIcons.compass,
+                          color: colors.primary,
+                        ),
+                        title: Text(l10n.warehouseImport),
+                        subtitle: Text(
+                          l10n.warehouseImportHint,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        showChevron: true,
+                        onTap: _openWarehouseImport,
                       ),
-                      title: Text(l10n.warehouseImport),
-                      subtitle: Text(
-                        l10n.warehouseImportHint,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                    ],
+                  ),
+                  // ...selectable.map(
+                  //   (school) => Padding(
+                  //     padding: const EdgeInsets.symmetric(
+                  //       horizontal: 16,
+                  //       vertical: 4,
+                  //     ),
+                  //     child: Material(
+                  //       color: _selectedCode == school.code
+                  //           ? colors.selectionFill
+                  //           : colors.groupedBackground,
+                  //       shape: McSmoothCorners.shape(BorderRadius.circular(McRadii.md)),
+                  //       clipBehavior: Clip.antiAlias,
+                  //       child: InkWell(
+                  //         borderRadius: BorderRadius.circular(McRadii.md),
+                  //         customBorder: McSmoothCorners.shape(
+                  //           BorderRadius.circular(McRadii.md),
+                  //         ),
+                  //         onTap: () => _selectSchool(school),
+                  //         child: Padding(
+                  //           padding: const EdgeInsets.all(14),
+                  //           child: Row(
+                  //             children: [
+                  //               Expanded(
+                  //                 child: Column(
+                  //                   crossAxisAlignment: CrossAxisAlignment.start,
+                  //                   children: [
+                  //                     Text(
+                  //                       school.name,
+                  //                       style: McTextStyles.callout(context).copyWith(//                         //                         fontWeight: FontWeight.w500,
+                  //                         color: colors.label,
+                  //),
+                  //                     ),
+                  //                     const SizedBox(height: 2),
+                  //                     Text(
+                  //                       school.htmlImportUrl,
+                  //                       style: McTextStyles.label(context).copyWith(//                         //                         color: colors.secondaryLabel,
+                  //),
+                  //                       maxLines: 1,
+                  //                       overflow: TextOverflow.ellipsis,
+                  //                     ),
+                  //                   ],
+                  //                 ),
+                  //               ),
+                  //               if (_selectedCode == school.code)
+                  //                 Icon(CupertinoIcons.checkmark_circle_fill, color: colors.primary),
+                  //             ],
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
+                  const SizedBox(height: McSpacing.xl),
+                  McFormSection(
+                    header: Text(l10n.enterCustomUrl),
+                    children: [
+                      McField.text(
+                        controller: _urlController,
+                        placeholder: l10n.urlHint,
+                        keyboardType: TextInputType.url,
+                        // 无论清空选中还是首次输入都要重建，否则「导入」按钮的可用
+                        // 状态不会跟着输入更新。
+                        onChanged: (_) {
+                          setState(() {
+                            if (_urlController.text.trim().isNotEmpty) {
+                              _selectedCode = null;
+                              _selectedUrl = null;
+                            }
+                          });
+                        },
                       ),
-                      showChevron: true,
-                      onTap: _openWarehouseImport,
-                    ),
-                  ],
-                ),
-                // ...selectable.map(
-                //   (school) => Padding(
-                //     padding: const EdgeInsets.symmetric(
-                //       horizontal: 16,
-                //       vertical: 4,
-                //     ),
-                //     child: Material(
-                //       color: _selectedCode == school.code
-                //           ? colors.selectionFill
-                //           : colors.groupedBackground,
-                //       shape: McSmoothCorners.shape(BorderRadius.circular(12)),
-                //       clipBehavior: Clip.antiAlias,
-                //       child: InkWell(
-                //         borderRadius: BorderRadius.circular(12),
-                //         customBorder: McSmoothCorners.shape(
-                //           BorderRadius.circular(12),
-                //         ),
-                //         onTap: () => _selectSchool(school),
-                //         child: Padding(
-                //           padding: const EdgeInsets.all(14),
-                //           child: Row(
-                //             children: [
-                //               Expanded(
-                //                 child: Column(
-                //                   crossAxisAlignment: CrossAxisAlignment.start,
-                //                   children: [
-                //                     Text(
-                //                       school.name,
-                //                       style: TextStyle(
-                //                         fontSize: 16,
-                //                         fontWeight: FontWeight.w500,
-                //                         color: colors.label,
-                //                       ),
-                //                     ),
-                //                     const SizedBox(height: 2),
-                //                     Text(
-                //                       school.htmlImportUrl,
-                //                       style: TextStyle(
-                //                         fontSize: 12,
-                //                         color: colors.secondaryLabel,
-                //                       ),
-                //                       maxLines: 1,
-                //                       overflow: TextOverflow.ellipsis,
-                //                     ),
-                //                   ],
-                //                 ),
-                //               ),
-                //               if (_selectedCode == school.code)
-                //                 Icon(CupertinoIcons.checkmark_circle_fill, color: colors.primary),
-                //             ],
-                //           ),
-                //         ),
-                //       ),
-                //     ),
-                //   ),
-                // ),
-                const SizedBox(height: 24),
-                McFormSection(
-                  header: Text(l10n.enterCustomUrl),
-                  children: [
-                    McField.text(
-                      controller: _urlController,
-                      placeholder: l10n.urlHint,
-                      keyboardType: TextInputType.url,
-                      // 无论清空选中还是首次输入都要重建，否则「导入」按钮的可用
-                      // 状态不会跟着输入更新。
-                      onChanged: (_) {
-                        setState(() {
-                          if (_urlController.text.trim().isNotEmpty) {
-                            _selectedCode = null;
-                            _selectedUrl = null;
-                          }
-                        });
-                      },
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-          SafeArea(
-            top: false,
-            minimum: const EdgeInsets.all(16),
-            child: McButton.primary(
-              expand: true,
-              onPressed: canImport ? _openWebView : null,
-              icon: const Icon(CupertinoIcons.globe),
-              child: Text(l10n.htmlImport),
+            SafeArea(
+              top: false,
+              minimum: const EdgeInsets.all(McSpacing.md),
+              child: McButton.primary(
+                expand: true,
+                onPressed: canImport ? _openWebView : null,
+                icon: const Icon(CupertinoIcons.globe),
+                child: Text(l10n.htmlImport),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

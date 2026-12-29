@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 
 import '../../../core/extensions/localization_extensions.dart';
-import '../../components/loading_state_view.dart';
 
 class LicensePage extends StatefulWidget {
   const LicensePage({super.key});
@@ -45,13 +44,16 @@ class _LicensePageState extends State<LicensePage> {
       title: context.l10n.openSourceLicense,
       bodyBuilder: (context, safePadding) => _loading
           ? Center(
-              child: LoadingStateView(
-                title: context.l10n.licenseLoading,
-                subtitle: context.l10n.licenseLoadingSubtitle,
+              child: Padding(
+                padding: const EdgeInsets.all(McSpacing.xl),
+                child: McLoading(
+                  title: context.l10n.licenseLoading,
+                  message: context.l10n.licenseLoadingSubtitle,
+                ),
               ),
             )
           : SingleChildScrollView(
-              padding: safePadding + const EdgeInsets.all(16),
+              padding: safePadding + const EdgeInsets.all(McSpacing.md),
               child: SelectableText(_licenseText),
             ),
     );

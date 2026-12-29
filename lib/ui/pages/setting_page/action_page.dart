@@ -259,7 +259,7 @@ class ActionPage extends ConsumerWidget {
               entry(ActionSection.external, CupertinoIcons.link),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
         ],
         McSection(
           header: Text(text.actionAll),

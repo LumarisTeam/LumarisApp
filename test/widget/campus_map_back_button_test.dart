@@ -1,3 +1,4 @@
+import 'package:luamris_ui/luamris_ui.dart';
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
@@ -172,7 +173,7 @@ void main() {
 
     final back = find.byIcon(CupertinoIcons.arrow_left);
     final backPosition = tester.getCenter(back);
-    final search = find.byType(TextField);
+    final search = find.byType(McSearchField);
     final sidebarPosition = tester.getTopLeft(search);
     final l10n = AppLocalizations.of(tester.element(back));
     await tester.tap(find.byTooltip(l10n.collapseSidebar));
@@ -236,6 +237,23 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 500));
   }
+
+  testWidgets('should_update_map_query_when_typing_and_clearing_search', (
+    tester,
+  ) async {
+    await pumpPhoneMap(tester);
+    final search = find.byType(McSearchField);
+    final container = ProviderScope.containerOf(
+      tester.element(search),
+      listen: false,
+    );
+    await tester.enterText(search, '公寓');
+    await tester.pump();
+    expect(container.read(mapNotifierProvider).searchQuery, '公寓');
+    await tester.enterText(search, '');
+    await tester.pump();
+    expect(container.read(mapNotifierProvider).searchQuery, isEmpty);
+  });
 
   testWidgets('should_expand_luui_bottom_sheet_when_tapping_campus_location', (
     tester,

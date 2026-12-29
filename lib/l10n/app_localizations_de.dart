@@ -1232,13 +1232,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Graduiertensystem unterstützt derzeit nur Anmeldung und Stundenplan.';
 
   @override
-  String get loadingDefaultTitle => 'Synchronisierung';
-
-  @override
-  String get loadingDefaultSubtitle =>
-      'Kann bei langsamem Netzwerk einige Sekunden dauern';
-
-  @override
   String get errorOccurred => 'Ein Fehler ist aufgetreten';
 
   @override

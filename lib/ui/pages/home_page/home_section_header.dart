@@ -18,7 +18,7 @@ class HomeSectionHeader extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: kToolbarHeight),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: McSpacing.md),
         child: Row(
           children: [
             Expanded(
@@ -29,7 +29,7 @@ class HomeSectionHeader extends StatelessWidget {
               ),
             ),
             if (trailing != null) ...[
-              const SizedBox(width: 12),
+              const SizedBox(width: McSpacing.sm),
               ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: MediaQuery.widthOf(context) * 0.45,

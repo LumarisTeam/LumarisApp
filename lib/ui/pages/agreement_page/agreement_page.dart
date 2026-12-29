@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/utils/platform_utils.dart';
 import 'package:ios_club_app/state/settings_store.dart';
@@ -72,8 +71,8 @@ class _AgreementHomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.mc.colors;
 
-    return Scaffold(
-      body: SafeArea(
+    return McPageScaffold.builder(
+      bodyBuilder: (context, mediaPadding) => SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
             final isDesktop = PlatformUtils.isDesktop;
@@ -101,7 +100,7 @@ class _AgreementHomeView extends StatelessWidget {
                       SizedBox(height: topSpacing),
                       // App 图标
                       _buildAppIcon(context, isWide),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: McSpacing.xl),
                       // 标题
                       Text(
                         context.l10n.appName,
@@ -111,7 +110,7 @@ class _AgreementHomeView extends StatelessWidget {
                           color: colors.label,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: McSpacing.xs),
                       Text(
                         context.l10n.agreementWelcomeTitle,
                         style: TextStyle(
@@ -119,7 +118,7 @@ class _AgreementHomeView extends StatelessWidget {
                           color: colors.secondaryLabel,
                         ),
                       ),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: McSpacing.xxl),
                       // 说明文字
                       Padding(
                         padding: EdgeInsets.symmetric(
@@ -219,7 +218,7 @@ class _AgreementHomeView extends StatelessWidget {
           onPressed: onAgree,
           child: Text(context.l10n.agreeAndContinue),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: McSpacing.sm),
         McButton.secondary(
           expand: true,
           onPressed: onDisagree,

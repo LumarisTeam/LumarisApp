@@ -88,7 +88,7 @@ class _CourseFeaturePermissionTileState
       title: Text(_title(context)),
       subtitle: Text(_description(context)),
       trailing: _loading || _requesting
-          ? const CupertinoActivityIndicator(radius: 9)
+          ? const McLoading(compact: true)
           : _buildStatusBadge(context, isGranted),
       onTap: _loading || _requesting ? null : _onTap,
     );

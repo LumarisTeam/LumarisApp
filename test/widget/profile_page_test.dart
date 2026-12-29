@@ -94,7 +94,9 @@ void main() {
     await tester.pumpWidget(_profileApp(user));
     await tester.pumpAndSettle();
 
-    // 桌面宽度复用 macOS 侧边栏，不再渲染移动端 McAppBar 标题栏。
+    final scaffold = tester.widget<McPageScaffold>(find.byType(McPageScaffold));
+    expect(scaffold.title, isNull);
+    expect(scaffold.bodyBuilder, isNull);
     expect(find.byType(McAppBar), findsNothing);
     expect(find.byType(McSectionHeader), findsNWidgets(3));
     expect(find.byType(McSection), findsNWidgets(4));
@@ -136,7 +138,7 @@ void main() {
     );
   });
 
-  testWidgets('should_show_mobile_page_app_bar_on_narrow_layout', (
+  testWidgets('should_collapse_profile_title_when_scrolling_on_phone', (
     WidgetTester tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -147,13 +149,28 @@ void main() {
     await tester.pumpWidget(_profileApp(user));
     await tester.pumpAndSettle();
 
+    final scaffold = tester.widget<McPageScaffold>(find.byType(McPageScaffold));
+    expect(scaffold.bodyBuilder, isNull);
+    expect(scaffold.title, '我的');
+    expect(scaffold.navigationBarStyle, McNavigationBarStyle.large);
     expect(find.byType(McAppBar), findsOneWidget);
-    expect(_fontSize(tester, '我的'), 24);
     final Finder accountTile = find.ancestor(
       of: find.text(account),
       matching: find.byType(McListTile),
     );
     expect(tester.widget<McListTile>(accountTile).onTap, isNotNull);
+    final scroll = find.byType(CustomScrollView);
+    final largeTitle = find.descendant(of: scroll, matching: find.text('我的'));
+    expect(largeTitle.hitTestable(), findsOneWidget);
+    await tester.drag(scroll, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(largeTitle.hitTestable(), findsNothing);
+    expect(
+      find
+          .descendant(of: find.byType(McAppBar), matching: find.text('我的'))
+          .hitTestable(),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

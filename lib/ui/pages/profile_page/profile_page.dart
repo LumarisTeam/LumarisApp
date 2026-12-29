@@ -19,7 +19,6 @@ import '../../../routes/router.dart';
 import '../../../state/prefs_keys.dart';
 import '../../../state/school_store.dart';
 import '../../../state/user_store.dart';
-import '../../components/loading_state_view.dart';
 import '../../components/study_credit_card.dart';
 
 final _studyProgressProvider = FutureProvider.autoDispose
@@ -120,150 +119,128 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       }
     });
 
-    final McAppBar appBar = McAppBar(title: l10n.profile, isMainPage: true);
-    if (_isLoading) {
-      return Scaffold(
-        appBar: appBar,
-        body: Center(
-          child: LoadingStateView(
-            title: l10n.profileReading,
-            subtitle: l10n.profileReadingSubtitle,
-          ),
-        ),
-      );
-    }
-
     final String accountDescription = [
       if (school != null && school.name.isNotEmpty) school.name,
       l10n.academicAccount,
     ].join(' · ');
 
-    final isMobile = MediaQuery.of(context).size.width <= 600;
-    final mediaPadding = MediaQuery.paddingOf(context);
-
-    return Scaffold(
-      extendBodyBehindAppBar: isMobile,
-      appBar: isMobile ? appBar : null,
-      body: Stack(
-        children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  (isMobile
-                          ? mediaPadding.top + kToolbarHeight
-                          : mediaPadding.top) +
-                      16,
-                  16,
-                  mediaPadding.bottom + 32,
+    return McPageScaffold(
+      key: ValueKey(isLogin),
+      title: McResponsive.isPhone(context) ? l10n.profile : null,
+      maxContentWidth: 520,
+      padding: const EdgeInsets.fromLTRB(
+        McSpacing.md,
+        McSpacing.md,
+        McSpacing.md,
+        McSpacing.xxl,
+      ),
+      slivers: _isLoading
+          ? [
+              McSliverCenter(
+                child: McLoading(
+                  title: l10n.profileReading,
+                  message: l10n.profileReadingSubtitle,
                 ),
-                children: [
-                  _ProfileAccount(
-                    key: ValueKey(isLogin ? 'profileSignedIn' : 'profileGuest'),
-                    title: isLogin
-                        ? (_username.isEmpty ? l10n.academicAccount : _username)
-                        : l10n.loginEduSystem,
-                    subtitle: isLogin ? accountDescription : l10n.guest,
-                    isLogin: isLogin,
-                    onTap: isLogin ? _logout : _login,
-                  ),
-                  if (isLogin) ...[
-                    const SizedBox(height: 24),
-                    McSection(
-                      header: Text(l10n.profileCampusServices),
-                      children: [
-                        _ProfileLink(
-                          CupertinoIcons.bus,
-                          l10n.schoolBus,
-                          AppRoutes.schoolBus,
-                        ),
-                        _ProfileLink(
-                          CupertinoIcons.map,
-                          l10n.campusMap,
-                          AppRoutes.campusMap,
-                        ),
-                        if (!kIsWeb && school?.code.toUpperCase() == 'XAUAT')
-                          _ProfileLink(
-                            CupertinoIcons.rectangle_grid_2x2,
-                            l10n.emptyClassroomTitle,
-                            AppRoutes.emptyClassroom,
-                          ),
-                        _ProfileLink(
-                          CupertinoIcons.creditcard,
-                          l10n.payment,
-                          AppRoutes.payment,
-                        ),
-                        if (!kIsWeb)
-                          _ProfileLink(
-                            CupertinoIcons.bolt,
-                            l10n.electricity,
-                            AppRoutes.electricity,
-                          ),
-                        _ProfileLink(
-                          CupertinoIcons.link,
-                          l10n.campusNavigation,
-                          AppRoutes.link,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    McSection(
-                      header: Text(l10n.profileAcademics),
-                      children: [
-                        _ProfileLink(
-                          CupertinoIcons.list_bullet,
-                          l10n.programLabel,
-                          AppRoutes.program,
-                        ),
-                      ],
-                    ),
-                    if (school?.supports(Feature.studyProgress) ?? true)
-                      _StudyProgress(schoolCode: school?.code),
-                  ],
-                  const SizedBox(height: 24),
+              ),
+            ]
+          : null,
+      child: _isLoading
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _ProfileAccount(
+                  key: ValueKey(isLogin ? 'profileSignedIn' : 'profileGuest'),
+                  title: isLogin
+                      ? (_username.isEmpty ? l10n.academicAccount : _username)
+                      : l10n.loginEduSystem,
+                  subtitle: isLogin ? accountDescription : l10n.guest,
+                  isLogin: isLogin,
+                  onTap: isLogin ? _logout : _login,
+                ),
+                if (isLogin) ...[
+                  const SizedBox(height: McSpacing.xl),
                   McSection(
-                    header: Text(l10n.profileSettingsAndSupport),
+                    header: Text(l10n.profileCampusServices),
                     children: [
                       _ProfileLink(
-                        CupertinoIcons.gear_solid,
-                        l10n.settingsAbout,
-                        AppRoutes.about,
+                        CupertinoIcons.bus,
+                        l10n.schoolBus,
+                        AppRoutes.schoolBus,
                       ),
+                      _ProfileLink(
+                        CupertinoIcons.map,
+                        l10n.campusMap,
+                        AppRoutes.campusMap,
+                      ),
+                      if (!kIsWeb && school?.code.toUpperCase() == 'XAUAT')
+                        _ProfileLink(
+                          CupertinoIcons.rectangle_grid_2x2,
+                          l10n.emptyClassroomTitle,
+                          AppRoutes.emptyClassroom,
+                        ),
+                      _ProfileLink(
+                        CupertinoIcons.creditcard,
+                        l10n.payment,
+                        AppRoutes.payment,
+                      ),
+                      if (!kIsWeb)
+                        _ProfileLink(
+                          CupertinoIcons.bolt,
+                          l10n.electricity,
+                          AppRoutes.electricity,
+                        ),
                       _ProfileLink(
                         CupertinoIcons.link,
-                        l10n.mcpTitle,
-                        AppRoutes.mcp,
-                        l10n.mcpSubtitle,
-                      ),
-                      _ProfileLink(
-                        CupertinoIcons.chat_bubble_text,
-                        l10n.feedback,
-                        AppRoutes.feedback,
-                        l10n.feedbackSubtitle,
-                      ),
-                      _ProfileLink(
-                        CupertinoIcons.question_circle,
-                        l10n.help,
-                        AppRoutes.helper,
+                        l10n.campusNavigation,
+                        AppRoutes.link,
                       ),
                     ],
                   ),
+                  const SizedBox(height: McSpacing.xl),
+                  McSection(
+                    header: Text(l10n.profileAcademics),
+                    children: [
+                      _ProfileLink(
+                        CupertinoIcons.list_bullet,
+                        l10n.programLabel,
+                        AppRoutes.program,
+                      ),
+                    ],
+                  ),
+                  if (school?.supports(Feature.studyProgress) ?? true)
+                    _StudyProgress(schoolCode: school?.code),
                 ],
-              ),
+                const SizedBox(height: McSpacing.xl),
+                McSection(
+                  header: Text(l10n.profileSettingsAndSupport),
+                  children: [
+                    _ProfileLink(
+                      CupertinoIcons.gear_solid,
+                      l10n.settingsAbout,
+                      AppRoutes.about,
+                    ),
+                    _ProfileLink(
+                      CupertinoIcons.link,
+                      l10n.mcpTitle,
+                      AppRoutes.mcp,
+                      l10n.mcpSubtitle,
+                    ),
+                    _ProfileLink(
+                      CupertinoIcons.chat_bubble_text,
+                      l10n.feedback,
+                      AppRoutes.feedback,
+                      l10n.feedbackSubtitle,
+                    ),
+                    _ProfileLink(
+                      CupertinoIcons.question_circle,
+                      l10n.help,
+                      AppRoutes.helper,
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ),
-          // 平板没有标题栏，滚动时内容会经过状态栏下方。
-          if (!isMobile)
-            const Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: McStatusBarBlur(),
-            ),
-        ],
-      ),
     );
   }
 }
@@ -364,7 +341,7 @@ class _StudyProgress extends ConsumerWidget {
         children: [
           for (final InfoModel item in items)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: McSpacing.xs),
               child: StudyCreditCard(
                 data: item,
                 onPressed: () => AppRouter.push<void>(
@@ -376,11 +353,11 @@ class _StudyProgress extends ConsumerWidget {
         ],
       ),
       loading: () => Padding(
-        padding: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.only(top: McSpacing.xs),
         child: StudyCreditCardSkeleton(loadingLabel: l10n.syncingAcademic),
       ),
       error: (_, _) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: McSpacing.sm),
         child: Text(l10n.loadFailed, textAlign: TextAlign.center),
       ),
     );

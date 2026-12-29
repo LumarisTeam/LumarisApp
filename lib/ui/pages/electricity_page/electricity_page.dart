@@ -10,8 +10,6 @@ import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/state/school_store.dart';
 import 'package:ios_club_app/features/education/models/electric_data.dart';
 
-import 'package:ios_club_app/ui/components/empty_widget.dart';
-import 'package:ios_club_app/ui/components/loading_state_view.dart';
 import 'package:ios_club_app/state/electricity_store.dart';
 import 'package:ios_club_app/state/user_store.dart';
 
@@ -74,20 +72,35 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
     final canElectricity = school?.supports(Feature.electricity) ?? true;
 
     if (school != null && !canElectricity) {
-      return Scaffold(
-        appBar: McAppBar(title: l10n.electricityManagement),
-        body: Center(child: Text(l10n.schoolNotSupported)),
+      return McPageScaffold(
+        navigationBarStyle: McNavigationBarStyle.compact,
+        title: l10n.electricityManagement,
+        slivers: [
+          McSliverCenter(
+            child: McEmpty.placeholder(
+              card: false,
+              icon: CupertinoIcons.info_circle,
+              title: l10n.schoolNotSupported,
+            ),
+          ),
+        ],
       );
     }
 
     if (!isLogin) {
-      return Scaffold(
-        appBar: McAppBar(title: l10n.electricityManagement),
-        body: EmptyWidget(
-          title: l10n.guestMode,
-          subtitle: l10n.guestModeSubtitle,
-          icon: CupertinoIcons.lock,
-        ),
+      return McPageScaffold(
+        navigationBarStyle: McNavigationBarStyle.compact,
+        title: l10n.electricityManagement,
+        slivers: [
+          McSliverCenter(
+            child: McEmpty.placeholder(
+              card: false,
+              title: l10n.guestMode,
+              description: l10n.guestModeSubtitle,
+              icon: CupertinoIcons.lock,
+            ),
+          ),
+        ],
       );
     }
 
@@ -97,41 +110,42 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
       Future<void>.microtask(_loadSubscriptions);
     }
     if (kIsWeb) {
-      return Scaffold(
-        appBar: McAppBar(title: l10n.electricityManagement),
-        body: EmptyWidget(
-          title: l10n.webNotSupported,
-          subtitle: l10n.webNotSupportedSubtitle,
-          icon: CupertinoIcons.exclamationmark_circle_fill,
-        ),
-      );
-    }
-    final mediaPadding = MediaQuery.paddingOf(context);
-    final topInset = mediaPadding.top + kToolbarHeight;
-
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: McAppBar(
+      return McPageScaffold(
+        navigationBarStyle: McNavigationBarStyle.compact,
         title: l10n.electricityManagement,
-        actions: [
-          IconButton(
-            tooltip: l10n.chooseAction,
-            onPressed: _handleElectricityAction,
-            icon: Icon(
-              hasElectricityData || hasConfiguredSource
-                  ? CupertinoIcons.arrow_clockwise
-                  : CupertinoIcons.add,
+        slivers: [
+          McSliverCenter(
+            child: McEmpty.placeholder(
+              card: false,
+              title: l10n.webNotSupported,
+              description: l10n.webNotSupportedSubtitle,
+              icon: CupertinoIcons.exclamationmark_circle_fill,
             ),
           ),
         ],
-      ),
-      body: RefreshIndicator(
-        edgeOffset: topInset,
+      );
+    }
+
+    return McPageScaffold.builder(
+      title: l10n.electricityManagement,
+      actions: [
+        IconButton(
+          tooltip: l10n.chooseAction,
+          onPressed: _handleElectricityAction,
+          icon: Icon(
+            hasElectricityData || hasConfiguredSource
+                ? CupertinoIcons.arrow_clockwise
+                : CupertinoIcons.add,
+          ),
+        ),
+      ],
+      bodyBuilder: (context, mediaPadding) => RefreshIndicator(
+        edgeOffset: mediaPadding.top,
         onRefresh: _handlePullToRefresh,
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             16,
-            topInset + 20,
+            mediaPadding.top + 20,
             16,
             mediaPadding.bottom + 20,
           ),
@@ -144,17 +158,17 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
               // 当前电费头部
               _buildCurrentElectricityHeader(),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: McSpacing.xxl),
 
               // 电费图表卡片
               if (hasElectricityData) _buildChartCard(),
 
-              if (hasElectricityData) const SizedBox(height: 24),
+              if (hasElectricityData) const SizedBox(height: McSpacing.xl),
 
               // 设置选项
               if (hasElectricityData) _buildSettingsSection(),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: McSpacing.xl),
 
               if (hasElectricityData) _buildSubscriptionSection(),
             ],
@@ -209,27 +223,28 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 16),
+              const SizedBox(height: McSpacing.md),
               Text(
                 l10n.currentBalance,
-                style: TextStyle(
-                  fontSize: 14,
+                style: McTextStyles.muted(context).copyWith(
                   fontWeight: FontWeight.w500,
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: McSpacing.xs),
               if (electricityState.hasData)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(top: 8.0, right: 4.0),
+                      padding: const EdgeInsets.only(
+                        top: McSpacing.xs,
+                        right: McSpacing.xxs,
+                      ),
                       child: Text(
                         '¥',
-                        style: TextStyle(
-                          fontSize: 24,
+                        style: McTextStyles.title(context).copyWith(
                           fontWeight: FontWeight.w600,
                           color: colorScheme.onSurface,
                         ),
@@ -259,10 +274,10 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
                     letterSpacing: -1,
                   ),
                 ),
-              const SizedBox(height: 16),
+              const SizedBox(height: McSpacing.md),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
+                  horizontal: McSpacing.sm,
                   vertical: 6,
                 ),
                 decoration: ShapeDecoration(
@@ -283,8 +298,7 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
                       : electricityState.hasConfiguredSource
                       ? l10n.fetchFailed
                       : l10n.electricityAddTip,
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: McTextStyles.footnote(context).copyWith(
                     color: sourceError != null || electricityState.hasData
                         ? statusColor
                         : colorScheme.onSurfaceVariant,
@@ -315,19 +329,17 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
           child: McCard.elevated(
             padding: EdgeInsets.zero,
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(McSpacing.xl),
               child: Builder(
                 builder: (context) {
                   if (electricityState.isLoading) {
                     return SizedBox(
                       height: 240,
                       child: Center(
-                        child: LoadingStateView(
+                        child: McLoading(
                           title: l10n.electricityLoading,
-                          subtitle: l10n.electricityLoadingSubtitle,
+                          message: l10n.electricityLoadingSubtitle,
                           compact: true,
-                          showCard: false,
-                          padding: EdgeInsets.zero,
                         ),
                       ),
                     );
@@ -338,9 +350,10 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
                     return SizedBox(
                       height: 220,
                       child: Center(
-                        child: EmptyWidget(
+                        child: McEmpty.placeholder(
+                          card: false,
                           title: l10n.noUsageDetails,
-                          subtitle: l10n.noUsageDetailsSubtitle,
+                          description: l10n.noUsageDetailsSubtitle,
                           icon: CupertinoIcons.chart_bar_alt_fill,
                         ),
                       ),
@@ -376,26 +389,24 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
                         children: [
                           Text(
                             l10n.electricityCost,
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: McTextStyles.sectionTitle(
+                              context,
+                            ).copyWith(fontWeight: FontWeight.w600),
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
-                              vertical: 4,
+                              vertical: McSpacing.xxs,
                             ),
                             decoration: ShapeDecoration(
                               color: colorScheme.surfaceContainerHighest,
                               shape: McSmoothCorners.shape(
-                                BorderRadius.circular(12),
+                                BorderRadius.circular(McRadii.md),
                               ),
                             ),
                             child: Text(
                               l10n.lastNDays(dailySummaries.length),
-                              style: TextStyle(
-                                fontSize: 12,
+                              style: McTextStyles.label(context).copyWith(
                                 fontWeight: FontWeight.w500,
                                 color: colorScheme.onSurfaceVariant,
                               ),
@@ -403,14 +414,14 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: McSpacing.xl),
                       _buildCostOverview(
                         totalCost: totalCost,
                         todayCost: todayCost,
                         averageDailyCost: averageDailyCost,
                         peakData: peakData,
                       ),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: McSpacing.xxl),
                       _buildHourlyCostScroller(data),
                     ],
                   );
@@ -454,7 +465,7 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: McSpacing.lg),
         Row(
           children: [
             Expanded(
@@ -486,8 +497,7 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
       children: [
         Text(
           label,
-          style: TextStyle(
-            fontSize: 13,
+          style: McTextStyles.footnote(context).copyWith(
             color: colorScheme.onSurfaceVariant,
             fontWeight: FontWeight.w500,
           ),
@@ -495,8 +505,7 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
         const SizedBox(height: 6),
         Text(
           value,
-          style: TextStyle(
-            fontSize: 20,
+          style: McTextStyles.sectionTitle(context).copyWith(
             fontWeight: FontWeight.w600,
             color: colorScheme.onSurface,
             letterSpacing: -0.5,
@@ -516,9 +525,11 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
       children: [
         Text(
           l10n.hourlyDetails,
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          style: McTextStyles.subhead(
+            context,
+          ).copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: McSpacing.md),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
@@ -526,7 +537,7 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: recentData.map((item) {
               return Padding(
-                padding: const EdgeInsets.only(right: 16),
+                padding: const EdgeInsets.only(right: McSpacing.md),
                 child: _buildHourlyCostTile(data: item, maxValue: maxValue),
               );
             }).toList(),
@@ -550,13 +561,12 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
         children: [
           Text(
             data.value.toStringAsFixed(1),
-            style: TextStyle(
-              fontSize: 11,
+            style: McTextStyles.label(context).copyWith(
               fontWeight: FontWeight.w600,
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: McSpacing.xs),
           SizedBox(
             height: 80,
             child: Align(
@@ -573,11 +583,10 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: McSpacing.sm),
           Text(
             '${data.timestamp.hour}:00',
-            style: TextStyle(
-              fontSize: 12,
+            style: McTextStyles.label(context).copyWith(
               fontWeight: FontWeight.w500,
               color: colorScheme.onSurface,
             ),
@@ -768,15 +777,15 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
       context: context,
       title: l10n.getElectricity,
       content: Padding(
-        padding: const EdgeInsets.only(top: 8.0),
+        padding: const EdgeInsets.only(top: McSpacing.xs),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               l10n.electricityUrlPrompt,
-              style: const TextStyle(fontSize: 13),
+              style: McTextStyles.footnote(context),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: McSpacing.md),
             McField.text(
               controller: _urlController,
               placeholder: l10n.urlPlaceholder,
@@ -924,21 +933,21 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
       context: context,
       title: l10n.createLowBalanceAlert,
       content: Padding(
-        padding: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.only(top: McSpacing.xs),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               l10n.lowBalanceAlertDesc,
-              style: const TextStyle(fontSize: 13),
+              style: McTextStyles.footnote(context),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: McSpacing.md),
             McField.text(
               controller: _subscriptionEmailController,
               placeholder: l10n.remindEmailPlaceholder,
               keyboardType: TextInputType.emailAddress,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: McSpacing.sm),
             McField.text(
               controller: _subscriptionThresholdController,
               placeholder: l10n.remindThresholdPlaceholder,
@@ -1040,7 +1049,7 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
       context: context,
       title: l10n.lowBalanceSub,
       content: Padding(
-        padding: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.only(top: McSpacing.xs),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1079,13 +1088,15 @@ class _ElectricityPageState extends ConsumerState<ElectricityPage> {
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: McSpacing.sm),
         Expanded(
           flex: 5,
           child: Text(
             value,
             textAlign: TextAlign.right,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            style: McTextStyles.footnote(
+              context,
+            ).copyWith(fontWeight: FontWeight.w600),
           ),
         ),
       ],

@@ -1214,13 +1214,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The graduate system currently supports login and timetable only.';
 
   @override
-  String get loadingDefaultTitle => 'Syncing Data';
-
-  @override
-  String get loadingDefaultSubtitle =>
-      'This may take a few seconds on a slow network';
-
-  @override
   String get errorOccurred => 'An Error Occurred';
 
   @override

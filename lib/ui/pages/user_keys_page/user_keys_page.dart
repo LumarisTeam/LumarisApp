@@ -73,7 +73,7 @@ class UserKeysPage extends StatelessWidget {
         children: [
           if (mcp) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: McSpacing.md),
               child: Text(
                 l.accessKeysMcpIntro,
                 style: McTextStyles.footnote(context),
@@ -829,7 +829,7 @@ class _UserKeysPanelState extends ConsumerState<UserKeysPanel> {
             onSelected: (id) => setState(() => _probeKeyId = id),
           ),
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(McSpacing.md),
           child: McpConnectionTest(
             key: ValueKey((_generation, selected)),
             probeService: widget.probeService,
@@ -994,7 +994,7 @@ class _UserKeysPanelState extends ConsumerState<UserKeysPanel> {
   Widget _buildUnsupported() => McListTile(
     leading: const Icon(CupertinoIcons.info_circle),
     title: Text(l.accessKeysUnsupported),
-    titleTextStyle: const TextStyle(fontSize: 15),
+    titleTextStyle: McTextStyles.subhead(context),
   );
 
   List<Widget> _buildError() => [
@@ -1004,7 +1004,7 @@ class _UserKeysPanelState extends ConsumerState<UserKeysPanel> {
         color: context.mc.colors.danger,
       ),
       title: Text(_error!),
-      titleTextStyle: const TextStyle(fontSize: 15),
+      titleTextStyle: McTextStyles.subhead(context),
     ),
     _needsLogin
         ? _buildTextAction(l.loginEduSystem, _login)
@@ -1092,7 +1092,7 @@ class _UserKeysPanelState extends ConsumerState<UserKeysPanel> {
 
     final tile = McListTile(
       key: ValueKey('view-key-$id'),
-      titleTextStyle: const TextStyle(fontSize: 17),
+      titleTextStyle: McTextStyles.navTitle(context),
       onTap: _busy ? null : () => run(_reveal),
       showChevron: true,
       title: Wrap(
@@ -1192,7 +1192,9 @@ class _UserKeysPanelState extends ConsumerState<UserKeysPanel> {
       children: [
         Text(
           key['name'] as String,
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          style: McTextStyles.navTitle(
+            context,
+          ).copyWith(fontWeight: FontWeight.w600),
         ),
         if (!isUserKeyActive(key, DateTime.now()))
           Text(
@@ -1201,7 +1203,7 @@ class _UserKeysPanelState extends ConsumerState<UserKeysPanel> {
           ),
         if (permissions.isNotEmpty) ...[
           Text(l.accessKeysPermissions, style: footnote),
-          Text(permissions, style: const TextStyle(fontSize: 15)),
+          Text(permissions, style: McTextStyles.subhead(context)),
         ],
         Text(
           '${l.accessKeysExpires} ${_formatTime(key['expiresAt'])}',

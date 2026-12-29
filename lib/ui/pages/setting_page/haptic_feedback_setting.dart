@@ -1,6 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/state/settings_store.dart';
@@ -18,7 +17,7 @@ class HapticFeedbackSetting extends ConsumerWidget {
       leading: Icon(
         CupertinoIcons.device_phone_portrait,
         size: 20,
-        color: Colors.deepPurple,
+        color: context.mc.colors.primary,
       ),
       title: Text(context.l10n.hapticFeedback),
       subtitle: Text(context.l10n.hapticFeedbackSubtitle),

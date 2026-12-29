@@ -6,7 +6,6 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/state/user_store.dart';
-import 'package:ios_club_app/ui/components/empty_widget.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:ios_club_app/state/map_notifier.dart';
 import 'package:ios_club_app/state/map_state.dart';
@@ -147,7 +146,12 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
       context: context,
       detents: const [0.35, 0.6],
       scrollable: true,
-      contentPadding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+      contentPadding: const EdgeInsets.fromLTRB(
+        McSpacing.lg,
+        McSpacing.sm,
+        McSpacing.lg,
+        McSpacing.xl,
+      ),
       builder: (context) => StatefulBuilder(
         builder: (context, refresh) {
           Future<void> navigate({bool chooseApp = false}) async {
@@ -206,20 +210,35 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
     final canMap = school?.supports(Feature.map) ?? true;
 
     if (school != null && !canMap) {
-      return Scaffold(
-        appBar: McAppBar(title: context.l10n.schoolBus),
-        body: Center(child: Text(context.l10n.schoolNotSupported)),
+      return McPageScaffold(
+        navigationBarStyle: McNavigationBarStyle.compact,
+        title: context.l10n.campusMap,
+        slivers: [
+          McSliverCenter(
+            child: McEmpty.placeholder(
+              card: false,
+              icon: CupertinoIcons.info_circle,
+              title: context.l10n.schoolNotSupported,
+            ),
+          ),
+        ],
       );
     }
 
     if (!isLogin) {
-      return Scaffold(
-        appBar: McAppBar(title: context.l10n.schoolBus),
-        body: EmptyWidget(
-          title: context.l10n.guestMode,
-          subtitle: context.l10n.guestModeSubtitle,
-          icon: CupertinoIcons.lock,
-        ),
+      return McPageScaffold(
+        navigationBarStyle: McNavigationBarStyle.compact,
+        title: context.l10n.campusMap,
+        slivers: [
+          McSliverCenter(
+            child: McEmpty.placeholder(
+              card: false,
+              title: context.l10n.guestMode,
+              description: context.l10n.guestModeSubtitle,
+              icon: CupertinoIcons.lock,
+            ),
+          ),
+        ],
       );
     }
 
@@ -246,9 +265,8 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
         statusBarBrightness: isDarkMode ? Brightness.dark : Brightness.light,
         systemStatusBarContrastEnforced: false,
       ),
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-        body: LayoutBuilder(
+      child: McPageScaffold.builder(
+        bodyBuilder: (context, mediaPadding) => LayoutBuilder(
           builder: (context, constraints) {
             final isWide = constraints.maxWidth > 700;
             final reduceMotion = McMotion.reduceMotionOf(context);
@@ -352,7 +370,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
                           : McMotion.standard,
                       curve: McMotion.defaultCurve,
                       child: Padding(
-                        padding: const EdgeInsets.only(left: 20),
+                        padding: const EdgeInsets.only(left: McSpacing.lg),
                         child: ExcludeFocus(
                           excluding: !_isSidebarOpen,
                           child: ExcludeSemantics(
@@ -377,7 +395,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _buildBackButton(colors),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: McSpacing.xs),
                         _buildSidebarToggle(colors),
                       ],
                     ),
@@ -470,14 +488,13 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
             ),
             child: Text(
               poi.name,
-              style: TextStyle(
-                fontSize: 11,
+              style: McTextStyles.label(context).copyWith(
                 fontWeight: FontWeight.bold,
                 color: isSelected ? colors.onAccent : colors.label,
               ),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: McSpacing.xxs),
           Icon(
             CupertinoIcons.placemark_fill,
             color: isSelected
@@ -524,6 +541,13 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
     );
   }
 
+  Widget _searchField(String placeholder) => McSearchField(
+    controller: _searchController,
+    placeholder: placeholder,
+    onChanged: (value) =>
+        ref.read(mapNotifierProvider.notifier).updateSearchQuery(value),
+  );
+
   Widget _buildFloatingTopPanel(
     MapState mapState,
     McColors colors,
@@ -539,7 +563,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
           density: McGlassDensity.thick,
           child: Container(
             height: 54,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: McSpacing.md),
             child: Row(
               children: [
                 if (showBackButton) ...[
@@ -561,54 +585,14 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
                   Container(
                     width: 1,
                     height: 20,
-                    margin: const EdgeInsets.symmetric(horizontal: 8),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: McSpacing.xs,
+                    ),
                     color: colors.separator.withValues(alpha: 0.2),
                   ),
                 ],
-                Icon(CupertinoIcons.search, color: colors.secondaryLabel),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: (value) {
-                      ref
-                          .read(mapNotifierProvider.notifier)
-                          .updateSearchQuery(value);
-                    },
-                    style: TextStyle(color: colors.label, fontSize: 16),
-                    decoration: InputDecoration(
-                      hintText: l10n.searchLocation,
-                      hintStyle: TextStyle(
-                        color: colors.tertiaryLabel,
-                        fontSize: 16,
-                      ),
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      isDense: true,
-                      suffixIcon: mapState.searchQuery.isNotEmpty
-                          ? GestureDetector(
-                              onTap: () {
-                                _searchController.clear();
-                                ref
-                                    .read(mapNotifierProvider.notifier)
-                                    .updateSearchQuery('');
-                              },
-                              child: Icon(
-                                CupertinoIcons.xmark,
-                                color: colors.secondaryLabel,
-                                size: 18,
-                              ),
-                            )
-                          : null,
-                      suffixIconConstraints: const BoxConstraints(
-                        minWidth: 24,
-                        minHeight: 24,
-                      ),
-                    ),
-                  ),
-                ),
+                Expanded(child: _searchField(l10n.searchLocation)),
+                const SizedBox(width: McSpacing.xs),
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
@@ -625,7 +609,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: McSpacing.sm),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
@@ -633,17 +617,16 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
             children: filteredPOIs.map((poi) {
               final isSelected = _selectedPOI == poi;
               return Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.only(right: McSpacing.xs),
                 child: FilterChip(
                   label: Text(poi.name),
                   selected: isSelected,
                   onSelected: (_) => _onPOITap(poi, showDetails: true),
                   backgroundColor: colors.cardOverlay,
                   selectedColor: colors.primarySoft,
-                  labelStyle: TextStyle(
+                  labelStyle: McTextStyles.footnote(context).copyWith(
                     color: isSelected ? colors.primary : colors.label,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                    fontSize: 13,
                   ),
                   shape: McSmoothCorners.shape(
                     BorderRadius.circular(100),
@@ -679,7 +662,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
             onResetNorth: _resetNorth,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: McSpacing.sm),
         // Zoom Controls
         MapGlassPanel(
           radius: 22,
@@ -706,7 +689,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: McSpacing.sm),
         // Location Control
         MapGlassPanel(
           radius: 22,
@@ -772,75 +755,19 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
+            padding: const EdgeInsets.fromLTRB(
+              McSpacing.xl,
+              McSpacing.xxl,
+              McSpacing.xl,
+              McSpacing.md,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  height: 44,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: ShapeDecoration(
-                    color: colors.surfaceRaised,
-                    shape: McSmoothCorners.shape(BorderRadius.circular(12)),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        CupertinoIcons.search,
-                        color: colors.secondaryLabel,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextField(
-                          controller: _searchController,
-                          onChanged: (value) {
-                            ref
-                                .read(mapNotifierProvider.notifier)
-                                .updateSearchQuery(value);
-                          },
-                          style: TextStyle(color: colors.label, fontSize: 15),
-                          decoration: InputDecoration(
-                            hintText: l10n.search,
-                            hintStyle: TextStyle(
-                              color: colors.secondaryLabel,
-                              fontSize: 15,
-                            ),
-                            border: InputBorder.none,
-                            isDense: true,
-                            filled: false,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            suffixIcon: mapState.searchQuery.isNotEmpty
-                                ? GestureDetector(
-                                    onTap: () {
-                                      _searchController.clear();
-                                      ref
-                                          .read(mapNotifierProvider.notifier)
-                                          .updateSearchQuery('');
-                                    },
-                                    child: Icon(
-                                      CupertinoIcons.xmark,
-                                      color: colors.secondaryLabel,
-                                      size: 18,
-                                    ),
-                                  )
-                                : null,
-                            suffixIconConstraints: const BoxConstraints(
-                              minWidth: 24,
-                              minHeight: 24,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              children: [_searchField(l10n.search)],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: McSpacing.lg),
             child: Divider(
               height: 1,
               color: colors.separator.withValues(alpha: 0.2),
@@ -848,10 +775,10 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
           ),
           Expanded(
             child: ListView.separated(
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.symmetric(vertical: McSpacing.md),
               itemCount: filteredPOIs.length,
               separatorBuilder: (_, _) => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.symmetric(horizontal: McSpacing.xl),
                 child: Divider(
                   height: 1,
                   color: colors.separator.withValues(alpha: 0.1),
@@ -863,8 +790,8 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
                 return McListTile(
                   borderRadius: BorderRadius.zero,
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 8,
+                    horizontal: McSpacing.xl,
+                    vertical: McSpacing.xs,
                   ),
                   leading: Container(
                     padding: const EdgeInsets.all(10),
@@ -882,8 +809,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
                   ),
                   title: Text(
                     poi.name,
-                    style: TextStyle(
-                      fontSize: 17,
+                    style: McTextStyles.navTitle(context).copyWith(
                       fontWeight: isSelected
                           ? FontWeight.w700
                           : FontWeight.w600,
@@ -896,10 +822,9 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
                       poi.description,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: colors.secondaryLabel,
-                      ),
+                      style: McTextStyles.footnote(
+                        context,
+                      ).copyWith(color: colors.secondaryLabel),
                     ),
                   ),
                   trailing: isSelected
@@ -958,7 +883,12 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
           context: context,
           builder: (_) => NavigationAppPicker(maps: maps),
           showHandle: true,
-          contentPadding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
+          contentPadding: const EdgeInsets.fromLTRB(
+            McSpacing.xs,
+            McSpacing.xxs,
+            McSpacing.xs,
+            McSpacing.sm,
+          ),
           maxHeight: MediaQuery.sizeOf(context).height * 0.6,
           scrollable: true,
         );
@@ -1010,11 +940,9 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
             Expanded(
               child: Text(
                 poi.name,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: colors.label,
-                ),
+                style: McTextStyles.title(
+                  context,
+                ).copyWith(fontWeight: FontWeight.bold, color: colors.label),
               ),
             ),
             IconButton.filled(
@@ -1039,7 +967,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: McSpacing.xl),
         if (poi.description.isNotEmpty) ...[
           _buildInfoSection(
             title: l10n.buildingIntro,
@@ -1047,7 +975,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
             icon: CupertinoIcons.info_circle,
             colors: colors,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: McSpacing.md),
         ],
         _buildInfoSection(
           title: l10n.specificLocation,
@@ -1067,10 +995,10 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
     required McColors colors,
   }) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(McSpacing.md),
       decoration: ShapeDecoration(
         color: colors.surfaceRaised,
-        shape: McSmoothCorners.shape(BorderRadius.circular(16)),
+        shape: McSmoothCorners.shape(BorderRadius.circular(McRadii.lg)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1078,21 +1006,22 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
           Row(
             children: [
               Icon(icon, size: 18, color: colors.secondaryLabel),
-              const SizedBox(width: 8),
+              const SizedBox(width: McSpacing.xs),
               Text(
                 title,
-                style: TextStyle(
-                  fontSize: 14,
+                style: McTextStyles.muted(context).copyWith(
                   fontWeight: FontWeight.bold,
                   color: colors.secondaryLabel,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: McSpacing.xs),
           Text(
             content,
-            style: TextStyle(fontSize: 15, height: 1.5, color: colors.label),
+            style: McTextStyles.subhead(
+              context,
+            ).copyWith(height: 1.5, color: colors.label),
           ),
         ],
       ),

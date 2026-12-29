@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/extensions/localization_extensions.dart';
 import '../../../l10n/app_localizations.dart';
-import '../empty_widget.dart';
 
 class ScheduleImportEmptyState extends StatelessWidget {
   const ScheduleImportEmptyState({super.key, required this.onImport});
@@ -16,10 +15,11 @@ class ScheduleImportEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return EmptyWidget(
+    return McEmpty.placeholder(
+      card: false,
       icon: CupertinoIcons.calendar,
       title: l10n.scheduleNotImported,
-      subtitle: l10n.scheduleNotImportedHint,
+      description: l10n.scheduleNotImportedHint,
       action: McButton.primary(
         onPressed: onImport,
         child: Text(l10n.importSchedule),

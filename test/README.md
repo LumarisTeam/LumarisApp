@@ -12,7 +12,7 @@ test/
 │   ├── course_store_test.dart
 │   └── turnover_analyzer_test.dart
 ├── widget/                  # 小部件测试
-│   ├── empty_widget_test.dart
+│   ├── schedule_import_empty_state_test.dart
 │   ├── club_card_test.dart
 │   └── show_club_snack_bar_test.dart
 ├── all_tests.dart           # 手动聚合入口（可选）
@@ -38,7 +38,7 @@ flutter test --tags performance
 
 ```bash
 flutter test test/unit/course_model_test.dart
-flutter test test/widget/empty_widget_test.dart
+flutter test test/widget/schedule_import_empty_state_test.dart
 ```
 
 ### 查看测试覆盖率

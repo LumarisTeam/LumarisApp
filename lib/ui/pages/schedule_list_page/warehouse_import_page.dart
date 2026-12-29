@@ -48,97 +48,108 @@ class _WarehouseImportPageState extends State<WarehouseImportPage> {
     final l10n = context.l10n;
     final colors = context.mc.colors;
 
-    return Scaffold(
-      appBar: McAppBar(
-        title: l10n.warehouseImport,
-        actions: [
-          if (!PlatformUtils.isIOS)
-            IconButton(
-              icon: const Icon(CupertinoIcons.arrow_clockwise),
-              tooltip: l10n.refreshRepository,
-              onPressed: () => _reload(forceRefresh: true),
-            ),
-        ],
-      ),
-      body: FutureBuilder<WarehouseRegistry>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return Center(child: McLoading(message: l10n.loadingSchoolList));
-          }
-          if (snapshot.hasError) {
-            final error = snapshot.error;
-            AppLogger.warning('[Warehouse] 加载学校列表失败: $error');
-            return _ErrorState(
-              message: l10n.warehouseRepositoryUnavailable,
-              retryLabel: l10n.retry,
-              onRetry: _reload,
-            );
-          }
+    return McPageScaffold.builder(
+      title: l10n.warehouseImport,
+      actions: [
+        if (!PlatformUtils.isIOS)
+          IconButton(
+            icon: const Icon(CupertinoIcons.arrow_clockwise),
+            tooltip: l10n.refreshRepository,
+            onPressed: () => _reload(forceRefresh: true),
+          ),
+      ],
+      bodyBuilder: (context, mediaPadding) => SafeArea(
+        bottom: false,
+        left: false,
+        right: false,
+        child: FutureBuilder<WarehouseRegistry>(
+          future: _future,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return Center(child: McLoading(message: l10n.loadingSchoolList));
+            }
+            if (snapshot.hasError) {
+              final error = snapshot.error;
+              AppLogger.warning('[Warehouse] 加载学校列表失败: $error');
+              return _ErrorState(
+                message: l10n.warehouseRepositoryUnavailable,
+                retryLabel: l10n.retry,
+                onRetry: _reload,
+              );
+            }
 
-          final registry = snapshot.data;
-          if (registry == null) {
-            return _ErrorState(
-              message: l10n.warehouseRepositoryUnavailable,
-              retryLabel: l10n.retry,
-              onRetry: _reload,
-            );
-          }
+            final registry = snapshot.data;
+            if (registry == null) {
+              return _ErrorState(
+                message: l10n.warehouseRepositoryUnavailable,
+                retryLabel: l10n.retry,
+                onRetry: _reload,
+              );
+            }
 
-          final schools = _filteredSchools(registry);
-          return Column(
-            children: [
-              _buildHint(context, colors, l10n),
-              _buildSearch(context, colors, l10n),
-              _buildCategorySelector(l10n),
-              Expanded(
-                child: schools.isEmpty
-                    ? Center(
-                        child: Text(
-                          l10n.warehouseNoSchoolFound,
-                          style: TextStyle(color: colors.secondaryLabel),
-                        ),
-                      )
-                    : CustomScrollView(
-                        slivers: [
-                          SliverPadding(
-                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                            sliver: McSliverSection(
-                              itemCount: schools.length,
-                              itemBuilder: (context, index) => _SchoolTile(
-                                school: schools[index],
-                                onTap: () => _chooseAdapter(schools[index]),
+            final schools = _filteredSchools(registry);
+            return Column(
+              children: [
+                _buildHint(context, colors, l10n),
+                _buildSearch(context, colors, l10n),
+                _buildCategorySelector(l10n),
+                Expanded(
+                  child: schools.isEmpty
+                      ? Center(
+                          child: Text(
+                            l10n.warehouseNoSchoolFound,
+                            style: TextStyle(color: colors.secondaryLabel),
+                          ),
+                        )
+                      : CustomScrollView(
+                          slivers: [
+                            SliverPadding(
+                              padding: const EdgeInsets.fromLTRB(
+                                McSpacing.md,
+                                McSpacing.xxs,
+                                McSpacing.md,
+                                McSpacing.md,
+                              ),
+                              sliver: McSliverSection(
+                                itemCount: schools.length,
+                                itemBuilder: (context, index) => _SchoolTile(
+                                  school: schools[index],
+                                  onTap: () => _chooseAdapter(schools[index]),
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Row(
-                  children: [
-                    Text(
-                      l10n.warehouseSchoolCount(schools.length),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.secondaryLabel,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      l10n.warehouseVersion(registry.catalog.versionId),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.secondaryLabel,
-                      ),
-                    ),
-                  ],
+                          ],
+                        ),
                 ),
-              ),
-            ],
-          );
-        },
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    McSpacing.md,
+                    0,
+                    McSpacing.md,
+                    McSpacing.sm,
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        l10n.warehouseSchoolCount(schools.length),
+                        style: McTextStyles.label(
+                          context,
+                        ).copyWith(color: colors.secondaryLabel),
+                      ),
+                      const Spacer(),
+                      Text(
+                        l10n.warehouseVersion(registry.catalog.versionId),
+                        style: McTextStyles.label(
+                          context,
+                        ).copyWith(color: colors.secondaryLabel),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -150,15 +161,20 @@ class _WarehouseImportPageState extends State<WarehouseImportPage> {
   ) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      margin: const EdgeInsets.fromLTRB(
+        McSpacing.md,
+        McSpacing.sm,
+        McSpacing.md,
+        McSpacing.xs,
+      ),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: colors.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(McRadii.md),
       ),
       child: Text(
         l10n.warehouseSelectSchoolHint,
-        style: TextStyle(fontSize: 13, color: colors.primary),
+        style: McTextStyles.footnote(context).copyWith(color: colors.primary),
       ),
     );
   }
@@ -169,7 +185,12 @@ class _WarehouseImportPageState extends State<WarehouseImportPage> {
     AppLocalizations l10n,
   ) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: const EdgeInsets.fromLTRB(
+        McSpacing.md,
+        McSpacing.xxs,
+        McSpacing.md,
+        McSpacing.xs,
+      ),
       child: McSearchField(
         controller: _searchController,
         placeholder: l10n.searchSchool,
@@ -187,7 +208,12 @@ class _WarehouseImportPageState extends State<WarehouseImportPage> {
     ];
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.fromLTRB(
+        McSpacing.md,
+        0,
+        McSpacing.md,
+        McSpacing.xs,
+      ),
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -241,13 +267,17 @@ class _WarehouseImportPageState extends State<WarehouseImportPage> {
           shrinkWrap: true,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              padding: const EdgeInsets.fromLTRB(
+                McSpacing.md,
+                McSpacing.xxs,
+                McSpacing.md,
+                McSpacing.sm,
+              ),
               child: Text(
                 context.l10n.selectAdapter,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: McTextStyles.navTitle(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
               ),
             ),
             McSection(
@@ -336,7 +366,7 @@ class _SchoolTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (school.adapters.length > 1) Text('${school.adapters.length}'),
-          const SizedBox(width: 4),
+          const SizedBox(width: McSpacing.xxs),
           Icon(
             CupertinoIcons.chevron_right,
             size: 18,
@@ -364,7 +394,7 @@ class _ErrorState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(McSpacing.xl),
         child: McEmpty.retry(
           card: false,
           icon: CupertinoIcons.wifi_slash,

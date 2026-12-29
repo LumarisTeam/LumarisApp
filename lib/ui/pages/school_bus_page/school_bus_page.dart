@@ -27,29 +27,33 @@ class SchoolBusPage extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
 
     if (school != null && !school.supports(Feature.busSchedule)) {
-      return Scaffold(
-        appBar: McAppBar(title: l10n.schoolBus),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Text(l10n.schoolNotSupported),
+      return McPageScaffold(
+        navigationBarStyle: McNavigationBarStyle.compact,
+        title: l10n.schoolBus,
+        slivers: [
+          McSliverCenter(
+            child: McEmpty.placeholder(
+              card: false,
+              icon: CupertinoIcons.info_circle,
+              title: l10n.schoolNotSupported,
+            ),
           ),
-        ),
+        ],
       );
     }
     if (!isLogin) {
-      return Scaffold(
-        appBar: McAppBar(title: l10n.schoolBus),
-        body: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            McEmpty.placeholder(
+      return McPageScaffold(
+        navigationBarStyle: McNavigationBarStyle.compact,
+        title: l10n.schoolBus,
+        slivers: [
+          McSliverCenter(
+            child: McEmpty.placeholder(
               icon: CupertinoIcons.lock,
               title: l10n.guestMode,
               description: l10n.guestModeSubtitle,
             ),
-          ],
-        ),
+          ),
+        ],
       );
     }
 
@@ -68,7 +72,12 @@ class SchoolBusPage extends ConsumerWidget {
   Future<void> _showSettings(BuildContext context) async {
     await showMcBottomSheet<void>(
       context: context,
-      contentPadding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      contentPadding: const EdgeInsets.fromLTRB(
+        McSpacing.lg,
+        McSpacing.xxs,
+        McSpacing.lg,
+        McSpacing.xl,
+      ),
       builder: (context) => Consumer(
         builder: (context, ref, child) {
           final BusPageState state = ref.watch(busControllerProvider);
@@ -117,36 +126,30 @@ class _BusScheduleView extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     final DateTime? selectedDate = DateTime.tryParse(state.selectedDate);
 
-    final mediaPadding = MediaQuery.paddingOf(context);
-    final topInset = mediaPadding.top + kToolbarHeight;
-
-    return Scaffold(
-      extendBodyBehindAppBar: true,
+    return McPageScaffold.builder(
       backgroundColor: context.mc.groupedBackground,
-      appBar: McAppBar(
-        title: l10n.schoolBus,
-        actions: [
+      title: l10n.schoolBus,
+      actions: [
+        IconButton(
+          tooltip: l10n.refreshData,
+          onPressed: state.isLoading ? null : onRefresh,
+          icon: const Icon(CupertinoIcons.arrow_clockwise),
+        ),
+        if (onSettings != null)
           IconButton(
-            tooltip: l10n.refreshData,
-            onPressed: state.isLoading ? null : onRefresh,
-            icon: const Icon(CupertinoIcons.arrow_clockwise),
+            tooltip: l10n.settings,
+            onPressed: onSettings,
+            icon: const Icon(CupertinoIcons.gear),
           ),
-          if (onSettings != null)
-            IconButton(
-              tooltip: l10n.settings,
-              onPressed: onSettings,
-              icon: const Icon(CupertinoIcons.gear),
-            ),
-        ],
-      ),
-      body: RefreshIndicator(
-        edgeOffset: topInset,
+      ],
+      bodyBuilder: (context, mediaPadding) => RefreshIndicator(
+        edgeOffset: mediaPadding.top,
         onRefresh: onRefresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
             16,
-            topInset + 8,
+            mediaPadding.top + 8,
             16,
             mediaPadding.bottom + 24,
           ),
@@ -160,14 +163,14 @@ class _BusScheduleView extends StatelessWidget {
                   children: [
                     if (state.selectedCampus.isNotEmpty) ...[
                       _buildStation(context),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: McSpacing.sm),
                     ],
                     _BusDateStrip(
                       dates: dates,
                       selectedDate: selectedDate,
                       onSelected: onDateSelected,
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: McSpacing.xl),
                     _buildDepartures(context),
                   ],
                 ),
@@ -267,7 +270,7 @@ class _BusScheduleView extends StatelessWidget {
           McSection(
             children: [
               McListTile(
-                leading: const CupertinoActivityIndicator(),
+                leading: const McLoading(compact: true),
                 title: Semantics(
                   liveRegion: true,
                   child: Text(l10n.busLoading),
@@ -291,7 +294,7 @@ class _BusScheduleView extends StatelessWidget {
                           CupertinoIcons.info_circle,
                           color: context.mc.colors.warning,
                         )
-                      : const CupertinoActivityIndicator(),
+                      : const McLoading(compact: true),
                   title: Semantics(
                     liveRegion: true,
                     child: Text(hasError ? status : l10n.busLoading),
@@ -299,7 +302,7 @@ class _BusScheduleView extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: McSpacing.xl),
           ],
           if (!showCount)
             McEmpty.placeholder(
@@ -387,7 +390,7 @@ class _BusDateStrip extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
-                            vertical: 8,
+                            vertical: McSpacing.xs,
                           ),
                           child: ExcludeSemantics(
                             child: Column(
@@ -396,11 +399,10 @@ class _BusDateStrip extends StatelessWidget {
                               children: [
                                 Text(
                                   title,
-                                  style: TextStyle(
+                                  style: McTextStyles.muted(context).copyWith(
                                     color: selected
                                         ? m.foreground
                                         : m.secondaryLabel,
-                                    fontSize: 14,
                                     fontWeight: selected
                                         ? FontWeight.w700
                                         : FontWeight.w500,
@@ -476,7 +478,12 @@ class _BusDepartureTile extends StatelessWidget {
     await showMcBottomSheet<void>(
       context: context,
       scrollable: true,
-      contentPadding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      contentPadding: const EdgeInsets.fromLTRB(
+        McSpacing.lg,
+        McSpacing.xxs,
+        McSpacing.lg,
+        McSpacing.xl,
+      ),
       builder: (context) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -489,15 +496,15 @@ class _BusDepartureTile extends StatelessWidget {
             station: bus.departureStation,
             time: bus.runTime,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: McSpacing.md),
           _BusStopTime(
             label: l10n.estimatedArrival,
             station: bus.arrivalStation,
             time: bus.arrivalTime,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: McSpacing.xxs),
           if (bus.arrivalStationTime.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: McSpacing.sm),
             Text(
               duration.length < 2
                   ? bus.arrivalStationTime
@@ -506,7 +513,7 @@ class _BusDepartureTile extends StatelessWidget {
             ),
           ],
           if (bus.description.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: McSpacing.sm),
             Text(bus.description, style: context.mc.textMuted),
           ],
         ],

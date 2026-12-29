@@ -68,130 +68,116 @@ class _SettingPageState extends ConsumerState<SettingPage> {
       developerModeStoreProvider.select((state) => state.enabled),
     );
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: McAppBar(title: context.l10n.settings),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final isTablet = constraints.maxWidth > 600;
-          final horizontalPadding = isTablet ? 32.0 : 16.0;
-          final mediaPadding = MediaQuery.paddingOf(context);
-
-          return SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              horizontalPadding,
-              mediaPadding.top,
-              horizontalPadding,
-              mediaPadding.bottom,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+    return McPageScaffold(
+      navigationBarStyle: McNavigationBarStyle.compact,
+      title: context.l10n.settings,
+      padding: const EdgeInsets.symmetric(horizontal: McSpacing.md),
+      maxContentWidth: McResponsive.formMaxWidth(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: McSpacing.xl),
+          _buildAppHeader(context),
+          const SizedBox(height: McSpacing.xxl),
+          McSection(
+            header: Text(context.l10n.basicSettings),
+            children: [
+              _buildRefreshTile(context),
+              _buildThemeModeTile(context, settings, settingsStore),
+              _buildThemeColorTile(context, settings, settingsStore),
+              // 系统或设备不支持时始终是毛玻璃，不显示开关。
+              if (McGlassTheme.isLiquidSupported(context))
+                const LiquidGlassSetting(),
+              const LanguageSetting(),
+              const ShowTomorrowSetting(),
+              if (PlatformUtils.isMobile) const RemindSetting(),
+              if (PlatformUtils.isMobile && settings.isRemind)
+                const RemindTimeSetting(),
+              if (PlatformUtils.isAndroid)
+                const CourseFeaturePermissionTile(
+                  feature: CourseFeaturePermission.reminder,
+                ),
+              const HomePageSetting(),
+              McListTile(
+                leading: Icon(
+                  CupertinoIcons.lock_shield,
+                  size: 20,
+                  color: context.mc.colors.primary,
+                ),
+                title: Text(context.l10n.accessKeysManage),
+                showChevron: true,
+                onTap: () => Navigator.of(
+                  context,
+                ).push(McPageRoute<void>(builder: (_) => const UserKeysPage())),
+              ),
+              McListTile(
+                leading: Icon(
+                  CupertinoIcons.square_grid_2x2,
+                  size: 20,
+                  color: context.mc.colors.primary,
+                ),
+                title: Text(context.l10n.shortcuts),
+                showChevron: true,
+                onTap: () => AppRouter.push(AppRoutes.actions),
+              ),
+              if (PlatformUtils.isMobile) _buildPermissionTile(context),
+              if (PlatformUtils.isDesktop && !PlatformUtils.isMacOS)
+                const FontFamilySetting(),
+            ],
+          ),
+          const SizedBox(height: McSpacing.xl),
+          McSectionHeader(title: Text(context.l10n.version)),
+          const VersionSetting(),
+          const SizedBox(height: McSpacing.xl),
+          if (PlatformUtils.isMobile) ...[
+            McSection(
+              header: Text(context.l10n.widgets),
               children: [
-                const SizedBox(height: 24),
-                _buildAppHeader(context),
-                const SizedBox(height: 32),
-                McSection(
-                  header: Text(context.l10n.basicSettings),
-                  children: [
-                    _buildRefreshTile(context),
-                    _buildThemeModeTile(context, settings, settingsStore),
-                    _buildThemeColorTile(context, settings, settingsStore),
-                    // 系统或设备不支持时始终是毛玻璃，不显示开关。
-                    if (McGlassTheme.isLiquidSupported(context))
-                      const LiquidGlassSetting(),
-                    const LanguageSetting(),
-                    const ShowTomorrowSetting(),
-                    if (PlatformUtils.isMobile) const RemindSetting(),
-                    if (PlatformUtils.isMobile && settings.isRemind)
-                      const RemindTimeSetting(),
-                    if (PlatformUtils.isAndroid)
-                      const CourseFeaturePermissionTile(
-                        feature: CourseFeaturePermission.reminder,
-                      ),
-                    const HomePageSetting(),
-                    McListTile(
-                      leading: Icon(
-                        CupertinoIcons.lock_shield,
-                        size: 20,
-                        color: context.mc.colors.primary,
-                      ),
-                      title: Text(context.l10n.accessKeysManage),
-                      showChevron: true,
-                      onTap: () => Navigator.of(context).push(
-                        McPageRoute<void>(builder: (_) => const UserKeysPage()),
-                      ),
-                    ),
-                    McListTile(
-                      leading: Icon(
-                        CupertinoIcons.square_grid_2x2,
-                        size: 20,
-                        color: context.mc.colors.primary,
-                      ),
-                      title: Text(context.l10n.shortcuts),
-                      showChevron: true,
-                      onTap: () => AppRouter.push(AppRoutes.actions),
-                    ),
-                    if (PlatformUtils.isMobile) _buildPermissionTile(context),
-                    if (PlatformUtils.isDesktop && !PlatformUtils.isMacOS)
-                      const FontFamilySetting(),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                McSectionHeader(title: Text(context.l10n.version)),
-                const VersionSetting(),
-                const SizedBox(height: 24),
-                if (PlatformUtils.isMobile) ...[
-                  McSection(
-                    header: Text(context.l10n.widgets),
-                    children: [
-                      _buildWidgetTile(context),
-                      if (PlatformUtils.isAndroid)
-                        const CourseFeaturePermissionTile(
-                          feature: CourseFeaturePermission.widget,
-                        ),
-                    ],
+                _buildWidgetTile(context),
+                if (PlatformUtils.isAndroid)
+                  const CourseFeaturePermissionTile(
+                    feature: CourseFeaturePermission.widget,
                   ),
-                  const SizedBox(height: 24),
-                ],
-                McSection(
-                  header: Text(context.l10n.about),
-                  children: [
-                    _buildTeamTile(context),
-                    _buildLicenseTile(context),
-                    _buildPrivacyPolicyTile(context),
-                    _buildUserAgreementTile(context),
-                    _buildICPTile(context),
-                    if (developerModeEnabled) _buildDeveloperModeTile(context),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                McSection(
-                  header: Text(context.l10n.other),
-                  children: [
-                    _buildClearCacheTile(context),
-                    if (kDebugMode)
-                      McListTile(
-                        leading: Icon(
-                          CupertinoIcons.checkmark_shield,
-                          size: 20,
-                          color: colors.warning,
-                        ),
-                        title: Text(context.l10n.agreementAuthDebug),
-                        subtitle: Text(context.l10n.agreementAuthDebugSubtitle),
-                        trailing: McSwitch(
-                          value: settings.hasAcceptedAgreement,
-                          onChanged: (value) {
-                            settingsStore.setHasAcceptedAgreement(value);
-                          },
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 32),
               ],
             ),
-          );
-        },
+            const SizedBox(height: McSpacing.xl),
+          ],
+          McSection(
+            header: Text(context.l10n.about),
+            children: [
+              _buildTeamTile(context),
+              _buildLicenseTile(context),
+              _buildPrivacyPolicyTile(context),
+              _buildUserAgreementTile(context),
+              _buildICPTile(context),
+              if (developerModeEnabled) _buildDeveloperModeTile(context),
+            ],
+          ),
+          const SizedBox(height: McSpacing.xl),
+          McSection(
+            header: Text(context.l10n.other),
+            children: [
+              _buildClearCacheTile(context),
+              if (kDebugMode)
+                McListTile(
+                  leading: Icon(
+                    CupertinoIcons.checkmark_shield,
+                    size: 20,
+                    color: colors.warning,
+                  ),
+                  title: Text(context.l10n.agreementAuthDebug),
+                  subtitle: Text(context.l10n.agreementAuthDebugSubtitle),
+                  trailing: McSwitch(
+                    value: settings.hasAcceptedAgreement,
+                    onChanged: (value) {
+                      settingsStore.setHasAcceptedAgreement(value);
+                    },
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: McSpacing.xxl),
+        ],
       ),
     );
   }
@@ -222,19 +208,19 @@ class _SettingPageState extends ConsumerState<SettingPage> {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: McSpacing.md),
         Text(
           context.l10n.appName,
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w600,
-            color: colors.label,
-          ),
+          style: McTextStyles.title(
+            context,
+          ).copyWith(fontWeight: FontWeight.w600, color: colors.label),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: McSpacing.xxs),
         Text(
           context.l10n.appSlogan,
-          style: TextStyle(fontSize: 14, color: colors.secondaryLabel),
+          style: McTextStyles.muted(
+            context,
+          ).copyWith(color: colors.secondaryLabel),
         ),
       ],
     );
@@ -620,54 +606,63 @@ class _SettingPageState extends ConsumerState<SettingPage> {
         children: [
           Text(
             l10n.widgetSetupTitle,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: colors.label,
-            ),
+            style: McTextStyles.title(
+              context,
+            ).copyWith(fontWeight: FontWeight.bold, color: colors.label),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: McSpacing.md),
           Text(
             intro,
-            style: TextStyle(fontSize: 16, color: colors.secondaryLabel),
+            style: McTextStyles.callout(
+              context,
+            ).copyWith(color: colors.secondaryLabel),
           ),
           if (showShortcutHint) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: McSpacing.sm),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(McSpacing.sm),
               decoration: BoxDecoration(
                 color: colors.warning.withValues(alpha: 0.12),
                 borderRadius: McRadii.tileBorder,
               ),
               child: Text(
                 l10n.widgetSetupShortcutPermissionHint,
-                style: TextStyle(fontSize: 14, color: colors.label),
+                style: McTextStyles.muted(
+                  context,
+                ).copyWith(color: colors.label),
               ),
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: McSpacing.md),
           for (var index = 0; index < steps.length; index++) ...[
-            if (index > 0) const SizedBox(height: 8),
+            if (index > 0) const SizedBox(height: McSpacing.xs),
             _buildInstructionStep(context, '${index + 1}', steps[index]),
           ],
-          const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
           Text(
             l10n.widgetSetupTip,
-            style: TextStyle(fontSize: 14, color: colors.secondaryLabel),
+            style: McTextStyles.muted(
+              context,
+            ).copyWith(color: colors.secondaryLabel),
           ),
           if (kDebugMode && outcome != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: McSpacing.md),
             Text(
               'debug: reason=${outcome.reason} supported=${outcome.supported} '
               'brand=${outcome.brand} launcher=${outcome.launcher}',
-              style: TextStyle(fontSize: 11, color: colors.tertiaryLabel),
+              style: McTextStyles.label(
+                context,
+              ).copyWith(color: colors.tertiaryLabel),
             ),
           ],
           if (!ios) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: McSpacing.lg),
             McButton.primary(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+              padding: const EdgeInsets.symmetric(
+                horizontal: McSpacing.lg,
+                vertical: 13,
+              ),
               onPressed: () {
                 Navigator.of(sheetContext).pop();
                 WidgetSettingsService.openHomeScreen();
@@ -675,11 +670,11 @@ class _SettingPageState extends ConsumerState<SettingPage> {
               child: Text(l10n.widgetSetupOpenHomeScreen),
             ),
           ],
-          const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
         ],
       ),
       showHandle: true,
-      contentPadding: const EdgeInsets.all(24),
+      contentPadding: const EdgeInsets.all(McSpacing.xl),
       scrollable: true,
       maxHeight: MediaQuery.sizeOf(context).height * 0.6,
     );
@@ -705,19 +700,17 @@ class _SettingPageState extends ConsumerState<SettingPage> {
           child: Center(
             child: Text(
               step,
-              style: TextStyle(
-                color: colors.onAccent,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-              ),
+              style: McTextStyles.label(
+                context,
+              ).copyWith(color: colors.onAccent, fontWeight: FontWeight.bold),
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: McSpacing.sm),
         Expanded(
           child: Text(
             description,
-            style: TextStyle(fontSize: 16, color: colors.label),
+            style: McTextStyles.callout(context).copyWith(color: colors.label),
           ),
         ),
       ],

@@ -12,7 +12,6 @@ import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'package:ios_club_app/l10n/app_localizations_zh.dart';
 import 'package:ios_club_app/state/app_states.dart';
 import 'package:ios_club_app/state/user_store.dart';
-import 'package:ios_club_app/ui/components/loading_state_view.dart';
 import 'package:ios_club_app/ui/pages/link_page/link_page.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -128,22 +127,22 @@ void main() {
     );
 
     expect(requests, hasLength(1));
-    expect(find.byType(LoadingStateView), findsOneWidget);
+    expect(find.byType(McLoading), findsOneWidget);
     expect(find.text(l10n.linkLoading), findsOneWidget);
 
     requests.first.complete(_categories('Old tool'));
     await pumpFrames(tester);
-    expect(find.byType(LoadingStateView), findsNothing);
+    expect(find.byType(McLoading), findsNothing);
     expect(find.text('Old tool'), findsOneWidget);
 
     await tester.tap(find.byTooltip(l10n.refreshData));
     await pumpFrames(tester);
     expect(requests, hasLength(2));
-    expect(find.byType(LoadingStateView), findsOneWidget);
+    expect(find.byType(McLoading), findsOneWidget);
 
     requests.last.complete(_categories('New tool'));
     await pumpFrames(tester);
-    expect(find.byType(LoadingStateView), findsNothing);
+    expect(find.byType(McLoading), findsNothing);
     expect(find.text('Old tool'), findsNothing);
     expect(find.text('New tool'), findsOneWidget);
   });

@@ -59,7 +59,7 @@ class RemindTimeSetting extends ConsumerWidget {
 
     return McListTile(
       // 与上一行的文字对齐。
-      leading: const SizedBox(width: 20),
+      leading: const SizedBox(width: McSpacing.lg),
       title: Text(l10n.remindMinutesBefore),
       subtitle: Text(l10n.remindMinutes(remindTime)),
       showChevron: true,
@@ -71,7 +71,7 @@ class RemindTimeSetting extends ConsumerWidget {
     await showMcBottomSheet<void>(
       context: context,
       showHandle: true,
-      contentPadding: const EdgeInsets.all(24),
+      contentPadding: const EdgeInsets.all(McSpacing.xl),
       maxHeight: MediaQuery.sizeOf(context).height * 0.9,
       builder: (BuildContext context) {
         return Consumer(

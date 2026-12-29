@@ -8,7 +8,6 @@ import 'package:ios_club_app/core/models/schedule_item.dart';
 import 'package:ios_club_app/core/services/time_service.dart';
 import 'package:ios_club_app/core/utils/platform_utils.dart';
 import 'package:ios_club_app/state/schedule_store.dart';
-import 'package:ios_club_app/ui/components/empty_widget.dart';
 import 'package:ios_club_app/state/settings_store.dart';
 import 'package:ios_club_app/core/services/schedule_color_resolver.dart';
 import 'package:ios_club_app/state/schedule_style_store.dart';
@@ -20,7 +19,6 @@ import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 
 import '../../../routes/router.dart';
 import '../../../state/user_store.dart';
-import '../../components/loading_state_view.dart';
 import '../../components/schedule/schedule_import_empty_state.dart';
 import 'home_section_header.dart';
 
@@ -39,7 +37,6 @@ class _ScheduleWidgetState extends ConsumerState<ScheduleWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
     final scheduleState = ref.watch(scheduleStoreProvider);
     final isLogin = ref.watch(userStoreProvider.select((user) => user.isLogin));
     final showTomorrow = ref.watch(
@@ -55,7 +52,7 @@ class _ScheduleWidgetState extends ConsumerState<ScheduleWidget> {
     final homeCourses = scheduleStore.getHomeCourses(
       showTomorrow: showTomorrow,
     );
-    final isTablet = screenWidth > 600;
+    final isTablet = McResponsive.isTablet(context);
     final l10n = context.l10n;
 
     return Column(
@@ -124,9 +121,14 @@ class _ScheduleWidgetState extends ConsumerState<ScheduleWidget> {
             },
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: McSpacing.xs),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          padding: const EdgeInsets.fromLTRB(
+            McSpacing.md,
+            0,
+            McSpacing.md,
+            McSpacing.xl,
+          ),
           child: McAnimatedCard(
             child: Builder(
               builder: (context) {
@@ -138,10 +140,15 @@ class _ScheduleWidgetState extends ConsumerState<ScheduleWidget> {
                   return McCard.elevated(
                     padding: EdgeInsets.zero,
                     child: scheduleState.isLoading
-                        ? LoadingStateView(
-                            title: l10n.loadingSchedule,
-                            subtitle: l10n.loadingScheduleSubtitle,
-                            compact: true,
+                        ? Padding(
+                            padding: const EdgeInsets.all(McSpacing.xl),
+                            child: Center(
+                              child: McLoading(
+                                title: l10n.loadingSchedule,
+                                message: l10n.loadingScheduleSubtitle,
+                                compact: true,
+                              ),
+                            ),
                           )
                         : ScheduleImportEmptyState(
                             onImport: () =>
@@ -152,11 +159,12 @@ class _ScheduleWidgetState extends ConsumerState<ScheduleWidget> {
 
                 if (todayCourses.isEmpty) {
                   return McCard.elevated(
-                    padding: const EdgeInsets.all(16.0),
-                    child: EmptyWidget(
+                    padding: const EdgeInsets.all(McSpacing.md),
+                    child: McEmpty.placeholder(
+                      card: false,
                       title: l10n.noCourseToday,
                       icon: CupertinoIcons.book_fill,
-                      subtitle: l10n.noCourseTodaySubtitle,
+                      description: l10n.noCourseTodaySubtitle,
                     ),
                   );
                 }

@@ -167,69 +167,60 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    final mediaPadding = MediaQuery.paddingOf(context);
-
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: McAppBar(title: l10n.feedback),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          mediaPadding.top + kToolbarHeight + 16,
-          16,
-          mediaPadding.bottom + 16,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                l10n.feedbackSubtitle,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: context.mc.colors.secondaryLabel,
-                ),
+    return McPageScaffold(
+      navigationBarStyle: McNavigationBarStyle.compact,
+      title: l10n.feedback,
+      padding: const EdgeInsets.all(McSpacing.md),
+      maxContentWidth: McResponsive.formMaxWidth(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: McSpacing.md),
+            child: Text(
+              l10n.feedbackSubtitle,
+              style: McTextStyles.muted(
+                context,
+              ).copyWith(color: context.mc.colors.secondaryLabel),
+            ),
+          ),
+          const SizedBox(height: McSpacing.xl),
+          McFormSection(
+            header: _buildRequiredLabel(context, l10n.feedbackContentLabel),
+            children: [
+              McField.text(
+                controller: _contentController,
+                minLines: 5,
+                maxLines: 8,
+                maxLength: _config.maxContentLength,
+                placeholder: l10n.feedbackContentHint,
+                onChanged: (_) => _markDirty(),
               ),
-            ),
-            const SizedBox(height: 24),
-            McFormSection(
-              header: _buildRequiredLabel(context, l10n.feedbackContentLabel),
-              children: [
-                McField.text(
-                  controller: _contentController,
-                  minLines: 5,
-                  maxLines: 8,
-                  maxLength: _config.maxContentLength,
-                  placeholder: l10n.feedbackContentHint,
-                  onChanged: (_) => _markDirty(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            McFormSection(
-              header: _buildRequiredLabel(context, l10n.feedbackContactLabel),
-              children: [
-                McField.text(
-                  controller: _contactController,
-                  maxLength: _config.maxContactLength,
-                  placeholder: l10n.feedbackContactHint,
-                  onChanged: (_) => _markDirty(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            McSectionHeader(title: Text(l10n.feedbackImagesLabel)),
-            _buildImageGrid(context),
-            const SizedBox(height: 32),
-            McButton.primary(
-              expand: true,
-              loading: _submitting,
-              onPressed: _submit,
-              child: Text(l10n.feedbackSubmit),
-            ),
-          ],
-        ),
+            ],
+          ),
+          const SizedBox(height: McSpacing.xl),
+          McFormSection(
+            header: _buildRequiredLabel(context, l10n.feedbackContactLabel),
+            children: [
+              McField.text(
+                controller: _contactController,
+                maxLength: _config.maxContactLength,
+                placeholder: l10n.feedbackContactHint,
+                onChanged: (_) => _markDirty(),
+              ),
+            ],
+          ),
+          const SizedBox(height: McSpacing.xl),
+          McSectionHeader(title: Text(l10n.feedbackImagesLabel)),
+          _buildImageGrid(context),
+          const SizedBox(height: McSpacing.xxl),
+          McButton.primary(
+            expand: true,
+            loading: _submitting,
+            onPressed: _submit,
+            child: Text(l10n.feedbackSubmit),
+          ),
+        ],
       ),
     );
   }

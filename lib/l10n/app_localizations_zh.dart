@@ -1167,12 +1167,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get graduateSystemHint => '研究生系统当前支持登录与课表查询';
 
   @override
-  String get loadingDefaultTitle => '正在同步数据';
-
-  @override
-  String get loadingDefaultSubtitle => '网络较慢时可能需要几秒，请稍等一下';
-
-  @override
   String get errorOccurred => '出错了';
 
   @override
@@ -4464,12 +4458,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get graduateSystemHint => '研究生系統目前支援登入與課表查詢';
-
-  @override
-  String get loadingDefaultTitle => '正在同步資料';
-
-  @override
-  String get loadingDefaultSubtitle => '網路較慢時可能需要幾秒，請稍等一下';
 
   @override
   String get errorOccurred => '出錯了';

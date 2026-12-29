@@ -30,8 +30,7 @@ class CourseDetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.mc.colors;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isTablet = screenWidth > 600;
+    final isTablet = McResponsive.isTablet(context);
     final effectiveIsDark =
         isDark ?? (Theme.of(context).brightness == Brightness.dark);
 
@@ -58,7 +57,7 @@ class CourseDetailSheet extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: McSpacing.sm),
               _CourseColorSwatch(
                 key: const ValueKey('courseColorSwatch'),
                 course: course,
@@ -194,20 +193,17 @@ class CourseDetailSheet extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: 12,
+                style: McTextStyles.label(context).copyWith(
                   color: colors.secondaryLabel,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: McSpacing.xxs),
               Text(
                 content,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: colors.label,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: McTextStyles.callout(
+                  context,
+                ).copyWith(color: colors.label, fontWeight: FontWeight.w500),
               ),
             ],
           ),
@@ -262,7 +258,7 @@ class CourseDetailSheet extends StatelessWidget {
         onDelete: onDelete,
       ),
       showHandle: true,
-      contentPadding: const EdgeInsets.all(24),
+      contentPadding: const EdgeInsets.all(McSpacing.xl),
       maxHeight: MediaQuery.sizeOf(context).height * 0.85,
     );
   }

@@ -1228,13 +1228,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le système de master ne prend actuellement en charge que la connexion et l\'emploi du temps.';
 
   @override
-  String get loadingDefaultTitle => 'Synchronisation';
-
-  @override
-  String get loadingDefaultSubtitle =>
-      'Peut prendre quelques secondes sur un réseau lent';
-
-  @override
   String get errorOccurred => 'Une erreur est survenue';
 
   @override

@@ -24,8 +24,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   Future<bool> _handleWillPop() async {
     // 只在手机版（非平板/桌面）启用双击退出
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isTablet = screenWidth > 600;
+    final isTablet = McResponsive.isTablet(context);
     final isMacOS = PlatformUtils.isMacOS;
 
     if (isTablet || isMacOS) {
@@ -63,8 +62,8 @@ class _HomePageState extends ConsumerState<HomePage> {
           }
         }
       },
-      child: Scaffold(
-        body: Stack(
+      child: McPageScaffold.builder(
+        bodyBuilder: (context, mediaPadding) => Stack(
           children: [
             ListView(
               children: [

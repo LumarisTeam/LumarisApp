@@ -119,9 +119,14 @@ class _ProtocolPageState extends State<ProtocolPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: McAppBar(title: widget.document.title(context.l10n)),
-      body: _buildBody(context),
+    return McPageScaffold.builder(
+      title: widget.document.title(context.l10n),
+      bodyBuilder: (context, mediaPadding) => SafeArea(
+        bottom: false,
+        left: false,
+        right: false,
+        child: _buildBody(context),
+      ),
     );
   }
 
@@ -176,7 +181,7 @@ class _ProtocolFallback extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(McSpacing.xxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -185,16 +190,18 @@ class _ProtocolFallback extends StatelessWidget {
               size: 48,
               color: colors.secondaryLabel,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: McSpacing.md),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, color: colors.secondaryLabel),
+              style: McTextStyles.subhead(
+                context,
+              ).copyWith(color: colors.secondaryLabel),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: McSpacing.xl),
             McButton.primary(onPressed: onAction, child: Text(actionLabel)),
             if (secondaryLabel != null && onSecondary != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: McSpacing.xs),
               McButton.secondary(
                 onPressed: onSecondary,
                 child: Text(secondaryLabel!),

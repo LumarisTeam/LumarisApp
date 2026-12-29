@@ -413,8 +413,6 @@
   "graduateSystem": "대학원생",
   "graduateSystemHint": "대학원 시스템은 현재 로그인과 시간표만 지원합니다.",
 
-  "loadingDefaultTitle": "데이터 동기화 중",
-  "loadingDefaultSubtitle": "네트워크가 느린 경우 몇 초 정도 걸릴 수 있습니다. 잠시만 기다려 주세요",
   "errorOccurred": "오류가 발생했습니다",
   "retry": "재시도",
   "loadFailed": "로드 실패",

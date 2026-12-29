@@ -3,8 +3,6 @@ import 'dart:math' as math;
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../loading_state_view.dart';
-
 /// Shared presentation for campus services. Data and navigation stay in callers.
 class CampusServiceTile extends StatelessWidget {
   const CampusServiceTile({
@@ -46,11 +44,9 @@ class CampusServiceTile extends StatelessWidget {
             ? Center(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: LoadingStateView(
-                    title: content,
-                    subtitle: '',
-                    compact: true,
-                    padding: const EdgeInsets.all(12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(McSpacing.sm),
+                    child: McLoading(title: content, compact: true),
                   ),
                 ),
               )
@@ -71,7 +67,9 @@ class CampusServiceTile extends StatelessWidget {
                       46.0,
                     );
                     return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: McSpacing.sm,
+                      ),
                       child: Row(
                         children: [
                           _badge(diameter),
@@ -92,10 +90,9 @@ class CampusServiceTile extends StatelessWidget {
                                       title,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: colors.secondaryLabel,
-                                      ),
+                                      style: McTextStyles.label(
+                                        context,
+                                      ).copyWith(color: colors.secondaryLabel),
                                     ),
                                     const SizedBox(height: 2),
                                     FittedBox(
@@ -122,7 +119,7 @@ class CampusServiceTile extends StatelessWidget {
                     );
                   }
                   return SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(McSpacing.md),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         minHeight: constraints.hasBoundedHeight
@@ -143,11 +140,11 @@ class CampusServiceTile extends StatelessWidget {
                               children: [
                                 Text(
                                   title,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                    color: colors.secondaryLabel,
-                                  ),
+                                  style: McTextStyles.footnote(context)
+                                      .copyWith(
+                                        fontWeight: FontWeight.w500,
+                                        color: colors.secondaryLabel,
+                                      ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(

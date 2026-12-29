@@ -4,7 +4,6 @@ import 'package:ios_club_app/features/education/models/plan_course.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/core/services/course_color_manager.dart';
-import 'package:ios_club_app/ui/components/loading_state_view.dart';
 import 'package:ios_club_app/state/program_page_notifier.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/features/basic/models/school.dart';
@@ -42,10 +41,18 @@ class _ProgramPageState extends ConsumerState<ProgramPage>
     final canProgram = school?.supports(Feature.program) ?? true;
 
     if (school != null && !canProgram) {
-      return Scaffold(
-        extendBodyBehindAppBar: true,
-        appBar: McAppBar(title: l10n.programLabel),
-        body: Center(child: Text(l10n.schoolNotSupported)),
+      return McPageScaffold(
+        navigationBarStyle: McNavigationBarStyle.compact,
+        title: l10n.programLabel,
+        slivers: [
+          McSliverCenter(
+            child: McEmpty.placeholder(
+              card: false,
+              icon: CupertinoIcons.info_circle,
+              title: l10n.schoolNotSupported,
+            ),
+          ),
+        ],
       );
     }
 
@@ -53,160 +60,106 @@ class _ProgramPageState extends ConsumerState<ProgramPage>
     final controller = ref.read(programControllerProvider.notifier);
     _ensureTabController(programState.programs.length);
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: McAppBar(
+    final actions = [
+      IconButton(
+        tooltip: l10n.refreshData,
+        onPressed: programState.isLoading ? null : controller.refreshPrograms,
+        icon: const Icon(CupertinoIcons.arrow_clockwise),
+      ),
+    ];
+    if (programState.isLoading ||
+        programState.isError ||
+        programState.programs.isEmpty) {
+      return McPageScaffold(
+        navigationBarStyle: McNavigationBarStyle.compact,
         title: l10n.programLabel,
-        actions: [
-          IconButton(
-            onPressed: programState.isLoading
-                ? null
-                : () => controller.refreshPrograms(),
-            icon: const Icon(CupertinoIcons.arrow_clockwise),
+        actions: actions,
+        slivers: [
+          McSliverCenter(
+            child: programState.isLoading
+                ? McLoading(
+                    title: l10n.programLoading,
+                    message: l10n.programLoadingSubtitle,
+                  )
+                : programState.isError
+                ? McEmpty.retry(
+                    card: false,
+                    title: l10n.loadFailed,
+                    retryLabel: l10n.refreshData,
+                    onRetry: controller.refreshPrograms,
+                  )
+                : McEmpty.placeholder(
+                    card: false,
+                    icon: CupertinoIcons.tray,
+                    title: l10n.noData,
+                  ),
           ),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(44),
-          child:
-              programState.isLoading ||
-                  programState.isError ||
-                  programState.programs.isEmpty ||
-                  _tabController == null
-              ? const SizedBox.shrink()
-              : McTabBar(
-                  controller: _tabController,
-                  labels: [
-                    for (final program in programState.programs)
-                      controller.semesterTitle(program.term),
-                  ],
-                ),
+      );
+    }
+    final colors = context.mc.colors;
+    return McPageScaffold.builder(
+      title: l10n.programLabel,
+      actions: actions,
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(McSpacing.navBarHeight),
+        child: McTabBar(
+          controller: _tabController,
+          labels: [
+            for (final program in programState.programs)
+              controller.semesterTitle(program.term),
+          ],
         ),
       ),
-      body: Builder(
-        builder: (context) {
-          final colors = context.mc.colors;
-
-          if (programState.isLoading) {
-            return Center(
-              child: LoadingStateView(
-                title: l10n.programLoading,
-                subtitle: l10n.programLoadingSubtitle,
-              ),
-            );
-          }
-
-          if (programState.isError) {
-            return ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                SizedBox(height: MediaQuery.sizeOf(context).height * 0.28),
-                Column(
-                  children: [
-                    Icon(
-                      CupertinoIcons.exclamationmark_circle,
-                      size: 50,
-                      color: colors.danger,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.loadFailed,
-                      style: TextStyle(
-                        fontSize: 17,
-                        color: colors.secondaryLabel,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            );
-          }
-
-          if (programState.programs.isEmpty) {
-            return ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                SizedBox(height: MediaQuery.sizeOf(context).height * 0.28),
-                Column(
-                  children: [
-                    Icon(
-                      CupertinoIcons.exclamationmark_circle,
-                      size: 50,
-                      color: colors.danger,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.noData,
-                      style: TextStyle(
-                        fontSize: 17,
-                        color: colors.secondaryLabel,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            );
-          }
-
-          return TabBarView(
-            controller: _tabController,
-            children: programState.programs.map((program) {
-              final mediaPadding = MediaQuery.paddingOf(context);
-              return CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      mediaPadding.top + 16.0,
-                      16,
-                      mediaPadding.bottom + 16.0,
-                    ),
-                    sliver: SliverMainAxisGroup(
-                      slivers: [
-                        if (programState.errorMessage.isNotEmpty)
-                          SliverToBoxAdapter(
-                            child: Container(
-                              margin: const EdgeInsets.only(bottom: 16),
-                              padding: const EdgeInsets.all(14),
-                              decoration: ShapeDecoration(
-                                color: colors.warningSoft,
-                                shape: McSmoothCorners.shape(
-                                  McRadii.panelBorder,
+      bodyBuilder: (context, mediaPadding) => TabBarView(
+        controller: _tabController,
+        children: programState.programs.map((program) {
+          return CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: mediaPadding + const EdgeInsets.all(McSpacing.md),
+                sliver: SliverMainAxisGroup(
+                  slivers: [
+                    if (programState.errorMessage.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: McSpacing.md),
+                          padding: const EdgeInsets.all(14),
+                          decoration: ShapeDecoration(
+                            color: colors.warningSoft,
+                            shape: McSmoothCorners.shape(McRadii.panelBorder),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                CupertinoIcons.info_circle,
+                                color: colors.warning,
+                              ),
+                              const SizedBox(width: McSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  l10n.programRefreshFailed,
+                                  style: McTextStyles.footnote(
+                                    context,
+                                  ).copyWith(color: colors.secondaryLabel),
                                 ),
                               ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    CupertinoIcons.info_circle,
-                                    color: colors.warning,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Text(
-                                      l10n.programRefreshFailed,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: colors.secondaryLabel,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                            ],
                           ),
-                        McSliverSection(
-                          itemCount: program.courses.length,
-                          itemBuilder: (context, index) =>
-                              _CourseTile(course: program.courses[index]),
                         ),
-                      ],
+                      ),
+                    McSliverSection(
+                      itemCount: program.courses.length,
+                      itemBuilder: (context, index) =>
+                          _CourseTile(course: program.courses[index]),
                     ),
-                  ),
-                ],
-              );
-            }).toList(),
+                  ],
+                ),
+              ),
+            ],
           );
-        },
+        }).toList(),
       ),
     );
   }
@@ -239,11 +192,9 @@ class _CourseTile extends StatelessWidget {
         ),
         child: Text(
           context.l10n.creditUnit(course.credits.toString()),
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: courseColor,
-          ),
+          style: McTextStyles.muted(
+            context,
+          ).copyWith(fontWeight: FontWeight.w500, color: courseColor),
         ),
       ),
     );

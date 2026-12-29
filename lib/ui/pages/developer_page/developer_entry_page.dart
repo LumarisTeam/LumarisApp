@@ -87,7 +87,7 @@ class _DeveloperEntryPageState extends ConsumerState<DeveloperEntryPage> {
         children: [
           if (state.isCollecting)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: McSpacing.xs),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -95,20 +95,21 @@ class _DeveloperEntryPageState extends ConsumerState<DeveloperEntryPage> {
                   const SizedBox(height: 6),
                   Text(
                     l10n.developerRefreshing,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: context.mc.colors.secondaryLabel,
-                    ),
+                    style: McTextStyles.label(
+                      context,
+                    ).copyWith(color: context.mc.colors.secondaryLabel),
                   ),
                 ],
               ),
             ),
           if (state.errorMessage != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: McSpacing.xs),
               child: Text(
                 '${l10n.developerError}: ${state.errorMessage}',
-                style: TextStyle(fontSize: 12, color: context.mc.colors.danger),
+                style: McTextStyles.label(
+                  context,
+                ).copyWith(color: context.mc.colors.danger),
               ),
             ),
           body,

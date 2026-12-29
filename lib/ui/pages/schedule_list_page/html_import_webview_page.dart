@@ -119,36 +119,46 @@ class _HtmlImportWebViewPageState extends ConsumerState<HtmlImportWebViewPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: McAppBar(title: context.l10n.htmlImport),
-      body: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-            child: Text(
-              context.l10n.pasteHtmlHint,
-              style: TextStyle(
-                fontSize: 13,
-                color: Theme.of(context).colorScheme.primary,
+    return McPageScaffold.builder(
+      title: context.l10n.htmlImport,
+      bodyBuilder: (context, mediaPadding) => SafeArea(
+        bottom: false,
+        left: false,
+        right: false,
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: McSpacing.md,
+                vertical: 10,
               ),
-              textAlign: TextAlign.center,
+              color: Theme.of(
+                context,
+              ).colorScheme.primary.withValues(alpha: 0.1),
+              child: Text(
+                context.l10n.pasteHtmlHint,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                textAlign: TextAlign.center,
+              ),
             ),
-          ),
-          Expanded(child: WebViewWidget(controller: _controller)),
-          SafeArea(
-            top: false,
-            minimum: const EdgeInsets.all(16),
-            child: McButton.primary(
-              expand: true,
-              loading: _isImporting,
-              onPressed: _importHtml,
-              icon: const Icon(CupertinoIcons.arrow_down_to_line),
-              child: Text(context.l10n.importCourses),
+            Expanded(child: WebViewWidget(controller: _controller)),
+            SafeArea(
+              top: false,
+              minimum: const EdgeInsets.all(McSpacing.md),
+              child: McButton.primary(
+                expand: true,
+                loading: _isImporting,
+                onPressed: _importHtml,
+                icon: const Icon(CupertinoIcons.arrow_down_to_line),
+                child: Text(context.l10n.importCourses),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

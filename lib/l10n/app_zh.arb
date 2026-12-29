@@ -501,8 +501,6 @@
   "graduateSystem": "研究生",
   "graduateSystemHint": "研究生系统当前支持登录与课表查询",
 
-  "loadingDefaultTitle": "正在同步数据",
-  "loadingDefaultSubtitle": "网络较慢时可能需要几秒，请稍等一下",
   "errorOccurred": "出错了",
   "retry": "重试",
   "loadFailed": "加载失败",
@@ -1190,8 +1188,6 @@
   "@undergraduateSystem": {"description": "登录页系统类型选择：本科生教务系统"},
   "@graduateSystem": {"description": "登录页系统类型选择：研究生教务系统"},
   "@graduateSystemHint": {"description": "选择研究生系统后的功能范围提示"},
-  "@loadingDefaultTitle": {"description": ""},
-  "@loadingDefaultSubtitle": {"description": ""},
   "@errorOccurred": {"description": ""},
   "@retry": {"description": ""},
   "@loadFailed": {"description": ""},

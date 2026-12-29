@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'package:ios_club_app/l10n/app_localizations_zh.dart';
-import 'package:ios_club_app/ui/components/loading_state_view.dart';
 import 'package:ios_club_app/ui/pages/license_page/license_page.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart' hide LicensePage;
@@ -80,7 +79,7 @@ void main() {
     expect(find.byType(McPageScaffold), findsOneWidget);
     expect(find.byType(McFrostedBar), findsOneWidget);
     expect(find.text(l10n.openSourceLicense), findsOneWidget);
-    expect(find.byType(LoadingStateView), findsOneWidget);
+    expect(find.byType(McLoading), findsOneWidget);
     expect(find.text(l10n.licenseLoading), findsOneWidget);
     expect(find.text(l10n.licenseLoadingSubtitle), findsOneWidget);
     expect(find.byType(SelectableText), findsNothing);
@@ -88,7 +87,7 @@ void main() {
     completer.complete('Test License');
     await pumpFrames(tester);
 
-    expect(find.byType(LoadingStateView), findsNothing);
+    expect(find.byType(McLoading), findsNothing);
     expect(
       tester.widget<SelectableText>(find.byType(SelectableText)).data,
       'Test License',
@@ -102,7 +101,7 @@ void main() {
 
     await pumpPage(tester);
 
-    expect(find.byType(LoadingStateView), findsNothing);
+    expect(find.byType(McLoading), findsNothing);
     expect(
       tester.widget<SelectableText>(find.byType(SelectableText)).data,
       l10n.licenseLoadFailed,

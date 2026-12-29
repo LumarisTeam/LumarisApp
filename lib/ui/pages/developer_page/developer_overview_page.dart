@@ -227,7 +227,7 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
               McButton.ghost(
                 key: const ValueKey('developer_appbar_search_cancel'),
                 size: McButtonSize.large,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: McSpacing.sm),
                 onPressed: _deactivateAppBarSearch,
                 child: Text(l10n.cancel),
               ),
@@ -263,13 +263,18 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
                 tooltip: l10n.developerRefresh,
                 onPressed: state.isCollecting ? null : _refresh,
                 icon: state.isCollecting
-                    ? const CupertinoActivityIndicator()
+                    ? const McLoading(compact: true)
                     : const Icon(CupertinoIcons.arrow_clockwise),
               ),
             ],
       scrollController: _scrollController,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: const EdgeInsets.fromLTRB(
+        McSpacing.md,
+        McSpacing.sm,
+        McSpacing.md,
+        McSpacing.xxl,
+      ),
       maxContentWidth: 760,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -281,7 +286,7 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
             descriptors.length,
             failedCount,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
           Container(
             key: _searchFieldKey,
             child: McSearchField(
@@ -293,13 +298,13 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
           ),
           if (results.length < descriptors.length)
             Padding(
-              padding: const EdgeInsets.only(top: 6, left: 8),
+              padding: const EdgeInsets.only(top: 6, left: McSpacing.xs),
               child: Text(
                 l10n.developerNotCollectedHint,
                 style: McTextStyles.footnote(context),
               ),
             ),
-          const SizedBox(height: 8),
+          const SizedBox(height: McSpacing.xs),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -310,7 +315,7 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: McSpacing.sm),
           if (_query.trim().isNotEmpty)
             ..._buildSearchResults(
               context,
@@ -352,17 +357,15 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
     final colors = context.mc.colors;
     final l10n = context.l10n;
     final snapshot = state.snapshot;
-    final caption = TextStyle(
-      fontSize: 13,
-      height: 1.4,
-      color: colors.secondaryLabel,
-    );
+    final caption = McTextStyles.footnote(
+      context,
+    ).copyWith(height: 1.4, color: colors.secondaryLabel);
     final canExport = snapshot != null && !state.isCollecting;
     final exportColor = canExport ? colors.primary : colors.tertiaryLabel;
     return McSection(
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(McSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -381,7 +384,7 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
                       size: 30,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: McSpacing.sm),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -471,8 +474,7 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
             section == null
                 ? l10n.developerAllSections
                 : developerSectionTitle(l10n, section),
-            style: TextStyle(
-              fontSize: 14,
+            style: McTextStyles.muted(context).copyWith(
               fontWeight: FontWeight.w600,
               color: selected ? colors.primaryForeground : colors.foreground,
             ),
@@ -498,7 +500,7 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
         .length;
     final failed = results.where((result) => result.hasFailure).length;
     return McSection(
-      margin: const EdgeInsets.only(bottom: 24),
+      margin: const EdgeInsets.only(bottom: McSpacing.xl),
       header: Text(developerSectionTitle(l10n, section)),
       footer: Text(
         [
@@ -576,7 +578,7 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
         ],
       ),
       if (hits.length > visibleHits.length) ...[
-        const SizedBox(height: 12),
+        const SizedBox(height: McSpacing.sm),
         Center(
           child: McButton.secondary(
             key: const ValueKey('developer_search_load_more_button'),

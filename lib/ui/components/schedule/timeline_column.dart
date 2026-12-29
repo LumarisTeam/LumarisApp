@@ -46,7 +46,7 @@ class TimelineColumn extends StatelessWidget {
           children: List.generate(periodCount, (index) {
             return SizedBox(
               height: cellHeight,
-              child: _buildSectionCell(index + 1, colors),
+              child: _buildSectionCell(context, index + 1, colors),
             );
           }),
         ),
@@ -54,7 +54,7 @@ class TimelineColumn extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionCell(int period, McColors colors) {
+  Widget _buildSectionCell(BuildContext context, int period, McColors colors) {
     final timeInfo = _getTimeInfo(period);
 
     return Center(
@@ -66,8 +66,7 @@ class TimelineColumn extends StatelessWidget {
             // 节次
             Text(
               '$period',
-              style: TextStyle(
-                fontSize: 14,
+              style: McTextStyles.muted(context).copyWith(
                 fontWeight: FontWeight.w600,
                 color: textColor ?? colors.label,
               ),

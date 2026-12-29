@@ -142,13 +142,18 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
     return Column(
       children: [
         const TileEditControls(),
-        const SizedBox(height: 8),
+        const SizedBox(height: McSpacing.xs),
         if (edit.isEditMode) const AvailableTilesList(),
         if (visible.isEmpty)
           const EmptyTilesMessage()
         else
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            padding: const EdgeInsets.fromLTRB(
+              McSpacing.md,
+              0,
+              McSpacing.md,
+              McSpacing.xl,
+            ),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final gaps = <(Rect, int)>[];
@@ -427,7 +432,9 @@ class _ActionCard extends ConsumerWidget {
     String title = action.title(text);
     final shortTitle = action.shortTitle?.call(text);
     final labelWidth = size == ActionSize.row ? 102.0 : size.columns * 62.0;
-    const labelStyle = TextStyle(fontSize: 14, fontWeight: FontWeight.w500);
+    final labelStyle = McTextStyles.muted(
+      context,
+    ).copyWith(fontWeight: FontWeight.w500);
     if (shortTitle != null &&
         shortTitle.characters.length < title.characters.length) {
       if ((size == ActionSize.small || size == ActionSize.square) &&

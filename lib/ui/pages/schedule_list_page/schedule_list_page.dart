@@ -20,7 +20,6 @@ import 'package:ios_club_app/state/schedule_style_store.dart';
 import 'package:ios_club_app/state/settings_store.dart';
 import 'package:ios_club_app/state/user_store.dart';
 import 'package:ios_club_app/state/prefs_keys.dart';
-import 'package:ios_club_app/ui/components/loading_state_view.dart';
 import 'package:ios_club_app/ui/components/schedule/course_detail_sheet.dart';
 import 'package:ios_club_app/ui/components/schedule/schedule_background_image.dart';
 import 'package:ios_club_app/ui/components/schedule/schedule_grid.dart';
@@ -82,10 +81,18 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
     );
 
     if (hasSchool && !canCourseSchedule) {
-      return Scaffold(
-        extendBodyBehindAppBar: true,
-        appBar: McAppBar(title: context.l10n.schedule),
-        body: Center(child: Text(context.l10n.schoolNotSupported)),
+      return McPageScaffold(
+        navigationBarStyle: McNavigationBarStyle.compact,
+        title: context.l10n.schedule,
+        slivers: [
+          McSliverCenter(
+            child: McEmpty.placeholder(
+              card: false,
+              icon: CupertinoIcons.info_circle,
+              title: context.l10n.schoolNotSupported,
+            ),
+          ),
+        ],
       );
     }
 
@@ -129,8 +136,8 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
       isDark: isDark,
     );
 
-    return Scaffold(
-      body: Builder(
+    return McPageScaffold.builder(
+      bodyBuilder: (context, mediaPadding) => Builder(
         builder: (context) {
           final content = Column(
             children: [
@@ -142,9 +149,12 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
                   builder: (context) {
                     if (isLoading) {
                       return Center(
-                        child: LoadingStateView(
-                          title: context.l10n.loadingSchedule,
-                          subtitle: context.l10n.loadingScheduleSubtitle,
+                        child: Padding(
+                          padding: const EdgeInsets.all(McSpacing.xl),
+                          child: McLoading(
+                            title: context.l10n.loadingSchedule,
+                            message: context.l10n.loadingScheduleSubtitle,
+                          ),
                         ),
                       );
                     }
@@ -292,7 +302,7 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: McSpacing.xxs),
                     Icon(
                       CupertinoIcons.chevron_down,
                       size: 12,
@@ -453,13 +463,15 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: McSpacing.md),
             child: Text(
               l10n.selectCourse,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+              style: McTextStyles.navTitle(
+                context,
+              ).copyWith(fontWeight: FontWeight.w600),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: McSpacing.sm),
           McSection(
             children: [
               for (final course in courses)
@@ -486,11 +498,16 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
                 ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: McSpacing.xs),
         ],
       ),
       showHandle: true,
-      contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      contentPadding: const EdgeInsets.fromLTRB(
+        McSpacing.md,
+        McSpacing.sm,
+        McSpacing.md,
+        McSpacing.xl,
+      ),
       scrollable: true,
       maxHeight: MediaQuery.sizeOf(context).height * 0.6,
     );

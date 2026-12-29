@@ -120,7 +120,7 @@ class OptimizedImage extends StatelessWidget {
         child: SizedBox(
           width: width != null ? width! * 0.5 : 24,
           height: height != null ? height! * 0.5 : 24,
-          child: const CupertinoActivityIndicator(),
+          child: const McLoading(compact: true),
         ),
       ),
     );

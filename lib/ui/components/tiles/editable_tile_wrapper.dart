@@ -141,10 +141,10 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
               child: Container(
                 color: Colors.transparent,
                 alignment: Alignment.topRight,
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(McSpacing.xs),
                 child: reduceMotion
                     ? Container(
-                        padding: const EdgeInsets.all(4),
+                        padding: const EdgeInsets.all(McSpacing.xxs),
                         decoration: BoxDecoration(
                           color: colors.secondaryLabel.withValues(alpha: 0.9),
                           shape: BoxShape.circle,
@@ -269,7 +269,7 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
         }
       },
       child: Container(
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.all(McSpacing.xxs),
         decoration: BoxDecoration(
           color: colors.secondaryLabel.withValues(alpha: 0.9),
           shape: BoxShape.circle,

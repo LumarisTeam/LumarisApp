@@ -53,7 +53,7 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(McSpacing.md),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(McGlassTheme.cardRadiusOf(context)),
@@ -67,15 +67,13 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
         children: [
           Text(
             widget.title,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: foreground,
-            ),
+            style: McTextStyles.muted(
+              context,
+            ).copyWith(fontWeight: FontWeight.w600, color: foreground),
           ),
           const SizedBox(height: 10),
           _buildThemeSelector(themeName, foreground),
-          const SizedBox(height: 12),
+          const SizedBox(height: McSpacing.sm),
           _buildSwatchStrip(themeId, colors, isBuiltIn, foreground),
           const SizedBox(height: 10),
           _buildEditToggle(colors.length, foreground),
@@ -97,7 +95,7 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
       behavior: HitTestBehavior.opaque,
       onTap: _openThemePicker,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: McSpacing.xxs),
         child: Row(
           children: [
             Text(
@@ -107,17 +105,15 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
                 color: foreground.withValues(alpha: 0.55),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: McSpacing.xs),
             Expanded(
               child: Text(
                 themeName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: foreground,
-                ),
+                style: McTextStyles.muted(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600, color: foreground),
               ),
             ),
             Icon(
@@ -204,7 +200,7 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: McSpacing.xs),
                 Text(
                   l10n.colorCount(count),
                   style: TextStyle(
@@ -242,7 +238,7 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
             color: foreground.withValues(alpha: 0.6),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: McSpacing.xs),
         _buildActionRow(
           key: ValueKey('schedule-color-theme-copy-$_suffix'),
           icon: CupertinoIcons.square_on_square,
@@ -280,7 +276,7 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
         }),
         if (!canRemove)
           Padding(
-            padding: const EdgeInsets.only(left: 38, bottom: 4),
+            padding: const EdgeInsets.only(left: 38, bottom: McSpacing.xxs),
             child: Text(
               l10n.minOneColorHint,
               style: TextStyle(
@@ -327,7 +323,7 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
   }) {
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: McSpacing.xxs),
       child: Row(
         children: [
           Container(
@@ -342,7 +338,7 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: McSpacing.sm),
           Expanded(
             child: Text(
               _hexLabel(color),
@@ -360,7 +356,7 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
             color: foreground.withValues(alpha: 0.7),
             onTap: () => _pickColor(themeId, index, color),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: McSpacing.xxs),
           _buildIconButton(
             key: ValueKey('schedule-color-pool-$_suffix-delete-$index'),
             icon: CupertinoIcons.delete,
@@ -447,7 +443,12 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
     final selected = await showMcBottomSheet<String>(
       context: context,
       showHandle: true,
-      contentPadding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+      contentPadding: const EdgeInsets.fromLTRB(
+        McSpacing.md,
+        McSpacing.xl,
+        McSpacing.md,
+        McSpacing.xl,
+      ),
       scrollable: true,
       maxHeight: MediaQuery.sizeOf(context).height * 0.75,
       builder: (sheetContext) {
@@ -458,16 +459,15 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: McSpacing.md),
               child: Text(
                 l10n.colorTheme,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: McTextStyles.sectionTitle(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: McSpacing.md),
             McSection(
               children: [
                 for (final id in ScheduleColorThemeCatalog.builtInIds)
@@ -489,7 +489,7 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
               ],
             ),
             if (customThemes.isNotEmpty) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: McSpacing.xl),
               McSection(
                 header: Text(l10n.customThemes),
                 children: [
@@ -517,7 +517,7 @@ class _ScheduleColorPoolCardState extends ConsumerState<ScheduleColorPoolCard> {
                 ],
               ),
             ],
-            const SizedBox(height: 24),
+            const SizedBox(height: McSpacing.xl),
             McSection(
               children: [
                 McListTile(

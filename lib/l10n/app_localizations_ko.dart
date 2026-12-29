@@ -1180,13 +1180,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get graduateSystemHint => '대학원 시스템은 현재 로그인과 시간표만 지원합니다.';
 
   @override
-  String get loadingDefaultTitle => '데이터 동기화 중';
-
-  @override
-  String get loadingDefaultSubtitle =>
-      '네트워크가 느린 경우 몇 초 정도 걸릴 수 있습니다. 잠시만 기다려 주세요';
-
-  @override
   String get errorOccurred => '오류가 발생했습니다';
 
   @override

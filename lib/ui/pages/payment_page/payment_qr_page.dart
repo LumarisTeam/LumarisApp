@@ -12,7 +12,6 @@ import '../../../features/system/screen_capture_protection.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routes/router.dart';
 import '../../../state/payment_store.dart';
-import '../../components/empty_widget.dart';
 
 /// 校园卡离线支付码。
 ///
@@ -170,22 +169,25 @@ class _PaymentQrPageState extends ConsumerState<PaymentQrPage>
     final l10n = context.l10n;
     final colors = context.mc.colors;
 
-    return Scaffold(
-      appBar: McAppBar(
-        title: l10n.paymentQrCode,
-        onBackPressed: widget.onClose,
-        actions: [
-          IconButton(
-            icon: const Icon(CupertinoIcons.arrow_clockwise),
-            onPressed: _isFetching ? null : _loadQrCode,
-            tooltip: l10n.refreshData,
-          ),
-        ],
-      ),
+    return McPageScaffold.builder(
+      title: l10n.paymentQrCode,
+      onBackPressed: widget.onClose,
+      actions: [
+        IconButton(
+          icon: const Icon(CupertinoIcons.arrow_clockwise),
+          onPressed: _isFetching ? null : _loadQrCode,
+          tooltip: l10n.refreshData,
+        ),
+      ],
       bottomNavigationBar: widget.fromPaymentTile && _isForeground
           ? SafeArea(
               top: false,
-              minimum: const EdgeInsets.fromLTRB(24, 8, 24, 12),
+              minimum: const EdgeInsets.fromLTRB(
+                McSpacing.xl,
+                McSpacing.xs,
+                McSpacing.xl,
+                McSpacing.sm,
+              ),
               child: Align(
                 heightFactor: 1,
                 child: ConstrainedBox(
@@ -203,14 +205,14 @@ class _PaymentQrPageState extends ConsumerState<PaymentQrPage>
               ),
             )
           : null,
-      body: !_isForeground
+      bodyBuilder: (context, mediaPadding) => !_isForeground
           ? const SizedBox.shrink()
           : SafeArea(
               child: Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 24,
+                    horizontal: McSpacing.xl,
+                    vertical: McSpacing.xl,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -219,16 +221,15 @@ class _PaymentQrPageState extends ConsumerState<PaymentQrPage>
                         _buildError(l10n)
                       else ...[
                         _buildQrCode(context, l10n),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: McSpacing.xl),
                         Text(
                           l10n.paymentQrCodeSubtitle,
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: colors.secondaryLabel,
-                          ),
+                          style: McTextStyles.muted(
+                            context,
+                          ).copyWith(color: colors.secondaryLabel),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: McSpacing.sm),
                         _buildStatusLine(colors, l10n),
                       ],
                     ],
@@ -248,11 +249,11 @@ class _PaymentQrPageState extends ConsumerState<PaymentQrPage>
     return Container(
       width: size + 32,
       height: size + 32,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(McSpacing.md),
       decoration: BoxDecoration(
         // 二维码必须是纯白底，不能跟着深色主题走
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(McRadii.xl),
         boxShadow: const [
           BoxShadow(
             color: Color(0x14000000),
@@ -265,12 +266,12 @@ class _PaymentQrPageState extends ConsumerState<PaymentQrPage>
           ? QrImageView.withQr(
               qr: _qrCode!,
               size: size,
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(McSpacing.sm),
               backgroundColor: Colors.white,
               errorCorrectionLevel: QrErrorCorrectLevel.L,
               semanticsLabel: l10n.paymentQrCode,
             )
-          : const Center(child: CircularProgressIndicator()),
+          : const Center(child: McLoading()),
     );
   }
 
@@ -279,15 +280,14 @@ class _PaymentQrPageState extends ConsumerState<PaymentQrPage>
         ? l10n.pleaseLoginEduAccount
         : l10n.paymentQrCodeError;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        EmptyWidget(title: message, subtitle: '', icon: CupertinoIcons.qrcode),
-        McButton.primary(
-          onPressed: _isFetching ? null : _loadQrCode,
-          child: Text(l10n.retry),
-        ),
-      ],
+    return McEmpty.placeholder(
+      card: false,
+      title: message,
+      icon: CupertinoIcons.qrcode,
+      action: McButton.primary(
+        onPressed: _isFetching ? null : _loadQrCode,
+        child: Text(l10n.retry),
+      ),
     );
   }
 
@@ -310,12 +310,14 @@ class _PaymentQrPageState extends ConsumerState<PaymentQrPage>
             size: 16,
             color: colors.secondaryLabel,
           ),
-        const SizedBox(width: 8),
+        const SizedBox(width: McSpacing.xs),
         Text(
           _isLoading
               ? l10n.paymentQrCodeLoading
               : l10n.paymentQrCodeAutoRefresh(_secondsRemaining),
-          style: TextStyle(fontSize: 13, color: colors.secondaryLabel),
+          style: McTextStyles.footnote(
+            context,
+          ).copyWith(color: colors.secondaryLabel),
         ),
       ],
     );

@@ -1213,13 +1213,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Система магистратуры сейчас поддерживает только вход и расписание.';
 
   @override
-  String get loadingDefaultTitle => 'Синхронизация';
-
-  @override
-  String get loadingDefaultSubtitle =>
-      'Может занять несколько секунд при медленной сети';
-
-  @override
   String get errorOccurred => 'Произошла ошибка';
 
   @override

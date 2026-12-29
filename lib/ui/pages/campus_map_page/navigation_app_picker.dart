@@ -31,15 +31,18 @@ class NavigationAppPicker extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
+          padding: const EdgeInsets.fromLTRB(
+            McSpacing.sm,
+            McSpacing.xxs,
+            McSpacing.sm,
+            14,
+          ),
           child: Text(
             context.l10n.chooseNavigationApp,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              color: m.foreground,
-            ),
+            style: McTextStyles.navTitle(
+              context,
+            ).copyWith(fontWeight: FontWeight.w600, color: m.foreground),
           ),
         ),
         McSection(

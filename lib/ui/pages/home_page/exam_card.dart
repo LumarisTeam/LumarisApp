@@ -6,8 +6,6 @@ import 'package:ios_club_app/core/services/course_color_manager.dart';
 import 'package:ios_club_app/features/education/models/exam_result.dart';
 import 'package:ios_club_app/features/education/services/exam_service.dart';
 
-import 'package:ios_club_app/ui/components/empty_widget.dart';
-import 'package:ios_club_app/ui/components/loading_state_view.dart';
 import 'package:ios_club_app/ui/components/modal_components.dart';
 
 import 'home_section_header.dart';
@@ -94,9 +92,14 @@ class _ExamCardState extends State<ExamCard> {
             onPressed: getExam,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: McSpacing.xs),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          padding: const EdgeInsets.fromLTRB(
+            McSpacing.md,
+            0,
+            McSpacing.md,
+            McSpacing.xl,
+          ),
           child: McAnimatedCard(child: McSection(children: _buildRows())),
         ),
       ],
@@ -107,11 +110,15 @@ class _ExamCardState extends State<ExamCard> {
     final l10n = context.l10n;
     if (isLoading) {
       return [
-        LoadingStateView(
-          title: l10n.fetchingScores,
-          subtitle: l10n.loadingExamsSubtitle,
-          compact: true,
-          padding: const EdgeInsets.all(20),
+        Padding(
+          padding: const EdgeInsets.all(McSpacing.lg),
+          child: Center(
+            child: McLoading(
+              title: l10n.fetchingScores,
+              message: l10n.loadingExamsSubtitle,
+              compact: true,
+            ),
+          ),
         ),
       ];
     }
@@ -120,10 +127,11 @@ class _ExamCardState extends State<ExamCard> {
     if (errorMessage != null) {
       return [
         Padding(
-          padding: const EdgeInsets.all(20),
-          child: EmptyWidget(
+          padding: const EdgeInsets.all(McSpacing.lg),
+          child: McEmpty.placeholder(
+            card: false,
             title: isNetworkError ? l10n.networkError : l10n.loadFailed,
-            subtitle: resolveErrorMessage(errorMessage!, l10n),
+            description: resolveErrorMessage(errorMessage!, l10n),
             icon: isNetworkError
                 ? CupertinoIcons.wifi_slash
                 : CupertinoIcons.exclamationmark_triangle,
@@ -135,10 +143,11 @@ class _ExamCardState extends State<ExamCard> {
     if (examItems.isEmpty) {
       return [
         Padding(
-          padding: const EdgeInsets.all(20),
-          child: EmptyWidget(
+          padding: const EdgeInsets.all(McSpacing.lg),
+          child: McEmpty.placeholder(
+            card: false,
             title: l10n.empty,
-            subtitle: l10n.noExamsSubtitle,
+            description: l10n.noExamsSubtitle,
             icon: CupertinoIcons.hourglass,
           ),
         ),
@@ -146,7 +155,7 @@ class _ExamCardState extends State<ExamCard> {
     }
 
     // 判断是否为平板布局（宽度大于600）
-    final isTablet = MediaQuery.of(context).size.width > 600;
+    final isTablet = McResponsive.isTablet(context);
     return [
       for (final (index, exam) in examItems.indexed)
         McAnimatedListItem(
@@ -178,7 +187,7 @@ class _ExamCardState extends State<ExamCard> {
                   context: context,
                   builder: (_) => _buildExamTip(exam),
                   showHandle: true,
-                  contentPadding: const EdgeInsets.all(24),
+                  contentPadding: const EdgeInsets.all(McSpacing.xl),
                   scrollable: true,
                   maxHeight: MediaQuery.sizeOf(context).height * 0.6,
                 );
@@ -197,30 +206,27 @@ class _ExamCardState extends State<ExamCard> {
       mainAxisSize: MainAxisSize.min,
       children: [
         ModalHeader(title: exam.title),
-        ModalInfoRow(
-          icon: CupertinoIcons.clock,
-          label: l10n.examTime,
-          content: exam.time,
-          color: colors.success,
+        McSection(
+          children: [
+            McListTile(
+              leading: Icon(CupertinoIcons.clock, color: colors.success),
+              title: Text(l10n.examTime),
+              subtitle: Text(exam.time),
+            ),
+            if (exam.location.isNotEmpty)
+              McListTile(
+                leading: Icon(CupertinoIcons.placemark, color: colors.warning),
+                title: Text(l10n.examLocation),
+                subtitle: Text(exam.location),
+              ),
+            if (exam.seat.isNotEmpty)
+              McListTile(
+                leading: Icon(CupertinoIcons.calendar, color: colors.danger),
+                title: Text(l10n.seatNumber),
+                subtitle: Text(exam.seat),
+              ),
+          ],
         ),
-        if (exam.location.isNotEmpty) ...[
-          const ModalSpacing(),
-          ModalInfoRow(
-            icon: CupertinoIcons.placemark,
-            label: l10n.examLocation,
-            content: exam.location,
-            color: colors.warning,
-          ),
-        ],
-        if (exam.seat.isNotEmpty) ...[
-          const ModalSpacing(),
-          ModalInfoRow(
-            icon: CupertinoIcons.calendar,
-            label: l10n.seatNumber,
-            content: exam.seat,
-            color: colors.danger,
-          ),
-        ],
       ],
     );
   }

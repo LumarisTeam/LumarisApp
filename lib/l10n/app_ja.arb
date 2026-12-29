@@ -403,8 +403,6 @@
   "apiMfaMethodUnsupported": "選択した認証方式はこのアプリケーションではサポートされていません。",
   "apiMfaUnavailable": "二段階認証は一時的に利用できません。しばらくしてから再試行してください。",
 
-  "loadingDefaultTitle": "データ同期中",
-  "loadingDefaultSubtitle": "低速ネットワークでは数秒かかる場合があります",
   "errorOccurred": "エラーが発生しました",
   "retry": "再試行",
   "loadFailed": "読み込み失敗",

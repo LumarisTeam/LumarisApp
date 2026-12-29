@@ -141,9 +141,9 @@ class _SchedulePersonalizationPageState
       styleStore: styleStore,
     );
 
-    return Scaffold(
-      appBar: McAppBar(title: l10n.schedulePersonalization),
-      body: SafeArea(
+    return McPageScaffold.builder(
+      title: l10n.schedulePersonalization,
+      bodyBuilder: (context, mediaPadding) => SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
             final isWide =
@@ -158,14 +158,24 @@ class _SchedulePersonalizationPageState
                   Expanded(
                     flex: 2,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
+                      padding: const EdgeInsets.fromLTRB(
+                        McSpacing.md,
+                        McSpacing.md,
+                        McSpacing.xs,
+                        McSpacing.md,
+                      ),
                       child: preview,
                     ),
                   ),
                   Expanded(
                     flex: 3,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 16, 16, 16),
+                      padding: const EdgeInsets.fromLTRB(
+                        McSpacing.xs,
+                        McSpacing.md,
+                        McSpacing.md,
+                        McSpacing.md,
+                      ),
                       child: panel,
                     ),
                   ),
@@ -178,13 +188,23 @@ class _SchedulePersonalizationPageState
                 SizedBox(
                   height: constraints.maxHeight * 0.45,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    padding: const EdgeInsets.fromLTRB(
+                      McSpacing.md,
+                      McSpacing.xs,
+                      McSpacing.md,
+                      McSpacing.xs,
+                    ),
                     child: preview,
                   ),
                 ),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(
+                      McSpacing.md,
+                      0,
+                      McSpacing.md,
+                      0,
+                    ),
                     child: panel,
                   ),
                 ),
@@ -205,7 +225,7 @@ class _SchedulePersonalizationPageState
     final l10n = context.l10n;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 32),
+      padding: const EdgeInsets.only(bottom: McSpacing.xxl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -217,7 +237,7 @@ class _SchedulePersonalizationPageState
               style: TextStyle(color: context.mc.colors.danger),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
 
           // 界面显示
           McSection(
@@ -247,7 +267,7 @@ class _SchedulePersonalizationPageState
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
 
           // 网格尺寸
           McSection(
@@ -279,7 +299,7 @@ class _SchedulePersonalizationPageState
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
 
           // 课程块配置
           McSection(
@@ -360,7 +380,7 @@ class _SchedulePersonalizationPageState
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
 
           // 颜色方案
           McSectionHeader(title: Text(l10n.sectionColorScheme)),
@@ -369,7 +389,7 @@ class _SchedulePersonalizationPageState
             isDarkPool: false,
             title: l10n.lightColorPool,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: McSpacing.sm),
           ScheduleColorPoolCard(
             key: const ValueKey('schedule-color-pool-card-dark'),
             isDarkPool: true,
@@ -456,12 +476,15 @@ class _SchedulePersonalizationPageState
   ) {
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: McSpacing.md,
+        vertical: McSpacing.sm,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.borderStyle, style: const TextStyle(fontSize: 17)),
-          const SizedBox(height: 8),
+          Text(l10n.borderStyle, style: McTextStyles.navTitle(context)),
+          const SizedBox(height: McSpacing.xs),
           McSegmentedControl<ScheduleBorderStyle>(
             groupValue: value,
             onValueChanged: (next) {
@@ -469,15 +492,15 @@ class _SchedulePersonalizationPageState
             },
             children: {
               ScheduleBorderStyle.none: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: const EdgeInsets.symmetric(horizontal: McSpacing.xs),
                 child: Text(l10n.borderStyleNone),
               ),
               ScheduleBorderStyle.solid: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: const EdgeInsets.symmetric(horizontal: McSpacing.xs),
                 child: Text(l10n.borderStyleSolid),
               ),
               ScheduleBorderStyle.dashed: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: const EdgeInsets.symmetric(horizontal: McSpacing.xs),
                 child: Text(l10n.borderStyleDashed),
               ),
             },
@@ -610,12 +633,11 @@ class _CommitSliderState extends State<_CommitSlider> {
             Text(
               '${_format(widget.min)} – ${_format(widget.max)}',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12,
-                color: context.mc.colors.secondaryLabel,
-              ),
+              style: McTextStyles.label(
+                context,
+              ).copyWith(color: context.mc.colors.secondaryLabel),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: McSpacing.sm),
             McField.text(
               controller: controller,
               keyboardType: const TextInputType.numberWithOptions(
@@ -644,20 +666,30 @@ class _CommitSliderState extends State<_CommitSlider> {
   Widget build(BuildContext context) {
     final colors = context.mc.colors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: const EdgeInsets.fromLTRB(
+        McSpacing.md,
+        McSpacing.xs,
+        McSpacing.md,
+        McSpacing.xxs,
+      ),
       child: Column(
         children: [
           Row(
             children: [
               Expanded(
-                child: Text(widget.label, style: const TextStyle(fontSize: 17)),
+                child: Text(
+                  widget.label,
+                  style: McTextStyles.navTitle(context),
+                ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: McSpacing.sm),
               GestureDetector(
                 onTap: _showInputDialog,
                 child: Text(
                   _format(_value),
-                  style: TextStyle(fontSize: 17, color: colors.primary),
+                  style: McTextStyles.navTitle(
+                    context,
+                  ).copyWith(color: colors.primary),
                 ),
               ),
             ],

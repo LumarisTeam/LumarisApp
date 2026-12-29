@@ -9,7 +9,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/extensions/localization_extensions.dart';
 import '../../features/education/models/info_model.dart';
 
-const EdgeInsets _cardPadding = EdgeInsets.fromLTRB(16, 16, 16, 12);
+const EdgeInsets _cardPadding = EdgeInsets.fromLTRB(
+  McSpacing.md,
+  McSpacing.md,
+  McSpacing.md,
+  McSpacing.sm,
+);
 const double _progressSize = 53;
 const double _detailRowHeight = 36;
 
@@ -42,7 +47,7 @@ class StudyCreditCard extends StatelessWidget {
             total: data.total,
             showChevron: onPressed != null,
           ),
-          if (data.other.isNotEmpty) const SizedBox(height: 12),
+          if (data.other.isNotEmpty) const SizedBox(height: McSpacing.sm),
           for (final TotalData credit in data.other) _CreditRow(credit: credit),
         ],
       ),
@@ -83,7 +88,7 @@ class StudyCreditHeader extends StatelessWidget {
               Row(
                 children: [
                   Icon(CupertinoIcons.book, size: 20, color: tokens.primary),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: McSpacing.xs),
                   Flexible(
                     child: Semantics(
                       header: true,
@@ -100,7 +105,7 @@ class StudyCreditHeader extends StatelessWidget {
                     ),
                   ),
                   if (showChevron) ...[
-                    const SizedBox(width: 4),
+                    const SizedBox(width: McSpacing.xxs),
                     Icon(
                       CupertinoIcons.chevron_forward,
                       size: 14,
@@ -114,7 +119,7 @@ class StudyCreditHeader extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: 20),
+        const SizedBox(width: McSpacing.lg),
         ExcludeSemantics(
           child: SizedBox.square(
             dimension: _progressSize,
@@ -183,7 +188,7 @@ class StudyCreditCardSkeleton extends StatelessWidget {
                         child: Row(
                           children: [
                             bar(20, 20),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: McSpacing.xs),
                             Flexible(child: bar(84, titleHeight * 0.6)),
                           ],
                         ),
@@ -199,7 +204,7 @@ class StudyCreditCardSkeleton extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 20),
+                const SizedBox(width: McSpacing.lg),
                 Container(
                   width: _progressSize,
                   height: _progressSize,
@@ -210,7 +215,7 @@ class StudyCreditCardSkeleton extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: McSpacing.sm),
             for (final double width in const [72.0, 64.0, 112.0, 64.0])
               SizedBox(
                 height: detailHeight,
@@ -218,7 +223,7 @@ class StudyCreditCardSkeleton extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Flexible(child: bar(width, scale.scale(15) * 0.72)),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: McSpacing.sm),
                     Flexible(child: bar(46, scale.scale(15) * 0.72)),
                   ],
                 ),
@@ -260,7 +265,7 @@ class _CreditRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: _detailRowHeight),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: McSpacing.xs),
           child: OverflowBar(
             alignment: MainAxisAlignment.spaceBetween,
             spacing: 12,

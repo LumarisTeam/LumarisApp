@@ -55,10 +55,9 @@ class EmptyClassroomPage extends ConsumerWidget {
       );
     }
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: McAppBar(title: l10n.emptyClassroomTitle),
-      body: const EmptyClassroomContent(),
+    return McPageScaffold.builder(
+      title: l10n.emptyClassroomTitle,
+      bodyBuilder: (context, mediaPadding) => const EmptyClassroomContent(),
     );
   }
 }
@@ -85,7 +84,7 @@ class EmptyClassroomContent extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _FilterCard(state: state, notifier: notifier),
-              const SizedBox(height: 24),
+              const SizedBox(height: McSpacing.xl),
               _ResultsSection(state: state, notifier: notifier),
             ],
           ),
@@ -108,17 +107,21 @@ class _UnsupportedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.mc.groupedBackground,
-      appBar: McAppBar(title: context.l10n.emptyClassroomTitle),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: McEmpty.placeholder(
-          icon: icon,
-          title: title,
-          description: description,
+    return McPageScaffold(
+      navigationBarStyle: McNavigationBarStyle.compact,
+      title: context.l10n.emptyClassroomTitle,
+      slivers: [
+        McSliverCenter(
+          child: Padding(
+            padding: const EdgeInsets.all(McSpacing.lg),
+            child: McEmpty.placeholder(
+              icon: icon,
+              title: title,
+              description: description,
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -197,7 +200,12 @@ class _FilterCard extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                  padding: const EdgeInsets.fromLTRB(
+                    McSpacing.sm,
+                    0,
+                    McSpacing.sm,
+                    10,
+                  ),
                   child: McDateStrip(
                     dates: dates,
                     selectedDate: selected,
@@ -211,7 +219,12 @@ class _FilterCard extends StatelessWidget {
               value: _periodLabel(context),
               preview: _QuickPeriods(state: state, notifier: notifier),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                padding: const EdgeInsets.fromLTRB(
+                  McSpacing.md,
+                  McSpacing.xxs,
+                  McSpacing.md,
+                  McSpacing.sm,
+                ),
                 child: Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -235,13 +248,15 @@ class _FilterCard extends StatelessWidget {
               child: Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: McSpacing.md,
+                    ),
                     child: Row(
                       children: [
                         Expanded(
                           child: Text(
                             l10n.emptyClassroomMinSeats,
-                            style: const TextStyle(fontSize: 17),
+                            style: McTextStyles.navTitle(context),
                           ),
                         ),
                         Expanded(
@@ -266,7 +281,7 @@ class _FilterCard extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: McSpacing.md),
         McButton.primary(
           expand: true,
           onPressed: state.isLoadingFilters || state.filterError
@@ -325,7 +340,12 @@ class _FilterCard extends StatelessWidget {
     final DateTime? result = await showMcBottomSheet<DateTime>(
       context: context,
       maxHeight: 360,
-      contentPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      contentPadding: const EdgeInsets.fromLTRB(
+        McSpacing.md,
+        0,
+        McSpacing.md,
+        McSpacing.md,
+      ),
       builder: (sheetContext) {
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -356,7 +376,7 @@ class _FilterCard extends StatelessWidget {
                     child: Text(context.l10n.cancel),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: McSpacing.sm),
                 Expanded(
                   child: McButton.primary(
                     expand: true,
@@ -390,7 +410,10 @@ class _FieldRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       constraints: const BoxConstraints(minHeight: 48),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: McSpacing.md,
+        vertical: McSpacing.xs,
+      ),
       child: Row(
         children: [
           Expanded(
@@ -398,8 +421,7 @@ class _FieldRow extends StatelessWidget {
             child: Text(
               label,
               // 可展开的行外层是 CupertinoButton，默认会加粗。
-              style: TextStyle(
-                fontSize: 17,
+              style: McTextStyles.navTitle(context).copyWith(
                 fontWeight: FontWeight.w400,
                 color: context.mc.foreground,
               ),
@@ -411,14 +433,13 @@ class _FieldRow extends StatelessWidget {
               child: Text(
                 value,
                 textAlign: TextAlign.end,
-                style: TextStyle(
-                  fontSize: 17,
+                style: McTextStyles.navTitle(context).copyWith(
                   fontWeight: FontWeight.w400,
                   color: context.mc.secondaryLabel,
                 ),
               ),
             ),
-          const SizedBox(width: 8),
+          const SizedBox(width: McSpacing.xs),
           Icon(icon, size: 16, color: context.mc.tertiaryLabel),
         ],
       ),
@@ -462,7 +483,12 @@ class _DisclosureState extends State<_Disclosure> {
       ),
       if (widget.preview case final preview?)
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          padding: const EdgeInsets.fromLTRB(
+            McSpacing.md,
+            0,
+            McSpacing.md,
+            McSpacing.sm,
+          ),
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: preview,
@@ -549,7 +575,10 @@ class _UnitChip extends StatelessWidget {
           duration: MediaQuery.disableAnimationsOf(context)
               ? Duration.zero
               : McMotion.standard,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: McSpacing.sm,
+            vertical: McSpacing.xs,
+          ),
           decoration: ShapeDecoration(
             color: selected ? colors.primarySoft : colors.surfaceRaised,
             shape: McSmoothCorners.shape(
@@ -565,8 +594,7 @@ class _UnitChip extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: McTextStyles.footnote(context).copyWith(
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     color: selected ? colors.primary : colors.foreground,
                   ),
@@ -671,7 +699,7 @@ class _ResultsSection extends StatelessWidget {
 
     if (state.results.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
+        padding: const EdgeInsets.symmetric(vertical: McSpacing.xl),
         child: McEmpty.placeholder(
           icon: CupertinoIcons.search,
           title: l10n.emptyClassroomNoResult,
@@ -781,17 +809,22 @@ class _BuildingResultsState extends State<_BuildingResults> {
 
   Widget _room(BuildContext context, FreeRoom room) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: McSpacing.md,
+        vertical: McSpacing.sm,
+      ),
       child: Row(
         children: [
           Expanded(
             flex: 2,
             child: Text(
               room.name,
-              style: TextStyle(fontSize: 17, color: context.mc.colors.primary),
+              style: McTextStyles.navTitle(
+                context,
+              ).copyWith(color: context.mc.colors.primary),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: McSpacing.xs),
           Expanded(
             flex: 3,
             child: Text(

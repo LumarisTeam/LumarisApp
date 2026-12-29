@@ -83,28 +83,20 @@ class _ScheduleSettingPageState extends ConsumerState<ScheduleSettingPage>
         (school?.supports(Feature.timetable) ?? false);
     final canEdit = school?.supports(Feature.timetable) ?? false;
 
-    final mediaPadding = MediaQuery.paddingOf(context);
-
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: McAppBar(title: l10n.scheduleSettingsTitle),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          16.0,
-          mediaPadding.top + kToolbarHeight + 16.0,
-          16.0,
-          mediaPadding.bottom + 16.0,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 24,
-          children: [
-            if (!isDesktop && canSyncCalendar)
-              const UserKeysPanel(calendar: true),
-            if (canEdit) _buildManagementSection(context, colors),
-            if (_ignores.isNotEmpty) _buildIgnoreCourseSection(context),
-          ],
-        ),
+    return McPageScaffold(
+      navigationBarStyle: McNavigationBarStyle.compact,
+      title: l10n.scheduleSettingsTitle,
+      padding: const EdgeInsets.all(McSpacing.md),
+      maxContentWidth: McResponsive.formMaxWidth(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: McSpacing.xl,
+        children: [
+          if (!isDesktop && canSyncCalendar)
+            const UserKeysPanel(calendar: true),
+          if (canEdit) _buildManagementSection(context, colors),
+          if (_ignores.isNotEmpty) _buildIgnoreCourseSection(context),
+        ],
       ),
     );
   }

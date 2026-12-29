@@ -1,5 +1,4 @@
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoIcons, CupertinoActivityIndicator;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -76,7 +75,7 @@ class _ProgramCompletionPageState extends ConsumerState<ProgramCompletionPage> {
         tooltip: modules.isLoading ? l10n.refreshingData : l10n.refreshData,
         onPressed: modules.isLoading ? null : () => ref.invalidate(provider),
         icon: modules.isLoading
-            ? const CupertinoActivityIndicator()
+            ? const McLoading(compact: true)
             : const Icon(CupertinoIcons.arrow_clockwise),
       ),
       child: Column(

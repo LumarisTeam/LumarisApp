@@ -100,8 +100,7 @@ class WeekdayHeader extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           monthStr,
-                          style: TextStyle(
-                            fontSize: 13,
+                          style: McTextStyles.footnote(context).copyWith(
                             fontWeight: FontWeight.w600,
                             color: textColor ?? colors.secondaryLabel,
                           ),
@@ -139,7 +138,7 @@ class WeekdayHeader extends StatelessWidget {
                         ),
                       ),
                       if (showDateBubble) ...[
-                        const SizedBox(height: 4),
+                        const SizedBox(height: McSpacing.xxs),
                         // 日期
                         Container(
                           width: 28,

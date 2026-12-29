@@ -298,38 +298,48 @@ class _WarehouseImportWebViewPageState
     final l10n = context.l10n;
     final colors = context.mc.colors;
 
-    return Scaffold(
-      appBar: McAppBar(title: widget.args.schoolName),
-      body: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            color: colors.primary.withValues(alpha: 0.08),
-            child: Text(
-              l10n.warehouseImportHint,
-              style: TextStyle(fontSize: 13, color: colors.primary),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          Expanded(child: _buildBody(l10n)),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: McButton.primary(
-              expand: true,
-              loading: _isImporting,
-              onPressed: _pageReady && !_hasPreparationError
-                  ? _startImport
-                  : null,
-              icon: const Icon(CupertinoIcons.arrow_down_to_line),
+    return McPageScaffold.builder(
+      title: widget.args.schoolName,
+      bodyBuilder: (context, mediaPadding) => SafeArea(
+        bottom: false,
+        left: false,
+        right: false,
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: McSpacing.md,
+                vertical: 10,
+              ),
+              color: colors.primary.withValues(alpha: 0.08),
               child: Text(
-                _isImporting
-                    ? l10n.warehouseImportInProgress
-                    : l10n.startImport,
+                l10n.warehouseImportHint,
+                style: McTextStyles.footnote(
+                  context,
+                ).copyWith(color: colors.primary),
+                textAlign: TextAlign.center,
               ),
             ),
-          ),
-        ],
+            Expanded(child: _buildBody(l10n)),
+            Padding(
+              padding: const EdgeInsets.all(McSpacing.md),
+              child: McButton.primary(
+                expand: true,
+                loading: _isImporting,
+                onPressed: _pageReady && !_hasPreparationError
+                    ? _startImport
+                    : null,
+                icon: const Icon(CupertinoIcons.arrow_down_to_line),
+                child: Text(
+                  _isImporting
+                      ? l10n.warehouseImportInProgress
+                      : l10n.startImport,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -342,7 +352,7 @@ class _WarehouseImportWebViewPageState
     if (_hasPreparationError) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(McSpacing.xl),
           child: McEmpty.retry(
             card: false,
             icon: CupertinoIcons.exclamationmark_circle,
@@ -469,10 +479,9 @@ class _WebViewImportHost implements WarehouseImportHost {
                   const SizedBox(height: 6),
                   Text(
                     error,
-                    style: TextStyle(
-                      color: context.mc.colors.danger,
-                      fontSize: 13,
-                    ),
+                    style: McTextStyles.footnote(
+                      context,
+                    ).copyWith(color: context.mc.colors.danger),
                   ),
                 ],
               ],
@@ -511,13 +520,17 @@ class _WebViewImportHost implements WarehouseImportHost {
           shrinkWrap: true,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              padding: const EdgeInsets.fromLTRB(
+                McSpacing.md,
+                McSpacing.xxs,
+                McSpacing.md,
+                McSpacing.sm,
+              ),
               child: Text(
                 title,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: McTextStyles.navTitle(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
               ),
             ),
             McSection(
@@ -534,7 +547,7 @@ class _WebViewImportHost implements WarehouseImportHost {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.symmetric(vertical: McSpacing.md),
               child: McButton.secondary(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(l10n.cancel),

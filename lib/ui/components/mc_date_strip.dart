@@ -61,7 +61,7 @@ class McDateStrip extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
-                            vertical: 8,
+                            vertical: McSpacing.xs,
                           ),
                           child: ExcludeSemantics(
                             child: Column(
@@ -70,11 +70,10 @@ class McDateStrip extends StatelessWidget {
                               children: [
                                 Text(
                                   title,
-                                  style: TextStyle(
+                                  style: McTextStyles.muted(context).copyWith(
                                     color: selected
                                         ? m.foreground
                                         : m.secondaryLabel,
-                                    fontSize: 14,
                                     fontWeight: selected
                                         ? FontWeight.w700
                                         : FontWeight.w500,

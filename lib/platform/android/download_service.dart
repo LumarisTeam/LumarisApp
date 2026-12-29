@@ -178,8 +178,8 @@ class UpdateManager {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const CupertinoActivityIndicator(radius: 14),
-              const SizedBox(height: 16),
+              const McLoading(),
+              const SizedBox(height: McSpacing.md),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -188,13 +188,12 @@ class UpdateManager {
                 ],
               ),
               if (downloadProgress.speedText.isNotEmpty) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: McSpacing.xs),
                 Text(
                   downloadProgress.speedText,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: context.mc.colors.secondaryLabel,
-                  ),
+                  style: McTextStyles.label(
+                    context,
+                  ).copyWith(color: context.mc.colors.secondaryLabel),
                 ),
               ],
             ],

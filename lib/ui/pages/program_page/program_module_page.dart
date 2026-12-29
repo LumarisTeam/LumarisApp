@@ -130,7 +130,7 @@ class _ProgramModulePageState extends State<ProgramModulePage> {
                     ),
                   ),
                   if (empty)
-                    SliverToBoxAdapter(
+                    McSliverCenter(
                       child: McEmpty.placeholder(
                         icon: CupertinoIcons.checkmark_circle,
                         title: context.l10n.creditTargetMet,
@@ -173,8 +173,7 @@ class _ModuleHeader extends StatelessWidget {
                   header: true,
                   child: Text(
                     module.name,
-                    style: TextStyle(
-                      fontSize: 17,
+                    style: McTextStyles.navTitle(context).copyWith(
                       height: 22 / 17,
                       fontWeight: FontWeight.w600,
                       color: context.mc.foreground,
@@ -231,7 +230,7 @@ class ProgramCourseTile extends StatelessWidget {
 
     return McListTile(
       leading: AuditDot(status),
-      title: Text(course.name, style: const TextStyle(fontSize: 16)),
+      title: Text(course.name, style: McTextStyles.callout(context)),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -271,7 +270,9 @@ class ProgramCourseTile extends StatelessWidget {
           else if (gp != null)
             Text(
               l10n.gpaLabel(gp),
-              style: TextStyle(fontSize: 13, color: m.secondaryLabel),
+              style: McTextStyles.footnote(
+                context,
+              ).copyWith(color: m.secondaryLabel),
             ),
         ],
       ),

@@ -133,18 +133,16 @@ class _ReservationPageState extends State<ReservationPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: McAppBar(
-      title: widget.action.title(context.l10n),
-      actions: [
-        IconButton(
-          tooltip: context.l10n.protocolOpenInBrowser,
-          icon: const Icon(CupertinoIcons.compass),
-          onPressed: _openBrowser,
-        ),
-      ],
-    ),
-    body: SafeArea(
+  Widget build(BuildContext context) => McPageScaffold.builder(
+    title: widget.action.title(context.l10n),
+    actions: [
+      IconButton(
+        tooltip: context.l10n.protocolOpenInBrowser,
+        icon: const Icon(CupertinoIcons.compass),
+        onPressed: _openBrowser,
+      ),
+    ],
+    bodyBuilder: (context, mediaPadding) => SafeArea(
       child: _failed
           ? Center(
               child: McButton.secondary(

@@ -275,12 +275,10 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
     final destinations = _buildDestinations(context);
     final primaryItems = _buildPrimaryNavigationItems(context);
 
-    final screenWidth = MediaQuery.of(context).size.width;
     // 判断设备类型
     final isDesktop = PlatformUtils.isDesktop;
 
-    // 平板判断：宽度 > 600 且不是桌面平台
-    final isTablet = screenWidth > 600 && !isDesktop;
+    final isTablet = McResponsive.isTablet(context) && !isDesktop;
 
     late final Widget shell;
 
@@ -302,9 +300,8 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
       );
     } else {
       // 手机 - 在四个主页面显示悬浮胶囊底栏，内容延伸至底栏后方。
-      shell = Scaffold(
-        extendBody: showBottomNav,
-        body: routedChild,
+      shell = McPageScaffold.builder(
+        bodyBuilder: (context, safePadding) => routedChild,
         bottomNavigationBar: showBottomNav
             ? McBottomBar(
                 items: primaryItems,

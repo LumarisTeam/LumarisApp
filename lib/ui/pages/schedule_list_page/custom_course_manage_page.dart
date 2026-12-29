@@ -3,7 +3,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ios_club_app/ui/components/loading_state_view.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 
 import 'package:ios_club_app/features/education/models/course_model.dart';
@@ -159,176 +158,177 @@ class _CustomCourseManagePageState
     final l10n = context.l10n;
     final colors = context.mc.colors;
     final primaryColor = Theme.of(context).colorScheme.primary;
-    return Scaffold(
-      appBar: McAppBar(
-        titleWidget: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return McPageScaffold.builder(
+      titleWidget: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Text(
+              l10n.customCourses,
+              style: McTextStyles.sectionTitle(
+                context,
+              ).copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
+          if (customCourses.isNotEmpty)
             Center(
               child: Text(
-                l10n.customCourses,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
+                l10n.customCoursesCount(customCourses.length),
+                style: McTextStyles.footnote(context).copyWith(
+                  color: colors.secondaryLabel,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
-            if (customCourses.isNotEmpty)
-              Center(
-                child: Text(
-                  l10n.customCoursesCount(customCourses.length),
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: colors.secondaryLabel,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(CupertinoIcons.add),
-            onPressed: _showAddCourseDialog,
-            tooltip: l10n.addCourse,
-          ),
         ],
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: isLoading
-                ? Center(
-                    child: LoadingStateView(
-                      title: l10n.readingCustomCourses,
-                      subtitle: l10n.readingCustomCoursesSubtitle,
-                    ),
-                  )
-                : customCourses.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            color: primaryColor.withValues(alpha: 0.1),
-                            borderRadius: McRadii.cardBorder,
-                          ),
-                          child: Icon(
-                            CupertinoIcons.calendar_badge_plus,
-                            size: 48,
-                            color: primaryColor,
-                          ),
+      actions: [
+        IconButton(
+          icon: const Icon(CupertinoIcons.add),
+          onPressed: _showAddCourseDialog,
+          tooltip: l10n.addCourse,
+        ),
+      ],
+      bodyBuilder: (context, mediaPadding) => SafeArea(
+        bottom: false,
+        left: false,
+        right: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: isLoading
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(McSpacing.xl),
+                        child: McLoading(
+                          title: l10n.readingCustomCourses,
+                          message: l10n.readingCustomCoursesSubtitle,
                         ),
-                        const SizedBox(height: 24),
-                        Text(
-                          l10n.noCustomCourses,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
+                      ),
+                    )
+                  : customCourses.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(McSpacing.xl),
+                            decoration: BoxDecoration(
+                              color: primaryColor.withValues(alpha: 0.1),
+                              borderRadius: McRadii.cardBorder,
+                            ),
+                            child: Icon(
+                              CupertinoIcons.calendar_badge_plus,
+                              size: 48,
+                              color: primaryColor,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.noCustomCoursesSubtitle,
-                          style: TextStyle(
-                            fontSize: 15,
-                            color: colors.secondaryLabel,
+                          const SizedBox(height: McSpacing.xl),
+                          Text(
+                            l10n.noCustomCourses,
+                            style: McTextStyles.sectionTitle(
+                              context,
+                            ).copyWith(fontWeight: FontWeight.w600),
                           ),
-                        ),
-                      ],
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: customCourses.length,
-                    itemBuilder: (context, index) {
-                      final course = customCourses[index];
-                      return McCard.elevated(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.all(16),
-                        onPressed: () {
-                          _showEditCourseDialog(course);
-                        },
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    course.courseName,
-                                    style: const TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w600,
+                          const SizedBox(height: McSpacing.xs),
+                          Text(
+                            l10n.noCustomCoursesSubtitle,
+                            style: McTextStyles.subhead(
+                              context,
+                            ).copyWith(color: colors.secondaryLabel),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(McSpacing.md),
+                      itemCount: customCourses.length,
+                      itemBuilder: (context, index) {
+                        final course = customCourses[index];
+                        return McCard.elevated(
+                          margin: const EdgeInsets.only(bottom: McSpacing.sm),
+                          padding: const EdgeInsets.all(McSpacing.md),
+                          onPressed: () {
+                            _showEditCourseDialog(course);
+                          },
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      course.courseName,
+                                      style: McTextStyles.navTitle(
+                                        context,
+                                      ).copyWith(fontWeight: FontWeight.w600),
                                     ),
+                                    const SizedBox(height: McSpacing.sm),
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: [
+                                        _buildInfoChip(
+                                          CupertinoIcons.placemark,
+                                          course.room.isEmpty
+                                              ? l10n.noLocation
+                                              : course.room,
+                                          colors.primary,
+                                        ),
+                                        _buildInfoChip(
+                                          CupertinoIcons.clock,
+                                          _formatCourseTime(course),
+                                          colors.success,
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: McSpacing.sm),
+                              McPopoverMenu<String>(
+                                showCheckmark: false,
+                                items: <McPopoverMenuItem<String>>[
+                                  McPopoverMenuItem<String>(
+                                    value: 'edit',
+                                    label: l10n.editCourse,
+                                    icon: CupertinoIcons.pencil,
                                   ),
-                                  const SizedBox(height: 12),
-                                  Wrap(
-                                    spacing: 8,
-                                    runSpacing: 8,
-                                    children: [
-                                      _buildInfoChip(
-                                        CupertinoIcons.placemark,
-                                        course.room.isEmpty
-                                            ? l10n.noLocation
-                                            : course.room,
-                                        colors.primary,
-                                      ),
-                                      _buildInfoChip(
-                                        CupertinoIcons.clock,
-                                        _formatCourseTime(course),
-                                        colors.success,
-                                      ),
-                                    ],
+                                  McPopoverMenuItem<String>(
+                                    value: 'delete',
+                                    label: l10n.deleteCourse,
+                                    icon: CupertinoIcons.trash,
+                                    isDestructive: true,
                                   ),
                                 ],
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            McPopoverMenu<String>(
-                              showCheckmark: false,
-                              items: <McPopoverMenuItem<String>>[
-                                McPopoverMenuItem<String>(
-                                  value: 'edit',
-                                  label: l10n.editCourse,
-                                  icon: CupertinoIcons.pencil,
-                                ),
-                                McPopoverMenuItem<String>(
-                                  value: 'delete',
-                                  label: l10n.deleteCourse,
-                                  icon: CupertinoIcons.trash,
-                                  isDestructive: true,
-                                ),
-                              ],
-                              onSelected: (String value) {
-                                if (value == 'edit') {
-                                  _showEditCourseDialog(course);
-                                } else if (value == 'delete') {
-                                  _deleteCourse(course);
-                                }
-                              },
-                              child: Tooltip(
-                                message: l10n.moreFunctions,
-                                child: SizedBox(
-                                  width: 40,
-                                  height: 40,
-                                  child: Icon(
-                                    CupertinoIcons.ellipsis_circle,
-                                    size: 19,
-                                    color: colors.secondaryLabel,
+                                onSelected: (String value) {
+                                  if (value == 'edit') {
+                                    _showEditCourseDialog(course);
+                                  } else if (value == 'delete') {
+                                    _deleteCourse(course);
+                                  }
+                                },
+                                child: Tooltip(
+                                  message: l10n.moreFunctions,
+                                  child: SizedBox(
+                                    width: 40,
+                                    height: 40,
+                                    child: Icon(
+                                      CupertinoIcons.ellipsis_circle,
+                                      size: 19,
+                                      color: colors.secondaryLabel,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-          ),
-        ],
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -344,14 +344,12 @@ class _CustomCourseManagePageState
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 14, color: color),
-          const SizedBox(width: 4),
+          const SizedBox(width: McSpacing.xxs),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 13,
-              color: color,
-              fontWeight: FontWeight.w500,
-            ),
+            style: McTextStyles.footnote(
+              context,
+            ).copyWith(color: color, fontWeight: FontWeight.w500),
           ),
         ],
       ),
@@ -551,7 +549,9 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                 children: [
                   McButton.ghost(
                     size: McButtonSize.large,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: McSpacing.md,
+                    ),
                     onPressed: () => Navigator.pop(context),
                     child: Text(l10n.cancel),
                   ),
@@ -559,17 +559,18 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                     child: Text(
                       widget.course == null ? l10n.addCourse : l10n.editCourse,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: McTextStyles.navTitle(
+                        context,
+                      ).copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
                   ValueListenableBuilder<TextEditingValue>(
                     valueListenable: _courseNameController,
                     builder: (_, value, _) => McButton.ghost(
                       size: McButtonSize.large,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: McSpacing.md,
+                      ),
                       onPressed: value.text.trim().isEmpty ? null : _save,
                       child: Text(
                         l10n.save,
@@ -585,7 +586,12 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                   primary: phone,
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                  padding: const EdgeInsets.fromLTRB(
+                    McSpacing.md,
+                    McSpacing.sm,
+                    McSpacing.md,
+                    McSpacing.xl,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -613,7 +619,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: McSpacing.xl),
                       McFormSection(
                         children: [
                           _picker(
@@ -645,7 +651,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: McSpacing.xl),
                       McFormSection(
                         header: Text(l10n.courseWeeks),
                         children: [_weekGrid()],
@@ -664,7 +670,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
   Widget _weekGrid() {
     final double cellWidth = MediaQuery.textScalerOf(context).scale(16) * 3;
     return Padding(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(McSpacing.xs),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final int columns = (constraints.maxWidth / cellWidth).floor().clamp(
@@ -703,15 +709,14 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
           child: Container(
             constraints: const BoxConstraints(minHeight: 36),
             alignment: Alignment.center,
-            margin: const EdgeInsets.all(4),
+            margin: const EdgeInsets.all(McSpacing.xxs),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
               color: selected ? accent.withValues(alpha: 0.13) : null,
             ),
             child: Text(
               '$week',
-              style: TextStyle(
-                fontSize: 16,
+              style: McTextStyles.callout(context).copyWith(
                 fontWeight: FontWeight.w600,
                 color: selected ? accent : context.mc.colors.secondaryLabel,
               ),

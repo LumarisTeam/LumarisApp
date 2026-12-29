@@ -2325,18 +2325,6 @@ abstract class AppLocalizations {
   ///
   ///
   /// In zh, this message translates to:
-  /// **'正在同步数据'**
-  String get loadingDefaultTitle;
-
-  ///
-  ///
-  /// In zh, this message translates to:
-  /// **'网络较慢时可能需要几秒，请稍等一下'**
-  String get loadingDefaultSubtitle;
-
-  ///
-  ///
-  /// In zh, this message translates to:
   /// **'出错了'**
   String get errorOccurred;
 

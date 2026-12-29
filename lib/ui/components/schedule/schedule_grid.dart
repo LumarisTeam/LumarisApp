@@ -171,7 +171,7 @@ class ScheduleGrid extends StatelessWidget {
     BuildContext context,
     List<CourseModel> courses,
   ) {
-    final isTablet = MediaQuery.of(context).size.width > 600;
+    final isTablet = McResponsive.isTablet(context);
     final effectiveCellHeight = visualStyle?.cellHeight ?? cellHeight;
     final cornerRadius = visualStyle?.cornerRadius ?? 8;
     final innerPadding = visualStyle?.innerPadding ?? 4;

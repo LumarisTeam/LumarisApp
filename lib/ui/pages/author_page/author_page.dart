@@ -16,18 +16,23 @@ class AuthorPage extends StatelessWidget {
       physics: null,
       title: l10n.aboutAuthor,
       backgroundColor: colors.groupedBackground,
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+      padding: const EdgeInsets.fromLTRB(
+        McSpacing.md,
+        0,
+        McSpacing.md,
+        McSpacing.xxl,
+      ),
       maxContentWidth: 600,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildHeader(context),
-          const SizedBox(height: 32),
+          const SizedBox(height: McSpacing.xxl),
           _buildTeamSection(context),
-          const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
           McSectionHeader(title: Text(l10n.specialThanks)),
           _buildThanksSection(context),
-          const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
           _buildContactSection(context),
           const SizedBox(height: 48),
           _buildFooter(context),
@@ -41,7 +46,7 @@ class AuthorPage extends StatelessWidget {
     final colors = context.mc.colors;
     return Column(
       children: [
-        const SizedBox(height: 16),
+        const SizedBox(height: McSpacing.md),
         Container(
           width: 100,
           height: 100,
@@ -61,11 +66,10 @@ class AuthorPage extends StatelessWidget {
             child: Image.asset('assets/icon.webp', fit: BoxFit.cover),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: McSpacing.lg),
         Text(
           'Lumaris Team',
-          style: TextStyle(
-            fontSize: 24,
+          style: McTextStyles.title(context).copyWith(
             fontWeight: FontWeight.bold,
             color: colors.label,
             letterSpacing: -0.5,
@@ -75,7 +79,9 @@ class AuthorPage extends StatelessWidget {
         Text(
           l10n.tagline,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 15, color: colors.secondaryLabel),
+          style: McTextStyles.subhead(
+            context,
+          ).copyWith(color: colors.secondaryLabel),
         ),
       ],
     );
@@ -127,25 +133,23 @@ class AuthorPage extends StatelessWidget {
     final l10n = context.l10n;
     final colors = context.mc.colors;
     return McCard.elevated(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(McSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Icon(CupertinoIcons.heart_fill, color: colors.danger, size: 18),
-              const SizedBox(width: 8),
+              const SizedBox(width: McSpacing.xs),
               Text(
                 l10n.thanksTitle,
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: colors.label,
-                ),
+                style: McTextStyles.navTitle(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600, color: colors.label),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: McSpacing.sm),
           Text(
             l10n.thanksContent,
             style: TextStyle(
@@ -206,12 +210,16 @@ class AuthorPage extends StatelessWidget {
       children: [
         Text(
           '© 2026 Lumaris Team',
-          style: TextStyle(fontSize: 13, color: colors.tertiaryLabel),
+          style: McTextStyles.footnote(
+            context,
+          ).copyWith(color: colors.tertiaryLabel),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: McSpacing.xxs),
         Text(
           l10n.madeWithLove,
-          style: TextStyle(fontSize: 12, color: colors.quaternaryLabel),
+          style: McTextStyles.label(
+            context,
+          ).copyWith(color: colors.quaternaryLabel),
         ),
       ],
     );

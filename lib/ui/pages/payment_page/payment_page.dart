@@ -73,29 +73,32 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
     final canPayment = school?.supports(Feature.payment) ?? true;
 
     if (school != null && !canPayment) {
-      return Scaffold(
-        appBar: McAppBar(title: l10n.payment),
-        body: Center(child: Text(l10n.schoolNotSupported)),
+      return McPageScaffold(
+        navigationBarStyle: McNavigationBarStyle.compact,
+        title: l10n.payment,
+        slivers: [
+          McSliverCenter(
+            child: McEmpty.placeholder(
+              card: false,
+              icon: CupertinoIcons.info_circle,
+              title: l10n.schoolNotSupported,
+            ),
+          ),
+        ],
       );
     }
 
-    final mediaPadding = MediaQuery.paddingOf(context);
-    final topInset = mediaPadding.top + kToolbarHeight;
-
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: McAppBar(
-        title: l10n.payment,
-        actions: [
-          IconButton(
-            icon: const Icon(CupertinoIcons.arrow_clockwise),
-            onPressed: payment.isLoading ? null : controller.loadData,
-            tooltip: l10n.refreshData,
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        edgeOffset: topInset,
+    return McPageScaffold.builder(
+      title: l10n.payment,
+      actions: [
+        IconButton(
+          icon: const Icon(CupertinoIcons.arrow_clockwise),
+          onPressed: payment.isLoading ? null : controller.loadData,
+          tooltip: l10n.refreshData,
+        ),
+      ],
+      bodyBuilder: (context, mediaPadding) => RefreshIndicator(
+        edgeOffset: mediaPadding.top,
         onRefresh: controller.loadData,
         child: _buildContent(
           context,
@@ -103,7 +106,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
           controller,
           colors,
           l10n,
-          topInset: topInset,
+          topInset: mediaPadding.top,
           bottomInset: mediaPadding.bottom,
         ),
       ),
@@ -127,56 +130,41 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
       children: [
         _buildBalanceCard(payment, colors, l10n),
         if (payment.hasData) ...[
-          const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
           _buildQrCodeEntry(colors, l10n),
         ],
-        const SizedBox(height: 24),
+        const SizedBox(height: McSpacing.xl),
         if (payment.isLoading) ...[
-          _buildLoadingStatus(context, colors, l10n),
-          const SizedBox(height: 16),
+          _buildLoadingStatus(context, l10n),
+          const SizedBox(height: McSpacing.md),
           if (payment.hasData)
             _buildRecentTransactionsSection(payment, colors, l10n),
         ] else if (payment.errorMessage.isNotEmpty) ...[
           _buildLoginPrompt(colors, l10n),
-          const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
         ] else
           _buildRecentTransactionsSection(payment, colors, l10n),
         _buildSettingsSection(payment, controller, colors, l10n),
-        const SizedBox(height: 32),
+        const SizedBox(height: McSpacing.xxl),
       ],
     );
   }
 
-  Widget _buildLoadingStatus(
-    BuildContext context,
-    McColors colors,
-    AppLocalizations l10n,
-  ) {
+  Widget _buildLoadingStatus(BuildContext context, AppLocalizations l10n) {
     return Semantics(
       liveRegion: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CupertinoActivityIndicator(
-              radius: 8,
-              color: colors.secondaryLabel,
-              animating: !MediaQuery.disableAnimationsOf(context),
-            ),
-            const SizedBox(width: 10),
-            Flexible(
-              child: Text(
-                l10n.paymentLoading,
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.4,
-                  color: colors.secondaryLabel,
-                ),
-              ),
-            ),
-          ],
+        padding: const EdgeInsets.symmetric(
+          horizontal: McSpacing.md,
+          vertical: McSpacing.xs,
         ),
+        child: McMotion.reduceMotionOf(context)
+            ? Text(
+                l10n.paymentLoading,
+                textAlign: TextAlign.center,
+                style: McTextStyles.muted(context),
+              )
+            : McLoading(compact: true, message: l10n.paymentLoading),
       ),
     );
   }
@@ -188,7 +176,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
   ) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(McSpacing.xl),
       decoration: ShapeDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -225,16 +213,14 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
               ),
             ],
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: McSpacing.xxl),
           Text(
             l10n.currentBalance,
-            style: TextStyle(
-              color: colors.onAccent,
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
-            ),
+            style: McTextStyles.callout(
+              context,
+            ).copyWith(color: colors.onAccent, fontWeight: FontWeight.w400),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: McSpacing.xxs),
           Text(
             payment.hasData
                 ? '¥${payment.totalRecharge.toStringAsFixed(2)}'
@@ -246,7 +232,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
               letterSpacing: -1,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: McSpacing.sm),
         ],
       ),
     );
@@ -286,7 +272,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
     }
 
     return McSection(
-      margin: const EdgeInsets.only(bottom: 24),
+      margin: const EdgeInsets.only(bottom: McSpacing.xl),
       header: Text(l10n.recentTransactions),
       children: [
         for (final record in recentRecords)
@@ -306,8 +292,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
       subtitle: Text(date),
       trailing: Text(
         '${isRecharge ? '+' : '-'}${amount.toStringAsFixed(2)}',
-        style: TextStyle(
-          fontSize: 17,
+        style: McTextStyles.navTitle(context).copyWith(
           fontWeight: FontWeight.w600,
           color: isRecharge ? colors.success : colors.label,
         ),
@@ -317,11 +302,14 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
 
   Widget _buildLoginPrompt(McColors colors, AppLocalizations l10n) {
     return McCard.elevated(
-      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
+      padding: const EdgeInsets.symmetric(
+        vertical: 40,
+        horizontal: McSpacing.xl,
+      ),
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(McSpacing.md),
             decoration: BoxDecoration(
               color: colors.tertiaryLabel.withValues(alpha: 0.1),
               shape: BoxShape.circle,
@@ -332,16 +320,20 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
               color: colors.tertiaryLabel,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
           Text(
             l10n.noCardData,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            style: McTextStyles.sectionTitle(
+              context,
+            ).copyWith(fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: McSpacing.xs),
           Text(
             l10n.noCardDataSubtitle,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 15, color: colors.secondaryLabel),
+            style: McTextStyles.subhead(
+              context,
+            ).copyWith(color: colors.secondaryLabel),
           ),
         ],
       ),

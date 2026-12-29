@@ -40,7 +40,12 @@ Future<void> showScheduleColorPicker({
           return Material(
             type: MaterialType.transparency,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+              padding: const EdgeInsets.fromLTRB(
+                McSpacing.xl,
+                McSpacing.xs,
+                McSpacing.xl,
+                McSpacing.xxl,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,17 +55,16 @@ Future<void> showScheduleColorPicker({
                       Expanded(
                         child: Text(
                           title,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: McTextStyles.sectionTitle(
+                            context,
+                          ).copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
                       if (onReset != null)
                         McButton.secondary(
                           size: McButtonSize.medium,
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
+                            horizontal: McSpacing.md,
                             vertical: 13,
                           ),
                           onPressed: () {
@@ -71,7 +75,7 @@ Future<void> showScheduleColorPicker({
                         ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: McSpacing.xs),
                   Container(
                     height: 64,
                     decoration: BoxDecoration(
@@ -83,7 +87,7 @@ Future<void> showScheduleColorPicker({
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: McSpacing.xs),
                   Text(
                     '#$hex',
                     textAlign: TextAlign.center,
@@ -93,7 +97,7 @@ Future<void> showScheduleColorPicker({
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: McSpacing.sm),
                   _PickerSlider(
                     label: 'H',
                     value: hsv.hue,
@@ -148,7 +152,9 @@ class _PickerSlider extends StatelessWidget {
           width: 20,
           child: Text(
             label,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            style: McTextStyles.footnote(
+              context,
+            ).copyWith(fontWeight: FontWeight.w600),
           ),
         ),
         Expanded(

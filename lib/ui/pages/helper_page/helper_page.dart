@@ -1,6 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../core/extensions/localization_extensions.dart';
 import '../../../core/utils/platform_utils.dart';
@@ -12,8 +11,8 @@ class HelperPage extends StatefulWidget {
   State<HelperPage> createState() => _HelperPageState();
 }
 
-class _HelperPageState extends State<HelperPage> with TickerProviderStateMixin {
-  late TabController _tabController;
+class _HelperPageState extends State<HelperPage> {
+  int _selectedIndex = 0;
   late PageController _pageController;
 
   List<String> _getTabs(BuildContext context) => [
@@ -25,17 +24,15 @@ class _HelperPageState extends State<HelperPage> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
     _pageController = PageController();
-
-    // 监听 TabController 变化
-    _tabController.addListener(_handleTabChange);
   }
 
-  void _handleTabChange() {
-    if (!_tabController.indexIsChanging) {
+  void _selectTab(int index) {
+    if (McMotion.reduceMotionOf(context)) {
+      _pageController.jumpToPage(index);
+    } else {
       _pageController.animateToPage(
-        _tabController.index,
+        index,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
@@ -44,44 +41,41 @@ class _HelperPageState extends State<HelperPage> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    _tabController.dispose();
     _pageController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final mediaPadding = MediaQuery.paddingOf(context);
-    final pagePadding = EdgeInsets.fromLTRB(
-      16,
-      mediaPadding.top + kToolbarHeight + 44,
-      16,
-      mediaPadding.bottom + 20,
-    );
-
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: McAppBar(
-        title: context.l10n.help,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(44),
-          child: McTabBar(
-            controller: _tabController,
-            labels: _getTabs(context),
-          ),
+    return McPageScaffold.builder(
+      title: context.l10n.help,
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(44),
+        child: McTabBar.controlled(
+          selectedIndex: _selectedIndex,
+          onSelected: _selectTab,
+          labels: _getTabs(context),
         ),
       ),
-      body: PageView(
-        controller: _pageController,
-        onPageChanged: (index) {
-          _tabController.animateTo(index);
-        },
-        children: [
-          _buildFeaturesPage(pagePadding),
-          _buildInstructionsPage(pagePadding),
-          _buildNotesPage(pagePadding),
-        ],
-      ),
+      bodyBuilder: (context, mediaPadding) {
+        final padding =
+            mediaPadding +
+            const EdgeInsets.fromLTRB(
+              McSpacing.md,
+              0,
+              McSpacing.md,
+              McSpacing.lg,
+            );
+        return PageView(
+          controller: _pageController,
+          onPageChanged: (index) => setState(() => _selectedIndex = index),
+          children: [
+            _buildFeaturesPage(padding),
+            _buildInstructionsPage(padding),
+            _buildNotesPage(padding),
+          ],
+        );
+      },
     );
   }
 
@@ -93,7 +87,7 @@ class _HelperPageState extends State<HelperPage> with TickerProviderStateMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 20),
+          const SizedBox(height: McSpacing.lg),
           McSection(
             children: [
               _buildItem(
@@ -122,7 +116,7 @@ class _HelperPageState extends State<HelperPage> with TickerProviderStateMixin {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
           McSection(
             children: [
               _buildItem(
@@ -139,7 +133,7 @@ class _HelperPageState extends State<HelperPage> with TickerProviderStateMixin {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: McSpacing.xl),
           McSection(
             children: [
               _buildItem(
@@ -191,7 +185,7 @@ class _HelperPageState extends State<HelperPage> with TickerProviderStateMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 20),
+          const SizedBox(height: McSpacing.lg),
           McSection(
             children: [
               _buildItem(
@@ -263,7 +257,7 @@ class _HelperPageState extends State<HelperPage> with TickerProviderStateMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 20),
+          const SizedBox(height: McSpacing.lg),
           McSection(
             children: [
               _buildItem(

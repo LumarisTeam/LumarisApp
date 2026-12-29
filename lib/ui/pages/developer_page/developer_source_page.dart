@@ -127,7 +127,7 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
                 result,
                 refreshDisabled: state.isCollecting,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: McSpacing.sm),
               McSearchField(
                 key: const ValueKey('developer_source_search_field'),
                 controller: _searchController,
@@ -137,10 +137,10 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
                 }),
                 placeholder: l10n.developerSearchHint,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: McSpacing.md),
               if (state.isCollecting)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: McSpacing.xs),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -148,10 +148,9 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
                       const SizedBox(height: 6),
                       Text(
                         l10n.developerRefreshing,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: colors.secondaryLabel,
-                        ),
+                        style: McTextStyles.label(
+                          context,
+                        ).copyWith(color: colors.secondaryLabel),
                       ),
                     ],
                   ),
@@ -159,9 +158,11 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
               if (state.errorMessage != null) ...[
                 Text(
                   '${l10n.developerError}: ${state.errorMessage}',
-                  style: TextStyle(fontSize: 12, color: colors.danger),
+                  style: McTextStyles.label(
+                    context,
+                  ).copyWith(color: colors.danger),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: McSpacing.xs),
               ],
               if (snapshot == null)
                 McEmpty.placeholder(
@@ -207,7 +208,7 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
                     ],
                   ),
                   if (entries.length > visibleEntries.length) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: McSpacing.sm),
                     Center(
                       child: McButton.secondary(
                         key: const ValueKey('developer_load_more_button'),
@@ -269,13 +270,12 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
                     entry: selectedEntry,
                   )
                 : McCard.flat(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(McSpacing.md),
                     child: Text(
                       l10n.developerSelectEntry,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: colors.secondaryLabel,
-                      ),
+                      style: McTextStyles.footnote(
+                        context,
+                      ).copyWith(color: colors.secondaryLabel),
                     ),
                   );
             final bottomPadding = McSpacing.xxl + mediaPadding.bottom;
@@ -432,12 +432,11 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
                   _ => colors.secondaryLabel,
                 },
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: McSpacing.xs),
               Expanded(
                 child: Text(
                   descriptor.id,
-                  style: TextStyle(
-                    fontSize: 12,
+                  style: McTextStyles.label(context).copyWith(
                     fontWeight: FontWeight.w600,
                     color: colors.secondaryLabel,
                   ),
@@ -451,14 +450,13 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: McSpacing.xs),
           for (final row in rows)
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.only(bottom: McSpacing.xxs),
               child: Text(
                 '${row.key}: ${row.value}',
-                style: TextStyle(
-                  fontSize: 12,
+                style: McTextStyles.label(context).copyWith(
                   color: row.key == l10n.developerError
                       ? colors.danger
                       : colors.secondaryLabel,

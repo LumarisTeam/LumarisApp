@@ -174,8 +174,7 @@ class CreditOverviewCard extends StatelessWidget {
               header: true,
               child: Text(
                 title,
-                style: TextStyle(
-                  fontSize: 15,
+                style: McTextStyles.subhead(context).copyWith(
                   fontWeight: FontWeight.w600,
                   color: m.secondaryLabel,
                 ),
@@ -255,7 +254,7 @@ class _Legend extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(label, style: McTextStyles.footnote(context)),
-        const SizedBox(width: 4),
+        const SizedBox(width: McSpacing.xxs),
         Text(
           formatCredits(value),
           style: McTextStyles.footnote(context).copyWith(
@@ -329,7 +328,9 @@ class ModuleTile extends StatelessWidget {
             ),
         ],
       ),
-      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500),
+      style: McTextStyles.navTitle(
+        context,
+      ).copyWith(fontWeight: FontWeight.w500),
     );
     final amount = CreditAmount(credit);
     // 大字号下学分放到名称下面，避免把名称挤成一列。

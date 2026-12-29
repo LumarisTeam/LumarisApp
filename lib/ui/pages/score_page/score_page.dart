@@ -9,8 +9,6 @@ import 'package:ios_club_app/features/education/services/score_service.dart';
 import 'package:ios_club_app/routes/router.dart';
 import 'package:ios_club_app/state/user_store.dart';
 import 'package:ios_club_app/features/education/models/score_model.dart';
-import 'package:ios_club_app/ui/components/empty_widget.dart';
-import 'package:ios_club_app/ui/components/loading_state_view.dart';
 import 'package:ios_club_app/ui/components/modal_components.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
@@ -256,66 +254,61 @@ class _ScorePageState extends ConsumerState<ScorePage>
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.mc.colors;
     final school = ref.watch(schoolStoreProvider).school;
     final canGradeQuery = school?.supports(Feature.gradeQuery) ?? true;
 
     if (school != null && !canGradeQuery) {
-      return Scaffold(
-        extendBodyBehindAppBar: true,
-        appBar: McAppBar(title: context.l10n.scoresAndGpa),
-        body: Center(child: Text(context.l10n.schoolNotSupported)),
+      return McPageScaffold(
+        navigationBarStyle: McNavigationBarStyle.compact,
+        title: context.l10n.scoresAndGpa,
+        slivers: [
+          McSliverCenter(
+            child: McEmpty.placeholder(
+              card: false,
+              icon: CupertinoIcons.info_circle,
+              title: context.l10n.schoolNotSupported,
+            ),
+          ),
+        ],
       );
     }
 
     // 检查是否为游客模式
     if (!ref.watch(userStoreProvider).isLogin) {
-      return Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                CupertinoIcons.exclamationmark_triangle_fill,
-                size: 48,
-                color: colors.secondaryLabel,
-              ),
-              SizedBox(height: 16),
-              Text(
-                context.l10n.notLoggedIn,
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-              SizedBox(height: 8),
-              Text(
-                context.l10n.pleaseLoginFirst,
-                style: TextStyle(fontSize: 16, color: colors.secondaryLabel),
-              ),
-              SizedBox(height: 24),
-              McButton.primary(
-                onPressed: () {
-                  AppRouter.push(AppRoutes.login);
-                },
+      return McPageScaffold(
+        slivers: [
+          McSliverCenter(
+            child: McEmpty.placeholder(
+              card: false,
+              icon: CupertinoIcons.exclamationmark_triangle_fill,
+              title: context.l10n.notLoggedIn,
+              description: context.l10n.pleaseLoginFirst,
+              action: McButton.primary(
+                onPressed: () => AppRouter.push(AppRoutes.login),
                 child: Text(context.l10n.goToLogin),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       );
     }
 
     if (_isLoading) {
-      return Scaffold(
-        body: Center(
-          child: LoadingStateView(
-            title: context.l10n.fetchingScores,
-            subtitle: context.l10n.readingScoresSubtitle,
+      return McPageScaffold.builder(
+        bodyBuilder: (context, mediaPadding) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(McSpacing.xl),
+            child: McLoading(
+              title: context.l10n.fetchingScores,
+              message: context.l10n.readingScoresSubtitle,
+            ),
           ),
         ),
       );
     }
 
-    return Scaffold(
-      body: Column(
+    return McPageScaffold.builder(
+      bodyBuilder: (context, mediaPadding) => Column(
         children: [
           _buildAppBar(),
           _buildStatsCard(),
@@ -340,7 +333,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
             ),
             if (_scope != 0)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: McSpacing.md),
                 child: _buildDropdownSelector(),
               ),
           ],
@@ -382,14 +375,22 @@ class _ScorePageState extends ConsumerState<ScorePage>
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+      padding: const EdgeInsets.symmetric(
+        vertical: McSpacing.xs,
+        horizontal: McSpacing.md,
+      ),
       child: McCard.elevated(
         padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+              padding: const EdgeInsets.fromLTRB(
+                McSpacing.md,
+                14,
+                McSpacing.md,
+                0,
+              ),
               child: Text(
                 _scope == 0
                     ? context.l10n.scoreCumulative
@@ -416,7 +417,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
             ?.supports(Feature.gpaCalculation) ??
         true;
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.all(McSpacing.md),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -468,7 +469,9 @@ class _ScorePageState extends ConsumerState<ScorePage>
         Icon(icon, size: 32, color: color),
         Text(
           value,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+          style: McTextStyles.label(
+            context,
+          ).copyWith(fontWeight: FontWeight.bold),
         ),
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -523,7 +526,10 @@ class _ScorePageState extends ConsumerState<ScorePage>
       onSelected: _handleSelectorChanged,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(
+          horizontal: McSpacing.md,
+          vertical: 14,
+        ),
         decoration: ShapeDecoration(
           color: colors.cardBackground,
           shape: McSmoothCorners.shape(McRadii.navigationBorder),
@@ -534,10 +540,9 @@ class _ScorePageState extends ConsumerState<ScorePage>
               child: Text(
                 _selectorList[_currentIndex],
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: McTextStyles.subhead(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
               ),
             ),
             AnimatedRotation(
@@ -587,7 +592,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
         for (final (index, score) in _scoreList.indexed)
           if (score.list.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(bottom: 24),
+              padding: const EdgeInsets.only(bottom: McSpacing.xl),
               child: _buildScoreGroup(score.list, title: _semesterLabel(index)),
             ),
       ],
@@ -632,20 +637,14 @@ class _ScorePageState extends ConsumerState<ScorePage>
 
   Widget _buildEmptyState() {
     return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        children: [
-          EmptyWidget(
-            title: context.l10n.noScores,
-            subtitle: context.l10n.noScoresSubtitle,
-            icon: CupertinoIcons.book_fill,
-          ),
-          const SizedBox(height: 16),
-          McButton.primary(
-            onPressed: () => refresh(isRefresh: true),
-            child: Text(context.l10n.refreshDataBtn),
-          ),
-        ],
+      padding: const EdgeInsets.all(McSpacing.md),
+      child: McEmpty.retry(
+        card: false,
+        title: context.l10n.noScores,
+        description: context.l10n.noScoresSubtitle,
+        icon: CupertinoIcons.book_fill,
+        retryLabel: context.l10n.refreshDataBtn,
+        onRetry: () => refresh(isRefresh: true),
       ),
     );
   }
@@ -654,7 +653,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.only(top: 16),
+          padding: const EdgeInsets.only(top: McSpacing.md),
           sliver: _buildScoreSliverList(score.list),
         ),
       ],
@@ -696,13 +695,11 @@ class _ScorePageState extends ConsumerState<ScorePage>
         children: [
           Text(
             item.grade,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-              color: colors.label,
-            ),
+            style: McTextStyles.sectionTitle(
+              context,
+            ).copyWith(fontWeight: FontWeight.w600, color: colors.label),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: McSpacing.xs),
           Icon(
             CupertinoIcons.chevron_right,
             size: 18,
@@ -714,7 +711,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
   }
 
   Future<void> _showScoreDetails(ScoreModel score) async {
-    final isTablet = MediaQuery.of(context).size.width > 600;
+    final isTablet = McResponsive.isTablet(context);
     final content = _buildScoreDetailsContent(score, isTablet);
 
     if (isTablet) {
@@ -730,7 +727,10 @@ class _ScorePageState extends ConsumerState<ScorePage>
         content: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxDialogHeight),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+            padding: const EdgeInsets.symmetric(
+              horizontal: McSpacing.lg,
+              vertical: 18,
+            ),
             child: content,
           ),
         ),
@@ -740,7 +740,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
         context: context,
         builder: (_) => content,
         showHandle: true,
-        contentPadding: const EdgeInsets.all(24),
+        contentPadding: const EdgeInsets.all(McSpacing.xl),
         scrollable: true,
         maxHeight: MediaQuery.sizeOf(context).height * 0.6,
       );
@@ -758,7 +758,10 @@ class _ScorePageState extends ConsumerState<ScorePage>
     return SizedBox(
       width: isTablet ? 420 : double.infinity,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        padding: const EdgeInsets.symmetric(
+          horizontal: McSpacing.md,
+          vertical: McSpacing.xs,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -767,34 +770,39 @@ class _ScorePageState extends ConsumerState<ScorePage>
               title: score.name,
               subtitle: score.isMinor ? context.l10n.minorCourse : null,
             ),
-            ModalInfoRow(
-              icon: CupertinoIcons.star_fill,
-              label: context.l10n.courseCreditLabel,
-              content: context.l10n.creditUnit(score.credit),
-              color: colors.yellow,
-            ),
-            const ModalSpacing(),
-            ModalInfoRow(
-              icon: CupertinoIcons.chart_bar_fill,
-              label: context.l10n.courseScoreLabel,
-              content: score.grade,
-              color: colors.danger,
-            ),
-            if (canGpa) ...[
-              const ModalSpacing(),
-              ModalInfoRow(
-                icon: CupertinoIcons.star_circle_fill,
-                label: context.l10n.courseGpaLabel,
-                content: score.gpa,
-                color: colors.success,
-              ),
-            ],
-            const ModalSpacing(),
-            ModalInfoRow(
-              icon: CupertinoIcons.doc_text_fill,
-              label: context.l10n.scoreDetail,
-              content: score.gradeDetail,
-              color: colors.primary,
+            McSection(
+              children: [
+                McListTile(
+                  leading: Icon(CupertinoIcons.star_fill, color: colors.yellow),
+                  title: Text(context.l10n.courseCreditLabel),
+                  subtitle: Text(context.l10n.creditUnit(score.credit)),
+                ),
+                McListTile(
+                  leading: Icon(
+                    CupertinoIcons.chart_bar_fill,
+                    color: colors.danger,
+                  ),
+                  title: Text(context.l10n.courseScoreLabel),
+                  subtitle: Text(score.grade),
+                ),
+                if (canGpa)
+                  McListTile(
+                    leading: Icon(
+                      CupertinoIcons.star_circle_fill,
+                      color: colors.success,
+                    ),
+                    title: Text(context.l10n.courseGpaLabel),
+                    subtitle: Text(score.gpa),
+                  ),
+                McListTile(
+                  leading: Icon(
+                    CupertinoIcons.doc_text_fill,
+                    color: colors.primary,
+                  ),
+                  title: Text(context.l10n.scoreDetail),
+                  subtitle: Text(score.gradeDetail),
+                ),
+              ],
             ),
           ],
         ),

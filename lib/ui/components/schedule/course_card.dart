@@ -68,8 +68,7 @@ class CourseCard extends StatelessWidget {
         backgroundColor ??
         CourseColorManager.generateSoftColor(course.courseName);
     final colors = context.mc.colors;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isTablet = screenWidth > 600;
+    final isTablet = McResponsive.isTablet(context);
 
     // 固定字号增量；字号细节统一交给 fontScale。
     const double addNum = 0.9;

@@ -9,11 +9,11 @@ class UnderMaintenanceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.mc.colors;
-    return Scaffold(
+    return McPageScaffold.builder(
       backgroundColor: colors.groupedBackground,
-      body: SafeArea(
+      bodyBuilder: (context, mediaPadding) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(McSpacing.md),
           child: Column(
             children: [
               const Spacer(flex: 2),
@@ -75,7 +75,7 @@ class ErrorInfo extends StatelessWidget {
                 context,
               ).textTheme.headlineSmall!.copyWith(fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: McSpacing.md),
             Text(description, textAlign: TextAlign.center),
             const SizedBox(height: 16 * 2.5),
             button ??
@@ -84,7 +84,7 @@ class ErrorInfo extends StatelessWidget {
                   onPressed: press,
                   child: Text(btnText ?? context.l10n.back),
                 ),
-            const SizedBox(height: 16),
+            const SizedBox(height: McSpacing.md),
           ],
         ),
       ),

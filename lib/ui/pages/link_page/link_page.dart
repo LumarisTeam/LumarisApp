@@ -12,7 +12,6 @@ import '../../../features/actions/school_actions.dart';
 import '../../../features/education/models/link_model.dart';
 import '../../../state/school_store.dart';
 import '../../../state/user_store.dart';
-import '../../components/loading_state_view.dart';
 
 class LinkPage extends ConsumerStatefulWidget {
   const LinkPage({super.key});
@@ -45,30 +44,49 @@ class _LinkPageState extends ConsumerState<LinkPage> {
           ),
       ],
       bodyBuilder: (context, safePadding) => !isLogin
-          ? _LinkMessage(
-              title: l10n.guestMode,
-              subtitle: l10n.guestModeSubtitle,
+          ? Center(
+              child: McEmpty.placeholder(
+                card: false,
+                icon: CupertinoIcons.lock,
+                title: l10n.guestMode,
+                description: l10n.guestModeSubtitle,
+              ),
             )
           : FutureBuilder<List<CategoryModel>>(
               future: linksFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
-                  return LoadingStateView(
-                    title: l10n.linkLoading,
-                    subtitle: l10n.linkLoadingSubtitle,
+                  return Padding(
+                    padding: const EdgeInsets.all(McSpacing.xl),
+                    child: Center(
+                      child: McLoading(
+                        title: l10n.linkLoading,
+                        message: l10n.linkLoadingSubtitle,
+                      ),
+                    ),
                   );
                 }
                 if (snapshot.hasError) {
-                  return _LinkMessage(title: l10n.loadFailed);
+                  return Center(
+                    child: McEmpty.placeholder(
+                      card: false,
+                      icon: CupertinoIcons.exclamationmark_triangle,
+                      title: l10n.loadFailed,
+                    ),
+                  );
                 }
                 final categories = [
                   for (final category in snapshot.data ?? <CategoryModel>[])
                     if (category.links.isNotEmpty) category,
                 ];
                 if (categories.isEmpty) {
-                  return _LinkMessage(
-                    title: l10n.linkNoData,
-                    subtitle: l10n.linkNoDataSubtitle,
+                  return Center(
+                    child: McEmpty.placeholder(
+                      card: false,
+                      icon: CupertinoIcons.link,
+                      title: l10n.linkNoData,
+                      description: l10n.linkNoDataSubtitle,
+                    ),
                   );
                 }
                 // 横屏时避开刘海。
@@ -89,7 +107,7 @@ class _LinkPageState extends ConsumerState<LinkPage> {
                         ),
                         itemCount: categories.length,
                         itemBuilder: (context, index) => Padding(
-                          padding: const EdgeInsets.only(bottom: 24),
+                          padding: const EdgeInsets.only(bottom: McSpacing.xl),
                           child: ScoreBuilder(categoryList: categories[index]),
                         ),
                       ),
@@ -98,40 +116,6 @@ class _LinkPageState extends ConsumerState<LinkPage> {
                 );
               },
             ),
-    );
-  }
-}
-
-class _LinkMessage extends StatelessWidget {
-  const _LinkMessage({required this.title, this.subtitle = ''});
-
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-            ),
-            if (subtitle.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: context.mc.colors.secondaryLabel),
-              ),
-            ],
-          ],
-        ),
-      ),
     );
   }
 }

@@ -9,8 +9,9 @@ import '../../../features/mcp/services/mcp_config_generator.dart';
 import '../../../features/mcp/services/mcp_probe_service.dart';
 
 /// 等宽文本（配置、诊断信息）的统一样式。
-TextStyle _monoStyle(Color color) =>
-    TextStyle(fontFamily: 'monospace', fontSize: 12, height: 1.5, color: color);
+TextStyle _monoStyle(BuildContext context, Color color) => McTextStyles.label(
+  context,
+).copyWith(fontFamily: 'monospace', height: 1.5, color: color);
 
 /// 服务地址与协议，任何人都可以查看。
 class McpServerSection extends StatelessWidget {
@@ -83,7 +84,7 @@ class _McpPublicConfigSectionState extends State<McpPublicConfigSection> {
       footer: Text(l10n.accessKeysPublicHint),
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(McSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -91,7 +92,7 @@ class _McpPublicConfigSectionState extends State<McpPublicConfigSection> {
                 l10n.mcpConfigSubtitle,
                 style: McTextStyles.footnote(context),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: McSpacing.sm),
               McSegmentedControl<bool>(
                 groupValue: _cli,
                 onValueChanged: (value) => setState(() => _cli = value ?? _cli),
@@ -106,7 +107,7 @@ class _McpPublicConfigSectionState extends State<McpPublicConfigSection> {
                   ),
                 },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: McSpacing.sm),
               ClipRRect(
                 borderRadius: BorderRadius.circular(McRadii.md),
                 child: ColoredBox(
@@ -116,16 +117,16 @@ class _McpPublicConfigSectionState extends State<McpPublicConfigSection> {
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
-                      vertical: 12,
+                      vertical: McSpacing.sm,
                     ),
                     child: SelectableText(
                       config,
-                      style: _monoStyle(colors.label),
+                      style: _monoStyle(context, colors.label),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: McSpacing.sm),
               McButton.secondary(
                 expand: true,
                 icon: const Icon(CupertinoIcons.doc_on_doc),
@@ -254,33 +255,32 @@ class _ProbeResult extends StatelessWidget {
                         McpProbeFailure.protocol ||
                         McpProbeFailure.unexpected => l10n.mcpErrorProtocol,
                       },
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: colors.label,
-                ),
+                style: McTextStyles.muted(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600, color: colors.label),
               ),
             ),
           ],
         ),
         if (detail.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(left: 28, top: 4),
-            child: Text(detail, style: _monoStyle(colors.secondaryLabel)),
-          ),
-        if (failure == null) ...[
-          const SizedBox(height: 12),
-          Text(
-            l10n.mcpToolCount(result.tools.length),
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: colors.label,
+            padding: const EdgeInsets.only(left: 28, top: McSpacing.xxs),
+            child: Text(
+              detail,
+              style: _monoStyle(context, colors.secondaryLabel),
             ),
           ),
+        if (failure == null) ...[
+          const SizedBox(height: McSpacing.sm),
+          Text(
+            l10n.mcpToolCount(result.tools.length),
+            style: McTextStyles.muted(
+              context,
+            ).copyWith(fontWeight: FontWeight.w600, color: colors.label),
+          ),
           for (final tool in result.tools) ...[
-            const SizedBox(height: 8),
-            Text(tool.name, style: _monoStyle(colors.label)),
+            const SizedBox(height: McSpacing.xs),
+            Text(tool.name, style: _monoStyle(context, colors.label)),
             if (tool.description.isNotEmpty)
               Text(tool.description, style: McTextStyles.footnote(context)),
           ],
