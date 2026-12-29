@@ -278,14 +278,33 @@ class _SettingPageState extends ConsumerState<SettingPage> {
     SettingsState settings,
     SettingsStore settingsStore,
   ) {
-    final colors = context.mc.colors;
-
-    return McListTile(
-      leading: Icon(CupertinoIcons.moon_stars, size: 20, color: colors.primary),
-      title: Text(context.l10n.appearance),
-      subtitle: Text(_themeModeLabel(context, settings.themeMode)),
-      showChevron: true,
-      onTap: () => _showThemeModePicker(context, settingsStore),
+    final l10n = context.l10n;
+    return McMenuTile<ThemeMode>(
+      leading: Icon(
+        CupertinoIcons.gear,
+        size: 20,
+        color: context.mc.colors.primary,
+      ),
+      title: Text(l10n.appearance),
+      selectedValue: settings.themeMode,
+      items: [
+        McPopoverMenuItem(
+          value: ThemeMode.system,
+          label: l10n.followSystem,
+          icon: CupertinoIcons.gear,
+        ),
+        McPopoverMenuItem(
+          value: ThemeMode.light,
+          label: l10n.light,
+          icon: CupertinoIcons.sun_max,
+        ),
+        McPopoverMenuItem(
+          value: ThemeMode.dark,
+          label: l10n.dark,
+          icon: CupertinoIcons.moon,
+        ),
+      ],
+      onSelected: settingsStore.setThemeMode,
     );
   }
 
@@ -295,46 +314,26 @@ class _SettingPageState extends ConsumerState<SettingPage> {
     SettingsStore settingsStore,
   ) {
     final colors = context.mc.colors;
-    return McListTile(
-      leading: Icon(CupertinoIcons.paintbrush, size: 20, color: colors.primary),
-      title: Text(context.l10n.appThemeColor),
-      subtitle: Text(_themeColorLabel(context, settings.themeColor)),
-      showChevron: true,
-      onTap: () => _showThemeColorPicker(context, settingsStore),
-    );
-  }
-
-  String _themeColorLabel(BuildContext context, AppThemeColor color) {
     final l10n = context.l10n;
-    return switch (color) {
-      AppThemeColor.blue => l10n.appThemeColorBlue,
-      AppThemeColor.green => l10n.appThemeColorGreen,
-      AppThemeColor.orange => l10n.appThemeColorOrange,
-    };
-  }
-
-  Future<void> _showThemeColorPicker(
-    BuildContext context,
-    SettingsStore settingsStore,
-  ) async {
-    final colors = context.mc.colors;
-    final current = settingsStore.themeColor;
-    final selected = await showMcActionSheet<AppThemeColor>(
-      context: context,
-      title: context.l10n.appThemeColor,
-      options: [
+    return McMenuTile<AppThemeColor>(
+      leading: Icon(CupertinoIcons.paintbrush, size: 20, color: colors.primary),
+      title: Text(l10n.appThemeColor),
+      selectedValue: settings.themeColor,
+      items: [
         for (final color in AppThemeColor.values)
-          McActionSheetOption(
+          McPopoverMenuItem(
             value: color,
-            label: _themeColorLabel(context, color),
+            label: switch (color) {
+              AppThemeColor.blue => l10n.appThemeColorBlue,
+              AppThemeColor.green => l10n.appThemeColorGreen,
+              AppThemeColor.orange => l10n.appThemeColorOrange,
+            },
             icon: CupertinoIcons.circle_fill,
             iconColor: color.colorsFor(colors.brightness).primary,
           ),
       ],
-      selectedValue: current,
-      cancelText: context.l10n.cancel,
+      onSelected: settingsStore.setThemeColor,
     );
-    if (selected != null) await settingsStore.setThemeColor(selected);
   }
 
   Future<void> _syncHomeWidget() async {
@@ -723,42 +722,5 @@ class _SettingPageState extends ConsumerState<SettingPage> {
         ),
       ],
     );
-  }
-
-  Future<void> _showThemeModePicker(
-    BuildContext context,
-    SettingsStore settingsStore,
-  ) async {
-    final l10n = context.l10n;
-    final selected = await showMcActionSheet<ThemeMode>(
-      context: context,
-      title: l10n.appearance,
-      options: [
-        for (final mode in ThemeMode.values)
-          McActionSheetOption(
-            value: mode,
-            label: _themeModeLabel(context, mode),
-          ),
-      ],
-      selectedValue: settingsStore.themeMode,
-      cancelText: l10n.cancel,
-    );
-
-    if (selected != null) {
-      await settingsStore.setThemeMode(selected);
-    }
-  }
-
-  String _themeModeLabel(BuildContext context, ThemeMode themeMode) {
-    final l10n = context.l10n;
-
-    switch (themeMode) {
-      case ThemeMode.system:
-        return l10n.followSystem;
-      case ThemeMode.light:
-        return l10n.light;
-      case ThemeMode.dark:
-        return l10n.dark;
-    }
   }
 }

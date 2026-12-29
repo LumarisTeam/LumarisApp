@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ios_club_app/core/models/tile_configuration.dart';
@@ -25,7 +26,7 @@ import 'package:ios_club_app/state/tile_edit_notifier.dart';
 import 'package:ios_club_app/state/tile_store_providers.dart';
 import 'package:ios_club_app/ui/pages/payment_page/payment_page.dart';
 import 'package:ios_club_app/ui/pages/setting_page/action_page.dart';
-import 'package:ios_club_app/ui/pages/setting_page/home_page_setting.dart';
+import 'package:ios_club_app/ui/pages/setting_page/setting_page.dart';
 
 class _PaymentStore extends PaymentStore {
   @override
@@ -179,35 +180,76 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('should_save_launch_page_when_action_is_selected', (
-    tester,
-  ) async {
-    _configurePhone(tester);
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    await tester.pumpWidget(
-      _app(container, const Scaffold(body: HomePageSetting())),
+  for (final style in McGlassStyle.values) {
+    testWidgets(
+      'should_save_preferences_when_selecting_from_${style.name}_menus',
+      (tester) async {
+        _configurePhone(tester);
+        McGlassTheme.debugLiquidSupportedOverride =
+            style == McGlassStyle.liquid;
+        addTearDown(() => McGlassTheme.debugLiquidSupportedOverride = null);
+        PackageInfo.setMockInitialValues(
+          appName: '光序',
+          packageName: 'ios_club_app',
+          version: '1.0.0',
+          buildNumber: '1',
+          buildSignature: '',
+        );
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        await tester.pumpWidget(_app(container, const SettingPage()));
+        await tester.pumpAndSettle();
+
+        Future<void> openMenu(String title) async {
+          final row = find.text(title);
+          await Scrollable.ensureVisible(tester.element(row), alignment: 0.3);
+          await tester.pumpAndSettle();
+          await tester.tap(row);
+          await tester.pumpAndSettle();
+          expect(find.byType(CupertinoActionSheet), findsNothing);
+          expect(find.byIcon(CupertinoIcons.checkmark), findsOneWidget);
+        }
+
+        Future<void> select(String label) async {
+          await tester.tap(find.text(label));
+          await tester.pumpAndSettle();
+          expect(find.byIcon(CupertinoIcons.checkmark), findsNothing);
+          expect(find.text(label), findsOneWidget);
+        }
+
+        expect(
+          find.byIcon(CupertinoIcons.chevron_up_chevron_down),
+          findsNWidgets(4),
+        );
+        await openMenu('外观');
+        await _savePreview(tester, 'settings-appearance-${style.name}-menu');
+        await select('深色');
+        expect(PrefsService.instance.getString(PrefsKeys.THEME_MODE), 'dark');
+
+        await openMenu('主题色');
+        await select('绿色');
+        expect(PrefsService.instance.getString(PrefsKeys.THEME_COLOR), 'green');
+
+        await openMenu('语言');
+        await select('English');
+        expect(PrefsService.instance.getString(PrefsKeys.LOCALE_CODE), 'en');
+
+        const launchTitle = '打开应用的第一个页面';
+        await openMenu(launchTitle);
+        await _savePreview(tester, 'settings-launch-${style.name}-menu');
+        await select('成绩页');
+        expect(container.read(settingsStoreProvider).pageIndex, 2);
+        expect(PrefsService.instance.getInt(PrefsKeys.PAGE_DATA), 2);
+
+        await openMenu(launchTitle);
+        await tester.tapAt(const Offset(8, 100));
+        await tester.pumpAndSettle();
+        expect(find.byIcon(CupertinoIcons.checkmark), findsNothing);
+        expect(container.read(settingsStoreProvider).pageIndex, 2);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('打开应用的第一个页面'));
-    await tester.pumpAndSettle();
-    expect(find.byType(CupertinoActionSheet), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.check_mark), findsOneWidget);
-    await _savePreview(tester, 'settings-launch-actionsheet');
-
-    final target = find.byType(CupertinoActionSheetAction).at(2);
-    await tester.tap(target);
-    await tester.pumpAndSettle();
-    expect(container.read(settingsStoreProvider).pageIndex, 2);
-    expect(PrefsService.instance.getInt(PrefsKeys.PAGE_DATA), 2);
-    expect(find.byType(CupertinoActionSheet), findsNothing);
-
-    await tester.tap(find.text('打开应用的第一个页面'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('取消'));
-    await tester.pumpAndSettle();
-    expect(container.read(settingsStoreProvider).pageIndex, 2);
-  });
+  }
 
   testWidgets('should_sync_payment_switch_when_home_action_is_toggled', (
     tester,

@@ -9,6 +9,7 @@ import 'package:ios_club_app/ui/components/empty_widget.dart';
 import '../../../features/actions/action_executor.dart';
 import '../../../features/actions/action_settings.dart';
 import '../../pages/home_page/home_section_header.dart';
+import '../selection_sheet.dart';
 
 /// Controls for entering and exiting tile edit mode
 class TileEditControls extends ConsumerWidget {
@@ -109,22 +110,19 @@ class AvailableTilesList extends ConsumerWidget {
           leading: Icon(CupertinoIcons.add, color: context.mc.colors.success),
           title: Text(context.l10n.moreFunctions),
           onTap: () async {
-            final id = await showMcBottomSheet<String>(
+            final id = await showSelectionSheet<String>(
               context: context,
-              builder: (sheet) => SafeArea(
-                child: ListView(
-                  children: [
-                    for (final action in hidden)
-                      McListTile(
-                        leading: ref
-                            .read(actionSettingsProvider)
-                            .iconWidget(action),
-                        title: Text(action.title(context.l10n)),
-                        onTap: () => Navigator.pop(sheet, action.tileId),
-                      ),
-                  ],
-                ),
-              ),
+              title: context.l10n.moreFunctions,
+              items: (sheet) => [
+                for (final action in hidden)
+                  McListTile(
+                    leading: ref
+                        .read(actionSettingsProvider)
+                        .iconWidget(action),
+                    title: Text(action.title(context.l10n)),
+                    onTap: () => Navigator.pop(sheet, action.tileId),
+                  ),
+              ],
             );
             if (id != null &&
                 context.mounted &&

@@ -16,6 +16,7 @@ import '../../../features/actions/app_action.dart';
 import '../../../features/actions/school_actions.dart';
 import '../../../routes/router.dart';
 import '../../../state/tile_edit_notifier.dart';
+import '../../components/selection_sheet.dart';
 
 enum ActionSection { all, menu, desktop, slots, external, detail }
 
@@ -213,34 +214,31 @@ class ActionPage extends ConsumerWidget {
     }
 
     Future<void> choose(int? index) async {
-      final choice = await showMcBottomSheet<String>(
+      final choice = await showSelectionSheet<String>(
         context: context,
-        builder: (sheet) => SafeArea(
-          child: ListView(
-            children: [
-              if (index == null)
-                for (final (slot, bound) in settings.slots.indexed)
-                  McListTile(
-                    title: Text(
-                      '${slot + 1} · ${registry[bound]?.title(text) ?? text.actionEmpty}',
-                    ),
-                    onTap: () => Navigator.pop(sheet, '$slot'),
-                  )
-              else ...[
-                McListTile(
-                  title: Text(text.actionEmpty),
-                  onTap: () => Navigator.pop(sheet, ''),
+        title: index == null ? text.actionSlots : text.shortcuts,
+        items: (sheet) => [
+          if (index == null)
+            for (final (slot, bound) in settings.slots.indexed)
+              McListTile(
+                title: Text(
+                  '${slot + 1} · ${registry[bound]?.title(text) ?? text.actionEmpty}',
                 ),
-                for (final item in registry.values)
-                  McListTile(
-                    leading: settings.iconWidget(item),
-                    title: Text(item.title(text)),
-                    onTap: () => Navigator.pop(sheet, item.id),
-                  ),
-              ],
-            ],
-          ),
-        ),
+                onTap: () => Navigator.pop(sheet, '$slot'),
+              )
+          else ...[
+            McListTile(
+              title: Text(text.actionEmpty),
+              onTap: () => Navigator.pop(sheet, ''),
+            ),
+            for (final item in registry.values)
+              McListTile(
+                leading: settings.iconWidget(item),
+                title: Text(item.title(text)),
+                onTap: () => Navigator.pop(sheet, item.id),
+              ),
+          ],
+        ],
       );
       if (choice != null && context.mounted) {
         await bind(index ?? int.parse(choice), index == null ? id! : choice);

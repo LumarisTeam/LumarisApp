@@ -10,41 +10,42 @@ class HomePageSetting extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(settingsStoreProvider);
-    final settingsStore = ref.read(settingsStoreProvider.notifier);
-    final colors = context.mc.colors;
     final l10n = context.l10n;
-    final pageNames = [
-      l10n.home,
-      l10n.schedulePage,
-      l10n.scorePage,
-      l10n.profilePage,
-    ];
+    final pageIndex = ref.watch(
+      settingsStoreProvider.select((settings) => settings.pageIndex),
+    );
 
-    return McListTile(
+    return McMenuTile<int>(
       leading: Icon(
         CupertinoIcons.rectangle_stack,
         size: 20,
-        color: colors.primary,
+        color: context.mc.colors.primary,
       ),
       title: Text(l10n.firstPageOnLaunch),
-      subtitle: Text(pageNames[settings.pageIndex]),
-      showChevron: true,
-      onTap: () async {
-        final selected = await showMcActionSheet<int>(
-          context: context,
-          title: l10n.firstPageOnLaunch,
-          options: [
-            for (final (index, name) in pageNames.indexed)
-              McActionSheetOption(value: index, label: name),
-          ],
-          selectedValue: settings.pageIndex,
-          cancelText: l10n.cancel,
-        );
-        if (selected != null) {
-          await settingsStore.setPageIndex(selected);
-        }
-      },
+      selectedValue: pageIndex,
+      items: [
+        McPopoverMenuItem(
+          value: 0,
+          label: l10n.home,
+          icon: CupertinoIcons.house,
+        ),
+        McPopoverMenuItem(
+          value: 1,
+          label: l10n.schedulePage,
+          icon: CupertinoIcons.calendar,
+        ),
+        McPopoverMenuItem(
+          value: 2,
+          label: l10n.scorePage,
+          icon: CupertinoIcons.chart_bar,
+        ),
+        McPopoverMenuItem(
+          value: 3,
+          label: l10n.profilePage,
+          icon: CupertinoIcons.person,
+        ),
+      ],
+      onSelected: ref.read(settingsStoreProvider.notifier).setPageIndex,
     );
   }
 }
