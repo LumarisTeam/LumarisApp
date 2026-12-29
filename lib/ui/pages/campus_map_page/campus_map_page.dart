@@ -16,6 +16,7 @@ import 'package:ios_club_app/routes/router.dart';
 import 'package:ios_club_app/state/school_store.dart';
 import '../../../core/services/external_navigation_service.dart';
 import '../../../core/utils/platform_utils.dart';
+import '../../components/modal_components.dart';
 import 'map_compass_button.dart';
 import 'navigation_app_picker.dart';
 
@@ -147,12 +148,7 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
       context: context,
       detents: const [0.35, 0.6],
       scrollable: true,
-      contentPadding: const EdgeInsets.fromLTRB(
-        McSpacing.lg,
-        McSpacing.sm,
-        McSpacing.lg,
-        McSpacing.xl,
-      ),
+      contentPadding: const EdgeInsets.all(McSpacing.xl),
       builder: (context) => StatefulBuilder(
         builder: (context, refresh) {
           Future<void> navigate({bool chooseApp = false}) async {
@@ -976,64 +972,24 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
             ),
           ],
         ),
-        const SizedBox(height: McSpacing.xl),
+        const SizedBox(height: McSpacing.lg),
         if (poi.description.isNotEmpty) ...[
-          _buildInfoSection(
-            title: l10n.buildingIntro,
-            content: poi.description,
-            icon: CupertinoIcons.info_circle,
-            colors: colors,
+          SheetInfoRow(
+            icon: CupertinoIcons.info_circle_fill,
+            label: l10n.buildingIntro,
+            value: poi.description,
+            color: colors.primary,
           ),
-          const SizedBox(height: McSpacing.md),
+          const SizedBox(height: 14),
         ],
-        _buildInfoSection(
-          title: l10n.specificLocation,
-          content:
+        SheetInfoRow(
+          icon: CupertinoIcons.location_solid,
+          label: l10n.specificLocation,
+          value:
               '${poi.position.latitude.toStringAsFixed(6)}, ${poi.position.longitude.toStringAsFixed(6)}',
-          icon: CupertinoIcons.map,
-          colors: colors,
+          color: colors.success,
         ),
       ],
-    );
-  }
-
-  Widget _buildInfoSection({
-    required String title,
-    required String content,
-    required IconData icon,
-    required McColors colors,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(McSpacing.md),
-      decoration: ShapeDecoration(
-        color: colors.surfaceRaised,
-        shape: McSmoothCorners.shape(BorderRadius.circular(McRadii.lg)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 18, color: colors.secondaryLabel),
-              const SizedBox(width: McSpacing.xs),
-              Text(
-                title,
-                style: McTextStyles.muted(context).copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: colors.secondaryLabel,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: McSpacing.xs),
-          Text(
-            content,
-            style: McTextStyles.subhead(
-              context,
-            ).copyWith(height: 1.5, color: colors.label),
-          ),
-        ],
-      ),
     );
   }
 }

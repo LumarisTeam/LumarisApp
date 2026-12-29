@@ -9,8 +9,8 @@ import 'package:ios_club_app/features/education/services/score_service.dart';
 import 'package:ios_club_app/routes/router.dart';
 import 'package:ios_club_app/state/user_store.dart';
 import 'package:ios_club_app/features/education/models/score_model.dart';
-import 'package:ios_club_app/ui/components/modal_components.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
+import 'package:ios_club_app/ui/components/modal_components.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/features/basic/models/school.dart';
 import 'package:ios_club_app/state/school_store.dart';
@@ -711,101 +711,92 @@ class _ScorePageState extends ConsumerState<ScorePage>
   }
 
   Future<void> _showScoreDetails(ScoreModel score) async {
-    final isTablet = McResponsive.isTablet(context);
-    final content = _buildScoreDetailsContent(score, isTablet);
-
-    if (isTablet) {
-      final screenSize = MediaQuery.sizeOf(context);
-      final dialogWidth = (screenSize.width * 0.36)
-          .clamp(420.0, 560.0)
-          .toDouble();
-      final maxDialogHeight = screenSize.height * 0.78;
-
-      await showMcDialog<void>(
-        context: context,
-        width: dialogWidth,
-        content: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxDialogHeight),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: McSpacing.lg,
-              vertical: 18,
-            ),
-            child: content,
-          ),
-        ),
-      );
-    } else {
-      await showMcBottomSheet(
-        context: context,
-        builder: (_) => content,
-        showHandle: true,
-        contentPadding: const EdgeInsets.all(McSpacing.xl),
-        scrollable: true,
-        maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-      );
-    }
-  }
-
-  Widget _buildScoreDetailsContent(ScoreModel score, bool isTablet) {
-    final colors = context.mc.colors;
     final canGpa =
         ref
             .read(schoolStoreProvider)
             .school
             ?.supports(Feature.gpaCalculation) ??
         true;
-    return SizedBox(
-      width: isTablet ? 420 : double.infinity,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: McSpacing.md,
-          vertical: McSpacing.xs,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ModalHeader(
-              title: score.name,
-              subtitle: score.isMinor ? context.l10n.minorCourse : null,
+
+    await showMcBottomSheet<void>(
+      context: context,
+      builder: (_) => _ScoreDetailSheet(score: score, canGpa: canGpa),
+      showHandle: true,
+      contentPadding: const EdgeInsets.all(McSpacing.xl),
+      maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+    );
+  }
+}
+
+class _ScoreDetailSheet extends StatelessWidget {
+  const _ScoreDetailSheet({required this.score, required this.canGpa});
+
+  final ScoreModel score;
+  final bool canGpa;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.mc.colors;
+    final isTablet = McResponsive.isTablet(context);
+
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            score.name,
+            style: TextStyle(
+              fontSize: isTablet ? 24 : 22,
+              fontWeight: FontWeight.w700,
+              color: colors.label,
             ),
-            McSection(
-              children: [
-                McListTile(
-                  leading: Icon(CupertinoIcons.star_fill, color: colors.yellow),
-                  title: Text(context.l10n.courseCreditLabel),
-                  subtitle: Text(context.l10n.creditUnit(score.credit)),
-                ),
-                McListTile(
-                  leading: Icon(
-                    CupertinoIcons.chart_bar_fill,
-                    color: colors.danger,
-                  ),
-                  title: Text(context.l10n.courseScoreLabel),
-                  subtitle: Text(score.grade),
-                ),
-                if (canGpa)
-                  McListTile(
-                    leading: Icon(
-                      CupertinoIcons.star_circle_fill,
-                      color: colors.success,
-                    ),
-                    title: Text(context.l10n.courseGpaLabel),
-                    subtitle: Text(score.gpa),
-                  ),
-                McListTile(
-                  leading: Icon(
-                    CupertinoIcons.doc_text_fill,
-                    color: colors.primary,
-                  ),
-                  title: Text(context.l10n.scoreDetail),
-                  subtitle: Text(score.gradeDetail),
-                ),
-              ],
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (score.isMinor) ...[
+            const SizedBox(height: McSpacing.xxs),
+            Text(
+              context.l10n.minorCourse,
+              style: McTextStyles.footnote(
+                context,
+              ).copyWith(color: colors.secondaryLabel),
             ),
           ],
-        ),
+          SizedBox(height: isTablet ? 24 : 20),
+          SheetInfoRow(
+            icon: CupertinoIcons.star_fill,
+            label: context.l10n.courseCreditLabel,
+            value: context.l10n.creditUnit(score.credit),
+            color: colors.yellow,
+          ),
+          SizedBox(height: isTablet ? 16 : 14),
+          SheetInfoRow(
+            icon: CupertinoIcons.chart_bar_fill,
+            label: context.l10n.courseScoreLabel,
+            value: score.grade,
+            color: colors.danger,
+          ),
+          if (canGpa) ...[
+            SizedBox(height: isTablet ? 16 : 14),
+            SheetInfoRow(
+              icon: CupertinoIcons.star_circle_fill,
+              label: context.l10n.courseGpaLabel,
+              value: score.gpa,
+              color: colors.success,
+            ),
+          ],
+          if (score.gradeDetail.isNotEmpty) ...[
+            SizedBox(height: isTablet ? 16 : 14),
+            SheetInfoRow(
+              icon: CupertinoIcons.doc_text_fill,
+              label: context.l10n.scoreDetail,
+              value: score.gradeDetail,
+              color: colors.primary,
+            ),
+          ],
+          SizedBox(height: isTablet ? 24 : 20),
+        ],
       ),
     );
   }

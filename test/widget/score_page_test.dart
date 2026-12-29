@@ -44,6 +44,7 @@ void main() {
             grade: '90',
             gpa: '4.0',
             credit: '3',
+            gradeDetail: '期末成绩:90; 平时成绩:90',
           ),
         ],
       ),
@@ -93,5 +94,62 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('测试课程'), findsOneWidget);
+  });
+
+  testWidgets('should_show_score_detail_sheet_when_score_item_tapped', (
+    WidgetTester tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(430, 932);
+    addTearDown(tester.view.reset);
+
+    await tester.runAsync(
+      () => ScoreRepository().saveScores([
+        ScoreList(
+          semester: SemesterModel(
+            semester: '2025-2026-1',
+            name: '2025-2026 第一学期',
+          ),
+          list: [
+            ScoreModel(
+              name: '城乡规划原理',
+              lessonCode: 'ARCH101',
+              grade: 'C-',
+              gpa: '2.2',
+              credit: '1.5',
+              gradeDetail: '期末成绩:66; 过程考核成绩:B(平时成绩:86)',
+            ),
+          ],
+        ),
+      ]),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [userStoreProvider.overrideWith(_SignedInUserStore.new)],
+        child: const MaterialApp(
+          locale: Locale('zh'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          home: ScorePage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('城乡规划原理'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('课程学分'), findsOneWidget);
+    expect(find.text('1.5 学分'), findsOneWidget);
+    expect(find.text('课程成绩'), findsOneWidget);
+    expect(find.text('课程绩点'), findsOneWidget);
+    expect(find.text('2.2'), findsOneWidget);
+    expect(find.text('成绩详情'), findsOneWidget);
+    expect(find.text('期末成绩:66; 过程考核成绩:B(平时成绩:86)'), findsOneWidget);
   });
 }

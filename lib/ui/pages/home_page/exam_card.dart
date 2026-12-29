@@ -186,18 +186,13 @@ class _ExamCardState extends State<ExamCard> {
               ],
             ],
             onTap: () {
-              if (isTablet) {
-                showMcDialog(context: context, content: _buildExamTip(exam));
-              } else {
-                showMcBottomSheet(
-                  context: context,
-                  builder: (_) => _buildExamTip(exam),
-                  showHandle: true,
-                  contentPadding: const EdgeInsets.all(McSpacing.xl),
-                  scrollable: true,
-                  maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-                );
-              }
+              showMcBottomSheet<void>(
+                context: context,
+                builder: (_) => _buildExamTip(exam),
+                showHandle: true,
+                contentPadding: const EdgeInsets.all(McSpacing.xl),
+                maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+              );
             },
           ),
         ),
@@ -207,33 +202,50 @@ class _ExamCardState extends State<ExamCard> {
   Widget _buildExamTip(ExamData exam) {
     final l10n = context.l10n;
     final colors = context.mc.colors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ModalHeader(title: exam.title),
-        McSection(
-          children: [
-            McListTile(
-              leading: Icon(CupertinoIcons.clock, color: colors.success),
-              title: Text(l10n.examTime),
-              subtitle: Text(exam.time),
+    final isTablet = McResponsive.isTablet(context);
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            exam.title,
+            style: TextStyle(
+              fontSize: isTablet ? 24 : 22,
+              fontWeight: FontWeight.w700,
+              color: colors.label,
             ),
-            if (exam.location.isNotEmpty)
-              McListTile(
-                leading: Icon(CupertinoIcons.placemark, color: colors.warning),
-                title: Text(l10n.examLocation),
-                subtitle: Text(exam.location),
-              ),
-            if (exam.seat.isNotEmpty)
-              McListTile(
-                leading: Icon(CupertinoIcons.calendar, color: colors.danger),
-                title: Text(l10n.seatNumber),
-                subtitle: Text(exam.seat),
-              ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          SizedBox(height: isTablet ? 24 : 20),
+          SheetInfoRow(
+            icon: CupertinoIcons.clock_fill,
+            label: l10n.examTime,
+            value: exam.time,
+            color: colors.success,
+          ),
+          if (exam.location.isNotEmpty) ...[
+            SizedBox(height: isTablet ? 16 : 14),
+            SheetInfoRow(
+              icon: CupertinoIcons.location_solid,
+              label: l10n.examLocation,
+              value: exam.location,
+              color: colors.warning,
+            ),
           ],
-        ),
-      ],
+          if (exam.seat.isNotEmpty) ...[
+            SizedBox(height: isTablet ? 16 : 14),
+            SheetInfoRow(
+              icon: CupertinoIcons.number_square_fill,
+              label: l10n.seatNumber,
+              value: exam.seat,
+              color: colors.danger,
+            ),
+          ],
+          SizedBox(height: isTablet ? 24 : 20),
+        ],
+      ),
     );
   }
 }

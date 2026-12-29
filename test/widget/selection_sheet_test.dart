@@ -13,55 +13,104 @@ void main() {
       bottom: 34,
     );
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: Text('home'))),
-    );
   }
 
-  Future<int?> open(WidgetTester tester) => showSelectionSheet<int>(
-    context: tester.element(find.text('home')),
-    title: 'Choose',
-    items: (sheet) => [
-      for (int i = 0; i < 40; i++)
-        McListTile(
-          title: Text('item $i'),
-          onTap: () => Navigator.pop(sheet, i),
+  Future<(GlobalKey<NavigatorState>, BuildContext)> pumpShell(
+    WidgetTester tester, {
+    required VoidCallback onBottomBarTap,
+  }) async {
+    final rootKey = GlobalKey<NavigatorState>();
+    late BuildContext innerContext;
+    final nestedKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: rootKey,
+        home: Scaffold(
+          body: Navigator(
+            key: nestedKey,
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              builder: (_) => Scaffold(
+                body: Builder(
+                  builder: (context) {
+                    innerContext = context;
+                    return const Text('home');
+                  },
+                ),
+              ),
+            ),
+          ),
+          bottomNavigationBar: SizedBox(
+            height: 72,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onBottomBarTap,
+              child: const Center(child: Text('shell bottom bar')),
+            ),
+          ),
         ),
-    ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    return (rootKey, innerContext);
+  }
+
+  Future<int?> open(
+    WidgetTester tester,
+    BuildContext context, {
+    void Function(BuildContext sheet)? onSheet,
+  }) => showSelectionSheet<int>(
+    context: context,
+    items: (sheet) {
+      onSheet?.call(sheet);
+      return [
+        for (int i = 0; i < 40; i++)
+          McListTile(
+            title: Text('item $i'),
+            onTap: () => Navigator.pop(sheet, i),
+          ),
+      ];
+    },
   );
 
-  testWidgets('should_keep_list_inside_safe_area_when_fullscreen', (
-    tester,
-  ) async {
-    await launch(tester, const Size(390, 844));
-    final result = open(tester);
-    await tester.pumpAndSettle();
-    final close = tester.getRect(find.byType(CloseButton));
-    final list = tester.getRect(find.byType(ListView));
-    expect(close.top, greaterThanOrEqualTo(62));
-    expect(list.top, greaterThanOrEqualTo(close.bottom));
-    expect(list.bottom, 810);
-    expect(tester.getTopLeft(find.byType(McListTile).first).dy, list.top);
-    await tester.drag(find.byType(ListView), const Offset(0, -3000));
-    await tester.pumpAndSettle();
-    expect(
-      tester.getBottomLeft(find.byType(McListTile).last).dy,
-      closeTo(list.bottom, 0.01),
-    );
-    await tester.tap(find.text('item 39'));
-    await tester.pumpAndSettle();
-    expect(await result, 39);
-    final dismissed = open(tester);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(CloseButton));
-    await tester.pumpAndSettle();
-    expect(await dismissed, isNull);
-  });
+  testWidgets(
+    'should_present_selector_on_root_navigator_above_shell_bottom_bar',
+    (tester) async {
+      await launch(tester, const Size(390, 844));
+      var bottomBarTaps = 0;
+      final (rootKey, innerContext) = await pumpShell(
+        tester,
+        onBottomBarTap: () => bottomBarTaps++,
+      );
+      late BuildContext sheetContext;
+      final result = open(
+        tester,
+        innerContext,
+        onSheet: (sheet) => sheetContext = sheet,
+      );
+      await tester.pumpAndSettle();
 
-  testWidgets('should_center_list_when_on_tablet', (tester) async {
+      expect(ModalRoute.of(sheetContext)!.navigator, rootKey.currentState);
+      expect(find.byType(CloseButton), findsNothing);
+      expect(find.byType(McListTile), findsWidgets);
+      expect(tester.getRect(find.byType(McListTile).first).top, closeTo(90, 1));
+
+      await tester.drag(find.byType(ListView), const Offset(0, -3000));
+      await tester.pumpAndSettle();
+      final lastItem = find.text('item 39');
+      expect(tester.getBottomLeft(lastItem).dy, lessThanOrEqualTo(802));
+      await tester.tap(lastItem);
+      await tester.pumpAndSettle();
+      expect(await result, 39);
+      expect(bottomBarTaps, 0);
+    },
+  );
+
+  testWidgets('should_center_selector_sheet_when_on_tablet', (tester) async {
     await launch(tester, const Size(1024, 768));
-    final result = open(tester);
+    final (_, innerContext) = await pumpShell(tester, onBottomBarTap: () {});
+    final result = open(tester, innerContext);
     await tester.pumpAndSettle();
+
     final list = tester.getRect(find.byType(ListView));
     expect(list.width, lessThan(1024));
     expect(list.center.dx, 512);

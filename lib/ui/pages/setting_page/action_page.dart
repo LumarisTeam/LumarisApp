@@ -216,7 +216,6 @@ class ActionPage extends ConsumerWidget {
     Future<void> choose(int? index) async {
       final choice = await showSelectionSheet<String>(
         context: context,
-        title: index == null ? text.actionSlots : text.shortcuts,
         items: (sheet) => [
           if (index == null)
             for (final (slot, bound) in settings.slots.indexed)

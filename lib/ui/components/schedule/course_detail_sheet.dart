@@ -6,6 +6,7 @@ import 'package:ios_club_app/features/education/models/course_model.dart';
 import 'package:ios_club_app/core/services/schedule_color_resolver.dart';
 import 'package:ios_club_app/state/schedule_style_store.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
+import 'package:ios_club_app/ui/components/modal_components.dart';
 import 'package:ios_club_app/ui/components/schedule/schedule_color_picker.dart';
 
 /// 课程详情弹窗组件
@@ -70,52 +71,47 @@ class CourseDetailSheet extends StatelessWidget {
           SizedBox(height: isTablet ? 24 : 20),
 
           // 课程信息列表
-          _buildInfoRow(
-            context,
+          SheetInfoRow(
             icon: CupertinoIcons.location_solid,
             label: context.l10n.classroom,
-            content: course.room,
+            value: course.room,
             color: colors.primary,
           ),
           SizedBox(height: isTablet ? 16 : 14),
 
-          _buildInfoRow(
-            context,
+          SheetInfoRow(
             icon: course.teachers.length > 1
                 ? CupertinoIcons.person_2_fill
                 : CupertinoIcons.person_fill,
             label: context.l10n.teacherLabel,
-            content: course.teachers.join(', '),
+            value: course.teachers.join(', '),
             color: colors.danger,
           ),
           SizedBox(height: isTablet ? 16 : 14),
 
-          _buildInfoRow(
-            context,
+          SheetInfoRow(
             icon: CupertinoIcons.calendar,
             label: context.l10n.classTime,
-            content: _formatScheduleInfo(context),
+            value: _formatScheduleInfo(context),
             color: colors.success,
           ),
 
           if (course.campus.isNotEmpty) ...[
             SizedBox(height: isTablet ? 16 : 14),
-            _buildInfoRow(
-              context,
+            SheetInfoRow(
               icon: CupertinoIcons.building_2_fill,
               label: context.l10n.classCampus,
-              content: course.campus,
+              value: course.campus,
               color: colors.warning,
             ),
           ],
 
           if (course.credits.isNotEmpty) ...[
             SizedBox(height: isTablet ? 16 : 14),
-            _buildInfoRow(
-              context,
+            SheetInfoRow(
               icon: CupertinoIcons.star_fill,
               label: context.l10n.courseCredits,
-              content: course.credits,
+              value: course.credits,
               color: colors.yellow,
             ),
           ],
@@ -161,54 +157,6 @@ class CourseDetailSheet extends StatelessWidget {
           color: context.mc.secondaryLabel,
         ),
       ),
-    );
-  }
-
-  Widget _buildInfoRow(
-    BuildContext context, {
-    required IconData icon,
-    required String label,
-    required String content,
-    required Color color,
-  }) {
-    final colors = context.mc.colors;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // 图标容器
-        Container(
-          width: 36,
-          height: 36,
-          decoration: ShapeDecoration(
-            color: color.withValues(alpha: 0.12),
-            shape: McSmoothCorners.shape(McRadii.controlBorder),
-          ),
-          child: Icon(icon, size: 20, color: color),
-        ),
-        const SizedBox(width: 14),
-        // 文本内容
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: McTextStyles.label(context).copyWith(
-                  color: colors.secondaryLabel,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: McSpacing.xxs),
-              Text(
-                content,
-                style: McTextStyles.callout(
-                  context,
-                ).copyWith(color: colors.label, fontWeight: FontWeight.w500),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 

@@ -122,7 +122,6 @@ class AvailableTilesList extends ConsumerWidget {
           onTap: () async {
             final id = await showSelectionSheet<String>(
               context: context,
-              title: context.l10n.moreFunctions,
               items: (sheet) => [
                 for (final action in hidden)
                   McListTile(

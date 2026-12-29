@@ -36,3 +36,66 @@ class ModalHeader extends StatelessWidget {
     );
   }
 }
+
+/// 信息展示类底部弹层使用的平铺式详情行（无卡片、无分隔线）。
+///
+/// 左侧为 36×36 浅色圆角图标容器，右侧上方为次级标签、下方为主内容。
+class SheetInfoRow extends StatelessWidget {
+  const SheetInfoRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.mc.colors;
+    final accent = color ?? colors.primary;
+
+    return MergeSemantics(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: ShapeDecoration(
+              color: accent.withValues(alpha: 0.12),
+              shape: McSmoothCorners.shape(McRadii.controlBorder),
+            ),
+            child: Icon(icon, size: 20, color: accent),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: McTextStyles.label(context).copyWith(
+                    color: colors.secondaryLabel,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: McSpacing.xxs),
+                Text(
+                  value,
+                  style: McTextStyles.callout(
+                    context,
+                  ).copyWith(color: colors.label, fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
