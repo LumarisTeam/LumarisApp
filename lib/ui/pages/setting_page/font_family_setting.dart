@@ -1,8 +1,9 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:luamris_ui/luamris_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ios_club_app/state/settings_store.dart';
+import 'package:luamris_ui/luamris_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
+import 'package:ios_club_app/state/settings_store.dart';
 
 // 添加字体设置组件
 class FontFamilySetting extends ConsumerWidget {
@@ -49,39 +50,36 @@ class FontFamilySetting extends ConsumerWidget {
           ),
         ],
       ),
-      onTap: () => showMcBottomSheet(
+      onTap: () => _showFontPicker(
         context: context,
-        builder: (_) => SizedBox(
-          height: 300,
-          child: CupertinoPicker(
-            magnification: 1.22,
-            squeeze: 1.2,
-            useMagnifier: true,
-            itemExtent: 32.0,
-            scrollController: FixedExtentScrollController(
-              initialItem: _fontOptions.indexWhere(
-                (element) => element == settings.fontFamily,
-              ),
-            ),
-            onSelectedItemChanged: (int selectedItem) {
-              settingsStore.setFontFamily(_fontOptions[selectedItem]);
-            },
-            children: List.generate(_fontOptions.length, (int index) {
-              return Center(
-                child: Text(
-                  _fontOptions[index].isEmpty
-                      ? l10n.systemDefault
-                      : _fontOptions[index],
-                ),
-              );
-            }),
-          ),
-        ),
-        showHandle: true,
-        contentPadding: const EdgeInsets.all(24),
-        scrollable: true,
-        maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+        currentFamily: settings.fontFamily,
+        onChanged: settingsStore.setFontFamily,
       ),
     );
+  }
+
+  Future<void> _showFontPicker({
+    required BuildContext context,
+    required String currentFamily,
+    required Future<void> Function(String family) onChanged,
+  }) async {
+    final l10n = context.l10n;
+    final selected = await showMcActionSheet<String>(
+      context: context,
+      title: l10n.fontSetting,
+      options: [
+        for (final option in _fontOptions)
+          McActionSheetOption(
+            value: option,
+            label: option.isEmpty ? l10n.systemDefault : option,
+          ),
+      ],
+      selectedValue: currentFamily,
+      cancelText: l10n.cancel,
+    );
+
+    if (selected != null) {
+      await onChanged(selected);
+    }
   }
 }

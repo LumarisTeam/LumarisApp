@@ -549,7 +549,8 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                 ),
               Row(
                 children: [
-                  CupertinoButton(
+                  McButton.ghost(
+                    size: McButtonSize.large,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     onPressed: () => Navigator.pop(context),
                     child: Text(l10n.cancel),
@@ -566,7 +567,8 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                   ),
                   ValueListenableBuilder<TextEditingValue>(
                     valueListenable: _courseNameController,
-                    builder: (_, value, _) => CupertinoButton(
+                    builder: (_, value, _) => McButton.ghost(
+                      size: McButtonSize.large,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       onPressed: value.text.trim().isEmpty ? null : _save,
                       child: Text(
@@ -685,11 +687,12 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
 
   Widget _weekButton(int week) {
     final bool selected = _selectedWeeks.contains(week);
-    final Color accent = CupertinoColors.activeBlue.resolveFrom(context);
+    final Color accent = context.mc.colors.primary;
     return Semantics(
       label: context.l10n.weekUnit(week),
       selected: selected,
-      child: CupertinoButton(
+      child: McButton.ghost(
+        size: McButtonSize.large,
         padding: EdgeInsets.zero,
         onPressed: () => setState(() {
           if (!_selectedWeeks.remove(week)) {

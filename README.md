@@ -80,7 +80,7 @@ flutter widget-preview start
 在组件文件中导入 `package:flutter/widget_previews.dart`，为无必填参数的公开顶层函数添加注解：
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
 
 @Preview(name: 'Example card', size: Size(360, 240))

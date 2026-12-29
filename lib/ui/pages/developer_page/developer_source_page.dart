@@ -128,10 +128,9 @@ class _DeveloperSourcePageState extends ConsumerState<DeveloperSourcePage>
                 refreshDisabled: state.isCollecting,
               ),
               const SizedBox(height: 12),
-              CupertinoSearchTextField(
+              McSearchField(
                 key: const ValueKey('developer_source_search_field'),
                 controller: _searchController,
-                backgroundColor: McGlass.trackFillOf(context),
                 onChanged: (value) => setState(() {
                   _query = value;
                   _visibleCount = _pageSize;

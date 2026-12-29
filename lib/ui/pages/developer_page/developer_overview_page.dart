@@ -224,14 +224,12 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
           : null,
       actions: _isAppBarSearchActive
           ? [
-              CupertinoButton(
+              McButton.ghost(
                 key: const ValueKey('developer_appbar_search_cancel'),
+                size: McButtonSize.large,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 onPressed: _deactivateAppBarSearch,
-                child: Text(
-                  l10n.cancel,
-                  style: TextStyle(color: colors.primary, fontSize: 16),
-                ),
+                child: Text(l10n.cancel),
               ),
             ]
           : [
@@ -455,9 +453,10 @@ class _DeveloperOverviewPageState extends ConsumerState<DeveloperOverviewPage>
     final l10n = context.l10n;
     return Semantics(
       selected: selected,
-      child: CupertinoButton(
+      child: McButton.ghost(
         key: ValueKey('developer_section_${section?.name ?? "all"}'),
-        padding: const EdgeInsetsDirectional.only(end: 6),
+        size: McButtonSize.large,
+        padding: const EdgeInsets.only(right: 6),
         onPressed: () => setState(() {
           _selectedSection = selected ? null : section;
           _searchVisibleCount = _searchPageSize;

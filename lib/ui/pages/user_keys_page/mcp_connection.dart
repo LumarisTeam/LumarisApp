@@ -33,10 +33,8 @@ class McpServerSection extends StatelessWidget {
           ),
           trailing: Tooltip(
             message: l10n.copyTooltip,
-            child: CupertinoButton(
-              padding: EdgeInsets.zero,
-              minimumSize: const Size.square(McSpacing.minTouchTarget),
-              alignment: AlignmentDirectional.centerEnd,
+            child: McButton.ghost(
+              padding: const EdgeInsets.all(13),
               onPressed: () => onCopy(McpConstants.endpoint),
               child: Icon(
                 CupertinoIcons.doc_on_doc,

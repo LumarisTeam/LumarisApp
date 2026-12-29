@@ -5,9 +5,9 @@ import 'package:ios_club_app/ui/pages/campus_map_page/navigation_app_picker.dart
 import 'package:material_ui/material_ui.dart';
 
 /// The picker is shown by the map page's `showModalBottomSheet`, which comes
-/// from `material_ui`. If the picker pulls its widgets from the legacy
-/// `package:flutter/material.dart` instead, its `ListTile` ink has no
-/// `Material` ancestor to attach to and the sheet throws while building.
+/// from `material_ui`. If the picker pulls its widgets from the legacy Flutter
+/// material library instead, its `ListTile` ink has no `Material` ancestor to
+/// attach to and the sheet throws while building.
 void main() {
   Future<void> showPicker(
     WidgetTester tester, {

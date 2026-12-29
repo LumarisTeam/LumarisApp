@@ -24,7 +24,7 @@ void main() async {
       "import 'package:flutter/foundation.dart';",
     ],
     'lib/core/services/exam_service.dart': [
-      "import 'package:flutter/material.dart';",
+      "import 'package:material_ui/material_ui.dart';",
     ],
     'lib/core/services/xauat_login.dart': [
       "import 'package:flutter/foundation.dart';",
@@ -42,8 +42,8 @@ void main() async {
       "import 'package:flutter/foundation.dart';",
     ],
     'lib/features/system/widget_service.dart': [
-      "import 'package:flutter/cupertino.dart';",
-      "import 'package:flutter/material.dart';",
+      "import 'package:cupertino_ui/cupertino_ui.dart';",
+      "import 'package:material_ui/material_ui.dart';",
     ],
     'lib/state/schedule_store.dart': [
       "import 'package:flutter/foundation.dart';",
