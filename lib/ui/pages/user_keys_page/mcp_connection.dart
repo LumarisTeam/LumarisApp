@@ -142,9 +142,18 @@ class _McpPublicConfigSectionState extends State<McpPublicConfigSection> {
   }
 }
 
-/// 测试连接并就地显示结果；[token] 为空时以匿名方式测试。
+/// 测试连接并就地显示结果；在开始测试时按需读取用户密钥。
 class McpConnectionTest extends StatefulWidget {
-  const McpConnectionTest({super.key, this.token, this.probeService});
+  const McpConnectionTest({
+    super.key,
+    this.token,
+    this.probeService,
+    this.loadToken,
+    this.describeError,
+  }) : assert(token == null || loadToken == null);
+
+  final Future<String> Function()? loadToken;
+  final String Function(Object)? describeError;
 
   final String? token;
   final McpProbeService? probeService;
@@ -157,18 +166,29 @@ class _McpConnectionTestState extends State<McpConnectionTest> {
   late final McpProbeService _probe = widget.probeService ?? McpProbeService();
   bool _testing = false;
   McpProbeResult? _result;
+  String? _error;
 
   Future<void> _test() async {
     setState(() {
       _testing = true;
       _result = null;
+      _error = null;
     });
-    final result = await _probe.probe(token: widget.token);
-    if (!mounted) return;
-    setState(() {
-      _testing = false;
-      _result = result;
-    });
+    try {
+      final token = await widget.loadToken?.call() ?? widget.token;
+      if (!mounted) return;
+      final result = await _probe.probe(token: token);
+      if (mounted) setState(() => _result = result);
+    } catch (error) {
+      if (mounted) {
+        setState(
+          () => _error =
+              widget.describeError?.call(error) ?? context.l10n.mcpErrorNetwork,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _testing = false);
+    }
   }
 
   @override
@@ -184,6 +204,10 @@ class _McpConnectionTestState extends State<McpConnectionTest> {
           onPressed: _testing ? null : _test,
           child: Text(_testing ? l10n.mcpTesting : l10n.mcpTestConnection),
         ),
+        if (_error case final error?) ...[
+          const SizedBox(height: 14),
+          Text(error, style: TextStyle(color: context.mc.colors.danger)),
+        ],
         if (result != null) ...[
           const SizedBox(height: 14),
           _ProbeResult(result: result),

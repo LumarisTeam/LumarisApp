@@ -3302,7 +3302,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accessKeysLogoutHint =>
-      'Après la déconnexion, les accès calendrier et MCP restent actifs. Reconnectez-vous avec le même compte pour les gérer.';
+      'Les clés restent actives après la déconnexion. Reconnectez-vous au même compte pour les gérer.';
 
   @override
   String get accessKeysSaveCopy => 'Garder une copie sur cet appareil';
@@ -3319,8 +3319,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accessKeysManage => 'Clés utilisateur';
 
   @override
-  String get accessKeysManageIntro =>
-      'Gérez vos abonnements calendrier et vos accès MCP au même endroit.';
+  String get mcpAnonymousTest => 'Test anonyme';
 
   @override
   String get accessKeysRetryCreation => 'Relancer cette création';
@@ -3376,10 +3375,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de déchiffrer la clé pour le moment. Réessayez plus tard ou contactez le responsable du service.';
 
   @override
-  String get accessKeysPersonal => 'Mes accès';
+  String get accessKeysPersonal => 'Mes clés';
 
   @override
-  String get accessKeysEmpty => 'Aucun accès pour le moment';
+  String get accessKeysEmpty => 'Aucune clé';
 
   @override
   String get accessKeysLoading => 'Chargement…';

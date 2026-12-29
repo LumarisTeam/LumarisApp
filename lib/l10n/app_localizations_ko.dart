@@ -3173,7 +3173,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get accessKeysLogoutHint =>
-      '로그아웃해도 캘린더와 MCP 권한은 계속 유효합니다. 같은 계정으로 로그인하면 관리할 수 있습니다.';
+      '로그아웃해도 키는 유효합니다. 같은 계정으로 다시 로그인하면 관리할 수 있습니다.';
 
   @override
   String get accessKeysSaveCopy => '이 기기에 사본 보관';
@@ -3189,7 +3189,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get accessKeysManage => '사용자 키';
 
   @override
-  String get accessKeysManageIntro => '캘린더 구독과 MCP 권한을 한곳에서 관리합니다.';
+  String get mcpAnonymousTest => '익명 테스트';
 
   @override
   String get accessKeysRetryCreation => '이 생성 다시 시도';
@@ -3243,10 +3243,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '지금은 키를 복호화할 수 없습니다. 나중에 다시 시도하거나 서비스 관리자에게 문의하세요.';
 
   @override
-  String get accessKeysPersonal => '내 권한';
+  String get accessKeysPersonal => '내 키';
 
   @override
-  String get accessKeysEmpty => '아직 권한이 없습니다';
+  String get accessKeysEmpty => '아직 키가 없습니다';
 
   @override
   String get accessKeysLoading => '불러오는 중…';

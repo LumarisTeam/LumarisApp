@@ -3261,7 +3261,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accessKeysLogoutHint =>
-      'Signing out keeps calendar and MCP authorizations active. Sign in to the same account to manage them.';
+      'Keys remain active after you sign out. Sign back in to the same account to manage them.';
 
   @override
   String get accessKeysSaveCopy => 'Keep a copy on this device';
@@ -3277,8 +3277,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accessKeysManage => 'User keys';
 
   @override
-  String get accessKeysManageIntro =>
-      'Manage calendar subscriptions and MCP authorizations.';
+  String get mcpAnonymousTest => 'Anonymous test';
 
   @override
   String get accessKeysRetryCreation => 'Retry this creation';
@@ -3333,10 +3332,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The key cannot be decrypted right now. Retry later or contact the service maintainer to check the encryption key ring.';
 
   @override
-  String get accessKeysPersonal => 'My authorizations';
+  String get accessKeysPersonal => 'My keys';
 
   @override
-  String get accessKeysEmpty => 'No authorizations yet';
+  String get accessKeysEmpty => 'No keys yet';
 
   @override
   String get accessKeysLoading => 'Loading…';

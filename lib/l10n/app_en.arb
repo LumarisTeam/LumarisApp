@@ -1087,7 +1087,7 @@
   "accessKeysLastUsed": "Last used",
   "accessKeysNever": "Never",
   "accessKeysGenerateLink": "Generate subscription link",
-  "accessKeysLogoutHint": "Signing out keeps calendar and MCP authorizations active. Sign in to the same account to manage them.",
+  "accessKeysLogoutHint": "Keys remain active after you sign out. Sign back in to the same account to manage them.",
   "@accessKeysCalendar": {
     "description": "User access key management accessKeysCalendar"
   },
@@ -1188,9 +1188,9 @@
   "@accessKeysManage": {
     "description": "User key management lifecycle"
   },
-  "accessKeysManageIntro": "Manage calendar subscriptions and MCP authorizations.",
-  "@accessKeysManageIntro": {
-    "description": "User key management lifecycle"
+  "mcpAnonymousTest": "Anonymous test",
+  "@mcpAnonymousTest": {
+    "description": "Test MCP connectivity without a user key"
   },
   "accessKeysRetryCreation": "Retry this creation",
   "@accessKeysRetryCreation": {
@@ -1252,9 +1252,9 @@
   "@accessKeysDecryptionUnavailable": {
     "description": "Owner key reveal and copying"
   },
-  "accessKeysPersonal": "My authorizations",
+  "accessKeysPersonal": "My keys",
   "@accessKeysPersonal": {"description": "User key management"},
-  "accessKeysEmpty": "No authorizations yet",
+  "accessKeysEmpty": "No keys yet",
   "@accessKeysEmpty": {"description": "User key management"},
   "accessKeysLoading": "Loading…",
   "@accessKeysLoading": {"description": "User key management"},

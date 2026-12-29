@@ -3155,8 +3155,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accessKeysGenerateLink => '購読リンクを作成';
 
   @override
-  String get accessKeysLogoutHint =>
-      'ログアウトしても、カレンダーと MCP のアクセスは有効なままです。同じアカウントでログインすると管理できます。';
+  String get accessKeysLogoutHint => 'ログアウト後もキーは有効です。同じアカウントで再度ログインすると管理できます。';
 
   @override
   String get accessKeysSaveCopy => 'この端末にコピーを残す';
@@ -3172,7 +3171,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accessKeysManage => 'ユーザーキー';
 
   @override
-  String get accessKeysManageIntro => 'カレンダー購読と MCP のアクセスをまとめて管理します。';
+  String get mcpAnonymousTest => '匿名でテスト';
 
   @override
   String get accessKeysRetryCreation => 'この作成を再試行';
@@ -3226,10 +3225,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '現在キーを復号できません。しばらくしてから再試行するか、サービスの管理者に連絡してください。';
 
   @override
-  String get accessKeysPersonal => '自分のアクセス';
+  String get accessKeysPersonal => 'マイキー';
 
   @override
-  String get accessKeysEmpty => 'アクセスはまだありません';
+  String get accessKeysEmpty => 'キーはまだありません';
 
   @override
   String get accessKeysLoading => '読み込み中…';

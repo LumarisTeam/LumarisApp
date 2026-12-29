@@ -3275,7 +3275,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get accessKeysLogoutHint =>
-      'После выхода доступы календаря и MCP продолжают действовать. Чтобы управлять ими, войдите с той же учётной записью.';
+      'Ключи остаются активными после выхода. Чтобы управлять ими, снова войдите в тот же аккаунт.';
 
   @override
   String get accessKeysSaveCopy => 'Хранить копию на устройстве';
@@ -3292,8 +3292,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accessKeysManage => 'Ключи пользователя';
 
   @override
-  String get accessKeysManageIntro =>
-      'Управление подписками календаря и доступами MCP.';
+  String get mcpAnonymousTest => 'Анонимная проверка';
 
   @override
   String get accessKeysRetryCreation => 'Повторить это создание';
@@ -3349,10 +3348,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сейчас не удаётся расшифровать ключ. Повторите позже или обратитесь к администратору сервиса.';
 
   @override
-  String get accessKeysPersonal => 'Мои доступы';
+  String get accessKeysPersonal => 'Мои ключи';
 
   @override
-  String get accessKeysEmpty => 'Доступов пока нет';
+  String get accessKeysEmpty => 'Ключей пока нет';
 
   @override
   String get accessKeysLoading => 'Загрузка…';

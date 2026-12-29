@@ -2363,7 +2363,7 @@
   "accessKeysLastUsed": "最近使用",
   "accessKeysNever": "尚未使用",
   "accessKeysGenerateLink": "生成订阅链接",
-  "accessKeysLogoutHint": "退出登录后，已配置的日历和 MCP 继续有效。重新登录同一账号可管理原有授权。",
+  "accessKeysLogoutHint": "退出登录不会撤销密钥。重新登录同一账号即可管理。",
   "@accessKeysCalendar": {
     "description": "User access key management accessKeysCalendar"
   },
@@ -2464,9 +2464,9 @@
   "@accessKeysManage": {
     "description": "User key management lifecycle"
   },
-  "accessKeysManageIntro": "统一管理日历订阅与 MCP 授权。",
-  "@accessKeysManageIntro": {
-    "description": "User key management lifecycle"
+  "mcpAnonymousTest": "匿名测试",
+  "@mcpAnonymousTest": {
+    "description": "Test MCP connectivity without a user key"
   },
   "accessKeysRetryCreation": "重试同一次创建",
   "@accessKeysRetryCreation": {
@@ -2528,9 +2528,9 @@
   "@accessKeysDecryptionUnavailable": {
     "description": "Owner key reveal and copying"
   },
-  "accessKeysPersonal": "我的授权",
+  "accessKeysPersonal": "我的密钥",
   "@accessKeysPersonal": {"description": "User key management"},
-  "accessKeysEmpty": "还没有授权",
+  "accessKeysEmpty": "还没有密钥",
   "@accessKeysEmpty": {"description": "User key management"},
   "accessKeysLoading": "正在加载…",
   "@accessKeysLoading": {"description": "User key management"},

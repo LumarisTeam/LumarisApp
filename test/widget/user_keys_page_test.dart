@@ -173,6 +173,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> openKeyAction(
+    WidgetTester tester,
+    String id, {
+    required bool revoke,
+  }) async {
+    final row = find.byKey(ValueKey('view-key-$id'));
+    await Scrollable.ensureVisible(tester.element(row), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.drag(row, const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    final l = AppLocalizations.of(tester.element(find.byType(UserKeysPanel)));
+    await tapText(tester, revoke ? l.accessKeysRevoke : l.accessKeysEdit);
+  }
+
   /// toast 由定时器移除，测试结束前必须排空。
   Future<void> drainToast(WidgetTester tester) async {
     await tester.pump(const Duration(seconds: 4));
@@ -245,7 +259,123 @@ void main() {
     });
   });
 
+  group('MCP test credentials', () {
+    testPage('should_use_only_active_non_calendar_keys_on_demand', (
+      tester,
+    ) async {
+      final probe = _FakeProbe(_probeSuccess);
+      server
+        ..addKey('cal', scopes: ['calendar:read'])
+        ..addKey('expired', expiresIn: const Duration(days: -1))
+        ..addKey('revoked');
+      server.keys.last['revokedAt'] = DateTime.now().toIso8601String();
+      server.addKey('one');
+      await pumpPage(tester, page(calendar: false, probe: probe));
+      final picker = tester.widget<McMenuTile<String>>(
+        find.byType(McMenuTile<String>),
+      );
+      expect(picker.items.map((item) => item.value), ['one', '']);
+      expect(server.requests.where((r) => r.path.endsWith('/reveal')), isEmpty);
+      await tapText(tester, '测试连接');
+      expect(probe.tokens, ['lum_key_XAUAT.one.fake']);
+      expect(copied, isNull);
+    });
+
+    testPage('should_switch_keys_and_clear_previous_result', (tester) async {
+      final probe = _FakeProbe(_probeSuccess);
+      server
+        ..addKey('one')
+        ..addKey('two');
+      await pumpPage(tester, page(calendar: false, probe: probe));
+      await tapText(tester, '测试连接');
+      await tapText(tester, '用户密钥');
+      await tapText(tester, 'two');
+      expect(find.text('连接成功'), findsNothing);
+      await tapText(tester, '测试连接');
+      await tapText(tester, '用户密钥');
+      await tapText(tester, '匿名测试');
+      await tapText(tester, '测试连接');
+      expect(probe.tokens, [
+        'lum_key_XAUAT.one.fake',
+        'lum_key_XAUAT.two.fake',
+        null,
+      ]);
+    });
+
+    testPage('should_discard_a_pending_key_when_account_changes', (
+      tester,
+    ) async {
+      final probe = _FakeProbe(_probeSuccess);
+      final pending = Completer<void>();
+      server
+        ..addKey('one')
+        ..hold = (request) =>
+            request.path.endsWith('/reveal') ? pending.future : null;
+      await pumpPage(tester, page(calendar: false, probe: probe));
+      final button = find.text('测试连接');
+      await Scrollable.ensureVisible(tester.element(button), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(server.calls('POST', '/v1/me/keys/one/reveal'), hasLength(1));
+      server.keys.clear();
+      AuthSessionGuard.notifyIdentityChanged();
+      pending.complete();
+      await tester.pumpAndSettle();
+      expect(probe.tokens, isEmpty);
+      expect(find.byType(McMenuTile<String>), findsNothing);
+    });
+
+    testPage('should_not_probe_anonymously_when_reveal_fails', (tester) async {
+      final probe = _FakeProbe(_probeSuccess);
+      server
+        ..addKey('one')
+        ..intercept = (request) => request.path.endsWith('/reveal')
+            ? FakeUserKeyServer.fail(request, 503)
+            : null;
+      await pumpPage(tester, page(calendar: false, probe: probe));
+      await tapText(tester, '测试连接');
+      expect(probe.tokens, isEmpty);
+      expect(
+        find.text(
+          AppLocalizations.of(
+            tester.element(find.byType(UserKeysPanel)),
+          ).mcpErrorServer,
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
   group('list', () {
+    testPage('should_offer_actions_when_long_pressing_a_key', (tester) async {
+      server
+        ..addKey('one')
+        ..addKey('two');
+      await pumpPage(tester, page());
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('one')),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 650));
+      await tester.pumpAndSettle();
+      await gesture.up();
+      await tester.pumpAndSettle();
+      final preview = find.byKey(const ValueKey('key-preview-one'));
+      final card = tester.widget<DecoratedBox>(preview);
+      expect((card.decoration as ShapeDecoration).color, isNotNull);
+      expect(
+        find.descendant(of: preview, matching: find.text('one')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('key-preview-two')), findsNothing);
+      expect(find.text('撤销授权'), findsOneWidget);
+      expect(server.requests.where((r) => r.path.endsWith('/reveal')), isEmpty);
+      await tapText(tester, '修改密钥');
+      expect(preview, findsNothing);
+      expect(find.byType(UserKeyForm), findsOneWidget);
+    });
     testPage('should_list_scopes_and_due_soon_status_in_unified_management', (
       tester,
     ) async {
@@ -260,8 +390,9 @@ void main() {
       expect(find.text('用户密钥'), findsOneWidget);
       expect(find.text('cal'), findsOneWidget);
       expect(find.text('mcp'), findsOneWidget);
-      expect(find.textContaining('日历订阅\n有效'), findsOneWidget);
-      expect(find.textContaining('课程\n有效'), findsOneWidget);
+      expect(find.text('日历订阅'), findsNothing);
+      expect(find.text('课程'), findsNothing);
+      expect(find.byIcon(CupertinoIcons.chevron_right), findsNWidgets(2));
       expect(find.textContaining('七天内到期'), findsNWidgets(2));
       expect(server.calls('POST', '/v1/me/keys'), isEmpty);
     });
@@ -270,6 +401,11 @@ void main() {
       final used = DateTime.utc(2026, 12, 26, 23, 30, 15, 123);
       server.addKey('a', lastUsedAt: used);
       await pumpPage(tester, page());
+      expect(find.textContaining('最近使用'), findsNothing);
+      expect(find.textContaining('到期时间'), findsNothing);
+      await tapKey(tester, 'view-key-a');
+      expect(find.text('课程'), findsOneWidget);
+      expect(find.textContaining('到期时间'), findsOneWidget);
       final local = DateFormat.yMd('zh').add_Hm().format(used.toLocal());
       expect(find.textContaining('最近使用 $local'), findsOneWidget);
       expect(find.textContaining('Z'), findsNothing);
@@ -277,7 +413,7 @@ void main() {
 
     testPage('should_show_empty_state_when_there_are_no_keys', (tester) async {
       await pumpPage(tester, page());
-      expect(find.text('还没有授权'), findsOneWidget);
+      expect(find.text('还没有密钥'), findsOneWidget);
       expect(find.textContaining('部分已授权的数据还不可用'), findsNothing);
     });
 
@@ -288,7 +424,7 @@ void main() {
             ? FakeUserKeyServer.fail(request, 500)
             : null;
       await pumpPage(tester, page());
-      expect(find.text('还没有授权'), findsNothing);
+      expect(find.text('还没有密钥'), findsNothing);
       expect(find.text('列表尚未加载，请刷新'), findsOneWidget);
 
       server.intercept = null;
@@ -300,9 +436,7 @@ void main() {
 
   group('loading', () {
     bool canReveal(WidgetTester tester, String id) =>
-        tester
-            .widget<CupertinoButton>(find.byKey(ValueKey('view-key-$id')))
-            .onPressed !=
+        tester.widget<McListTile>(find.byKey(ValueKey('view-key-$id'))).onTap !=
         null;
 
     testPage('should_open_the_page_with_a_single_request', (tester) async {
@@ -412,7 +546,13 @@ void main() {
         await tester.pump(const Duration(milliseconds: 500));
         expect(server.calls('GET', '/v1/me/keys'), hasLength(1));
         server.hold = null;
-        await tester.tap(find.byKey(const ValueKey('revoke-key-a')));
+        await tester.drag(
+          find.byKey(const ValueKey('view-key-a')),
+          const Offset(-200, 0),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.tap(find.text('撤销授权').last);
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
         await tester.tap(find.text('撤销授权').last);
@@ -832,17 +972,18 @@ void main() {
       expect(server.calls('POST', '/v1/me/sync'), isEmpty);
     });
 
-    testPage('should_generate_link_from_management_without_leaving_it', (
-      tester,
-    ) async {
+    testPage('should_create_keys_directly_from_management', (tester) async {
       await pumpPage(tester, page());
-      await tapText(tester, '生成订阅链接');
-      expect(find.byType(UserKeysPanel, skipOffstage: false), findsOneWidget);
+      expect(find.text('统一管理日历订阅与 MCP 授权。'), findsNothing);
+      expect(find.text('生成订阅链接'), findsNothing);
+      await tapText(tester, '创建密钥');
+      expect(find.byType(UserKeysPage, skipOffstage: false), findsOneWidget);
+      expect(find.byType(UserKeyForm), findsOneWidget);
       await tapText(tester, '确认生成');
       expect(server.calls('POST', '/v1/me/keys').single.data['scopes'], [
-        'calendar:read',
+        'courses:read',
+        'exams:read',
       ]);
-      expect(find.text('复制订阅链接'), findsOneWidget);
     });
 
     testPage('should_cancel_revocation_when_sheet_is_dismissed', (
@@ -850,7 +991,7 @@ void main() {
     ) async {
       server.addKey('a', scopes: ['calendar:read']);
       await pumpPage(tester, page(calendar: true));
-      await tapKey(tester, 'revoke-key-a');
+      await openKeyAction(tester, 'a', revoke: true);
       expect(find.textContaining('此密钥将停止提供数据'), findsOneWidget);
       await tester.tapAt(const Offset(4, 4));
       await tester.pumpAndSettle();
@@ -893,10 +1034,10 @@ void main() {
       expect(server.calls('POST', '/v1/me/sync').single.data['scopes'], scopes);
       expect(find.text('复制 MCP 配置'), findsOneWidget);
       await tapText(tester, '完成');
-      expect(
-        find.textContaining('宿舍电脑的 Claude\n考试座位号、考试安排、成绩、绩点和学分'),
-        findsOneWidget,
-      );
+      expect(find.text('宿舍电脑的 Claude'), findsOneWidget);
+      expect(find.text('考试座位号、考试安排、成绩、绩点和学分'), findsNothing);
+      await tapKey(tester, 'view-key-created');
+      expect(find.text('考试座位号、考试安排、成绩、绩点和学分'), findsOneWidget);
     });
 
     testPage('should_deselect_seats_when_exams_are_deselected', (tester) async {
@@ -928,14 +1069,14 @@ void main() {
     ) async {
       server.addKey('a', name: '电脑');
       await pumpPage(tester, page());
-      await tapKey(tester, 'edit-key-a');
+      await openKeyAction(tester, 'a', revoke: false);
       await tapKey(tester, 'scope-scores:read');
       await tapText(tester, '保存修改');
       expect(find.textContaining('将增加：成绩、绩点和学分'), findsOneWidget);
       await tapText(tester, '取消');
       expect(server.calls('PATCH', '/v1/me/keys/a'), isEmpty);
 
-      await tapKey(tester, 'edit-key-a');
+      await openKeyAction(tester, 'a', revoke: false);
       await tapKey(tester, 'scope-scores:read');
       await tapText(tester, '保存修改');
       await tapText(tester, '增加权限');
@@ -952,7 +1093,7 @@ void main() {
     ) async {
       server.addKey('a', scopes: ['courses:read', 'scores:read']);
       await pumpPage(tester, page());
-      await tapKey(tester, 'edit-key-a');
+      await openKeyAction(tester, 'a', revoke: false);
       await tapKey(tester, 'scope-scores:read');
       await tapText(tester, '保存修改');
       expect(server.calls('PATCH', '/v1/me/keys/a').single.data, {
@@ -972,7 +1113,7 @@ void main() {
       server.keys.last['revokedAt'] = '2026-12-26T00:00:00Z';
       await pumpPage(tester, page());
       for (final id in ['cal', 'old']) {
-        await tapKey(tester, 'edit-key-$id');
+        await openKeyAction(tester, id, revoke: false);
         expect(find.text('可以读取的数据'), findsNothing);
         await tester.enterText(
           find.byKey(const ValueKey('key-purpose')),
@@ -990,7 +1131,7 @@ void main() {
     testPage('should_send_nothing_when_nothing_changed', (tester) async {
       server.addKey('a');
       await pumpPage(tester, page());
-      await tapKey(tester, 'edit-key-a');
+      await openKeyAction(tester, 'a', revoke: false);
       await tapText(tester, '保存修改');
       expect(server.calls('PATCH', '/v1/me/keys/a'), isEmpty);
     });
@@ -1124,7 +1265,9 @@ void main() {
         await pumpPage(tester, page());
         await tapKey(tester, 'view-key-old');
         expect(find.textContaining('旧密钥只剩摘要'), findsOneWidget);
-        expect(find.text('用户密钥详情'), findsNothing);
+        expect(find.text('用户密钥详情'), findsOneWidget);
+        expect(find.text('日历订阅'), findsOneWidget);
+        expect(find.text('显示密钥'), findsNothing);
         expect(server.calls('POST', '/v1/me/keys'), isEmpty);
       },
     );
@@ -1132,7 +1275,7 @@ void main() {
 
   group('revocation', () {
     Future<void> revoke(WidgetTester tester) async {
-      await tapKey(tester, 'revoke-key-a');
+      await openKeyAction(tester, 'a', revoke: true);
       await tapText(tester, '撤销授权');
     }
 
@@ -1199,15 +1342,14 @@ void main() {
       );
       await tester.tap(find.text('home'));
       await tester.pumpAndSettle();
-      await tapText(tester, '创建密钥');
-      expect(find.byType(UserKeysPage, skipOffstage: false), findsNWidgets(2));
+      expect(find.byType(UserKeysPage, skipOffstage: false), findsOneWidget);
       await tapKey(tester, 'view-key-a');
       expect(find.text('用户密钥详情'), findsOneWidget);
 
       AuthSessionGuard.notifyIdentityChanged();
       await tester.pumpAndSettle();
       expect(find.text('用户密钥详情'), findsNothing);
-      expect(find.byType(UserKeysPage, skipOffstage: false), findsNWidgets(2));
+      expect(find.byType(UserKeysPage, skipOffstage: false), findsOneWidget);
       expect(find.text('home', skipOffstage: false), findsOneWidget);
     });
   });
@@ -1238,13 +1380,13 @@ void main() {
           brightness: Brightness.dark,
         );
         await tapText(tester, 'Verbindung testen');
-        await tapKey(tester, 'revoke-key-a');
+        await openKeyAction(tester, 'a', revoke: true);
         await tapText(tester, 'Zugriff widerrufen');
         expect(find.textContaining('weiterhin aktiv'), findsOneWidget);
         await tapText(tester, 'Schlüssel erstellen');
         await tapKey(tester, 'scope-exams.seat:read');
         await tapText(tester, 'Abbrechen');
-        await tapKey(tester, 'edit-key-a');
+        await openKeyAction(tester, 'a', revoke: false);
         await tapText(tester, 'Abbrechen');
         await tapKey(tester, 'view-key-a');
         await tapText(tester, 'Verbindung testen');
@@ -1268,7 +1410,7 @@ void main() {
         );
         await tapKey(tester, 'view-key-a');
         await tapText(tester, 'Fertig');
-        await tapKey(tester, 'edit-key-a');
+        await openKeyAction(tester, 'a', revoke: false);
         final sheet = find.byType(UserKeyForm);
         // 手机上贴着屏幕底部，平板和桌面居中。
         expect(

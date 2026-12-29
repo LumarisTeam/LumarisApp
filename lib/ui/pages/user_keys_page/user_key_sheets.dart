@@ -75,7 +75,9 @@ class _UserKeyFormState extends State<UserKeyForm> {
     _name ??= TextEditingController(
       text:
           widget.editing?['name'] as String? ??
-          (widget.calendar ? context.l10n.accessKeysCalendar : 'MCP'),
+          (widget.calendar
+              ? context.l10n.accessKeysCalendar
+              : context.l10n.accessKeysManage),
     );
   }
 
@@ -194,8 +196,7 @@ class UserKeySecretView extends StatefulWidget {
     required this.origin,
     required this.calendar,
     required this.onCopy,
-    this.name,
-    this.status,
+    this.details,
     this.savedCopy = false,
     this.probeService,
     this.showGuide = false,
@@ -208,10 +209,7 @@ class UserKeySecretView extends StatefulWidget {
   /// 日历订阅显示链接，其余显示 MCP 配置。
   final bool calendar;
   final void Function(String text, String message) onCopy;
-  final String? name;
-
-  /// 密钥已失效时的说明。
-  final String? status;
+  final Widget? details;
   final bool savedCopy;
   final McpProbeService? probeService;
 
@@ -262,9 +260,7 @@ class _UserKeySecretViewState extends State<UserKeySecretView> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.name case final name?) Text(name),
-        if (widget.status case final status?)
-          Text(status, style: footnote.copyWith(color: colors.danger)),
+        ?widget.details,
         Text(l10n.accessKeysCloudAvailable, style: footnote),
         if (widget.savedCopy)
           Text(l10n.accessKeysSaveCopyHint, style: footnote),

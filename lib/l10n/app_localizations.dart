@@ -6105,7 +6105,7 @@ abstract class AppLocalizations {
   /// User access key management accessKeysLogoutHint
   ///
   /// In zh, this message translates to:
-  /// **'退出登录后，已配置的日历和 MCP 继续有效。重新登录同一账号可管理原有授权。'**
+  /// **'退出登录不会撤销密钥。重新登录同一账号即可管理。'**
   String get accessKeysLogoutHint;
 
   /// Access key device copy
@@ -6132,11 +6132,11 @@ abstract class AppLocalizations {
   /// **'用户密钥'**
   String get accessKeysManage;
 
-  /// User key management lifecycle
+  /// Test MCP connectivity without a user key
   ///
   /// In zh, this message translates to:
-  /// **'统一管理日历订阅与 MCP 授权。'**
-  String get accessKeysManageIntro;
+  /// **'匿名测试'**
+  String get mcpAnonymousTest;
 
   /// User key management lifecycle
   ///
@@ -6231,13 +6231,13 @@ abstract class AppLocalizations {
   /// User key management
   ///
   /// In zh, this message translates to:
-  /// **'我的授权'**
+  /// **'我的密钥'**
   String get accessKeysPersonal;
 
   /// User key management
   ///
   /// In zh, this message translates to:
-  /// **'还没有授权'**
+  /// **'还没有密钥'**
   String get accessKeysEmpty;
 
   /// User key management

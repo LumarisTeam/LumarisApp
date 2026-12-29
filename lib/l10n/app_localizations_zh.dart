@@ -3132,7 +3132,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accessKeysGenerateLink => '生成订阅链接';
 
   @override
-  String get accessKeysLogoutHint => '退出登录后，已配置的日历和 MCP 继续有效。重新登录同一账号可管理原有授权。';
+  String get accessKeysLogoutHint => '退出登录不会撤销密钥。重新登录同一账号即可管理。';
 
   @override
   String get accessKeysSaveCopy => '在本机保留副本';
@@ -3147,7 +3147,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accessKeysManage => '用户密钥';
 
   @override
-  String get accessKeysManageIntro => '统一管理日历订阅与 MCP 授权。';
+  String get mcpAnonymousTest => '匿名测试';
 
   @override
   String get accessKeysRetryCreation => '重试同一次创建';
@@ -3198,10 +3198,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '暂时无法解密密钥，请稍后重试或联系服务维护者检查加密密钥环。';
 
   @override
-  String get accessKeysPersonal => '我的授权';
+  String get accessKeysPersonal => '我的密钥';
 
   @override
-  String get accessKeysEmpty => '还没有授权';
+  String get accessKeysEmpty => '还没有密钥';
 
   @override
   String get accessKeysLoading => '正在加载…';
@@ -6431,7 +6431,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get accessKeysGenerateLink => '產生訂閱連結';
 
   @override
-  String get accessKeysLogoutHint => '退出登入後，已設定的日曆和 MCP 繼續有效。重新登入同一帳號可管理原有授權。';
+  String get accessKeysLogoutHint => '登出後，密鑰仍然有效。重新登入同一帳號即可管理。';
 
   @override
   String get accessKeysSaveCopy => '在本機保留副本';
@@ -6446,7 +6446,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get accessKeysManage => '使用者金鑰';
 
   @override
-  String get accessKeysManageIntro => '統一管理日曆訂閱與 MCP 授權。';
+  String get mcpAnonymousTest => '匿名測試';
 
   @override
   String get accessKeysRetryCreation => '重試同一次建立';
@@ -6497,10 +6497,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '暫時無法解密金鑰，請稍後重試或聯絡服務維護者檢查加密金鑰環。';
 
   @override
-  String get accessKeysPersonal => '我的授權';
+  String get accessKeysPersonal => '我的密鑰';
 
   @override
-  String get accessKeysEmpty => '還沒有授權';
+  String get accessKeysEmpty => '還沒有密鑰';
 
   @override
   String get accessKeysLoading => '正在載入…';
