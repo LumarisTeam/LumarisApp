@@ -1116,12 +1116,14 @@ class _UserKeysPanelState extends ConsumerState<UserKeysPanel> {
     );
     final actions = [
       McSwipeActionItem(
+        showLabel: false,
         label: l.accessKeysEdit,
         icon: CupertinoIcons.pencil,
         onPressed: () => run(_edit),
       ),
       if (key['revokedAt'] == null)
         McSwipeActionItem(
+          showLabel: false,
           label: l.accessKeysRevoke,
           icon: CupertinoIcons.nosign,
           isDestructive: true,
@@ -1132,6 +1134,7 @@ class _UserKeysPanelState extends ConsumerState<UserKeysPanel> {
       key: ValueKey((generation, id)),
       enabled: !_busy,
       borderRadius: BorderRadius.zero,
+      actionWidth: 64,
       rightActions: actions,
       child: McPopoverMenu<VoidCallback>(
         enabled: !_busy,

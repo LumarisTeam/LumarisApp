@@ -184,7 +184,17 @@ void main() {
     await tester.drag(row, const Offset(-200, 0));
     await tester.pumpAndSettle();
     final l = AppLocalizations.of(tester.element(find.byType(UserKeysPanel)));
-    await tapText(tester, revoke ? l.accessKeysRevoke : l.accessKeysEdit);
+    expect(find.text(l.accessKeysEdit), findsNothing);
+    expect(find.text(l.accessKeysRevoke), findsNothing);
+    final button = find.byIcon(
+      revoke ? CupertinoIcons.nosign : CupertinoIcons.pencil,
+    );
+    expect(
+      tester.widget<Icon>(button).semanticLabel,
+      revoke ? l.accessKeysRevoke : l.accessKeysEdit,
+    );
+    await tester.tap(button);
+    await tester.pumpAndSettle();
   }
 
   /// toast 由定时器移除，测试结束前必须排空。
@@ -552,7 +562,7 @@ void main() {
         );
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
-        await tester.tap(find.text('撤销授权').last);
+        await tester.tap(find.byIcon(CupertinoIcons.nosign));
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
         await tester.tap(find.text('撤销授权').last);
