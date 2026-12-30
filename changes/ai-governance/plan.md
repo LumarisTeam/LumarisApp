@@ -1,6 +1,6 @@
 # 光序 AI 编码治理实施方案
 
-草案 · 2026-12-30 · 尚未实施。进度见[任务清单](task.md)。
+已实施 · 2026-12-30。进度与证据见[任务清单](task.md)和[实施证据](evidence.md)。
 
 目标是让同一类错误更难再次发生，并让开发者能判断一次检查究竟验证了什么。沿用 [AGENTS.md](../../AGENTS.md) 中的 [@poteto 信任倒金字塔](https://poteto.fyi/en/prompts/the-inverse-pyramid-of-trusting-agents/)，优先改共享代码和类型，其次增加可重复的检查。需要审美或业务判断的部分交给实际页面验收和人工评审。规则对人和 AI 提交的代码同样适用。
 

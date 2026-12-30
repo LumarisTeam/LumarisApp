@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import 'package:dio/dio.dart';
+import 'app_logger.dart';
 
 /// 从本地文件路径加载图片字节
 Future<Uint8List?> loadLocalImageBytes(String path) async {
@@ -11,7 +12,7 @@ Future<Uint8List?> loadLocalImageBytes(String path) async {
     if (!file.existsSync()) return null;
     return await file.readAsBytes();
   } catch (e) {
-    debugPrint('loadLocalImageBytes error: $e');
+    AppLogger.debug('loadLocalImageBytes error', error: e);
     return null;
   }
 }
@@ -30,7 +31,7 @@ Future<Uint8List?> loadNetworkImageBytes(String url) async {
     }
     return null;
   } catch (e) {
-    debugPrint('loadNetworkImageBytes error: $e');
+    AppLogger.debug('loadNetworkImageBytes error', error: e);
     return null;
   } finally {
     dio.close();

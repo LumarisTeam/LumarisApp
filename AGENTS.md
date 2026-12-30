@@ -40,9 +40,11 @@
 - `flutter test` - 运行所有测试
 - `flutter test test/unit/course_model_test.dart` - 运行单个测试文件
 - `flutter test --coverage` - 生成覆盖率报告
-- `scripts/check_coverage.sh` - 本地检查 80% 目标，缺少 lcov 时会跳过阈值判断，当前 PR CI 未强制执行
+- `scripts/check_coverage.sh` - 在临时目录运行测试并生成独立报告，校验通过后更新 `coverage/lcov.info`；本地默认严格执行 80% 行覆盖率，`--report-only` 只校验并报告差距。测试失败、报告缺失或损坏都会失败，不依赖 lcov 或 bc。PR CI 运行一次带覆盖率的测试并复用同一报告校验、提示与 80% 的差距，暂不强制阈值
 - `flutter analyze` - 运行静态分析
 - `dart format .` - 格式化代码
+- `dart tool/governance/governance_scan.dart --base HEAD` - 运行日志直出、UI 网络调用、底部弹窗和可见文案治理扫描；规则、例外与升级方式见 `tool/governance/README.md`
+- `dart tool/governance/skills_check.dart` - 核对 `.agents/skills/`、`skills-lock.json` 与本地技能登记
 
 ## 代码规范
 

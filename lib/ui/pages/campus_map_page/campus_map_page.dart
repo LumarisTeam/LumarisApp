@@ -19,6 +19,7 @@ import '../../../core/utils/platform_utils.dart';
 import '../../components/modal_components.dart';
 import 'map_compass_button.dart';
 import 'navigation_app_picker.dart';
+import '../../../core/utils/app_logger.dart';
 
 class CampusMapPage extends ConsumerStatefulWidget {
   const CampusMapPage({super.key});
@@ -916,7 +917,10 @@ class _CampusMapPageState extends ConsumerState<CampusMapPage>
         );
       }
     } catch (error) {
-      debugPrint('CampusMapPage: navigation failed for ${poi.name}: $error');
+      AppLogger.debug(
+        'CampusMapPage: navigation failed for ${poi.name}',
+        error: error,
+      );
       if (mounted) {
         McFeedback.showError(
           context,

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
+import 'app_logger.dart';
 import 'image_brightness_stub.dart'
     if (dart.library.io) 'image_brightness_io.dart';
 
@@ -19,7 +20,7 @@ Future<bool?> computeImageIsDark(String imagePath) async {
     if (bytes == null) return null;
     return await compute(_computeIsDarkFromBytes, bytes);
   } catch (e) {
-    debugPrint('computeImageIsDark error: $e');
+    AppLogger.debug('computeImageIsDark error', error: e);
     return null;
   }
 }

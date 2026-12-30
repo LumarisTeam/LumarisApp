@@ -40,5 +40,10 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
-      - name: Test
-        run: flutter test
+      # 单次带覆盖率的测试运行；测试失败或报告无效都会阻断。
+      - name: Test with coverage
+        run: flutter test --coverage
+
+      # PR 阶段只校验报告并提示与 80% 的差距，不强制执行阈值。
+      - name: Validate coverage report
+        run: dart tool/coverage/coverage_check.dart --report coverage/lcov.info --report-only --root .

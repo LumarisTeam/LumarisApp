@@ -1,0 +1,45 @@
+{
+  "reviewBy": "2027-03-31",
+  "skills": {
+    "find-skills": {
+      "source": "Cherry Studio bundled skills CLI guide（本地副本）",
+      "sourceType": "local",
+      "skillPath": "SKILL.md",
+      "computedHash": "4ca86fc02c556d4bcb374d5ae94d7eb77ddffcbc2c1f53cbde80b22addca5a7a",
+      "decision": "保留",
+      "reason": "用于发现和安装技能的通用入口；本项目的技能布局与光序专属规则仍以 AGENTS.md 为准，来源需在下一次复查时确认。",
+      "owner": "project",
+      "reviewBy": "2027-03-31"
+    },
+    "flutter-development": {
+      "source": "本地 Flutter 开发参考资料（来源待补）",
+      "sourceType": "local",
+      "skillPath": "SKILL.md",
+      "computedHash": "803bc0555797cb6ccc95be256e805eb3b2fdc4d676b54397621751ac593ed97f",
+      "decision": "保留",
+      "reason": "作为 Flutter 通用入门参考保留；开头已声明光序使用 Riverpod、GoRouter 与 luamris_ui，文中 Provider/BLoC 与 Material 示例仅作通用参考。",
+      "owner": "project",
+      "reviewBy": "2027-03-31"
+    },
+    "release-notes": {
+      "source": "光序项目专用技能",
+      "sourceType": "local",
+      "skillPath": "SKILL.md",
+      "computedHash": "7183fb9757beb53de794c1cd03de0e8df048d06a3a214107e6776f5528a010bb",
+      "decision": "保留",
+      "reason": "与 CHANGELOG.md、release.yml 的 tag 说明格式直接绑定，是项目发布流程的一部分；脚本 scripts/collect_commits.sh 随技能一起维护。",
+      "owner": "project",
+      "reviewBy": "2027-03-31"
+    },
+    "skill-creator": {
+      "source": "Anthropic skill-creator 1.9.4（本地修改，含 Cherry Studio 说明）",
+      "sourceType": "local",
+      "skillPath": "SKILL.md",
+      "computedHash": "e14f35fad1121653e2b424864d9eb306bee64edaa3fe808df7c92bb4899d931f",
+      "decision": "保留",
+      "reason": "用于创建、评估和改进项目技能；开头已说明本项目技能统一放在 .agents/skills/，Cherry Studio 专属流程仅作参考。",
+      "owner": "project",
+      "reviewBy": "2027-03-31"
+    }
+  }
+}

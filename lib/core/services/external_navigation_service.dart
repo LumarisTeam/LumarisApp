@@ -3,6 +3,7 @@ import 'package:ios_club_app/core/utils/coordinate_transform.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'prefs_service.dart';
+import '../utils/app_logger.dart';
 
 enum ExternalMap { apple, google, amap, baidu }
 
@@ -156,8 +157,9 @@ class ExternalNavigationService {
       try {
         if (await _canLaunch(probe)) available.add(map);
       } catch (error) {
-        debugPrint(
-          'ExternalNavigationService: availability check failed for $map: $error',
+        AppLogger.debug(
+          'ExternalNavigationService: availability check failed for $map',
+          error: error,
         );
       }
     }
@@ -194,14 +196,18 @@ class ExternalNavigationService {
             final prefs = await PrefsService.getInstanceAsync();
             await prefs.setString(_preferenceKey, map.name);
           } catch (error) {
-            debugPrint(
-              'ExternalNavigationService: cannot save preference: $error',
+            AppLogger.debug(
+              'ExternalNavigationService: cannot save preference',
+              error: error,
             );
           }
           return true;
         }
       } catch (error) {
-        debugPrint('ExternalNavigationService: cannot open $map: $error');
+        AppLogger.debug(
+          'ExternalNavigationService: cannot open $map',
+          error: error,
+        );
       }
     }
     try {
@@ -209,7 +215,10 @@ class ExternalNavigationService {
         webUri(map: map, latitude: latitude, longitude: longitude, name: name),
       );
     } catch (error) {
-      debugPrint('ExternalNavigationService: web fallback failed: $error');
+      AppLogger.debug(
+        'ExternalNavigationService: web fallback failed',
+        error: error,
+      );
       return false;
     }
   }

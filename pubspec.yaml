@@ -72,6 +72,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  analyzer: ^14.8.0
   smooth_corner: ^1.1.1
 
   flutter_lints: ^6.0.0

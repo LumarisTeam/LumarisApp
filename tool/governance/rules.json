@@ -1,0 +1,34 @@
+{
+  "rules": {
+    "log-sensitive-direct": {
+      "blocking": false,
+      "kind": "violation",
+      "suggestion": "改用 AppLogger 记录操作名、错误类型和状态码，移除凭据和请求详情。"
+    },
+    "log-bypass-exit": {
+      "blocking": false,
+      "kind": "violation",
+      "suggestion": "改用 AppLogger，让日志统一经过脱敏出口。"
+    },
+    "ui-network-direct": {
+      "blocking": false,
+      "kind": "violation",
+      "suggestion": "将请求构造、发送和协议错误转换放入现有服务或仓库，页面通过状态层或业务接口消费结果。"
+    },
+    "ui-network-review": {
+      "blocking": false,
+      "kind": "review",
+      "suggestion": "无法静态解析接收者类型，请人工复核该调用是否直接发起网络请求。"
+    },
+    "ui-bottom-sheet-direct": {
+      "blocking": false,
+      "kind": "violation",
+      "suggestion": "改用 luamris_ui 的 showMcBottomSheet；确属平台特例时在 tool/governance/exceptions.json 登记具体调用、原因、责任人和复查日期。"
+    },
+    "ui-visible-literal": {
+      "blocking": false,
+      "kind": "violation",
+      "suggestion": "改用 context.l10n 文案并运行 flutter gen-l10n；品牌名等歧义项由人工确认后再决定是否保留。"
+    }
+  }
+}

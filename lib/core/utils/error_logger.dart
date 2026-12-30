@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:ios_club_app/core/utils/app_logger.dart';
+import 'package:ios_club_app/core/utils/log_redactor.dart';
 
 /// 已有错误日志的只读预览结果。
 class ErrorLogPreview {
@@ -51,14 +52,16 @@ class ErrorLogger {
           }
         }
       } catch (e) {
-        AppLogger.debug('Failed to initialize error logger: $e');
+        AppLogger.debug('Failed to initialize error logger', error: e);
       }
     }
   }
 
   /// 记录错误
+  ///
+  /// 只写入错误类型和状态码等安全摘要，不输出异常全文。
   static void logError(Object error, [StackTrace? stackTrace]) {
-    _log('ERROR', error.toString(), stackTrace);
+    _log('ERROR', LogRedactor.summarizeError(error), stackTrace);
   }
 
   /// 记录警告
@@ -74,27 +77,28 @@ class ErrorLogger {
   /// 内部日志记录方法
   static void _log(String level, String message, StackTrace? stackTrace) {
     final timestamp = _dateFormat.format(DateTime.now());
-    final logMessage = '[$timestamp] [$level] $message';
+    final safeMessage = LogRedactor.redactText(message);
+    final safeStack = stackTrace == null
+        ? null
+        : LogRedactor.redactText(stackTrace.toString());
+    final logMessage = '[$timestamp] [$level] $safeMessage';
 
     // 开发环境：输出到控制台
     if (kDebugMode) {
       AppLogger.debug(logMessage);
-      if (stackTrace != null) {
-        AppLogger.debug('StackTrace: $stackTrace');
+      if (safeStack != null) {
+        AppLogger.debug('StackTrace: $safeStack');
       }
     }
 
-    // 生产环境：写入文件
+    // 生产环境：写入文件，写入前同样脱敏
     if (kReleaseMode && _logFile != null) {
-      _writeToFile(logMessage, stackTrace);
+      _writeToFile(logMessage, safeStack);
     }
   }
 
   /// 写入日志文件
-  static Future<void> _writeToFile(
-    String message,
-    StackTrace? stackTrace,
-  ) async {
+  static Future<void> _writeToFile(String message, String? stackTrace) async {
     try {
       final buffer = StringBuffer();
       buffer.writeln(message);
@@ -105,7 +109,7 @@ class ErrorLogger {
 
       await _logFile!.writeAsString(buffer.toString(), mode: FileMode.append);
     } catch (e) {
-      AppLogger.debug('Failed to write log: $e');
+      AppLogger.debug('Failed to write log', error: e);
     }
   }
 
@@ -123,7 +127,7 @@ class ErrorLogger {
       try {
         return await _logFile!.readAsString();
       } catch (e) {
-        AppLogger.debug('Failed to read logs: $e');
+        AppLogger.debug('Failed to read logs', error: e);
         return null;
       }
     }
@@ -177,7 +181,7 @@ class ErrorLogger {
         await _logFile!.writeAsString('');
         logInfo('Logs cleared');
       } catch (e) {
-        AppLogger.debug('Failed to clear logs: $e');
+        AppLogger.debug('Failed to clear logs', error: e);
       }
     }
   }

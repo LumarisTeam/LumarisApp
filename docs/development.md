@@ -37,6 +37,19 @@ dart format .
 
 # 运行测试
 flutter test
+
+# 运行测试并生成本地覆盖率报告（默认严格检查 80%）
+./scripts/check_coverage.sh
+# 只校验本次报告并提示与 80% 的差距，不判定失败
+./scripts/check_coverage.sh --report-only
+# 单独校验已有报告
+dart tool/coverage/coverage_check.dart --report coverage/lcov.info --report-only
+
+# 治理扫描：与基点比较新增命中（规则说明见 tool/governance/README.md）
+dart tool/governance/governance_scan.dart --base origin/master
+
+# 核对项目技能清单、锁文件哈希与复查日期
+dart tool/governance/skills_check.dart
 ```
 
 ## 环境变量说明
