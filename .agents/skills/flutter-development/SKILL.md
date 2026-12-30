@@ -5,6 +5,8 @@ description: Build beautiful cross-platform mobile apps with Flutter and Dart. C
 
 # Flutter Development
 
+For 光序, follow AGENTS.md. Use Riverpod, GoRouter and luamris_ui. The Provider and Material examples below are generic references.
+
 ## Overview
 
 Create high-performance, visually stunning mobile applications using Flutter with Dart language. Master widget composition, state management patterns, navigation, and API integration.

@@ -132,7 +132,7 @@ npx skills add <owner/repo@skill> -y
 The `-y` flag is required for non-interactive execution, but the user
 confirmation step above ensures the user has reviewed and approved the install.
 
-Skills are installed to the current project's `.claude/skills/` directory.
+Keep project skills in `.agents/skills/`. Preserve the shared directory symlinks when installing.
 
 ## Common Skill Categories
 
