@@ -4,7 +4,7 @@
 
 ## 环境要求
 
-- **Flutter SDK**（Dart SDK `>=3.11.0 <4.0.0`，详见 [pubspec.yaml](../pubspec.yaml)）
+- **Flutter SDK**：官方平台使用 [.fvmrc](../.fvmrc) 指定的版本；Dart SDK 约束见 [pubspec.yaml](../pubspec.yaml)（`>=3.11.0 <4.0.0`）。鸿蒙继续使用现有 OHOS SDK，不随官方 Flutter 升级。
 - **平台构建工具**：Android Studio / Xcode / Visual Studio / Linux GTK 工具链（按目标平台安装）
 - **Git**
 
